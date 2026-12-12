@@ -227,6 +227,22 @@ a{color:var(--blue)}
 .pin-switch{display:flex;align-items:center;gap:8px;color:var(--txt);font-size:13px}
 .pin-switch input{width:auto;accent-color:#2563eb}
 .home-mask{font-size:inherit;color:inherit;letter-spacing:1px;white-space:nowrap}
+/* ---------- all exams ---------- */
+.exam-home-link{margin-top:12px}
+.exam-home-link .g-meta{display:block}
+.exam-over-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.exam-over-filters .field{min-width:0;margin:0}
+.exam-over-filters select{text-overflow:ellipsis}
+@media (max-width:360px){.exam-over-filters{grid-template-columns:1fr}}
+.exam-over-list{display:grid;gap:10px;margin-top:14px}
+.exam-over-card{display:block;width:100%;text-align:right}
+button.exam-over-card:active{background:#1a2842}
+.exam-over-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.exam-over-name{min-width:0;overflow-wrap:anywhere}
+.exam-over-meta{font-size:12px;color:var(--mut)}
+.exam-over-count{margin:10px 0 6px;font-size:13px;font-weight:700}
+.exam-over-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.10);overflow:hidden}
+.exam-over-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#22c55e,#34d399)}
 /* ---------- print ---------- */
 #printRoot{display:none}
 @media print{
@@ -454,6 +470,7 @@ function render(){
     route==="income" ? viewIncome() :
     route==="plan" ? viewPlan() :
     route==="exams" ? viewExams() :
+    route==="all-exams" ? viewAllExams() :
     route==="parent" ? viewParentReport() :
     route==="backup" ? viewBackup() : viewHome()
   );
@@ -658,6 +675,9 @@ function viewHome(){
      + (todayDone ? '<div class="h-note">الحضور اتسجل '+(figuresShown()?count(todayDone,"لمجموعة واحدة","لمجموعتين","لمجموعات","لمجموعة"):'النهارده')+' — تقدر تعدّل في أي وقت</div>' : '')
      + '</button>';
 
+  h += '<button type="button" class="gcard exam-home-link" data-act="nav" data-route="all-exams">'
+     + '<span class="av">'+ico("doc",19)+'</span><span class="g-main"><span class="g-name">الاختبارات</span>'
+     + '<span class="g-meta">عرض اختبارات كل المجموعات</span></span><span class="exam-over-meta">'+ico("chev",18)+'</span></button>';
   h += '<button class="btn sm" style="margin:6px 0 9px" data-act="'+(figuresShown()?'pin-hide':'pin-reveal')+'">'+(figuresShown()?'إخفاء الأرقام':(pinCfg?'إظهار الأرقام بالكود':'اضبط كود لإظهار الأرقام'))+'</button>';
   h += '<div class="stats">'
      + statCard("users","المجموعات", homeFigure(ar(gs)), gs? "" : "ابدأ بإضافة مجموعة")
@@ -2004,44 +2024,99 @@ function viewExams(){
       + '<div style="font-size:11px;color:var(--mut2)">'+ar(st.pct)+'٪ دخلوا</div></div></div>'
       + '<div style="height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden"><i style="display:block;height:100%;border-radius:6px;width:'+st.pct+'%;background:linear-gradient(90deg,#22c55e,#34d399)"></i></div></div>';
 
-    s2 += '<div class="sec"><h2>اللي دخلوا</h2><span class="count">'+ar(st.submitted.length)+'</span></div>';
-    if(!st.submitted.length){ s2 += '<div class="card empty">محدش دخل الاختبار ده لسه.</div>'; }
-    else{
-      s2 += '<div class="rows">' + st.submitted.map(function(x){
-        return '<div class="row"><div class="av">'+esc(x.st.name.trim().charAt(0)||"?")+'</div>'
-          + '<div class="r-main"><div class="r-name">'+esc(x.st.name)+'</div>'
-          + '<div class="r-sub">'+(x.at? 'سلّم '+esc(dayShort(x.at)) : 'مسجل')+'</div></div>'
-          + '<span class="tag green" style="font-size:12px"><span dir="ltr">'+ar(String(x.mark))+' / '+ar(g.max)+'</span></span></div>';
-      }).join("") + '</div>';
-    }
-
-    s2 += '<div class="sec"><h2>اللي مدخلوش</h2><span class="count">'+ar(st.missing.length + st.later.length)+'</span></div>';
-    if(!st.missing.length && !st.later.length){ s2 += '<div class="card empty">كل طلبة المجموعة دخلوا.</div>'; }
-    else{
-      s2 += '<div class="rows">' + st.missing.map(function(x){
-        return '<div class="row"><div class="av" style="color:#fca5a5">'+esc(x.name.trim().charAt(0)||"?")+'</div>'
-          + '<div class="r-main"><div class="r-name">'+esc(x.name)+'</div><div class="r-sub">'+esc(x.phone||"مفيش رقم مسجل")+'</div></div>'
-          + '<button class="icon-btn" data-act="wa-exam" data-sid="'+x.id+'" data-eid="'+g.id+'" aria-label="رسالة" style="color:#7ee0b8">'+ico("wa",16)+'</button></div>';
-      }).join("")
-      + st.later.map(function(x){
-        return '<div class="row"><div class="av" style="color:var(--mut2)">'+esc(x.name.trim().charAt(0)||"?")+'</div>'
-          + '<div class="r-main"><div class="r-name">'+esc(x.name)+' <span class="tag" style="font-size:10px">اتضاف بعد الاختبار</span></div>'
-          + '<div class="r-sub">'+esc(x.phone||"مفيش رقم مسجل")+'</div></div>'
-          + '<button class="icon-btn" data-act="wa-exam" data-sid="'+x.id+'" data-eid="'+g.id+'" aria-label="رسالة" style="color:#7ee0b8">'+ico("wa",16)+'</button></div>';
-      }).join("") + '</div>';
-    }
-
-    if(st.outsiders.length){
-      s2 += '<div class="sec"><h2>درجات مش في المجموعة</h2><span class="count">'+ar(st.outsiders.length)+'</span></div>';
-      s2 += '<div class="rows">' + st.outsiders.map(function(x){
-        return '<div class="row"><div class="r-main"><div class="r-name" style="color:var(--mut)">'+esc(x.st? x.st.name : "طالب محذوف")+'</div>'
-          + '<div class="r-sub">مش في المجموعة دلوقتي</div></div>'
-          + '<span class="tag" style="font-size:12px"><span dir="ltr">'+ar(String(x.mark))+' / '+ar(g.max)+'</span></span></div>';
-      }).join("") + '</div>';
-    }
+    s2 += examPeople(g,st,false);
     return s2;
   }).join("");
   return h;
+}
+
+function examPeople(g,st,all){
+  var s2='';
+  s2 += '<div class="sec"><h2>اللي دخلوا</h2><span class="count">'+ar(st.submitted.length)+'</span></div>';
+  if(!st.submitted.length){ s2 += '<div class="card empty">محدش دخل الاختبار ده لسه.</div>'; }
+  else{
+    s2 += '<div class="rows">' + st.submitted.map(function(x){
+      return '<div class="row"><div class="av">'+esc(x.st.name.trim().charAt(0)||"?")+'</div>'
+        + '<div class="r-main"><div class="r-name">'+esc(x.st.name)+'</div>'
+        + '<div class="r-sub">'+(x.at? 'سلّم '+esc(dayShort(x.at)) : (all?'تاريخ التسليم مش مسجل':'مسجل'))+'</div></div>'
+        + '<span class="tag green" style="font-size:12px"><span dir="ltr">'+ar(String(x.mark))+' / '+ar(g.max)+'</span></span></div>';
+    }).join("") + '</div>';
+  }
+
+  s2 += '<div class="sec"><h2>اللي مدخلوش</h2><span class="count">'+ar(st.missing.length + st.later.length)+'</span></div>';
+  if(!st.missing.length && !st.later.length){ s2 += '<div class="card empty">'+(all&&!st.total?'المجموعة مفيهاش طلبة دلوقتي.':'كل طلبة المجموعة دخلوا.')+'</div>'; }
+  else{
+    s2 += '<div class="rows">' + st.missing.map(function(x){
+      return '<div class="row"><div class="av" style="color:#fca5a5">'+esc(x.name.trim().charAt(0)||"?")+'</div>'
+        + '<div class="r-main"><div class="r-name">'+esc(x.name)+'</div><div class="r-sub">'+esc(x.phone||"مفيش رقم مسجل")+'</div></div>'
+        + '<button class="icon-btn" data-act="wa-exam" data-sid="'+x.id+'" data-eid="'+g.id+'" aria-label="رسالة" style="color:#7ee0b8">'+ico("wa",16)+'</button></div>';
+    }).join("")
+    + st.later.map(function(x){
+      return '<div class="row"><div class="av" style="color:var(--mut2)">'+esc(x.name.trim().charAt(0)||"?")+'</div>'
+        + '<div class="r-main"><div class="r-name">'+esc(x.name)+' <span class="tag" style="font-size:10px">اتضاف بعد الاختبار</span></div>'
+        + '<div class="r-sub">'+esc(x.phone||"مفيش رقم مسجل")+'</div></div>'
+        + '<button class="icon-btn" data-act="wa-exam" data-sid="'+x.id+'" data-eid="'+g.id+'" aria-label="رسالة" style="color:#7ee0b8">'+ico("wa",16)+'</button></div>';
+    }).join("") + '</div>';
+  }
+
+  if(st.outsiders.length){
+    s2 += '<div class="sec"><h2>درجات مش في المجموعة</h2><span class="count">'+ar(st.outsiders.length)+'</span></div>';
+    s2 += '<div class="rows">' + st.outsiders.map(function(x){
+      return '<div class="row"><div class="r-main"><div class="r-name" style="color:var(--mut)">'+esc(x.st? x.st.name : "طالب محذوف")+'</div>'
+        + '<div class="r-sub">مش في المجموعة دلوقتي'+(all&&g.stamps&&g.stamps[x.sid]?' · سلّم '+esc(dayShort(String(g.stamps[x.sid]).slice(0,10))):'')+'</div></div>'
+        + '<span class="tag" style="font-size:12px"><span dir="ltr">'+ar(String(x.mark))+' / '+ar(g.max)+'</span></span></div>';
+    }).join("") + '</div>';
+  }
+  return s2;
+}
+/* All exams use the same enrollment and submitted-mark rules as the group view. */
+var examBrowse = {group:"", exam:"", open:""};
+function cmpExams(a,b){
+  var da=examDate(a), db=examDate(b);
+  if(da!==db) return da<db ? 1 : -1;
+  return String(a.title).localeCompare(String(b.title),"ar") || String(a.id).localeCompare(String(b.id));
+}
+function examBrowseOption(value,label,selected){
+  return '<option value="'+esc(value)+'"'+(value===selected?' selected':'')+'>'+esc(label)+'</option>';
+}
+function examBrowseCard(g,st,open){
+  var content='<div class="exam-over-row"><div class="exam-over-name"><strong>'+esc(g.title)+'</strong>'
+    + '<div class="exam-over-meta">'+esc(gName(g.groupId))+' · '+esc(st.date?dayLong(st.date):'التاريخ مش مسجل')+'</div></div>'
+    + (open?'':ico('chev',18))+'</div>'
+    + '<div class="exam-over-row exam-over-count"><span>دخل '+ar(st.submitted.length)+' من '+ar(st.total)+'</span><span>'+ar(st.pct)+'٪</span></div>'
+    + '<div class="exam-over-bar" role="progressbar" aria-label="نسبة التسليم" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+st.pct+'"><i style="width:'+st.pct+'%"></i></div>';
+  return open ? '<div class="card exam-over-card">'+content+'</div>' : '<button type="button" class="card exam-over-card" data-act="all-exam-open" data-eid="'+esc(g.id)+'">'+content+'</button>';
+}
+function viewAllExams(){
+  var list=S.grades.slice().sort(cmpExams);
+  var selected=list.find(function(g){return g.id===examBrowse.open;});
+  if(selected){
+    var detail=examStats(selected);
+    return '<div class="top"><button class="back-btn" data-act="all-exam-back">'+ico('chevR',18)+' كل الاختبارات</button></div>'
+      + '<h1 class="page-title" style="margin-bottom:10px">تفاصيل الاختبار</h1>'
+      + examBrowseCard(selected,detail,true)+examPeople(selected,detail,true);
+  }
+  var groups=S.groups.slice();
+  list.forEach(function(g){if(!groups.some(function(x){return x.id===g.groupId;}))groups.push({id:g.groupId,name:gName(g.groupId)});});
+  var groupOpt=groups.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ar');});
+  if(examBrowse.group && !groupOpt.some(function(g){return g.id===examBrowse.group;}))examBrowse.group='';
+  var inGroup=list.filter(function(g){return !examBrowse.group || examBrowse.group===g.groupId;});
+  if(examBrowse.exam && !inGroup.some(function(g){return g.id===examBrowse.exam;}))examBrowse.exam='';
+  var view=inGroup.filter(function(g){return !examBrowse.exam || examBrowse.exam===g.id;});
+  var rows=view.map(function(g){return {g:g,st:examStats(g)};});
+  var submissions=rows.reduce(function(n,x){return n+x.st.submitted.length;},0);
+  var total=rows.reduce(function(n,x){return n+x.st.total;},0);
+  return '<div class="top"><button class="back-btn" data-act="nav" data-route="home">'+ico('chevR',18)+' الرئيسية</button></div>'
+    + '<h1 class="page-title">الاختبارات</h1><div class="page-sub">اختبارات كل المجموعات في مكان واحد</div>'
+    + '<div class="card exam-over-filters"><div class="field"><label for="examBrowseGroup">المجموعة</label><select id="examBrowseGroup">'
+    + examBrowseOption('','كل المجموعات',examBrowse.group)+groupOpt.map(function(g){return examBrowseOption(g.id,g.name,examBrowse.group);}).join('')
+    + '</select></div><div class="field"><label for="examBrowseExam">الاختبار</label><select id="examBrowseExam">'
+    + examBrowseOption('','كل الاختبارات',examBrowse.exam)+inGroup.map(function(g){return examBrowseOption(g.id,g.title+(examBrowse.group?'':' · '+gName(g.groupId))+' · '+(examDate(g)?dayShort(examDate(g)):'من غير تاريخ'),examBrowse.exam);}).join('')
+    + '</select></div></div>'
+    + '<div class="stats" id="examBrowseTotals">'+statCard('doc','الاختبارات المسجلة',ar(rows.length),'')
+    + statCard('check','إجمالي التسليمات',ar(submissions)+' <small>من '+ar(total)+'</small>','حسب الاختبارات المعروضة')+'</div>'
+    + (rows.length?'<div class="exam-over-list">'+rows.map(function(x){return examBrowseCard(x.g,x.st,false);}).join('')+'</div>'
+                  : '<div class="card empty exam-over-list">'+(list.length?'مفيش اختبارات بالفلاتر دي.':'لسه مفيش اختبارات مسجلة. تقدر تستورد درجات من شاشة الاختبارات جوه المجموعة.')+'</div>');
 }
 
 /* =======================  تقرير ولي الأمر  ======================= */
@@ -2337,7 +2412,7 @@ document.addEventListener("click", function(e){
       case 'pin-back': pinRecovery=null;render();return;
       case 'pin-keep': finishPinRecovery(false);return;
       case 'pin-restore': finishPinRecovery(true);return;
-      case "nav": closeSheet(); go(el.getAttribute("data-route")); return;
+      case "nav": closeSheet(); if(el.getAttribute("data-route")==="all-exams")examBrowse.open=""; go(el.getAttribute("data-route")); return;
       case "go-attend": sub.gid = sub.gid || (S.groups[0]&&S.groups[0].id); sub.key=null; route="attend"; window.scrollTo(0,0); render(); return;
       case "open-group": groupSheet(S.groups.find(function(x){return x.id===gid;})); return;
       case "sheet-attend": closeSheet(); sub.gid=gid; sub.key=null; sub.date=TODAY; route="attend"; window.scrollTo(0,0); render(); return;
@@ -2467,6 +2542,8 @@ document.addEventListener("click", function(e){
         S.reports[reportNoteKey(sub.parentSid, parentMonth)] = nv;
         saveState(); toast("اتحفظت الملاحظة"); return;
       }
+      case "all-exam-open": examBrowse.open=el.getAttribute("data-eid"); window.scrollTo(0,0); render(); return;
+      case "all-exam-back": examBrowse.open=""; window.scrollTo(0,0); render(); return;
       case "exams": sub.gid = gid || sub.gid; route="exams"; window.scrollTo(0,0); render(); return;
       case "wa-exam": {
         var exg = S.grades.filter(function(x){ return x.id===el.getAttribute("data-eid"); })[0];
@@ -2546,6 +2623,12 @@ document.addEventListener("input", function(e){
   }
 });
 document.addEventListener("change", function(e){
+  if(e.target.id==="examBrowseGroup" || e.target.id==="examBrowseExam"){
+    var id=e.target.id;
+    if(id==="examBrowseGroup"){examBrowse.group=e.target.value;examBrowse.exam="";}
+    else examBrowse.exam=e.target.value;
+    render();document.getElementById(id).focus();return;
+  }
   if(e.target && e.target.id==="prMonth"){
     parentMonth = e.target.value || monthOf(new Date()); render(); return;
   }
