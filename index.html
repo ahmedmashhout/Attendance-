@@ -2,6 +2,17 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+(function(){
+  var icon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="95" fill="#1d4ed8"/><path d="M112 153h95c29 0 49 20 49 49v170c0-28-20-49-49-49h-95zm288 0h-95c-29 0-49 20-49 49v170c0-28 20-49 49-49h95z" fill="none" stroke="white" stroke-width="20" stroke-linejoin="round"/></svg>');
+  function link(rel,href){var l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l);}
+  link('icon',icon);link('apple-touch-icon','data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAAsVBMVEUAAAAdTtgaTNcfUNhTeOGes+67yvO1xfKrvfGZr+1+mulegeM7Zd0pV9pniOXq7vv////4+f7k6vpBat4/ad4sWdvN2Pbi6frv8/yGoOpLcuD09v24x/Pz9v3U3fdQduHT3Pfa4vlxkOdsjOZ5luiRqezg5/rQ2vf7/P7W3/gkU9nBzvTc4/nE0fXL1vaCnekyX9yKpOvw8/yhtu9afuM1Ydz3+f6PqOzc5PmkuO9lh+QoHG8nAAAAAXRSTlMAQObYZgAAA/dJREFUeNrt3W1T4jAQB/A2RwtCq4VSeVAOC5QnDwUB9fz+H+yAQoFT2k2umU3O/b8BkU1+djop42yoYVyOiRpDILhiETg2VoCNDRVgYyMF2NhAETa2TkCNTRNhY7tE1NgqETW2SUSNLRJRY3uE1NgcETS2RkSNbRFSY1NE0NgSITU2RASN7RBSYzNE0NgKITU24tugsQ1CamzCt0FjC4TU2ABCqxxCE5rQCoTQhCa0AiE0oQmtQAhN6H9GM/NHZrZvY+xC/e4XgDEYiANDFyw7M8XSVbniuJ/djLlOpXxVKmaPYRXyQ1/feLBUa3bZPz9czKyX7VoVOMDNdV7o4BY45S4Nyz8t9q0GT/VtkA+a+U2eaTfsVrA/2CxocZE9r+kDTmsIun3HN7Hn2fHUzL/nrbxr54Xu8E7t/exu5mbdB+7CDiLaC9uMtUP+urzRtd51WvqDyB4eZx85zij5YTy0o0E/tbxXk4KebNbg9Eyd3mOyuBWLh2fVx54zzap1J3LQ2asRY0Hv0znxq+eybEmAht6+25+dm2eQRQwZbTLnTP3kwD5P4KI37z+5oDQgCAXQJns+op+BZnz0PFnsRnNgDTraZIsDegE90Aqg2y+x+QV6RiuAPggEShDR0/3VsDjVCG0uY7QFr8BHsyhGR+BTmtCEJjShCU1oQhOa0IQmNKEJTWhCE5rQhCY0oQlNaEITmtCEzhkdj3dozmTJEyA66eo8fUia4eSgw/o8NYF7/HvO0duX3SC9uh5KQVcbw7SED7NSa7XeHbozNDPXq1Zp9hCmljfi5ieMvrzXcLly2Smauatl+AoeIL8jzdUB2bFX0yN6urrn6upDaybsWPO3+Nnb3HrhrM0L7bzzTex5Mzt+tJ94K98hfVqg/umId2rxRBAPCB0swmZ2OuM0zbgDGCJcgC5gwI0Mcz9Ove5/me3r3X40u9Bp3ZlF/cLf7/9iFGCbFnT3RVar6L5htLv8gt38XchsU40DxOS8ZWSzxH3qxb/dLIH5zpL7PhfmFM/NRWDfJibaZHP71GyvczfL2FHE/JN1/R3W04uONtkgWfzGAwlmOXu3jhtjQNtW1EAf23rBTb0KoNv71boJ7zVFR5vBvhd5JOXskIQW6DXFR5tWjOboNcVHC/wLQQF0OUaXtUL7uw1RQxmXQ2lo0/yYVKuTD0mDS9vNvK5U1rLGlobm+EyvDlpmCE1oQisQQhOa0AqE0IQmtALRE62hWtPvn9YTrZ1a22+v1xOtmVrje1/opdb6fi46qTW/R5E+ah1vvPUf3OFMD7WOt+3T8QaJhqGf2jD0UxuXg00TICurNrKCDRQgq8cGkdVig8nKuPnEKrhTYH8AqAN42qDnqBkAAAAASUVORK5CYII=');
+  if(!/^https?:$/.test(location.protocol))return;
+  var base=new URL('./',location.href).href, start=new URL('index.html',base).href;
+  link('manifest','data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify({id:start,name:'منصتي التعليمية',short_name:'منصتي',lang:'ar',dir:'rtl',start_url:start,scope:base,display:'standalone',background_color:'#070d18',theme_color:'#101a2c',icons:[{src:icon,sizes:'any',type:'image/svg+xml',purpose:'any'}]})));
+})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080d17">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9,7 +20,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="منصتي">
 <meta name="format-detection" content="telephone=no">
-<link rel="icon" href="data:,">
 <title>منصتي التعليمية</title>
 <style>
 :root{
@@ -242,6 +252,14 @@ button.exam-over-card:active{background:#1a2842}
 .raw-response-meta div{min-width:0}
 .raw-response-meta dt{font-size:11px;color:var(--mut2)}
 .raw-response-meta dd{margin:0;font-size:13px}
+.schedule-heading{margin-top:12px;flex-wrap:wrap}
+.schedule-heading h3{font-size:13px;color:var(--mut)}
+.schedule-heading .btn{margin-inline-start:auto}
+.schedule-section .chips{margin-top:0}
+.fast-toolbar{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fast-student{width:100%;min-height:52px;text-align:right;justify-content:space-between;gap:12px}
+.fast-student:active{background:var(--card2)}
+.backup-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:13px}
 /* ---------- print ---------- */
 #printRoot{display:none}
 @media print{
@@ -317,7 +335,10 @@ function loadState(){
   try{
     var raw = localStorage.getItem(KEY);
     if(!raw) return {groups:[],students:[],sessions:[],grades:[],payments:[],settings:{},reports:{},idSeq:1000,examClasses:defaultExamClasses()};
-    var d = JSON.parse(raw);
+    return normalizePlatformData(JSON.parse(raw));
+  }catch(e){ return {groups:[],students:[],sessions:[],grades:[],payments:[],settings:{},reports:{},idSeq:1000,examClasses:defaultExamClasses()}; }
+}
+function normalizePlatformData(d){
     var pays = (d.payments||[]).map(function(p){
       if(p.sessions === undefined) p.sessions = 0;
       return p;
@@ -330,8 +351,8 @@ function loadState(){
     if(seq < mxNo) seq = mxNo;
     sts2.forEach(function(x){ if(!x.no){ seq++; x.no = seq; } });
     return {groups:grs,students:sts2,sessions:ses2,grades:d.grades||[],payments:pays,settings:d.settings||{},reports:d.reports||{},idSeq:seq,examClasses:readExamClasses(d.examClasses)};
-  }catch(e){ return {groups:[],students:[],sessions:[],grades:[],idSeq:1000,examClasses:defaultExamClasses()}; }
-}
+  }
+
 function saveState(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
   catch(e){ toast("مش قادر أحفظ على الجهاز — المساحة ممكن تكون مليانة"); }
@@ -462,6 +483,7 @@ function render(){
   document.getElementById("view").innerHTML = (
     route==="home" ? viewHome() :
     route==="attend" ? viewAttend() :
+    route==="today-att" ? viewToday() :
     route==="students" ? viewStudents() :
     route==="grades" ? viewGrades() :
     route==="payments" ? viewPayments() :
@@ -476,7 +498,7 @@ function render(){
   renderTabs();
 }
 function renderTabs(){
-  var on = (route==="backup") ? "" : route;
+  var on = route==="today-att"?"attend":route==="backup"?"":route;
   document.getElementById("tabsIn").innerHTML = TABS.map(function(t){
     return '<button class="tab'+(on===t.id?" on":"")+'" data-act="nav" data-route="'+t.id+'">'+ico(t.icon,21)+'<span>'+t.label+'</span></button>';
   }).join("");
@@ -560,7 +582,8 @@ function pinScreen(){
   return locked;
 }
 function validPinBackup(d){
-  if(!d || d.app!=='monty-teaching' || !Array.isArray(d.groups) || !Array.isArray(d.students)) return false;
+  if(!d || d.app!=='monty-teaching' || ![1,2].includes(d.version) || !Array.isArray(d.groups) || !Array.isArray(d.students)) return false;
+  if(d.examClasses!==undefined && (!Array.isArray(d.examClasses)||!d.examClasses.every(function(c){return c && typeof c.id==='string' && typeof c.name==='string' && (!('headers' in c)||Array.isArray(c.headers)) && (!('rows' in c)||(Array.isArray(c.rows)&&c.rows.every(Array.isArray)));})))return false;
   if(!d.groups.every(function(x){return x && typeof x.id==='string' && typeof x.name==='string';}) || !d.students.every(function(x){return x && typeof x.id==='string' && typeof x.name==='string';}))return false;
   return ['sessions','grades','payments'].every(function(k){return d[k]===undefined || (Array.isArray(d[k]) && d[k].every(function(x){return x && typeof x==='object'&&!Array.isArray(x);}));}) && ['settings','reports'].every(function(k){return d[k]===undefined || (d[k] && typeof d[k]==='object'&&!Array.isArray(d[k]));});
 }
@@ -650,6 +673,27 @@ function homeFigure(v){
   return figuresShown()?esc(v):'<button type="button" class="home-mask" data-act="pin-reveal" aria-label="إظهار الأرقام بالكود">••••</button>';
 }
 /* =======================  الرئيسية  ======================= */
+var GROUP_DAYS=[{id:'sat-tue',label:'السبت والثلاثاء',days:['Sat','Tue']},{id:'sun-wed',label:'الأحد والأربعاء',days:['Sun','Wed']},{id:'mon-thu',label:'الاثنين والخميس',days:['Mon','Thu']},{id:'',label:'غير محدد',days:[]}];
+function cairoGroupDay(now){return new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',weekday:'short'}).format(now||new Date());}
+function cairoGroupDate(){
+  var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  function get(k){return p.find(function(x){return x.type===k;}).value;}
+  return get('year')+'-'+get('month')+'-'+get('day');
+}
+function scheduleSections(now){
+  var day=cairoGroupDay(now), sections=GROUP_DAYS.map(function(x){return {id:x.id,label:x.label,today:x.days.indexOf(day)>=0,groups:[]};});
+  S.groups.forEach(function(g){(sections.find(function(x){return x.id===g.schedule;})||sections[3]).groups.push(g);});
+  var i=sections.findIndex(function(x){return x.today;});if(i>0)sections.unshift(sections.splice(i,1)[0]);
+  return sections.filter(function(x){return x.groups.length;});
+}
+function todayFirstGroups(){return scheduleSections().reduce(function(list,x){return list.concat(x.groups);},[]);}
+function scheduleOptions(selected){
+  return scheduleSections().map(function(s){return '<optgroup label="'+esc((s.today?'النهاردة: ':'')+s.label)+'">'+s.groups.map(function(g){return '<option value="'+esc(g.id)+'"'+(g.id===selected?' selected':'')+'>'+esc(g.name)+'</option>';}).join('')+'</optgroup>';}).join('');
+}
+function scheduleHeading(s, action){
+  return '<div class="sec schedule-heading"><h3>'+esc(s.label)+'</h3>'+(s.today?'<span class="tag green">النهاردة</span>':'')+(s.today&&action?'<button class="btn sm" data-act="today-section" data-gid="'+esc(s.groups[0].id)+'">حصة النهاردة</button>':'')+'</div>';
+}
+
 function viewHome(){
   var gs = S.groups.length, sts = S.students.length, rate = overallRate();
   var todayDone = S.sessions.filter(function(s){return s.date===TODAY;}).length;
@@ -660,16 +704,16 @@ function viewHome(){
   var h = '';
   h += '<div class="top"><div class="brand"><div class="logo">'+ico("book",19)+'</div><div><h1>منصتي التعليمية</h1><div class="sub">'+esc(dayLong(TODAY))+'</div></div></div><div class="spacer"></div><button class="icon-btn" data-act="nav" data-route="backup" aria-label="النسخ الاحتياطي">'+ico("gear",20)+'</button></div>';
 
-  if(S.students.length && daysSince(settings().backupAt) >= 14){
-    h += '<div class="card" style="margin-top:6px;margin-bottom:4px;border-color:rgba(251,191,36,.28);background:linear-gradient(180deg,rgba(251,191,36,.09),rgba(251,191,36,.03))">'
+  if(backupHasData() && daysSince(settings().backupAt) > 7){
+    h += '<div class="card" style="margin-top:6px;margin-bottom:4px;border-color:var(--line);background:var(--card)">'
       + '<div style="display:flex;align-items:center;gap:10px">'
-      + '<div style="flex:1;font-size:12.5px;line-height:1.7;color:#fcd34d">'
-      + (settings().backupAt ? ('آخر نسخة احتياطية كانت '+esc(dayShort(settings().backupAt))+' — خد نسخة النهاردة.') : 'لسه معملتش نسخة احتياطية. بياناتك محفوظة على الجهاز ده بس.')
-      + '</div><button class="btn sm" data-act="backup-json">'+ico("down",15)+' نسخة</button></div></div>';
+      + '<div style="flex:1;font-size:12.5px;line-height:1.7;color:var(--mut)">'
+      + (settings().backupAt ? ('آخر نسخة احتياطية كانت '+esc(dayShort(settings().backupAt))+' — ممكن تحفظ نسخة جديدة.') : 'لسه معملتش نسخة احتياطية. بياناتك محفوظة على الجهاز ده بس.')
+      + '</div><button class="btn sm" data-act="backup-json">'+ico("down",15)+' نسخة احتياطية</button></div></div>';
   }
   h += '<button class="hero" data-act="go-attend">'
      + '<div class="h-row"><div class="h-ic">'+ico("check",24)+'</div>'
-     + '<div><div class="h-t">تسجيل حضور اليوم</div><div class="h-s">اختار المجموعة وسجّل في دقيقة</div></div>'
+     + '<div><div class="h-t">حصة النهاردة</div><div class="h-s">اختار المجموعة وعلّم على الغياب بس</div></div>'
      + '<div class="h-go">'+ico("chev",20)+'</div></div>'
      + (todayDone ? '<div class="h-note">الحضور اتسجل '+(figuresShown()?count(todayDone,"لمجموعة واحدة","لمجموعتين","لمجموعات","لمجموعة"):'النهارده')+' — تقدر تعدّل في أي وقت</div>' : '')
      + '</button>';
@@ -692,7 +736,7 @@ function viewHome(){
   if(!gs){
     h += '<div class="card empty"><div class="e-ic">'+ico("users",22)+'</div><b>لسه مفيش مجموعات</b>ابدأ بإضافة مجموعة، وبعدها ضيف طلبتها.</div>';
   }else{
-    h += '<div class="glist">' + S.groups.map(function(g){
+    h += scheduleSections().map(function(section){return '<section class="schedule-section">'+scheduleHeading(section,true)+'<div class="glist">' + section.groups.map(function(g){
       var gsx = groupStats(g.id);
       var r = gsx.marked ? Math.round(gsx.present/gsx.marked*100) : null;
       var le = lastExamOf(g.id), les = le ? examStats(le) : null;
@@ -707,7 +751,7 @@ function viewHome(){
         + (r!==null ? '<div class="mini-bar"><i style="width:'+r+'%"></i></div><span class="pct '+(r<60?"bad":r<80?"low":"")+'">'+ar(r)+'٪</span>' : '')
         + '<span style="color:var(--mut2)">'+ico("chev",18)+'</span>'
         + '</div>';
-    }).join("") + '</div>';
+    }).join("") + '</div></section>';}).join("");
   }
 
   if(dueAll.length){
@@ -781,7 +825,7 @@ function viewStudents(){
 /* =======================  الحضور  ======================= */
 function ensureAtt(){
   if(!S.groups.length){ sub.gid=null; return; }
-  if(!sub.gid || !S.groups.some(function(g){return g.id===sub.gid;})) sub.gid = S.groups[0].id;
+  if(!sub.gid || !S.groups.some(function(g){return g.id===sub.gid;})) sub.gid = todayFirstGroups()[0].id;
   var k = sub.gid+"|"+sub.date;
   if(sub.key!==k){
     sub.key = k;
@@ -791,6 +835,41 @@ function ensureAtt(){
     studentsOf(sub.gid).forEach(function(st){ if(!sub.marks[st.id]) sub.marks[st.id]="present"; });
   }
 }
+function enterToday(gid){
+  var today=scheduleSections().find(function(x){return x.today;});
+  sub.gid=gid||(today&&today.groups[0].id)||sub.gid;
+  sub.date=cairoGroupDate();sub.key=null;route='today-att';window.scrollTo(0,0);render();
+}
+function todayCount(st,id){
+  return !st.length?'مفيش طلبة': 'حضر '+ar(st.length-id)+' من '+ar(st.length)+' · غياب '+ar(id);
+}
+function viewToday(){
+  var h='<div class="top"><button class="back-btn" data-act="nav" data-route="home">'+ico('chevR',18)+' الرئيسية</button></div>'
+    +'<h1 class="page-title">حصة النهاردة</h1><div class="page-sub">'+esc(dayLong(sub.date||isoOf(new Date())))+'</div>';
+  if(!S.groups.length)return h+'<div class="card empty exam-over-list">ضيف مجموعة وطلبتها الأول.</div><button class="btn primary block" data-act="add-group">إضافة مجموعة</button>';
+  ensureAtt();var sts=studentsOf(sub.gid), absent=sts.filter(function(st){return sub.marks[st.id]==='absent';}).length;
+  var saved=S.sessions.some(function(x){return x.groupId===sub.gid&&x.date===sub.date;});
+  h+='<div class="field" style="margin-top:14px"><label for="todayGroup">المجموعة</label><select id="todayGroup">'
+    +scheduleOptions(sub.gid)+'</select></div>'
+    +'<p class="pin-copy">'+(saved?'حضور النهارده متسجل. تقدر تعدّله هنا.':'الكل حاضر مبدئيًا. دوس بس على اللي غاب.')+'</p>';
+  if(!sts.length)return h+'<div class="card empty">مفيش طلبة في المجموعة دي.</div>';
+  return h+'<div class="card fast-toolbar"><strong id="todayTotal" aria-live="polite" data-absent="'+absent+'" data-size="'+sts.length+'">'+todayCount(sts,absent)+'</strong>'
+    +'<button class="btn primary sm" data-act="save-today">'+ico('check',16)+' حفظ الحضور</button></div>'
+    +'<div class="rows" style="margin-top:9px">'+sts.map(function(st){
+      var m=sub.marks[st.id], a=m==='absent';
+      return '<button type="button" class="row fast-student" aria-pressed="'+a+'" data-act="today-mark" data-sid="'+esc(st.id)+'"><strong>'+esc(st.name)+'</strong><span class="tag '+(a?'red':m==='late'?'amber':'green')+'">'+(a?'غايب':m==='late'?'متأخر':'حاضر')+'</span></button>';
+    }).join('')+'</div>';
+}
+function toggleToday(el,sid){
+  var absent=sub.marks[sid]==='absent';
+  if(!absent){el.dataset.prior=sub.marks[sid]||'present';sub.marks[sid]='absent';}
+  else sub.marks[sid]=el.dataset.prior||'present';
+  var m=sub.marks[sid], badge=el.querySelector('.tag'), total=document.getElementById('todayTotal');
+  el.setAttribute('aria-pressed',String(!absent));badge.className='tag '+(!absent?'red':m==='late'?'amber':'green');badge.textContent=!absent?'غايب':m==='late'?'متأخر':'حاضر';
+  total.dataset.absent=Number(total.dataset.absent)+(absent?-1:1);
+  total.textContent=todayCount({length:Number(total.dataset.size)},Number(total.dataset.absent));
+}
+
 function attCounts(){
   var sts = studentsOf(sub.gid), c={present:0,late:0,absent:0};
   sts.forEach(function(s){ var m=sub.marks[s.id]||"present"; c[m]=(c[m]||0)+1; });
@@ -806,9 +885,11 @@ function viewAttend(){
   }
   ensureAtt();
   var sts = studentsOf(sub.gid);
-  h += '<div class="chips">' + S.groups.map(function(g){
-    return '<button class="chip'+(g.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+g.id+'">'+esc(g.name)+'</button>';
-  }).join("") + '<button class="chip add" data-act="add-group">+ مجموعة</button></div>';
+  h += scheduleSections().map(function(section){
+    return '<section class="schedule-section">'+scheduleHeading(section,false)+'<div class="chips">'+section.groups.map(function(g){
+      return '<button class="chip'+(g.id===sub.gid?' on':'')+'" data-act="pick-group" data-gid="'+esc(g.id)+'">'+esc(g.name)+'</button>';
+    }).join('')+'</div></section>';
+  }).join('')+'<button class="chip add" data-act="add-group" style="margin-bottom:10px">+ مجموعة</button>';
 
   h += '<div class="datebar"><input type="date" id="attDate" value="'+sub.date+'">'
      + '<button class="btn sm" data-act="today">اليوم</button></div>';
@@ -883,7 +964,7 @@ function viewGrades(){
     return h;
   }
   ensureAtt();
-  h += '<div class="chips">' + S.groups.map(function(g){
+  h += '<div class="chips">' + todayFirstGroups().map(function(g){
     return '<button class="chip'+(g.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+g.id+'">'+esc(g.name)+'</button>';
   }).join("") + '</div>';
 
@@ -1114,6 +1195,8 @@ function confirmSheet(title, msg, okText, onOk){
 function groupSheet(g){
   var body = '<div class="field"><label>اسم المجموعة</label>'
     + '<input id="gName" value="'+esc(g?g.name:"")+'" placeholder="مثال: الصف الثالث — سبت وثلاث" maxlength="60"></div>'
+    + '<div class="field"><label for="groupSchedule">أيام المجموعة</label><select id="groupSchedule">'
+    + [GROUP_DAYS[3]].concat(GROUP_DAYS.slice(0,3)).map(function(d){return '<option value="'+d.id+'"'+(g&&g.schedule===d.id?' selected':'')+'>'+d.label+'</option>';}).join('')+'</select></div>'
     + '<div class="field"><label>سعر الدورة (جنيه)</label>'
     + '<input id="gFee" type="number" inputmode="decimal" min="0" value="'+(g&&g.fee!=null?g.fee:"")+'" placeholder="مثال: 600">'
     + '<div class="hint">المبلغ اللي بيتحصل كل دورة. تقدر تحدد مبلغ مختلف لطالب من شاشته.</div></div>'
@@ -1134,22 +1217,23 @@ function groupSheet(g){
   openSheet({
     title: g ? "المجموعة" : "مجموعة جديدة",
     body: body,
-    okText: g ? "حفظ الاسم" : "إضافة المجموعة",
+    okText: g ? "حفظ المجموعة" : "إضافة المجموعة",
     onOk: function(){
       var v = document.getElementById("gName").value.trim();
       var feeV = document.getElementById("gFee").value.trim();
       var feeN = feeV==="" ? 0 : (Number(feeV)||0);
       var cycN = Number(document.getElementById("gCycle").value)||8;
       if(!v){ toast("اكتب اسم المجموعة"); return false; }
-      if(g){ g.name = v; g.fee = feeN; g.cycle = cycN; }
-      else { var ng = {id:uid("g"), name:v, fee:feeN, cycle:cycN}; S.groups.push(ng); sub.gid = ng.id; sub.key=null; }
-      saveState(); render(); toast(g? "تم تعديل الاسم" : "تمت إضافة المجموعة");
+      var schedule=document.getElementById("groupSchedule").value;
+      if(g){ g.name = v; g.fee = feeN; g.cycle = cycN; g.schedule=schedule; }
+      else { var ng = {id:uid("g"), name:v, fee:feeN, cycle:cycN, schedule:schedule}; S.groups.push(ng); sub.gid = ng.id; sub.key=null; }
+      saveState(); render(); toast(g? "تم تعديل المجموعة" : "تمت إضافة المجموعة");
     }
   });
 }
 function studentSheet(st, presetGid){
   if(!S.groups.length){ toast("ضيف مجموعة الأول"); groupSheet(null); return; }
-  var opts = S.groups.map(function(g){
+  var opts = todayFirstGroups().map(function(g){
     var sel = (st && st.groupId===g.id) || (!st && presetGid===g.id);
     return '<option value="'+g.id+'"'+(sel?" selected":"")+'>'+esc(g.name)+'</option>';
   }).join("");
@@ -1218,7 +1302,7 @@ function gradeSheet(){
     + '<div class="field" style="flex:1"><label>من كام درجة</label><input id="grMax" type="number" inputmode="numeric" value="20" min="1" max="200"></div>'
     + '<div class="field" style="flex:1"><label>التاريخ</label><input id="grDate" type="date" value="'+TODAY+'"></div></div>'
     + '<div class="field"><label>المجموعة</label><select id="grGroup">'
-    + S.groups.map(function(g){ return '<option value="'+g.id+'"'+(g.id===sub.gid?" selected":"")+'>'+esc(g.name)+'</option>'; }).join("")
+    + todayFirstGroups().map(function(g){ return '<option value="'+g.id+'"'+(g.id===sub.gid?" selected":"")+'>'+esc(g.name)+'</option>'; }).join("")
     + '</select></div>';
   openSheet({
     title:"درس جديد", body:body, okText:"إنشاء",
@@ -1276,44 +1360,48 @@ function exportGrades(){
   download("grades-"+TODAY+".csv", toCSV(rows), "text/csv;charset=utf-8");
   toast("تم تصدير الدرجات");
 }
+function backupHasData(){
+  return S.groups.length||S.students.length||S.sessions.length||S.grades.length||(S.payments||[]).length||(S.examClasses||[]).some(function(c){return c.rows.length;});
+}
 function backupJSON(){
-  var data = {app:"monty-teaching", version:2, exportedAt:new Date().toISOString(),
-    groups:S.groups, students:S.students, sessions:S.sessions, grades:S.grades,
-    payments:S.payments||[], settings:S.settings||{}, reports:S.reports||{}, idSeq:S.idSeq||1000, examClasses:S.examClasses||defaultExamClasses()};
-  download("backup-"+TODAY+".json", JSON.stringify(data,null,2), "application/json");
-  settings().backupAt = TODAY; saveState();
-  render(); toast("تم تنزيل النسخة الاحتياطية");
+  var now=new Date(), day=isoOf(now), nextSettings=Object.assign({},S.settings,{backupAt:day});
+  var data=Object.assign({},S,{app:'monty-teaching',version:2,exportedAt:now.toISOString(),settings:nextSettings});
+  try{download('backup-'+day+'.json',JSON.stringify(data,null,2),'application/json');}
+  catch(e){toast('مقدرناش نجهّز ملف النسخة الاحتياطية');return;}
+  S.settings=nextSettings;saveState();render();toast('ملف النسخة جاهز. احفظه في مكان آمن.');
 }
 function doImport(file){
-  var r = new FileReader();
-  r.onload = function(){
+  var r=new FileReader();
+  r.onerror=function(){toast('مقدرناش نقرأ الملف. بياناتك زي ما هي.');};
+  r.onload=function(){
+    if(pinLocked())return;
     var d;
-    try{ d = JSON.parse(String(r.result)); }catch(e){ toast("الملف مش JSON صحيح"); return; }
-    if(!d || !Array.isArray(d.groups) || !Array.isArray(d.students)){ toast("الملف مش نسخة من المنصة"); return; }
-    var badG = d.groups.some(function(g){ return !g || !g.id || !g.name; });
-    var badS = d.students.some(function(x){ return !x || !x.id || !x.name; });
-    if(badG || badS){ toast("الملف ناقص بيانات — مش هستبدل حاجة"); return; }
-    confirmSheet("استيراد نسخة",
-      "النسخة فيها <b>"+ar(d.groups.length)+"</b> مجموعة و<b>"+ar(d.students.length)+"</b> طالب و<b>"+ar((d.sessions||[]).length)+"</b> حصة و<b>"+ar((d.payments||[]).length)+"</b> دفعة.<br>هتستبدل كل البيانات الحالية، وهنحفظ نسخة من القديم تقدر ترجعها.",
-      "استبدال البيانات",
-      function(){
-        try{
-          localStorage.setItem(KEY+"_prev", JSON.stringify(S));
-          var nd = {groups:d.groups, students:d.students, sessions:d.sessions||[], grades:d.grades||[],
-                    payments:d.payments||[], settings:d.settings||{}, reports:d.reports||{}, idSeq:Math.max(Number(S.idSeq)||1000,Number(d.idSeq)||1000),examClasses:readExamClasses(d.examClasses)};
-          localStorage.setItem(KEY, JSON.stringify(nd));
-          S = loadState(); sheetsDisconnect();
-          sub.gid=null; sub.key=null; sub.gradeId=null; sub.reportId=null; sub.parentSid=null; sub.q="";
-          render(); toast("تم استيراد النسخة");
-        }catch(e){
-          try{ var old = JSON.parse(localStorage.getItem(KEY+"_prev")||"null"); if(old){ localStorage.setItem(KEY, JSON.stringify(old)); S = loadState(); } }catch(e2){}
-          render(); toast("الاستيراد فشل — البيانات القديمة رجعت زي ما هي");
-        }
-      });
+    try{d=JSON.parse(String(r.result));}catch(e){toast('الملف مش JSON صحيح. بياناتك زي ما هي.');return;}
+    if(!validPinBackup(d)){toast('الملف مش نسخة احتياطية صالحة من المنصة. بياناتك زي ما هي.');return;}
+    function n(key){return ar((d[key]||[]).length);}
+    var answers=(d.examClasses||[]).reduce(function(sum,c){return sum+(c.rows||[]).length;},0);
+    var body='<p class="pin-copy">'+esc(file.name)+'</p><div class="backup-counts">'
+      +[['المجموعات',n('groups')],['الطلبة',n('students')],['الحصص',n('sessions')],['المدفوعات',n('payments')],['سجلات الدرجات',n('grades')],['صفوف الاختبارات',n('examClasses')],['ردود الاختبارات',ar(answers)],['ملاحظات التقارير',ar(Object.keys(d.reports||{}).length)]].map(function(x){return '<div>'+x[0]+': <b>'+x[1]+'</b></div>';}).join('')
+      +'</div><p class="pin-warning">الاستيراد هيستبدل بيانات الجهاز بالنسخة. هنحفظ البيانات الحالية علشان تقدر ترجعها.</p>';
+    openSheet({title:'استيراد نسخة احتياطية',body:body,okText:'استبدال البيانات',danger:true,onOk:function(){
+      var ready;
+      try{
+        ready=normalizePlatformData(d);
+        ready.idSeq=Math.max(Number(S.idSeq)||1000,ready.idSeq);
+        var currentDate=(S.settings||{}).backupAt;
+        if(currentDate && (!ready.settings.backupAt||currentDate>ready.settings.backupAt))ready.settings.backupAt=currentDate;
+        var raw=JSON.stringify(ready), old=localStorage.getItem(KEY+'_prev');
+        localStorage.setItem(KEY+'_prev',JSON.stringify(S));
+        try{localStorage.setItem(KEY,raw);}
+        catch(e){try{if(old==null)localStorage.removeItem(KEY+'_prev');else localStorage.setItem(KEY+'_prev',old);}catch(ignored){}throw e;}
+      }catch(e){toast('الاستيراد ما كملش. بياناتك الحالية زي ما هي.');return false;}
+      S=ready;sheetsDisconnect();
+      sub.gid=null;sub.key=null;sub.gradeId=null;sub.reportId=null;sub.parentSid=null;sub.q='';openExamClass='';route='backup';
+      render();toast('تم استيراد النسخة');
+    }});
   };
   r.readAsText(file);
 }
-
 
 /* =======================  دورات الدفع  ======================= */
 function cycleLen(gid){
@@ -1483,7 +1571,7 @@ function viewPayments(){
     return h;
   }
   ensureAtt();
-  h += '<div class="chips">' + S.groups.map(function(g){
+  h += '<div class="chips">' + todayFirstGroups().map(function(g){
     return '<button class="chip'+(g.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+g.id+'">'+esc(g.name)+'</button>';
   }).join("") + '</div>';
 
@@ -1673,7 +1761,7 @@ function openImportSheet(){
     + '<div style="display:flex;gap:10px">'
     + '<div class="field" style="flex:1"><label>الدرجة النهائية</label><input id="impMax" type="number" inputmode="numeric" value="20" min="1" max="500"></div>'
     + '<div class="field" style="flex:1"><label>المجموعة</label><select id="impGroup">'
-    + S.groups.map(function(g){ return '<option value="'+g.id+'"'+(g.id===sub.gid?" selected":"")+'>'+esc(g.name)+'</option>'; }).join("")
+    + todayFirstGroups().map(function(g){ return '<option value="'+g.id+'"'+(g.id===sub.gid?" selected":"")+'>'+esc(g.name)+'</option>'; }).join("")
     + '</select></div></div>'
     + '<div class="field"><label>ملف CSV من جوجل فورم</label><input id="impFile" type="file" accept=".csv,text/csv,text/plain"></div>'
     + '<div style="font-size:11px;color:var(--mut2);line-height:1.9">من Google Sheets: File ← Download ← Comma-separated values. لازم يكون فيه عمود للدرجة، وعمود لرقم الطالب أو لاسم الطالب. لو الرقم موجود بيتطابق بيه الأول، والاسم بيبقى احتياطي.</div>';
@@ -1882,7 +1970,7 @@ function viewPlan(){
   }
   ensureAtt();
   var g = planOf(sub.gid);
-  h += '<div class="chips" style="margin-top:12px">' + S.groups.map(function(x){
+  h += '<div class="chips" style="margin-top:12px">' + todayFirstGroups().map(function(x){
     return '<button class="chip'+(x.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+x.id+'">'+esc(x.name)+'</button>';
   }).join("") + '</div>';
 
@@ -2036,7 +2124,7 @@ function viewExams(){
     return h + '<div class="card empty" style="margin-top:14px"><div class="e-ic">'+ico("chart",22)+'</div><b>محتاج مجموعة الأول</b>ضيف مجموعة وطلبتها.</div>';
   }
   ensureAtt();
-  h += '<div class="chips" style="margin-top:12px">' + S.groups.map(function(x){
+  h += '<div class="chips" style="margin-top:12px">' + todayFirstGroups().map(function(x){
     return '<button class="chip'+(x.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+x.id+'">'+esc(x.name)+'</button>';
   }).join("") + '</div>';
 
@@ -2623,7 +2711,7 @@ function refreshAttSummary(){
   var lbl = document.querySelector(".actionbar .lbl");
   if(lbl) lbl.innerHTML = "<b>حضر "+ar(c.present+c.late)+" من "+ar(c.total)+"</b>"+esc(dayLong(sub.date));
 }
-function saveAttendance(){
+function saveAttendance(quick){
   var sts = studentsOf(sub.gid);
   if(!sts.length){ toast("مفيش طلبة في المجموعة"); return; }
   var marks = {}, hw = {};
@@ -2632,14 +2720,16 @@ function saveAttendance(){
     if((sub.hw||{})[s.id]) hw[s.id] = sub.hw[s.id];
   });
   var ex = S.sessions.find(function(x){ return x.groupId===sub.gid && x.date===sub.date; });
-  if(ex){ ex.marks = marks; ex.hw = hw; ex.savedAt = Date.now(); }
-  else S.sessions.push({id:uid("se"), groupId:sub.gid, date:sub.date, marks:marks, hw:hw, savedAt:Date.now()});
-  saveState();
+  var record=Object.assign({},ex||{id:uid("se"),groupId:sub.gid,date:sub.date},{marks:marks,hw:hw,savedAt:Date.now()});
+  var next=ex?S.sessions.map(function(x){return x===ex?record:x;}):S.sessions.concat(record);
+  try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{sessions:next})));}
+  catch(e){toast('مقدرناش نحفظ الحضور. بياناتك المسجلة زي ما هي.');return;}
+  S.sessions=next;
   var c = attCounts();
   var absentees = sts.filter(function(x){ return marks[x.id]==="absent"; });
   render();
   toast("اتحفظ: حضر "+ar(c.present+c.late)+" من "+ar(c.total));
-  if(absentees.length) absentSheet(absentees, sub.date);
+  if(!quick && absentees.length) absentSheet(absentees, sub.date);
 }
 
 document.addEventListener("click", function(e){
@@ -2660,7 +2750,10 @@ document.addEventListener("click", function(e){
       case 'pin-keep': finishPinRecovery(false);return;
       case 'pin-restore': finishPinRecovery(true);return;
       case "nav": closeSheet(); if(el.getAttribute("data-route")==="all-exams")openExamClass=""; go(el.getAttribute("data-route")); return;
-      case "go-attend": sub.gid = sub.gid || (S.groups[0]&&S.groups[0].id); sub.key=null; route="attend"; window.scrollTo(0,0); render(); return;
+      case "go-attend": enterToday(); return;
+      case "today-section": enterToday(gid);return;
+      case 'today-mark': toggleToday(el,sid);return;
+      case 'save-today': saveAttendance(true);return;
       case "open-group": groupSheet(S.groups.find(function(x){return x.id===gid;})); return;
       case "sheet-attend": closeSheet(); sub.gid=gid; sub.key=null; sub.date=TODAY; route="attend"; window.scrollTo(0,0); render(); return;
       case "sheet-students": closeSheet(); var gg=S.groups.find(function(x){return x.id===gid;}); sub.q = gg?gg.name:""; route="students"; window.scrollTo(0,0); render(); return;
@@ -2848,7 +2941,8 @@ document.addEventListener("click", function(e){
           try{
             var prev = localStorage.getItem(KEY+"_prev");
             if(!prev){ toast("مفيش نسخة سابقة"); return; }
-            localStorage.setItem(KEY, prev); S = loadState();
+            var ready=normalizePlatformData(JSON.parse(prev));
+            localStorage.setItem(KEY,JSON.stringify(ready)); S=ready; sheetsDisconnect();
             sub.gid=null; sub.key=null; sub.reportId=null; sub.parentSid=null;
             render(); toast("رجعت البيانات السابقة");
           }catch(e){ toast("مش قادر يرجع النسخة"); }
@@ -2876,6 +2970,7 @@ document.addEventListener("input", function(e){
   }
 });
 document.addEventListener("change", function(e){
+  if(e.target.id==='todayGroup'){sub.gid=e.target.value;sub.key=null;render();return;}
   if(e.target.id==='classCsv'){
     var file=e.target.files && e.target.files[0];
     if(file)importClassResponses(file,openExamClass);
@@ -2905,6 +3000,9 @@ document.getElementById("importFile").addEventListener("change", function(e){
 
 /* =======================  بدء  ======================= */
 render();
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
 </script>
 </body>
 </html>
