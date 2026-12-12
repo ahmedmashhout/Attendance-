@@ -230,19 +230,18 @@ a{color:var(--blue)}
 /* ---------- all exams ---------- */
 .exam-home-link{margin-top:12px}
 .exam-home-link .g-meta{display:block}
-.exam-over-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
-.exam-over-filters .field{min-width:0;margin:0}
-.exam-over-filters select{text-overflow:ellipsis}
-@media (max-width:360px){.exam-over-filters{grid-template-columns:1fr}}
 .exam-over-list{display:grid;gap:10px;margin-top:14px}
 .exam-over-card{display:block;width:100%;text-align:right}
 button.exam-over-card:active{background:#1a2842}
 .exam-over-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .exam-over-name{min-width:0;overflow-wrap:anywhere}
 .exam-over-meta{font-size:12px;color:var(--mut)}
-.exam-over-count{margin:10px 0 6px;font-size:13px;font-weight:700}
-.exam-over-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.10);overflow:hidden}
-.exam-over-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#22c55e,#34d399)}
+.class-count{margin-top:8px;font-size:13px;flex-wrap:wrap}
+.raw-cell{white-space:pre-wrap;overflow-wrap:anywhere}
+.raw-response-meta{display:flex;flex-wrap:wrap;gap:10px 20px;margin:9px 0 0}
+.raw-response-meta div{min-width:0}
+.raw-response-meta dt{font-size:11px;color:var(--mut2)}
+.raw-response-meta dd{margin:0;font-size:13px}
 /* ---------- print ---------- */
 #printRoot{display:none}
 @media print{
@@ -317,7 +316,7 @@ if(!S.idSeq) S.idSeq = 1000;
 function loadState(){
   try{
     var raw = localStorage.getItem(KEY);
-    if(!raw) return {groups:[],students:[],sessions:[],grades:[],payments:[],settings:{},reports:{},idSeq:1000};
+    if(!raw) return {groups:[],students:[],sessions:[],grades:[],payments:[],settings:{},reports:{},idSeq:1000,examClasses:defaultExamClasses()};
     var d = JSON.parse(raw);
     var pays = (d.payments||[]).map(function(p){
       if(p.sessions === undefined) p.sessions = 0;
@@ -330,8 +329,8 @@ function loadState(){
     sts2.forEach(function(x){ var n=Number(x.no); if(n>mxNo) mxNo = n; });
     if(seq < mxNo) seq = mxNo;
     sts2.forEach(function(x){ if(!x.no){ seq++; x.no = seq; } });
-    return {groups:grs,students:sts2,sessions:ses2,grades:d.grades||[],payments:pays,settings:d.settings||{},reports:d.reports||{},idSeq:seq};
-  }catch(e){ return {groups:[],students:[],sessions:[],grades:[],idSeq:1000}; }
+    return {groups:grs,students:sts2,sessions:ses2,grades:d.grades||[],payments:pays,settings:d.settings||{},reports:d.reports||{},idSeq:seq,examClasses:readExamClasses(d.examClasses)};
+  }catch(e){ return {groups:[],students:[],sessions:[],grades:[],idSeq:1000,examClasses:defaultExamClasses()}; }
 }
 function saveState(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -571,7 +570,7 @@ async function recoverPin(file){
   try{ d=JSON.parse(await file.text()); }catch(e){if(stillHere())pinMsg('الملف مش JSON صحيح. الكود والبيانات زي ما هم.');return;}
   if(!stillHere())return;
   if(!validPinBackup(d)){pinMsg('ده مش ملف نسخة احتياطية صالح من المنصة. الكود والبيانات زي ما هم.');return;}
-  var current=!!(S.groups.length||S.students.length||S.sessions.length||S.grades.length||S.payments.length);
+  var current=!!(S.groups.length||S.students.length||S.sessions.length||S.grades.length||S.payments.length||(S.examClasses||[]).some(function(c,i){var seed=defaultExamClasses()[i];return c.rows.length||!seed||c.name!==seed.name||c.form!==seed.form;}));
   var body='<p class="pin-copy" style="overflow-wrap:anywhere" dir="auto">'+esc(file.name)+'</p>'
     + '<p class="pin-copy">النسخة فيها '+ar(d.groups.length)+' مجموعة و'+ar(d.students.length)+' طالب. اختار تعمل إيه:</p>'
     + (current?'<button class="btn primary block" data-act="pin-keep">إلغي الكود وسيب بيانات الجهاز زي ما هي</button>':'')
@@ -588,7 +587,7 @@ function finishPinRecovery(restore){
   try{
     if(restore){
       var d=pinRecovery;
-      var next={groups:d.groups,students:d.students,sessions:d.sessions||[],grades:d.grades||[],payments:d.payments||[],settings:d.settings||{},reports:d.reports||{},idSeq:Math.max(Number(S.idSeq)||1000,Number(d.idSeq)||1000)};
+      var next={groups:d.groups,students:d.students,sessions:d.sessions||[],grades:d.grades||[],payments:d.payments||[],settings:d.settings||{},reports:d.reports||{},idSeq:Math.max(Number(S.idSeq)||1000,Number(d.idSeq)||1000),examClasses:readExamClasses(d.examClasses)};
       localStorage.setItem(KEY,JSON.stringify(next)); S=loadState();
     }
     localStorage.removeItem(PIN_KEY);
@@ -677,7 +676,7 @@ function viewHome(){
 
   h += '<button type="button" class="gcard exam-home-link" data-act="nav" data-route="all-exams">'
      + '<span class="av">'+ico("doc",19)+'</span><span class="g-main"><span class="g-name">الاختبارات</span>'
-     + '<span class="g-meta">عرض اختبارات كل المجموعات</span></span><span class="exam-over-meta">'+ico("chev",18)+'</span></button>';
+     + '<span class="g-meta">ردود الاختبارات لكل صف دراسي</span></span><span class="exam-over-meta">'+ico("chev",18)+'</span></button>';
   h += '<button class="btn sm" style="margin:6px 0 9px" data-act="'+(figuresShown()?'pin-hide':'pin-reveal')+'">'+(figuresShown()?'إخفاء الأرقام':(pinCfg?'إظهار الأرقام بالكود':'اضبط كود لإظهار الأرقام'))+'</button>';
   h += '<div class="stats">'
      + statCard("users","المجموعات", homeFigure(ar(gs)), gs? "" : "ابدأ بإضافة مجموعة")
@@ -1280,7 +1279,7 @@ function exportGrades(){
 function backupJSON(){
   var data = {app:"monty-teaching", version:2, exportedAt:new Date().toISOString(),
     groups:S.groups, students:S.students, sessions:S.sessions, grades:S.grades,
-    payments:S.payments||[], settings:S.settings||{}, reports:S.reports||{}, idSeq:S.idSeq||1000};
+    payments:S.payments||[], settings:S.settings||{}, reports:S.reports||{}, idSeq:S.idSeq||1000, examClasses:S.examClasses||defaultExamClasses()};
   download("backup-"+TODAY+".json", JSON.stringify(data,null,2), "application/json");
   settings().backupAt = TODAY; saveState();
   render(); toast("تم تنزيل النسخة الاحتياطية");
@@ -1301,7 +1300,7 @@ function doImport(file){
         try{
           localStorage.setItem(KEY+"_prev", JSON.stringify(S));
           var nd = {groups:d.groups, students:d.students, sessions:d.sessions||[], grades:d.grades||[],
-                    payments:d.payments||[], settings:d.settings||{}, reports:d.reports||{}, idSeq:Math.max(Number(S.idSeq)||1000,Number(d.idSeq)||1000)};
+                    payments:d.payments||[], settings:d.settings||{}, reports:d.reports||{}, idSeq:Math.max(Number(S.idSeq)||1000,Number(d.idSeq)||1000),examClasses:readExamClasses(d.examClasses)};
           localStorage.setItem(KEY, JSON.stringify(nd));
           S = loadState();
           sub.gid=null; sub.key=null; sub.gradeId=null; sub.reportId=null; sub.parentSid=null; sub.q="";
@@ -2069,54 +2068,110 @@ function examPeople(g,st,all){
   }
   return s2;
 }
-/* All exams use the same enrollment and submitted-mark rules as the group view. */
-var examBrowse = {group:"", exam:"", open:""};
-function cmpExams(a,b){
-  var da=examDate(a), db=examDate(b);
-  if(da!==db) return da<db ? 1 : -1;
-  return String(a.title).localeCompare(String(b.title),"ar") || String(a.id).localeCompare(String(b.id));
+function defaultExamClasses(){
+  return [
+    ['الرابع الإبتدائي','Ict4 Tess'],['الخامس الابتدائي','ict5 tests'],
+    ['السادس الإبتدائي',''],['الأول الإعدادي',''],['الثانى الإعدادي',''],
+    ['الثالث الإعدادي',''],['الأول الثانوي',''],['الثانى الثانوي','']
+  ].map(function(x,i){return {id:'class-'+(i+1),name:x[0],form:x[1],headers:[],rows:[],importedAt:''};});
 }
-function examBrowseOption(value,label,selected){
-  return '<option value="'+esc(value)+'"'+(value===selected?' selected':'')+'>'+esc(label)+'</option>';
+function readExamClasses(value){
+  if(!Array.isArray(value)) return defaultExamClasses();
+  return value.filter(function(c){return c && typeof c.id==='string' && typeof c.name==='string';}).map(function(c){
+    return {id:c.id,name:c.name,form:typeof c.form==='string'?c.form:'',importedAt:typeof c.importedAt==='string'?c.importedAt:'',
+      headers:Array.isArray(c.headers)?c.headers.map(String):[],rows:Array.isArray(c.rows)?c.rows.filter(Array.isArray).map(function(row){return row.map(String);}):[]};
+  });
 }
-function examBrowseCard(g,st,open){
-  var content='<div class="exam-over-row"><div class="exam-over-name"><strong>'+esc(g.title)+'</strong>'
-    + '<div class="exam-over-meta">'+esc(gName(g.groupId))+' · '+esc(st.date?dayLong(st.date):'التاريخ مش مسجل')+'</div></div>'
-    + (open?'':ico('chev',18))+'</div>'
-    + '<div class="exam-over-row exam-over-count"><span>دخل '+ar(st.submitted.length)+' من '+ar(st.total)+'</span><span>'+ar(st.pct)+'٪</span></div>'
-    + '<div class="exam-over-bar" role="progressbar" aria-label="نسبة التسليم" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+st.pct+'"><i style="width:'+st.pct+'%"></i></div>';
-  return open ? '<div class="card exam-over-card">'+content+'</div>' : '<button type="button" class="card exam-over-card" data-act="all-exam-open" data-eid="'+esc(g.id)+'">'+content+'</button>';
+var openExamClass='';
+function examClass(id){return (S.examClasses||[]).find(function(c){return c.id===id;});}
+function classForm(c){return c.form?esc(c.form):'مفيش فورم مربوط بعد';}
+function classImportDate(c){
+  if(!c.importedAt) return 'لسه مفيش استيراد';
+  return 'آخر استيراد: '+esc(dayLong(c.importedAt));
+}
+function classDigits(v){return pinDigits(v).replace(/^0+(?=\d)/,'');}
+function classColumns(headers){
+  var keys=headers.map(normName);
+  function col(exact,partial){
+    var i=keys.findIndex(function(h){return exact.some(function(x){return h===normName(x);});});
+    return i>=0?i:keys.findIndex(function(h){return partial.some(function(x){return h.indexOf(normName(x))>=0;});});
+  }
+  return {num:col(['رقم الطالب','كود الطالب','student id','student number','student no','id'],['رقم الطالب','كود الطالب','student id','student number']),
+    name:col(['Student Name','اسم الطالب','الاسم','name','اسم','full name','اسم التلميذ'],['اسم الطالب','اسم التلميذ','student name','full name','الاسم بالكامل','اسمك']),
+    score:col(['Score','Grade','Mark','الدرجة','النتيجة','درجة','النقاط'],['score','الدرجة','النتيجة']),
+    time:col(['Timestamp','Time','Date','وقت الإرسال','الطابع الزمني','الوقت','التاريخ','وقت التسجيل'],['timestamp','الطابع الزمني','وقت الإرسال','وقت التسجيل'])};
+}
+function rawResponseValue(v){return v==null||v===''?'غير موجود':esc(v);}
+function classResponses(c){
+  if(!c.rows.length)return '<div class="card empty exam-over-list">لسه مفيش ردود للصف ده.</div>';
+  var cols=classColumns(c.headers), names=new Set(), nums=new Set();
+  S.students.forEach(function(s){var n=normName(s.name), k=classDigits(s.no); if(n)names.add(n);if(k)nums.add(k);});
+  return '<div class="exam-over-list">'+c.rows.map(function(row){
+    var n=normName(row[cols.name]), id=classDigits(row[cols.num]);
+    var registered=id?nums.has(id):!!n&&names.has(n);
+    var identity=cols.name>=0 && row[cols.name]!=='' && row[cols.name]!=null ? rawResponseValue(row[cols.name]) : (id?'رقم الطالب: '+esc(row[cols.num]):'الاسم غير موجود');
+    return '<div class="card raw-response"><div class="exam-over-row"><strong class="exam-over-name raw-cell">'+identity+'</strong>'
+      + '<span class="tag '+(registered?'green':'')+'">'+(registered?'مسجل':'مش مسجل')+'</span></div>'
+      + '<dl class="raw-response-meta"><div><dt>الدرجة</dt><dd class="raw-cell" dir="auto">'+rawResponseValue(row[cols.score])+'</dd></div>'
+      + '<div><dt>وقت الرد</dt><dd class="raw-cell" dir="auto">'+rawResponseValue(row[cols.time])+'</dd></div></dl></div>';
+  }).join('')+'</div>';
 }
 function viewAllExams(){
-  var list=S.grades.slice().sort(cmpExams);
-  var selected=list.find(function(g){return g.id===examBrowse.open;});
-  if(selected){
-    var detail=examStats(selected);
-    return '<div class="top"><button class="back-btn" data-act="all-exam-back">'+ico('chevR',18)+' كل الاختبارات</button></div>'
-      + '<h1 class="page-title" style="margin-bottom:10px">تفاصيل الاختبار</h1>'
-      + examBrowseCard(selected,detail,true)+examPeople(selected,detail,true);
+  var list=S.examClasses||defaultExamClasses(), c=examClass(openExamClass);
+  if(c){
+    return '<div class="top"><button class="back-btn" data-act="all-exam-back">'+ico('chevR',18)+' كل الصفوف</button><div class="spacer"></div>'
+      + '<button class="icon-btn" data-act="class-edit" data-eid="'+esc(c.id)+'" aria-label="تعديل الصف">'+ico('edit',18)+'</button></div>'
+      + '<h1 class="page-title exam-over-name">'+esc(c.name)+'</h1><div class="page-sub">'+classForm(c)+'</div>'
+      + '<div class="card exam-over-list"><div class="exam-over-row"><strong>عدد الردود: '+ar(c.rows.length)+'</strong><span class="exam-over-meta">'+classImportDate(c)+'</span></div>'
+      + '<button type="button" class="btn primary block" data-act="class-import">'+ico('up',18)+' استيراد ردود من ملف</button>'
+      + '<input type="file" class="hidden" hidden id="classCsv" accept=".csv,text/csv,text/plain"></div>'
+      + classResponses(c);
   }
-  var groups=S.groups.slice();
-  list.forEach(function(g){if(!groups.some(function(x){return x.id===g.groupId;}))groups.push({id:g.groupId,name:gName(g.groupId)});});
-  var groupOpt=groups.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ar');});
-  if(examBrowse.group && !groupOpt.some(function(g){return g.id===examBrowse.group;}))examBrowse.group='';
-  var inGroup=list.filter(function(g){return !examBrowse.group || examBrowse.group===g.groupId;});
-  if(examBrowse.exam && !inGroup.some(function(g){return g.id===examBrowse.exam;}))examBrowse.exam='';
-  var view=inGroup.filter(function(g){return !examBrowse.exam || examBrowse.exam===g.id;});
-  var rows=view.map(function(g){return {g:g,st:examStats(g)};});
-  var submissions=rows.reduce(function(n,x){return n+x.st.submitted.length;},0);
-  var total=rows.reduce(function(n,x){return n+x.st.total;},0);
-  return '<div class="top"><button class="back-btn" data-act="nav" data-route="home">'+ico('chevR',18)+' الرئيسية</button></div>'
-    + '<h1 class="page-title">الاختبارات</h1><div class="page-sub">اختبارات كل المجموعات في مكان واحد</div>'
-    + '<div class="card exam-over-filters"><div class="field"><label for="examBrowseGroup">المجموعة</label><select id="examBrowseGroup">'
-    + examBrowseOption('','كل المجموعات',examBrowse.group)+groupOpt.map(function(g){return examBrowseOption(g.id,g.name,examBrowse.group);}).join('')
-    + '</select></div><div class="field"><label for="examBrowseExam">الاختبار</label><select id="examBrowseExam">'
-    + examBrowseOption('','كل الاختبارات',examBrowse.exam)+inGroup.map(function(g){return examBrowseOption(g.id,g.title+(examBrowse.group?'':' · '+gName(g.groupId))+' · '+(examDate(g)?dayShort(examDate(g)):'من غير تاريخ'),examBrowse.exam);}).join('')
-    + '</select></div></div>'
-    + '<div class="stats" id="examBrowseTotals">'+statCard('doc','الاختبارات المسجلة',ar(rows.length),'')
-    + statCard('check','إجمالي التسليمات',ar(submissions)+' <small>من '+ar(total)+'</small>','حسب الاختبارات المعروضة')+'</div>'
-    + (rows.length?'<div class="exam-over-list">'+rows.map(function(x){return examBrowseCard(x.g,x.st,false);}).join('')+'</div>'
-                  : '<div class="card empty exam-over-list">'+(list.length?'مفيش اختبارات بالفلاتر دي.':'لسه مفيش اختبارات مسجلة. تقدر تستورد درجات من شاشة الاختبارات جوه المجموعة.')+'</div>');
+  var total=list.reduce(function(n,x){return n+x.rows.length;},0), withRows=list.filter(function(x){return x.rows.length;}).length;
+  return '<div class="top"><button class="back-btn" data-act="nav" data-route="home">'+ico('chevR',18)+' الرئيسية</button><div class="spacer"></div>'
+    + '<button class="btn sm" data-act="class-edit">'+ico('plus',16)+' إضافة صف</button></div>'
+    + '<h1 class="page-title">الاختبارات</h1><div class="page-sub">ردود الاختبارات لكل صف دراسي</div>'
+    + '<div class="stats" id="examBrowseTotals">'+statCard('doc','صفوف فيها ردود',ar(withRows),'')+statCard('check','إجمالي الردود',ar(total),'')+'</div>'
+    + '<div class="exam-over-list">'+list.map(function(x){
+      return '<button type="button" class="card exam-over-card" data-act="all-exam-open" data-eid="'+esc(x.id)+'">'
+        + '<div class="exam-over-row"><div class="exam-over-name"><strong>'+esc(x.name)+'</strong><div class="exam-over-meta" dir="auto">'+classForm(x)+'</div></div>'+ico('chev',18)+'</div>'
+        + '<div class="exam-over-row class-count"><span>عدد الردود: '+ar(x.rows.length)+'</span><span class="exam-over-meta">'+classImportDate(x)+'</span></div></button>';
+    }).join('')+'</div>';
+}
+function storeExamClasses(list){
+  var next=Object.assign({},S,{examClasses:list});
+  try{ localStorage.setItem(KEY,JSON.stringify(next)); }
+  catch(err){toast('مش قادر أحفظ على الجهاز. البيانات القديمة زي ما هي.');return false;}
+  S.examClasses=list;return true;
+}
+function editExamClass(c){
+  var body='<div class="field"><label for="examClassName">اسم الصف</label><input id="examClassName" maxlength="70" value="'+esc(c?c.name:'')+'"></div>'
+    + '<div class="field"><label for="examClassForm">اسم الفورم (اختياري)</label><input id="examClassForm" dir="auto" maxlength="120" value="'+esc(c?c.form:'')+'"></div>'
+    + '<p class="pin-copy">اسم الفورم هنا للتعريف بس. الردود بتضيفها من ملف CSV.</p>';
+  openSheet({title:c?'تعديل الصف':'إضافة صف',body:body,okText:'حفظ',onOk:function(){
+    var name=document.getElementById('examClassName').value.trim(), form=document.getElementById('examClassForm').value.trim();
+    if(!name){toast('اكتب اسم الصف');return false;}
+    var list=c?S.examClasses.map(function(x){return x.id===c.id?Object.assign({},x,{name:name,form:form}):x;}):S.examClasses.concat({id:uid('class-'),name:name,form:form,headers:[],rows:[],importedAt:''});
+    if(!storeExamClasses(list))return false;
+    render();toast(c?'تم تعديل الصف':'اتضاف الصف');
+  }});
+}
+async function importClassResponses(file,id){
+  var table;
+  try{table=parseCSV(await file.text());}catch(err){toast('مش قادر أقرأ الملف. جرّب ملف CSV من جوجل فورم.');return;}
+  if(pinLocked()||route!=='all-exams'||openExamClass!==id)return;
+  var c=examClass(id); if(!c)return;
+  var headers=table[0]||[], cols=classColumns(headers), rows=table.slice(1);
+  if(cols.name<0 && cols.num<0){toast('مش لاقي عمود اسم الطالب أو رقمه في الملف');return;}
+  if(!rows.length){toast('الملف مفيهوش ردود. الردود الموجودة زي ما هي.');return;}
+  function commit(){
+    var next=S.examClasses.map(function(x){return x.id===id?Object.assign({},x,{headers:headers,rows:rows,importedAt:isoOf(new Date())}):x;});
+    if(!storeExamClasses(next))return false;
+    render();toast('تم الاستيراد. عدد الردود: '+ar(rows.length));return true;
+  }
+  if(c.rows.length){
+    confirmSheet('استيراد ردود الصف','الملف فيه '+ar(rows.length)+' رد. هيستبدل '+ar(c.rows.length)+' رد محفوظ لنفس الصف. استخدم ملف الردود الكامل من الفورم.','استبدال الردود',commit);
+  }else commit();
 }
 
 /* =======================  تقرير ولي الأمر  ======================= */
@@ -2412,7 +2467,7 @@ document.addEventListener("click", function(e){
       case 'pin-back': pinRecovery=null;render();return;
       case 'pin-keep': finishPinRecovery(false);return;
       case 'pin-restore': finishPinRecovery(true);return;
-      case "nav": closeSheet(); if(el.getAttribute("data-route")==="all-exams")examBrowse.open=""; go(el.getAttribute("data-route")); return;
+      case "nav": closeSheet(); if(el.getAttribute("data-route")==="all-exams")openExamClass=""; go(el.getAttribute("data-route")); return;
       case "go-attend": sub.gid = sub.gid || (S.groups[0]&&S.groups[0].id); sub.key=null; route="attend"; window.scrollTo(0,0); render(); return;
       case "open-group": groupSheet(S.groups.find(function(x){return x.id===gid;})); return;
       case "sheet-attend": closeSheet(); sub.gid=gid; sub.key=null; sub.date=TODAY; route="attend"; window.scrollTo(0,0); render(); return;
@@ -2542,8 +2597,10 @@ document.addEventListener("click", function(e){
         S.reports[reportNoteKey(sub.parentSid, parentMonth)] = nv;
         saveState(); toast("اتحفظت الملاحظة"); return;
       }
-      case "all-exam-open": examBrowse.open=el.getAttribute("data-eid"); window.scrollTo(0,0); render(); return;
-      case "all-exam-back": examBrowse.open=""; window.scrollTo(0,0); render(); return;
+      case 'class-edit': editExamClass(examClass(el.getAttribute('data-eid')));return;
+      case 'class-import': document.getElementById('classCsv').click();return;
+      case "all-exam-open": openExamClass=el.getAttribute("data-eid"); window.scrollTo(0,0); render(); return;
+      case "all-exam-back": openExamClass=""; window.scrollTo(0,0); render(); return;
       case "exams": sub.gid = gid || sub.gid; route="exams"; window.scrollTo(0,0); render(); return;
       case "wa-exam": {
         var exg = S.grades.filter(function(x){ return x.id===el.getAttribute("data-eid"); })[0];
@@ -2604,7 +2661,7 @@ document.addEventListener("click", function(e){
       }
       case "import-json": document.getElementById("importFile").click(); return;
       case "wipe": confirmSheet("مسح كل البيانات", "هتمسح كل المجموعات والطلبة والحضور والدرجات من الجهاز ده. مفيش رجوع.", "امسح الكل", function(){
-          S = {groups:[],students:[],sessions:[],grades:[],payments:[]}; saveState();
+          S = {groups:[],students:[],sessions:[],grades:[],payments:[],examClasses:defaultExamClasses()}; saveState();
           sub.gid=null; sub.key=null; sub.gradeId=null; sub.reportId=null; sub.q="";
           render(); toast("اتمسحت البيانات");
         }); return;
@@ -2623,11 +2680,10 @@ document.addEventListener("input", function(e){
   }
 });
 document.addEventListener("change", function(e){
-  if(e.target.id==="examBrowseGroup" || e.target.id==="examBrowseExam"){
-    var id=e.target.id;
-    if(id==="examBrowseGroup"){examBrowse.group=e.target.value;examBrowse.exam="";}
-    else examBrowse.exam=e.target.value;
-    render();document.getElementById(id).focus();return;
+  if(e.target.id==='classCsv'){
+    var file=e.target.files && e.target.files[0];
+    if(file)importClassResponses(file,openExamClass);
+    e.target.value='';return;
   }
   if(e.target && e.target.id==="prMonth"){
     parentMonth = e.target.value || monthOf(new Date()); render(); return;
