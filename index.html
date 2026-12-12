@@ -2123,6 +2123,7 @@ function sheetClientId(){
 function sheetSeed(id){
   return id==='class-1'?'1Mlvh6ouXiuyhyB1dGQWsHaueEJ6WMsEUDPZr7KLq_lE':id==='class-2'?'1iwZy8MEUaMVaJnQO89ey7iwPFMlECGDGVly0_5PT9LE':'';
 }
+function defaultSheetTab(id){return id && (id===sheetSeed('class-1') || id===sheetSeed('class-2'))?'ردود النموذج 1':'';}
 function sheetsOriginOK(){return location.origin==='https://ahmedmashhout.github.io';}
 var sheetsLibStatus='';
 function primeSheets(){
@@ -2197,14 +2198,18 @@ function privateValues(payload){
   if(!payload || !Array.isArray(payload.values) || !payload.values.every(Array.isArray))throw new Error('columns');
   var table=payload.values.map(function(row){return row.map(function(v){return v==null?'':String(v);});});
   var headers=table[0]||[], cols=classColumns(headers);
-  if((cols.name<0&&cols.num<0)||cols.score<0||cols.time<0)throw new Error('columns');
+  var missing=[];
+  if(cols.name<0&&cols.num<0)missing.push('اسم الطالب أو رقمه');
+  if(cols.score<0)missing.push('الدرجة');
+  if(cols.time<0)missing.push('وقت الرد');
+  if(missing.length)throw new Error('columns:'+missing.join('، '));
   return {headers:headers,rows:table.slice(1).filter(function(row){return row.some(function(v){return v.trim()!=='';});})};
 }
 async function syncPrivateSheet(id){
   var c=examClass(id);
   if(!c || !c.sheetId || !sheetsOriginOK() || pinLocked() || sheetsChecks[id])return;
   if(!sheetsOnline()){sheetsStatus[id]={error:'سجّل دخول بجوجل علشان تحدّث. آخر ردود محفوظة زي ما هي.'};sheetsDraw();return;}
-  var dest=c.sheetId, tab=c.sheetTab||'', epoch=sheetsEpoch, auth=sheetsAuth;
+  var dest=c.sheetId, tab=c.sheetTab||defaultSheetTab(c.sheetId), epoch=sheetsEpoch, auth=sheetsAuth;
   var abort=new AbortController();sheetsChecks[id]=abort;
   var timer=setTimeout(function(){abort.abort();},15000);
   sheetsStatus[id]={busy:true};sheetsDraw();
@@ -2228,7 +2233,8 @@ async function syncPrivateSheet(id){
       '404':'الشيت مش موجود أو الحساب مش شايفه. راجع الرابط والحساب.','429':'جوجل وقّف الطلبات مؤقتًا. جرّب بعد شوية.',
       columns:'مش لاقي أعمدة الاسم أو الرقم، والدرجة، ووقت الرد. راجع تبويب ردود الفورم.',
       shorter:'الشيت رجّع ردود أقل من المحفوظ. راجع التبويب أو استورد الملف الكامل يدويًا لو عايز تستبدلها.',storage:'مقدرناش نحفظ الردود على الجهاز.'};
-    sheetsStatus[id]={error:(copy[err.message]||'التحديث ما كملش. اتأكد من الاتصال وجرّب تاني.')+' آخر ردود محفوظة زي ما هي.'};
+    var detail=err.message.indexOf('columns:')===0?'أعمدة مش موجودة: '+err.message.slice(8)+'. راجع تبويب ردود الفورم.':'';
+    sheetsStatus[id]={error:(detail||copy[err.message]||'التحديث ما كملش. اتأكد من الاتصال وجرّب تاني.')+' آخر ردود محفوظة زي ما هي.'};
   }finally{
     clearTimeout(timer);
     if(sheetsChecks[id]===abort){delete sheetsChecks[id];if(sheetsStatus[id]&&sheetsStatus[id].busy)delete sheetsStatus[id];sheetsDraw();}
@@ -2279,7 +2285,7 @@ function classColumns(headers){
   return {num:col(['رقم الطالب','كود الطالب','student id','student number','student no','id'],['رقم الطالب','كود الطالب','student id','student number']),
     name:col(['Student Name','اسم الطالب','الاسم','name','اسم','full name','اسم التلميذ'],['اسم الطالب','اسم التلميذ','student name','full name','الاسم بالكامل','اسمك']),
     score:col(['Score','Grade','Mark','الدرجة','النتيجة','درجة','النقاط'],['score','الدرجة','النتيجة']),
-    time:col(['Timestamp','Time','Date','وقت الإرسال','الطابع الزمني','الوقت','التاريخ','وقت التسجيل'],['timestamp','الطابع الزمني','وقت الإرسال','وقت التسجيل'])};
+    time:col(['Timestamp','Time','Date','وقت الإرسال','الطابع الزمني','طابع زمني','الوقت','التاريخ','وقت التسجيل'],['timestamp','طابع زمني','الطابع الزمني','وقت الإرسال','وقت التسجيل'])};
 }
 function rawResponseValue(v){return v==null||v===''?'غير موجود':esc(v);}
 function classResponses(c){
@@ -2328,7 +2334,7 @@ function editExamClass(c){
   var body='<div class="field"><label for="examClassName">اسم الصف</label><input id="examClassName" maxlength="70" value="'+esc(c?c.name:'')+'"></div>'
     + '<div class="field"><label for="examClassForm">اسم الفورم (اختياري)</label><input id="examClassForm" dir="auto" maxlength="120" value="'+esc(c?c.form:'')+'"></div>'
     + '<div class="field"><label for="examSheetRef">رابط جوجل شيت أو معرّفه (اختياري)</label><input id="examSheetRef" dir="ltr" autocomplete="off" value="'+esc(c&&c.sheetId||'')+'"></div>'
-    + '<div class="field"><label for="examSheetTab">اسم التبويب بالضبط (سيبه فاضي لأول تبويب)</label><input id="examSheetTab" dir="auto" maxlength="120" value="'+esc(c&&c.sheetTab||'')+'"></div>'
+    + '<div class="field"><label for="examSheetTab">اسم التبويب بالضبط (اختياري)</label><input id="examSheetTab" dir="auto" maxlength="120" value="'+esc(c&&c.sheetTab||'')+'" placeholder="'+esc(defaultSheetTab(c&&c.sheetId)||'أول تبويب لو سيبته فاضي')+'"></div>'
     + '<p class="pin-copy">استخدم رابط الشيت الخاص العادي. متغيّرش إعداد المشاركة. تقدر تستخدم ملف CSV في أي وقت.</p>';
   openSheet({title:c?'تعديل الصف':'إضافة صف',body:body,okText:'حفظ',onOk:function(){
     var name=document.getElementById('examClassName').value.trim(), form=document.getElementById('examClassForm').value.trim();
