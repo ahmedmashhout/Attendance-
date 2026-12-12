@@ -588,7 +588,7 @@ function finishPinRecovery(restore){
     if(restore){
       var d=pinRecovery;
       var next={groups:d.groups,students:d.students,sessions:d.sessions||[],grades:d.grades||[],payments:d.payments||[],settings:d.settings||{},reports:d.reports||{},idSeq:Math.max(Number(S.idSeq)||1000,Number(d.idSeq)||1000),examClasses:readExamClasses(d.examClasses)};
-      localStorage.setItem(KEY,JSON.stringify(next)); S=loadState();
+      localStorage.setItem(KEY,JSON.stringify(next)); S=loadState(); sheetsDisconnect();
     }
     localStorage.removeItem(PIN_KEY);
   }catch(e){pinMsg('مقدرناش نكمل الاستعادة. الكود لسه شغال، وملف النسخة عندك.');return;}
@@ -643,7 +643,7 @@ document.addEventListener('visibilitychange',function(){
   if(!document.hidden && figuresAt && !figuresShown()){figuresAt=0;if(route==='home'&&!pinLocked())render();}
 });
 window.addEventListener('pageshow',function(e){
-  if(e.persisted){pinOpen=false;figuresAt=0;closeSheet();render();}
+  if(e.persisted){sheetsDisconnect();pinOpen=false;figuresAt=0;closeSheet();render();}
 });
 
 function homeFigure(v){
@@ -682,7 +682,7 @@ function viewHome(){
      + statCard("users","المجموعات", homeFigure(ar(gs)), gs? "" : "ابدأ بإضافة مجموعة")
      + statCard("users","الطلبة", homeFigure(ar(sts)), "")
      + statCardRate("check","نسبة الحضور", rate)
-     + statCard("cash","مستحقين للدفع", homeFigure(ar(dueAll.length)), "المطلوب: "+(figuresShown()?money(dueAmtAll)+" جنيه":"••••"))
+     + statCard("cash","مستحقين للدفع", homeFigure(ar(dueAll.length)), "سعر دورة لكل مستحق: "+(figuresShown()?money(dueAmtAll)+" جنيه":"••••"))
      + statCard("cash","إجمالي المحصّل", homeFigure(money(collected)), figuresShown()?"جنيه":"")
      + '</div>';
 
@@ -716,7 +716,7 @@ function viewHome(){
       var ci = cycleInfo(st);
       return '<div class="row"><div class="av">'+esc(st.name.trim().charAt(0)||"?")+'</div>'
         + '<div class="r-main"><div class="r-name">'+esc(st.name)+'</div>'
-        + '<div class="r-sub"><span>'+esc(gName(st.groupId))+'</span><span class="dot"></span><span>'+ar(ci.done)+' من '+ar(ci.len)+'</span><span class="dot"></span><span>'+homeFigure(money(priceOf(st)))+' جنيه</span></div></div>'
+        + '<div class="r-sub"><span>'+esc(gName(st.groupId))+'</span><span class="dot"></span><span>'+cycleText(ci)+'</span><span class="dot"></span><span>'+homeFigure(money(priceOf(st)))+' جنيه</span></div></div>'
         + '<button class="icon-btn" data-act="wa-due" data-sid="'+st.id+'" aria-label="رسالة" style="color:#7ee0b8">'+ico("wa",17)+'</button></div>';
     }).join("") + '</div>';
   }
@@ -998,7 +998,7 @@ function viewReport(sid){
   var ci = cycleInfo(s);
   h += '<div class="sec"><h2>دورة الدفع</h2><span class="count">'+count(ci.len,"حصة","حصتين","حصص","حصة")+'</span></div>';
   h += '<div class="card"><div style="display:flex;align-items:baseline;gap:8px">'
-     + '<div style="font-size:22px;font-weight:800">'+ar(ci.done)+' <span style="font-size:13px;color:var(--mut);font-weight:600">من '+ar(ci.len)+'</span></div>'
+     + '<div style="font-size:22px;font-weight:800">'+cycleText(ci)+'</div>'
      + '<div style="margin-right:auto">'+(ci.due? '<span class="pill unpaid" style="background:var(--amber-soft);border-color:rgba(251,191,36,.35);color:#fcd34d">مستحق الدفع</span>' : '<span class="pill paid">باقي '+count(ci.len-ci.done,"حصة واحدة","حصتين","حصص","حصة")+'</span>')+'</div></div>'
      + '<div style="height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden"><i style="display:block;height:100%;border-radius:6px;width:'+Math.min(100,Math.round(ci.done/ci.len*100))+'%;background:'+(ci.due?"#fbbf24":"#34d399")+'"></i></div>'
      + carryLine(ci)
@@ -1013,8 +1013,8 @@ function viewReport(sid){
   if(ph.length){
     h += '<div class="sec"><h2>سجل المدفوعات</h2></div><div class="rows">' + ph.map(function(x){
       return '<div class="row"><div class="r-main"><div class="r-name" style="font-size:13.5px">'+money(x.amount)+' جنيه</div>'
-        + '<div class="r-sub"><span>'+esc(dayShort(x.date))+'</span>'+(x.sessions? '<span class="dot"></span><span>'+ar(x.sessions)+' حصة</span>':'')+'</div></div>'
-        + '<span class="tag '+(x.sessions?"green":"")+'">'+(x.sessions? "دورة مقفولة" : "دفعة قديمة")+'</span></div>';
+        + '<div class="r-sub"><span>'+esc(dayShort(x.date))+'</span>'+(x.sessions? '<span class="dot"></span><span>'+sessionCount(Number(x.sessions))+settledCycles(x)+'</span>':'')+'</div></div>'
+        + '<span class="tag '+(x.sessions?"green":"")+'">'+(x.sessions? "دفعة مسجلة" : "دفعة قديمة")+'</span></div>';
     }).join("") + '</div>';
   }
 
@@ -1302,7 +1302,7 @@ function doImport(file){
           var nd = {groups:d.groups, students:d.students, sessions:d.sessions||[], grades:d.grades||[],
                     payments:d.payments||[], settings:d.settings||{}, reports:d.reports||{}, idSeq:Math.max(Number(S.idSeq)||1000,Number(d.idSeq)||1000),examClasses:readExamClasses(d.examClasses)};
           localStorage.setItem(KEY, JSON.stringify(nd));
-          S = loadState();
+          S = loadState(); sheetsDisconnect();
           sub.gid=null; sub.key=null; sub.gradeId=null; sub.reportId=null; sub.parentSid=null; sub.q="";
           render(); toast("تم استيراد النسخة");
         }catch(e){
@@ -1362,7 +1362,25 @@ function cycleInfo(st){
   var prior = priorOf(st);
   var done = Math.max(0, prior + att.length - paidThrough(st.id) - carry);
   var len = cycleLen(st.groupId);
-  return {done:done, len:len, due: done>=len, att:att, carry:carry, prior:prior, legacy:hasLegacy(st)};
+  var lastPayment;
+  for(var i=(S.payments||[]).length-1;i>=0;i--){
+    var p=S.payments[i]; if(p.studentId===st.id && Number(p.sessions)>0){lastPayment=p;break;}
+  }
+  var remainder=done>0 && !!(lastPayment && lastPayment.dueRemainder>0);
+  return {done:done,len:len,due:done>=len||remainder,remainder:remainder,att:att,carry:carry,prior:prior,legacy:hasLegacy(st)};
+}
+function sessionCount(n){return ar(n)+' '+(n>=3&&n<=10?'حصص':'حصة');}
+function cycleText(ci){
+  if(ci.done>ci.len){
+    var full=Math.floor(ci.done/ci.len), extra=ci.done%ci.len;
+    return sessionCount(ci.done)+' · '+(full===1?'دورة واحدة':full===2?'دورتين':ar(full)+' '+(full<=10?'دورات':'دورة'))+(extra?' + '+sessionCount(extra)+' زيادة':'');
+  }
+  return ci.remainder && ci.done<ci.len?'باقي '+sessionCount(ci.done)+' مستحقة':ar(ci.done)+' من '+ar(ci.len)+' حصة';
+}
+function settledCycles(p){
+  var n=Math.floor(Number(p.sessions)/Number(p.len));
+  if(!Number.isFinite(n)||n<2)return '';
+  return ' · قفلت '+(n===2?'دورتين':(ar(n)+' '+(n<=10?'دورات':'دورة')));
 }
 function dueStudents(gid){
   return studentsOf(gid).filter(function(s){ return cycleInfo(s).due; });
@@ -1404,7 +1422,10 @@ function msgAbsent(st, date){
   return fillTpl(t, msgVars(st, date));
 }
 function msgDue(st){
-  var t = settings().templates.due || DEFAULT_TPL.due;
+  var t = settings().templates.due || DEFAULT_TPL.due, ci=cycleInfo(st);
+  if(t===DEFAULT_TPL.due && ci.due && ci.done!==ci.len){
+    t='السلام عليكم، باقي {count} حصة محتاجة تسوية لـ{student} في {group}. شكرًا، {teacher}';
+  }
   return fillTpl(t, msgVars(st, TODAY));
 }
 function msgHw(st, date){
@@ -1473,7 +1494,7 @@ function viewPayments(){
      + '<div style="display:flex;align-items:flex-start;gap:10px">'
      + '<div><div style="font-size:11.5px;color:var(--mut2)">مستحقين للدفع في '+esc(gName(sub.gid))+'</div>'
      + '<div style="font-size:23px;font-weight:800;letter-spacing:.5px">'+ar(due.length)+' <span style="font-size:12px;font-weight:600;color:var(--mut)">من '+ar(sts.length)+'</span></div></div>'
-     + '<div style="margin-right:auto;text-align:left"><div style="font-size:11.5px;color:var(--mut2)">المطلوب</div>'
+     + '<div style="margin-right:auto;text-align:left"><div style="font-size:11.5px;color:var(--mut2)">سعر دورة لكل مستحق</div>'
      + '<div style="font-size:17px;font-weight:800;color:'+(dueAmt>0?"#fcd34d":"#7ee0b8")+'">'+money(dueAmt)+'</div></div></div>'
      + '<div style="font-size:11.5px;color:var(--mut2);margin-top:8px">الدورة '+ar(len)+' حصص · الحضور والمتأخر بيتحسبوا، الغياب لأ</div></div>';
 
@@ -1487,7 +1508,7 @@ function viewPayments(){
     return '<div class="row tappable" role="button" data-act="open-pay" data-sid="'+st.id+'">'
       + '<div class="r-main"><div class="r-name">'+esc(st.name)
       + ' '+carryLabel(ci)+'</div>'
-      + '<div class="r-sub"><span>'+ar(ci.done)+' من '+count(ci.len,"حصة واحدة","حصتين","حصص","حصة")+'</span><span class="dot"></span><span>'+money(pr)+' جنيه</span>'
+      + '<div class="r-sub"><span>'+cycleText(ci)+'</span><span class="dot"></span><span>'+money(pr)+' جنيه للدورة</span>'
       + '</div>'
       + ((ci.prior || ci.carry) ? '<div class="r-sub">'+carryText(ci)+'</div>' : '')
       + '<div class="mini-bar" style="width:100%;margin-top:6px"><i style="width:'+pc+'%;background:'+(ci.due?"#fbbf24":"#34d399")+'"></i></div></div>'
@@ -1501,37 +1522,51 @@ function viewPayments(){
     h += '<div class="sec"><h2>آخر المدفوعات</h2></div><div class="rows">' + hist.map(function(p){
       var st = studentById(p.studentId); if(!st) return "";
       return '<div class="row"><div class="r-main"><div class="r-name" style="font-size:13.5px">'+esc(st.name)+'</div>'
-        + '<div class="r-sub"><span>'+esc(dayShort(p.date))+'</span>'+(p.sessions? '<span class="dot"></span><span>'+ar(p.sessions)+' حصة</span>':'<span class="dot"></span><span>دفعة قديمة</span>')+'</div></div>'
+        + '<div class="r-sub"><span>'+esc(dayShort(p.date))+'</span>'+(p.sessions? '<span class="dot"></span><span>'+sessionCount(Number(p.sessions))+settledCycles(p)+'</span>':'<span class="dot"></span><span>دفعة قديمة</span>')+'</div></div>'
         + '<span class="tag green">'+money(p.amount)+'</span></div>';
     }).join("") + '</div>';
   }
   return h;
 }
 function paySheet(sid){
-  var st = studentById(sid); if(!st) return;
-  var ci = cycleInfo(st), pr = priceOf(st);
-  var first = ci.done>0 && ci.att.length ? ci.att[Math.max(0, ci.att.length-ci.done)] : null;
-  var last = first ? ci.att[ci.att.length-1] : null;
-  var body = '<div style="font-size:12.5px;color:var(--mut2);margin-bottom:12px;line-height:1.8">'
-    + esc(st.name)+' · '+esc(gName(st.groupId))+'<br>'
-    + 'خلّص <b style="color:var(--txt)">'+ar(ci.done)+'</b> من '+count(ci.len,"حصة واحدة","حصتين","حصص","حصة")+' في الدورة'
-    + (first&&last ? ' ('+esc(dayShort(first.date))+' → '+esc(dayShort(last.date))+')' : '')+'</div>'
+  var st=studentById(sid); if(!st)return;
+  var ci=cycleInfo(st), pr=priceOf(st);
+  if(!ci.done){toast('مفيش حصص لسه محتاجة دفع');return;}
+  var body='<div style="font-size:12.5px;color:var(--mut);margin-bottom:10px;line-height:1.8">'
+    + esc(st.name)+' · '+esc(gName(st.groupId))+'<br>'+cycleText(ci)+'</div>'
     + carryLine(ci)
-    + '<button class="btn sm" data-act="edit-student" data-sid="'+sid+'" style="margin-bottom:12px">تعديل بداية العد / الرقم</button>'
-    + '<div class="field"><label>المبلغ المحصل</label><input id="payAmt" type="number" inputmode="decimal" min="0" value="'+pr+'"></div>'
-    + '<div class="field"><label>تاريخ الدفع</label><input id="payDate" type="date" value="'+TODAY+'"></div>'
-    + '<div style="font-size:11.5px;color:var(--mut2);line-height:1.7">تسجيل الدفع بيقفل الدورة دي ويبدأ دورة جديدة من صفر.</div>';
-  openSheet({title:"تسجيل دفع", body:body, okText:"تسجيل الدفع", onOk:function(){
-    var amt = Number(document.getElementById("payAmt").value)||0;
-    var dt = document.getElementById("payDate").value || TODAY;
-    S.payments.push({
-      id: uid("p"), studentId: sid, groupId: st.groupId, amount: amt, date: dt,
-      sessions: ci.done, len: ci.len,
-      from: first? first.date : "", to: last? last.date : ""
-    });
-    saveState(); render();
-    toast("اتسجل الدفع — دورة جديدة بدأت");
+    + '<button class="btn sm" data-act="edit-student" data-sid="'+esc(sid)+'" style="margin-bottom:10px">تعديل بداية العد / الرقم</button>'
+    + '<div class="field"><label for="paySessions">عدد الحصص اللي بتقفلها الدفعة</label><input id="paySessions" type="number" inputmode="numeric" min="1" step="1" max="'+ci.done+'" value="'+ci.done+'">'
+    + '<div class="hint">أقصى عدد: '+ar(ci.done)+'</div></div>'
+    + '<div class="field"><label for="payAmt">المبلغ المحصل</label><input id="payAmt" type="number" inputmode="decimal" min="0" step="any" value="'+(ci.done===ci.len?pr:'')+'" placeholder="اكتب المبلغ اللي قبضته">'
+    + '<div class="hint">سعر الدورة الواحدة: '+money(pr)+' جنيه</div></div>'
+    + '<div class="field"><label for="payDate">تاريخ الدفع</label><input id="payDate" type="date" value="'+TODAY+'"></div>'
+    + '<div id="payPreview" class="hint" aria-live="polite"></div>';
+  openSheet({title:'تسجيل دفع',body:body,okText:'تسجيل الدفع',onOk:function(){
+    var qty=document.getElementById('paySessions'), amount=document.getElementById('payAmt');
+    var n=Number(qty.value), amt=Number(amount.value), live=cycleInfo(st);
+    if(!Number.isSafeInteger(n)||n<1||n>live.done){toast('اكتب عدد حصص صحيح من 1 إلى '+ar(live.done));return false;}
+    if(amount.value===''||!amount.validity.valid||!Number.isFinite(amt)||amt<0){toast('اكتب المبلغ اللي قبضته');return false;}
+    var dt=document.getElementById('payDate').value||TODAY;
+    var outstandingPrior=Math.max(0,live.done-live.att.length), coveredApp=Math.max(0,n-outstandingPrior);
+    var start=Math.max(0,live.att.length-live.done), first=coveredApp?live.att[start]:null, last=coveredApp?live.att[start+coveredApp-1]:null;
+    var p={id:uid('p'),studentId:sid,groupId:st.groupId,amount:amt,date:dt,sessions:n,len:live.len,
+      dueRemainder:live.due?live.done-n:0,from:first?first.date:'',to:last?last.date:''};
+    var payments=(S.payments||[]).concat(p);
+    try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{payments:payments})));}
+    catch(e){toast('مش قادر أحفظ الدفعة. جرّب تاني بعد ما تفضّي مساحة.');return false;}
+    S.payments=payments; render();
+    var after=cycleInfo(st);
+    toast('دفع '+sessionCount(n)+' · '+(after.done?'باقي '+sessionCount(after.done)+(after.due?' مستحقة':' في الدورة'): 'مفيش حصص مستحقة')+settledCycles(p));
   }});
+  var qty=document.getElementById('paySessions'), amount=document.getElementById('payAmt'), manual=false;
+  function preview(){
+    var n=Number(qty.value), valid=Number.isSafeInteger(n)&&n>0&&n<=ci.done, left=ci.done-n;
+    document.getElementById('payPreview').textContent=valid?(left?'بعد الدفع: باقي '+sessionCount(left)+(ci.due?' مستحقة':' في الدورة'):'بعد الدفع: مفيش حصص مستحقة')+settledCycles({sessions:n,len:ci.len}):'اكتب عدد حصص من 1 إلى '+ar(ci.done);
+    if(!manual)amount.value=valid&&n===ci.len?pr:'';
+  }
+  amount.addEventListener('input',function(){manual=true;});
+  qty.addEventListener('input',preview);preview();
 }
 function exportPayments(){
   var rows = [["المجموعة","الطالب","رقم ولي الأمر","الحالة","حصص الدورة","سعر الدورة","المبلغ","تاريخ الدفع"]];
@@ -1922,7 +1957,7 @@ function viewIncome(){
   h += '<div class="card"><div style="display:flex;align-items:flex-start;gap:10px">'
      + '<div><div style="font-size:11.5px;color:var(--mut2)">اتحصل في '+esc(monthLabel(mk))+'</div>'
      + '<div style="font-size:26px;font-weight:800;letter-spacing:.5px">'+money(collected)+'</div></div>'
-     + '<div style="margin-right:auto;text-align:left"><div style="font-size:11.5px;color:var(--mut2)">مستحق الآن</div>'
+     + '<div style="margin-right:auto;text-align:left"><div style="font-size:11.5px;color:var(--mut2)">سعر دورة لكل مستحق</div>'
      + '<div style="font-size:18px;font-weight:800;color:'+(dueAmt>0?"#fcd34d":"#7ee0b8")+'">'+money(dueAmt)+'</div></div></div></div>';
 
   h += '<div class="sec"><h2>حسب المجموعة</h2></div>';
@@ -1940,7 +1975,7 @@ function viewIncome(){
   else{
     h += '<div class="rows">' + dues.map(function(x){
       return '<div class="row"><div class="r-main"><div class="r-name">'+esc(x.st.name)+'</div>'
-        + '<div class="r-sub"><span>'+esc(gName(x.st.groupId))+'</span><span class="dot"></span><span>'+ar(x.ci.done)+' من '+ar(x.ci.len)+'</span></div></div>'
+        + '<div class="r-sub"><span>'+esc(gName(x.st.groupId))+'</span><span class="dot"></span><span>'+cycleText(x.ci)+'</span></div></div>'
         + '<span class="tag amber" style="font-size:12px">'+money(x.pr)+'</span></div>';
     }).join("") + '</div>';
   }
@@ -2068,17 +2103,162 @@ function examPeople(g,st,all){
   }
   return s2;
 }
+/* Private Google Sheets connection. Credentials live only in this page's memory. */
+var sheetsScope='https://www.googleapis.com/auth/spreadsheets.readonly';
+var sheetsAuth=null, sheetsPending=false, sheetsEpoch=0, sheetsClientLoad=null;
+var sheetsStatus=Object.create(null), sheetsChecks=Object.create(null);
+function sheetRef(value){
+  var v=String(value||'').trim();
+  if(/^[A-Za-z0-9_-]{20,160}$/.test(v))return v;
+  try{
+    var url=new URL(v), m=url.pathname.match(/^\/spreadsheets\/d\/([A-Za-z0-9_-]{20,160})(?:\/|$)/);
+    if(url.origin==='https://docs.google.com' && !url.username && !url.password && m && m[1]!=='e')return m[1];
+  }catch(e){}
+  return '';
+}
+function sheetClientId(){
+  var id=(S.settings||{}).sheetsClientId;
+  return typeof id==='string'?id:'584788494543-gt0s070sqgv4n774f72fs0edsv9bnfec.apps.googleusercontent.com';
+}
+function sheetSeed(id){
+  return id==='class-1'?'1Mlvh6ouXiuyhyB1dGQWsHaueEJ6WMsEUDPZr7KLq_lE':id==='class-2'?'1iwZy8MEUaMVaJnQO89ey7iwPFMlECGDGVly0_5PT9LE':'';
+}
+function sheetsOriginOK(){return location.origin==='https://ahmedmashhout.github.io';}
+var sheetsLibStatus='';
+function primeSheets(){
+  if(!sheetsOriginOK() || !sheetClientId() || sheetsLibStatus)return;
+  sheetsLibStatus='loading';
+  googleSheetLibrary().then(function(){sheetsLibStatus='ready';sheetsDraw();},function(){sheetsLibStatus='error';sheetsDraw();});
+}
+function sheetsOnline(){return !!(sheetsAuth && Date.now()+10000<sheetsAuth.until);}
+function sheetsHere(){return route==='all-exams'&&!pinLocked();}
+function sheetsDraw(){if(sheetsHere() && document.getElementById('sheetWrap').hidden)render();}
+function sheetsDisconnect(){
+  sheetsEpoch++; sheetsAuth=null; sheetsPending=false;
+  Object.keys(sheetsChecks).forEach(function(k){sheetsChecks[k].abort();});
+  sheetsChecks=Object.create(null);sheetsStatus=Object.create(null);
+}
+function editSheetsClient(){
+  var body='<p class="pin-copy">اكتب معرّف عميل تطبيق الويب من Google Cloud. مش محتاج كلمة سر أو مفتاح سري. خلّي الشيتات خاصة.</p>'
+    + '<div class="field"><label for="sheetClient">معرّف عميل جوجل</label><input id="sheetClient" dir="ltr" autocomplete="off" value="'+esc(sheetClientId())+'"></div>';
+  openSheet({title:'إعداد تسجيل دخول جوجل',body:body,okText:'حفظ',onOk:function(){
+    var id=document.getElementById('sheetClient').value.trim();
+    if(id&&!/^[a-z0-9-]+\.apps\.googleusercontent\.com$/i.test(id)){toast('معرّف العميل مش صحيح');return false;}
+    var next=Object.assign({},settings(),{sheetsClientId:id});
+    try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{settings:next})));}
+    catch(e){toast('مقدرناش نحفظ الإعداد على الجهاز');return false;}
+    S.settings=next;sheetsDisconnect();closeSheet();render();
+  }});
+}
+function googleSheetLibrary(){
+  if(window.google && google.accounts && google.accounts.oauth2)return Promise.resolve();
+  if(!sheetsClientLoad)sheetsClientLoad=new Promise(function(resolve,reject){
+    var script=document.createElement('script'), timer=setTimeout(fail,12000);
+    function fail(){clearTimeout(timer);script.remove();sheetsClientLoad=null;reject(new Error('library'));}
+    script.src='https://accounts.google.com/gsi/client';script.async=true;
+    script.onload=function(){clearTimeout(timer);if(window.google && google.accounts && google.accounts.oauth2)resolve();else fail();};
+    script.onerror=fail;document.head.appendChild(script);
+  });
+  return sheetsClientLoad;
+}
+function connectSheets(){
+  if(!sheetClientId()){editSheetsClient();return;}
+  if(!sheetsOriginOK()){
+    toast('افتح المنصة من موقعك على GitHub Pages علشان تسجّل دخول بجوجل. استيراد الملف شغّال هنا.');return;
+  }
+  if(sheetsPending)return;
+  if(!(window.google && google.accounts && google.accounts.oauth2)){
+    var loadEpoch=sheetsEpoch;
+    googleSheetLibrary().then(function(){if(sheetsHere()&&loadEpoch===sheetsEpoch)toast('جوجل جاهز. اضغط تسجيل دخول بجوجل لفتح نافذة الحساب.');})
+      .catch(function(){if(sheetsHere())toast('مقدرناش نفتح جوجل. اتأكد من النت وجرّب تاني.');});
+    return;
+  }
+  var epoch=sheetsEpoch;
+  sheetsPending=true;
+  function fail(msg){if(epoch!==sheetsEpoch)return;sheetsPending=false;if(sheetsHere())toast(msg);}
+  try{
+    var client=google.accounts.oauth2.initTokenClient({client_id:sheetClientId(),scope:sheetsScope,include_granted_scopes:false,
+      callback:function(reply){
+        if(epoch!==sheetsEpoch)return;
+        if(!reply || reply.error || !reply.access_token || !google.accounts.oauth2.hasGrantedAllScopes(reply,sheetsScope)){
+          fail('قراءة الشيت محتاجة إذن من حساب جوجل. الردود المحفوظة زي ما هي.');return;
+        }
+        sheetsPending=false;
+        sheetsAuth={token:reply.access_token,until:Date.now()+(Number(reply.expires_in)||3600)*1000};
+        if(sheetsHere()){
+          sheetsDraw();
+          var c=examClass(openExamClass);if(c&&c.sheetId)syncPrivateSheet(c.id);
+        }
+      },error_callback:function(){fail('نافذة جوجل ما كملتش. جرّب تاني واسمح بالنوافذ المنبثقة.');}});
+    client.requestAccessToken({prompt:'select_account'});
+  }catch(err){fail('مقدرناش نفتح تسجيل دخول جوجل. راجع معرّف العميل ورابط الموقع.');}
+}
+function privateValues(payload){
+  if(!payload || !Array.isArray(payload.values) || !payload.values.every(Array.isArray))throw new Error('columns');
+  var table=payload.values.map(function(row){return row.map(function(v){return v==null?'':String(v);});});
+  var headers=table[0]||[], cols=classColumns(headers);
+  if((cols.name<0&&cols.num<0)||cols.score<0||cols.time<0)throw new Error('columns');
+  return {headers:headers,rows:table.slice(1).filter(function(row){return row.some(function(v){return v.trim()!=='';});})};
+}
+async function syncPrivateSheet(id){
+  var c=examClass(id);
+  if(!c || !c.sheetId || !sheetsOriginOK() || pinLocked() || sheetsChecks[id])return;
+  if(!sheetsOnline()){sheetsStatus[id]={error:'سجّل دخول بجوجل علشان تحدّث. آخر ردود محفوظة زي ما هي.'};sheetsDraw();return;}
+  var dest=c.sheetId, tab=c.sheetTab||'', epoch=sheetsEpoch, auth=sheetsAuth;
+  var abort=new AbortController();sheetsChecks[id]=abort;
+  var timer=setTimeout(function(){abort.abort();},15000);
+  sheetsStatus[id]={busy:true};sheetsDraw();
+  try{
+    var range=tab?"'"+tab.replace(/'/g,"''")+"'":'A1:ZZ';
+    var url='https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(dest)+'/values/'+encodeURIComponent(range)+'?majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE';
+    var res=await fetch(url,{headers:{Authorization:'Bearer '+auth.token},cache:'no-store',credentials:'omit',signal:abort.signal,redirect:'error'});
+    if(!res.ok)throw new Error(String(res.status));
+    var incoming=privateValues(await res.json());
+    if(epoch!==sheetsEpoch || pinLocked() || examClass(id)!==c)return;
+    if(incoming.rows.length<c.rows.length)throw new Error('shorter');
+    var now=new Date();
+    var list=S.examClasses.map(function(x){return x.id===id?Object.assign({},x,incoming,{importedAt:isoOf(now),syncedAt:now.toISOString()}):x;});
+    if(!storeExamClasses(list))throw new Error('storage');
+    sheetsStatus[id]={ok:true};
+  }catch(err){
+    if(epoch!==sheetsEpoch)return;
+    if(err.message==='401' && sheetsAuth===auth)sheetsAuth=null;
+    var copy={'400':'راجع اسم تبويب الشيت زي ما هو مكتوب في جوجل.','401':'جلسة جوجل خلصت. سجّل دخول تاني.',
+      '403':'الحساب ده مش مسموح له يقرأ الشيت، أو Sheets API مش مفعّل. استخدم الحساب اللي عنده صلاحية، من غير ما تغيّر مشاركة الشيت.',
+      '404':'الشيت مش موجود أو الحساب مش شايفه. راجع الرابط والحساب.','429':'جوجل وقّف الطلبات مؤقتًا. جرّب بعد شوية.',
+      columns:'مش لاقي أعمدة الاسم أو الرقم، والدرجة، ووقت الرد. راجع تبويب ردود الفورم.',
+      shorter:'الشيت رجّع ردود أقل من المحفوظ. راجع التبويب أو استورد الملف الكامل يدويًا لو عايز تستبدلها.',storage:'مقدرناش نحفظ الردود على الجهاز.'};
+    sheetsStatus[id]={error:(copy[err.message]||'التحديث ما كملش. اتأكد من الاتصال وجرّب تاني.')+' آخر ردود محفوظة زي ما هي.'};
+  }finally{
+    clearTimeout(timer);
+    if(sheetsChecks[id]===abort){delete sheetsChecks[id];if(sheetsStatus[id]&&sheetsStatus[id].busy)delete sheetsStatus[id];sheetsDraw();}
+  }
+}
+function sheetsControls(c){
+  var status=c&&sheetsStatus[c.id], link=c&&c.sheetId;
+  primeSheets();
+  return '<div class="card exam-over-list"><div class="exam-over-row"><strong>جوجل شيتس</strong><button class="btn sm" data-act="sheet-setup">إعداد الربط</button></div>'
+    + '<p class="pin-copy">الشيت يفضل خاص. الردود اللي بتتسحب بتتحفظ على نفس المتصفح زي استيراد الملف.</p>'
+    + (!sheetsOriginOK()?'<p class="exam-over-meta">الربط بجوجل متاح من موقعك على GitHub Pages. استيراد الملف متاح هنا.</p>':'')
+    + (sheetsOnline()?'<button class="btn block" data-act="sheet-logout">قطع اتصال جوجل من الصفحة</button>':'<button class="btn block" data-act="sheet-login"'+(sheetsLibStatus==='loading'?' disabled':'')+'>'+(sheetsLibStatus==='loading'?'جاري تجهيز تسجيل دخول جوجل…':'تسجيل دخول بجوجل')+'</button>')
+    + (c&&!link?'<p class="exam-over-meta">ضيف رابط الشيت من تعديل الصف.</p>':'')
+    + (link?'<button class="btn block" data-act="sheet-sync"'+((status&&status.busy)||sheetsLibStatus==='loading'?' disabled':'')+'>'+(status&&status.busy?'جاري التحديث من جوجل…':'تحديث من جوجل')+'</button>':'')
+    + (c&&c.syncedAt?'<p class="exam-over-meta">آخر تحديث من جوجل: '+esc(dayLong(isoOf(new Date(c.syncedAt))))+'</p>':'')
+    + (status&&status.error?'<p class="pin-warning" role="status">'+esc(status.error)+'</p>':status&&status.ok?'<p class="exam-over-meta" role="status">اتحدّثت الردود من جوجل.</p>':'')+'</div>';
+}
+
 function defaultExamClasses(){
   return [
     ['الرابع الإبتدائي','Ict4 Tess'],['الخامس الابتدائي','ict5 tests'],
     ['السادس الإبتدائي',''],['الأول الإعدادي',''],['الثانى الإعدادي',''],
     ['الثالث الإعدادي',''],['الأول الثانوي',''],['الثانى الثانوي','']
-  ].map(function(x,i){return {id:'class-'+(i+1),name:x[0],form:x[1],headers:[],rows:[],importedAt:''};});
+  ].map(function(x,i){return {id:'class-'+(i+1),name:x[0],form:x[1],sheetId:sheetSeed('class-'+(i+1)),sheetTab:'',headers:[],rows:[],importedAt:''};});
 }
 function readExamClasses(value){
   if(!Array.isArray(value)) return defaultExamClasses();
   return value.filter(function(c){return c && typeof c.id==='string' && typeof c.name==='string';}).map(function(c){
     return {id:c.id,name:c.name,form:typeof c.form==='string'?c.form:'',importedAt:typeof c.importedAt==='string'?c.importedAt:'',
+      sheetId:typeof c.sheetId==='string'?sheetRef(c.sheetId):sheetSeed(c.id),sheetTab:typeof c.sheetTab==='string'?c.sheetTab:'',syncedAt:typeof c.syncedAt==='string'&&!isNaN(Date.parse(c.syncedAt))?c.syncedAt:'',
       headers:Array.isArray(c.headers)?c.headers.map(String):[],rows:Array.isArray(c.rows)?c.rows.filter(Array.isArray).map(function(row){return row.map(String);}):[]};
   });
 }
@@ -2125,13 +2305,13 @@ function viewAllExams(){
       + '<div class="card exam-over-list"><div class="exam-over-row"><strong>عدد الردود: '+ar(c.rows.length)+'</strong><span class="exam-over-meta">'+classImportDate(c)+'</span></div>'
       + '<button type="button" class="btn primary block" data-act="class-import">'+ico('up',18)+' استيراد ردود من ملف</button>'
       + '<input type="file" class="hidden" hidden id="classCsv" accept=".csv,text/csv,text/plain"></div>'
-      + classResponses(c);
+      + sheetsControls(c) + classResponses(c);
   }
   var total=list.reduce(function(n,x){return n+x.rows.length;},0), withRows=list.filter(function(x){return x.rows.length;}).length;
   return '<div class="top"><button class="back-btn" data-act="nav" data-route="home">'+ico('chevR',18)+' الرئيسية</button><div class="spacer"></div>'
     + '<button class="btn sm" data-act="class-edit">'+ico('plus',16)+' إضافة صف</button></div>'
     + '<h1 class="page-title">الاختبارات</h1><div class="page-sub">ردود الاختبارات لكل صف دراسي</div>'
-    + '<div class="stats" id="examBrowseTotals">'+statCard('doc','صفوف فيها ردود',ar(withRows),'')+statCard('check','إجمالي الردود',ar(total),'')+'</div>'
+    + '<div class="stats" id="examBrowseTotals">'+statCard('doc','صفوف فيها ردود',ar(withRows),'')+statCard('check','إجمالي الردود',ar(total),'')+'</div>'+sheetsControls()
     + '<div class="exam-over-list">'+list.map(function(x){
       return '<button type="button" class="card exam-over-card" data-act="all-exam-open" data-eid="'+esc(x.id)+'">'
         + '<div class="exam-over-row"><div class="exam-over-name"><strong>'+esc(x.name)+'</strong><div class="exam-over-meta" dir="auto">'+classForm(x)+'</div></div>'+ico('chev',18)+'</div>'
@@ -2147,11 +2327,17 @@ function storeExamClasses(list){
 function editExamClass(c){
   var body='<div class="field"><label for="examClassName">اسم الصف</label><input id="examClassName" maxlength="70" value="'+esc(c?c.name:'')+'"></div>'
     + '<div class="field"><label for="examClassForm">اسم الفورم (اختياري)</label><input id="examClassForm" dir="auto" maxlength="120" value="'+esc(c?c.form:'')+'"></div>'
-    + '<p class="pin-copy">اسم الفورم هنا للتعريف بس. الردود بتضيفها من ملف CSV.</p>';
+    + '<div class="field"><label for="examSheetRef">رابط جوجل شيت أو معرّفه (اختياري)</label><input id="examSheetRef" dir="ltr" autocomplete="off" value="'+esc(c&&c.sheetId||'')+'"></div>'
+    + '<div class="field"><label for="examSheetTab">اسم التبويب بالضبط (سيبه فاضي لأول تبويب)</label><input id="examSheetTab" dir="auto" maxlength="120" value="'+esc(c&&c.sheetTab||'')+'"></div>'
+    + '<p class="pin-copy">استخدم رابط الشيت الخاص العادي. متغيّرش إعداد المشاركة. تقدر تستخدم ملف CSV في أي وقت.</p>';
   openSheet({title:c?'تعديل الصف':'إضافة صف',body:body,okText:'حفظ',onOk:function(){
     var name=document.getElementById('examClassName').value.trim(), form=document.getElementById('examClassForm').value.trim();
     if(!name){toast('اكتب اسم الصف');return false;}
-    var list=c?S.examClasses.map(function(x){return x.id===c.id?Object.assign({},x,{name:name,form:form}):x;}):S.examClasses.concat({id:uid('class-'),name:name,form:form,headers:[],rows:[],importedAt:''});
+    var rawRef=document.getElementById('examSheetRef').value.trim(), sheetId=sheetRef(rawRef), sheetTab=sheetId?document.getElementById('examSheetTab').value.trim():'';
+    if(rawRef&&!sheetId){toast('الصق رابط جوجل شيت صحيح أو اكتب معرّف الشيت');return false;}
+    var updated={name:name,form:form,sheetId:sheetId,sheetTab:sheetTab};
+    if(c && (sheetId!==c.sheetId || sheetTab!==c.sheetTab))updated.syncedAt='';
+    var list=c?S.examClasses.map(function(x){return x.id===c.id?Object.assign({},x,updated):x;}):S.examClasses.concat(Object.assign({id:uid('class-'),headers:[],rows:[],importedAt:''},updated));
     if(!storeExamClasses(list))return false;
     render();toast(c?'تم تعديل الصف':'اتضاف الصف');
   }});
@@ -2207,7 +2393,7 @@ function parentReportText(sid, mk){
   if(d.gs.length){
     lines.push("الدرجات: "+d.gs.map(function(g){ return g.title+": "+g.marks[sid]+" من "+g.max; }).join(" · "));
   } else { lines.push("الدرجات: مفيش درجات الشهر ده"); }
-  lines.push("دورة الدفع: "+d.ci.done+" من "+d.ci.len+" حصة"+(d.ci.due? " — مستحق الدفع" : "")+" · دفعات مقفولة: "+d.paid);
+  lines.push("دورة الدفع: "+cycleText(d.ci)+(d.ci.due? " — مستحق الدفع" : "")+" · دفعات مقفولة: "+d.paid);
   if(d.hw.done || d.hw.missed) lines.push("الواجب: سلّم "+d.hw.done+" · متسلّمش "+d.hw.missed);
   if(d.note) lines.push("", d.note);
   lines.push("", "— "+d.teacher);
@@ -2254,7 +2440,7 @@ function viewParentReport(){
 
   h += '<div class="sec"><h2>دورة الدفع</h2></div>';
   h += '<div class="card"><div style="display:flex;align-items:baseline;gap:8px">'
-     + '<div style="font-size:18px;font-weight:800">'+ar(d.ci.done)+' <span style="font-size:12px;color:var(--mut);font-weight:600">من '+ar(d.ci.len)+' حصة</span></div>'
+     + '<div style="font-size:18px;font-weight:800">'+cycleText(d.ci)+'</div>'
      + '<div style="margin-right:auto">'+(d.ci.due? '<span class="pill unpaid" style="background:var(--amber-soft);border-color:rgba(251,191,36,.35);color:#fcd34d">مستحق الدفع</span>' : '<span class="pill paid">باقي '+ar(d.ci.len-d.ci.done)+'</span>')+'</div></div>'
      + carryLine(d.ci)
      + '<div style="font-size:11.5px;color:var(--mut2);margin-top:8px">'+count(d.paid,"دفعة واحدة اتقفلت","دفعتين اتقفلوا","دفعات اتقفلت","دفعة اتقفلت")+' قبل كده</div></div>';
@@ -2309,7 +2495,7 @@ function buildPrint(){
     + '<h3>الدرجات</h3>'
     + (grows? '<table><thead><tr><th>الاختبار</th><th>التاريخ</th><th>الدرجة</th></tr></thead><tbody>'+grows+'</tbody></table>' : '<p class="pr-empty">مفيش درجات في الشهر ده.</p>')
     + '<h3>دورة الدفع</h3>'
-    + '<p class="pr-line">'+ar(d.ci.done)+' من '+count(d.ci.len,"حصة","حصتين","حصص","حصة")+' في الدورة الحالية'+(d.ci.due? ' — <b>مستحق الدفع</b>' : ' — باقي '+count(d.ci.len-d.ci.done,"حصة واحدة","حصتين","حصص","حصة"))+'</p>'
+    + '<p class="pr-line">'+cycleText(d.ci)+(d.ci.due? ' — <b>مستحق الدفع</b>' : ' — باقي '+count(d.ci.len-d.ci.done,"حصة واحدة","حصتين","حصص","حصة"))+'</p>'
     + ((d.ci.prior || d.ci.carry) ? '<p class="pr-line">مرحّل · '+carryText(d.ci)+'</p>' : '')
     + (d.note? '<h3>ملاحظة</h3><p class="pr-note">'+esc(d.note)+'</p>' : '')
     + '<div class="pr-foot">'+esc(d.teacher)+' · '+esc(gName(d.st.groupId))+'</div>'
@@ -2599,7 +2785,11 @@ document.addEventListener("click", function(e){
       }
       case 'class-edit': editExamClass(examClass(el.getAttribute('data-eid')));return;
       case 'class-import': document.getElementById('classCsv').click();return;
-      case "all-exam-open": openExamClass=el.getAttribute("data-eid"); window.scrollTo(0,0); render(); return;
+      case 'sheet-setup': editSheetsClient();return;
+      case 'sheet-login': connectSheets();return;
+      case 'sheet-logout': sheetsDisconnect();render();return;
+      case 'sheet-sync': if(sheetsOnline())syncPrivateSheet(openExamClass);else connectSheets();return;
+      case "all-exam-open": openExamClass=el.getAttribute("data-eid"); window.scrollTo(0,0); render(); if(sheetsOnline())syncPrivateSheet(openExamClass);return;
       case "all-exam-back": openExamClass=""; window.scrollTo(0,0); render(); return;
       case "exams": sub.gid = gid || sub.gid; route="exams"; window.scrollTo(0,0); render(); return;
       case "wa-exam": {
@@ -2661,7 +2851,7 @@ document.addEventListener("click", function(e){
       }
       case "import-json": document.getElementById("importFile").click(); return;
       case "wipe": confirmSheet("مسح كل البيانات", "هتمسح كل المجموعات والطلبة والحضور والدرجات من الجهاز ده. مفيش رجوع.", "امسح الكل", function(){
-          S = {groups:[],students:[],sessions:[],grades:[],payments:[],examClasses:defaultExamClasses()}; saveState();
+          sheetsDisconnect(); S = {groups:[],students:[],sessions:[],grades:[],payments:[],examClasses:defaultExamClasses()}; saveState();
           sub.gid=null; sub.key=null; sub.gradeId=null; sub.reportId=null; sub.q="";
           render(); toast("اتمسحت البيانات");
         }); return;
