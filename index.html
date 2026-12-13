@@ -118,9 +118,10 @@ a{color:var(--blue)}
 .tag.amber{background:var(--amber-soft);border-color:rgba(251,191,36,.28);color:#fcd34d}
 .pct{font-weight:700;font-size:12.5px;color:var(--green)}
 .pct.low{color:var(--amber)} .pct.bad{color:var(--red)}
-.rows.times .r-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
-.tpill{flex:none;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:9px;background:var(--blue-soft);border:1px solid rgba(59,130,246,.28);color:#bcd5ff;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tpill.now{background:var(--green-soft);border-color:rgba(52,211,153,.3);color:#7ee0b8}
+.gcard .g-time{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mut2);margin-top:3px;font-variant-numeric:tabular-nums}
+.gcard .g-time .ic{opacity:.9}
+.gcard .g-time.now{color:#7ee0b8}
+.gcard .g-time .tag{font-size:9.5px;padding:0 6px;line-height:1.6}
 
 /* ---------- search ---------- */
 .search{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:12px}
@@ -751,33 +752,9 @@ function scheduleHeading(s, action){
   return '<div class="sec schedule-heading"><h3>'+esc(s.label)+'</h3>'+(s.today?'<span class="tag green">النهاردة</span>':'')+(s.today&&action?'<button class="btn sm" data-act="today-section" data-gid="'+esc(s.groups[0].id)+'">حصة النهاردة</button>':'')+'</div>';
 }
 
-function groupTimesBlock(){
-  var list = S.groups.filter(function(g){ return !!groupTimeText(g); });
-  if(!list.length) return '';
-  var td = todayDayId();
-  function dayRank(g){ var i=WEEK_DAYS.findIndex(function(d){return d.id===g.day;}); return i<0?99:i; }
-  list.sort(function(a,b){
-    var ai=dayRank(a), bi=dayRank(b);
-    if(ai!==bi) return ai-bi;
-    return a.time<b.time?-1:a.time>b.time?1:0;
-  });
-  if(td) list = list.filter(function(g){return g.day===td;}).concat(list.filter(function(g){return g.day!==td;}));
-  var h = '<div class="sec"><h2>مواعيد المجموعات</h2><span class="count">'+ar(list.length)+'</span></div><div class="rows times">';
-  h += list.map(function(g){
-    var now = !!td && g.day===td;
-    var n = studentsOf(g.id).length;
-    return '<div class="row tappable" role="button" tabindex="0" data-act="open-group" data-gid="'+esc(g.id)+'">'
-      + '<div class="av">'+ico("clock",18)+'</div>'
-      + '<div class="r-main"><div class="r-name">'+esc(g.name)+'</div>'
-      + '<div class="r-sub">'+(now?'<span class="tag green">النهاردة</span><span class="dot"></span>':'')
-      + '<span>'+(figuresShown()?count(n,"طالب واحد","طالبين","طلاب","طالب"):"•••• طالب")+'</span></div></div>'
-      + '<span class="tpill'+(now?' now':'')+'">'+esc(groupTimeText(g))+'</span>'
-      + '</div>';
-  }).join('');
-  return h + '</div>';
-}
 function viewHome(){
   var gs = S.groups.length, sts = S.students.length, rate = overallRate();
+  var todayId = todayDayId();
   var todayDone = S.sessions.filter(function(s){return s.date===TODAY;}).length;
   var collected = (S.payments||[]).reduce(function(n,p){return n+(Number(p.amount)||0);},0);
   var dueAll = [];
@@ -812,8 +789,6 @@ function viewHome(){
      + statCard("cash","إجمالي المحصّل", homeFigure(money(collected)), figuresShown()?"جنيه":"")
      + '</div>';
 
-  h += groupTimesBlock();
-
   h += '<div class="sec"><h2>المجموعات</h2><span class="count">'+homeFigure(ar(gs))+'</span>'
      + '<button class="link" data-act="add-group">'+ico("plus",16)+' مجموعة</button></div>';
 
@@ -830,6 +805,7 @@ function viewHome(){
         + '<div class="g-meta"><span>'+(figuresShown()?count(gsx.students,"طالب واحد","طالبين","طلاب","طالب"):"•••• طالب")+'</span>'
         + (gsx.last ? '<span class="dot"></span><span>آخر حصة '+esc(dayShort(gsx.last.date))+'</span>' : '<span class="dot"></span><span>لسه مفيش حصص</span>')
         + '</div>'
+        + (groupTimeText(g) ? '<div class="g-time'+(todayId && g.day===todayId?' now':'')+'">'+ico("clock",12)+'<span>'+esc(groupTimeText(g))+'</span>'+(todayId && g.day===todayId?'<span class="tag green">النهاردة</span>':'')+'</div>' : '')
         + (les ? '<div style="font-size:10.5px;color:var(--mut2);margin-top:3px">آخر اختبار: '+ar(les.submitted.length)+' من '+(figuresShown()?ar(les.total):"••••")+' دخلوا</div>' : '')
         + '</div>'
         + (r!==null ? '<div class="mini-bar"><i style="width:'+r+'%"></i></div><span class="pct '+(r<60?"bad":r<80?"low":"")+'">'+ar(r)+'٪</span>' : '')
@@ -1298,7 +1274,7 @@ function groupSheet(g){
     + '<select id="gDay" aria-label="يوم المجموعة" style="flex:0 0 44%">'+WEEK_DAYS.map(function(d){return '<option value="'+d.id+'"'+(g&&g.day===d.id?' selected':'')+'>'+d.label+'</option>';}).join('')+'</select>'
     + '<input id="gTime" type="time" value="'+(g?esc(g.time||''):'')+'" style="flex:1;min-width:0">'
     + '</div>'
-    + '<div class="hint">يوم وساعة بداية المجموعة — بيظهروا في الرئيسية تحت نسبة الحضور. سيب الساعة فاضية لو لسه مفيش ميعاد.</div></div>'
+    + '<div class="hint">يوم وساعة بداية المجموعة — بيظهروا في كارت المجموعة في الرئيسية. سيب الساعة فاضية لو لسه مفيش ميعاد.</div></div>'
     + '<div class="field"><label>سعر الدورة (جنيه)</label>'
     + '<input id="gFee" type="number" inputmode="decimal" min="0" value="'+(g&&g.fee!=null?g.fee:"")+'" placeholder="مثال: 600">'
     + '<div class="hint">المبلغ اللي بيتحصل كل دورة. تقدر تحدد مبلغ مختلف لطالب من شاشته.</div></div>'
