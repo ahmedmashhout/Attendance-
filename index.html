@@ -118,10 +118,12 @@ a{color:var(--blue)}
 .tag.amber{background:var(--amber-soft);border-color:rgba(251,191,36,.28);color:#fcd34d}
 .pct{font-weight:700;font-size:12.5px;color:var(--green)}
 .pct.low{color:var(--amber)} .pct.bad{color:var(--red)}
-.gcard .g-time{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mut2);margin-top:3px;font-variant-numeric:tabular-nums}
+.gcard .g-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.gcard .g-score{display:flex;align-items:center;gap:6px;flex:none}
+.gcard .g-time{display:flex;align-items:center;gap:3px;font-size:12.5px;color:var(--mut2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .gcard .g-time .ic{opacity:.9}
 .gcard .g-time.now{color:#7ee0b8}
-.gcard .g-time .tag{font-size:9.5px;padding:0 6px;line-height:1.6}
+.gcard .g-side .tag{font-size:9.5px;padding:0 6px;line-height:1.7}
 
 /* ---------- search ---------- */
 .search{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:12px}
@@ -805,10 +807,13 @@ function viewHome(){
         + '<div class="g-meta"><span>'+(figuresShown()?count(gsx.students,"طالب واحد","طالبين","طلاب","طالب"):"•••• طالب")+'</span>'
         + (gsx.last ? '<span class="dot"></span><span>آخر حصة '+esc(dayShort(gsx.last.date))+'</span>' : '<span class="dot"></span><span>لسه مفيش حصص</span>')
         + '</div>'
-        + (groupTimeText(g) ? '<div class="g-time'+(todayId && g.day===todayId?' now':'')+'">'+ico("clock",12)+'<span>'+esc(groupTimeText(g))+'</span>'+(todayId && g.day===todayId?'<span class="tag green">النهاردة</span>':'')+'</div>' : '')
         + (les ? '<div style="font-size:10.5px;color:var(--mut2);margin-top:3px">آخر اختبار: '+ar(les.submitted.length)+' من '+(figuresShown()?ar(les.total):"••••")+' دخلوا</div>' : '')
         + '</div>'
-        + (r!==null ? '<div class="mini-bar"><i style="width:'+r+'%"></i></div><span class="pct '+(r<60?"bad":r<80?"low":"")+'">'+ar(r)+'٪</span>' : '')
+        + ((r!==null || groupTimeText(g)) ? '<div class="g-side">'
+            + (r!==null ? '<div class="g-score"><div class="mini-bar"><i style="width:'+r+'%"></i></div><span class="pct '+(r<60?"bad":r<80?"low":"")+'">'+ar(r)+'٪</span></div>' : '')
+            + (groupTimeText(g) ? '<div class="g-time'+(todayId && g.day===todayId?' now':'')+'">'+ico("clock",11)+'<span>'+esc(groupTimeText(g))+'</span></div>' : '')
+            + (todayId && g.day===todayId && groupTimeText(g) ? '<span class="tag green">النهاردة</span>' : '')
+            + '</div>' : '')
         + '<span style="color:var(--mut2)">'+ico("chev",18)+'</span>'
         + '</div>';
     }).join("") + '</div></section>';}).join("");
