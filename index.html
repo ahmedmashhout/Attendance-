@@ -336,6 +336,10 @@ html[data-theme=light] #tabs{background:rgba(255,255,255,.94)}
 .fb{flex:none;padding:8px 13px;border-radius:11px;font-size:13px;font-weight:600;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut)}
 .fb b{font-weight:800;margin-right:6px}
 .fb.on{background:var(--blue-soft);border-color:var(--blue);color:var(--txt)}
+.patsvg{display:block;width:min(260px,70vw);aspect-ratio:1;margin:8px auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.patdot{fill:var(--line2);stroke:var(--mut2);stroke-width:2;transition:fill .12s}
+.patdot.on{fill:var(--blue);stroke:var(--blue)}
+.patline{fill:none;stroke:var(--blue);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .cyc{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12.5px;color:var(--mut)}
 .cyc .mini-bar{flex:1;max-width:120px;height:5px}
 .fls{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -648,7 +652,7 @@ function pinSettings(){
   var body='<p class="pin-copy">كود محلي من 4 أرقام. بيمنع العرض من واجهة المنصة، لكنه مش تشفير لملفاتك. احتفظ بنسخة احتياطية في مكان آمن.</p>'
     + '<form id="pinSetup" novalidate>'+pinInput('pinNew','الكود الجديد')+pinInput('pinRepeat','اكتب الكود تاني')
     + '<label class="pin-switch"><input type="checkbox" id="pinAppLock"'+(pinCfg&&pinCfg.lock?' checked':'')+'> اطلب الكود عند فتح المنصة</label>'
-    + '<p id="pinError" class="pin-error" role="status"></p><button class="btn primary block" id="pinSave" type="submit">احفظ الكود</button></form>';
+    + '<p id="pinError" class="pin-error" role="status"></p><button class="btn primary block" id="pinSave" type="submit">احفظ الكود</button></form>'+patBlock();
   openSheet({title:'كود الدخول',body:body});
   document.getElementById('sheetFoot').innerHTML='<button class="btn" data-close="1">رجوع</button>';
 }
@@ -677,11 +681,74 @@ function pinForgot(){
 function pinFrame(title,body){
   return '<main class="card pin-panel"><h1 class="page-title">'+title+'</h1><div class="page-sub">منصتي التعليمية</div><div style="margin-top:16px">'+body+'</div></main>';
 }
+/* نقش فتح المنصة (الكود بيفضل لإظهار الأرقام وللطوارئ) */
+var patFallback=false;
+function patPad(host,onDone){
+  var P=[50,150,250], dots='';
+  for(var i=0;i<9;i++)dots+='<circle class="patdot" cx="'+P[i%3]+'" cy="'+P[Math.floor(i/3)]+'" r="13"/>';
+  host.innerHTML='<svg class="patsvg" viewBox="0 0 300 300" dir="ltr" role="img" aria-label="لوحة النقش"><polyline class="patline" points=""/>'+dots+'</svg>';
+  var svg=host.firstChild, line=svg.querySelector('.patline'), cs=svg.querySelectorAll('.patdot'), seq=[], on=false, last=null;
+  function pt(e){var r=svg.getBoundingClientRect();return [(e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*300];}
+  function draw(cur){var a=seq.map(function(i){return P[i%3]+','+P[Math.floor(i/3)];});if(cur)a.push(cur[0].toFixed(0)+','+cur[1].toFixed(0));line.setAttribute('points',a.join(' '));}
+  function hit(c){for(var i=0;i<9;i++){var dx=c[0]-P[i%3],dy=c[1]-P[Math.floor(i/3)];if(dx*dx+dy*dy<1600&&seq.indexOf(i)<0){seq.push(i);cs[i].classList.add('on');}}}
+  function sweep(c){if(last){var n=Math.max(1,Math.ceil(Math.hypot(c[0]-last[0],c[1]-last[1])/10));for(var k=1;k<=n;k++)hit([last[0]+(c[0]-last[0])*k/n,last[1]+(c[1]-last[1])*k/n]);}else hit(c);last=c;draw(c);}
+  function reset(){seq=[];on=false;last=null;line.setAttribute('points','');Array.prototype.forEach.call(cs,function(d){d.classList.remove('on');});}
+  svg.addEventListener('pointerdown',function(e){e.preventDefault();reset();on=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}sweep(pt(e));});
+  svg.addEventListener('pointermove',function(e){if(on)sweep(pt(e));});
+  function end(){if(!on)return;on=false;draw();var q=seq.join('-');setTimeout(reset,350);onDone(q);}
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+}
+function askPattern(){
+  return '<p class="pin-copy" style="text-align:center">ارسم النقش لفتح المنصة</p><div id="patHost"></div>'
+    + '<p id="pinError" class="pin-error" role="status" style="text-align:center"></p>'
+    + '<button class="btn block" style="margin-top:9px" data-act="pin-usepin">استخدم الكود بدل النقش</button>'
+    + '<button class="btn block" style="margin-top:9px" data-act="pin-forgot">نسيت الكود؟</button>';
+}
+async function patVerify(q){
+  var cfg=pinCfg, now=Date.now();
+  if(!cfg||!cfg.pat)return;
+  if(q.split('-').length<4){pinMsg('النقش 4 نقط على الأقل.');return;}
+  if(cfg.until>now){pinMsg('استنى '+Math.ceil((cfg.until-now)/1000)+' ثانية وجرّب تاني.');return;}
+  try{
+    var ok=(await pinHash('p:'+q,cfg.pat.salt))===cfg.pat.hash;
+    if(!ok){
+      var tries=(cfg.tries||0)+1, stop=tries>=3;
+      storePin(Object.assign({},cfg,{tries:stop?0:tries,until:stop?Date.now()+PIN_COOLDOWN:0}));
+      pinMsg(stop?'النقش غلط 3 مرات. استنى 30 ثانية وجرّب تاني.':'النقش غلط. جرّب تاني.');return;
+    }
+    storePin(Object.assign({},cfg,{tries:0,until:0})); pinOpen=true; patFallback=false; render();
+  }catch(err){pinMsg('مقدرناش نستخدم النقش. اتأكد إن المتصفح سامح بالتخزين على الجهاز.');}
+}
+function patBlock(){
+  var has=!!(pinCfg&&pinCfg.pat);
+  return '<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px"><p class="pin-copy">نقش الدخول بيتطلب عند فتح المنصة بدل الكود. الكود بيفضل لإظهار الأرقام وللطوارئ.</p>'
+    + '<button type="button" class="btn block" data-act="pat-setup">'+(has?'تغيير النقش':'اضبط نقش لفتح المنصة')+'</button>'
+    + (has?'<button type="button" class="btn block" style="margin-top:9px" data-act="pat-clear">إلغاء النقش</button>':'')+'</div>';
+}
+function patSetup(){
+  if(!pinCfg){toast('اضبط كود الدخول الأول، وبعدها النقش');return;}
+  openSheet({title:'نقش فتح المنصة',body:'<p id="patHint" class="pin-copy" style="text-align:center">ارسم نقش من 4 نقط على الأقل</p><div id="patHost"></div><p id="pinError" class="pin-error" role="status" style="text-align:center"></p>'});
+  document.getElementById('sheetFoot').innerHTML='<button class="btn" data-close="1">رجوع</button>';
+  var first=null;
+  patPad(document.getElementById('patHost'),async function(q){
+    var hint=document.getElementById('patHint'); if(!hint)return;
+    if(q.split('-').length<4){pinMsg('لازم 4 نقط على الأقل.');first=null;return;}
+    if(!first){first=q;pinMsg('');hint.textContent='ارسمه تاني للتأكيد';return;}
+    if(first!==q){first=null;hint.textContent='ارسم نقش من 4 نقط على الأقل';pinMsg('النقشين مش زي بعض. ابدأ تاني.');return;}
+    try{
+      var salt=hex(crypto.getRandomValues(new Uint8Array(16))), hash=await pinHash('p:'+q,salt);
+      storePin(Object.assign({},pinCfg,{pat:{salt:salt,hash:hash},lock:true,tries:0,until:0}));
+      closeSheet(); toast('اتحفظ النقش، وهيتطلب عند فتح المنصة');
+    }catch(err){pinMsg('مقدرناش نحفظ النقش. اتأكد إن المتصفح سامح بالتخزين.');}
+  });
+}
 function pinScreen(){
   var root=document.getElementById('pinRoot'), locked=pinLocked();
   root.hidden=!locked;
-  if(locked) root.innerHTML=pinFrame('المنصة مقفولة',askPin('lock'));
-  else root.innerHTML='';
+  var usePat=locked&&!!(pinCfg&&pinCfg.pat)&&!patFallback;
+  if(locked) root.innerHTML=pinFrame('المنصة مقفولة',usePat?askPattern():askPin('lock'));
+  else {root.innerHTML='';patFallback=false;}
+  if(usePat) patPad(document.getElementById('patHost'),patVerify);
   document.getElementById('app').hidden=locked;
   document.getElementById('tabs').hidden=locked;
   return locked;
@@ -741,7 +808,7 @@ document.addEventListener('submit',async function(e){
     if(save){
       var lock=document.getElementById('pinAppLock').checked, salt=hex(crypto.getRandomValues(new Uint8Array(16))), hash=await pinHash(code,salt);
       if(!f.isConnected || document.getElementById('sheetWrap').hidden)return;
-      storePin({salt:salt,hash:hash,lock:lock,tries:0,until:0});
+      storePin({salt:salt,hash:hash,lock:lock,tries:0,until:0,pat:(pinCfg&&pinCfg.pat)||null});
       pinOpen=true; figuresAt=0; closeSheet();render(); toast('اتحفظ كود الدخول');return;
     }
     var match=(await pinHash(code,cfg.salt))===cfg.hash;
@@ -1229,7 +1296,7 @@ function viewReport(sid){
   if(ph.length){
     h += '<div class="sec"><h2>سجل المدفوعات</h2></div><div class="rows">' + ph.map(function(x){
       return '<div class="row"><div class="r-main"><div class="r-name" style="font-size:13.5px">'+money(x.amount)+' جنيه</div>'
-        + '<div class="r-sub"><span>'+esc(dayShort(x.date))+'</span>'+(x.sessions? '<span class="dot"></span><span>'+sessionCount(Number(x.sessions))+settledCycles(x)+'</span>':'')+'</div></div>'
+        + '<div class="r-sub"><span>'+esc(dayShort(x.date))+'</span>'+(x.sessions? '<span class="dot"></span><span>'+sessMonths(x.sessions,x.len)+'</span>':'')+'</div></div>'
         + '<span class="tag '+(x.sessions?"green":"")+'">'+(x.sessions? "دفعة مسجلة" : "دفعة قديمة")+'</span></div>';
     }).join("") + '</div>';
   }
@@ -1613,6 +1680,12 @@ function cycleInfo(st){
 function sessionCount(n){return ar(n)+' '+(n>=3&&n<=10?'حصص':'حصة');}
 function monthsWord(n){return n===1?'شهر':n===2?'شهرين':ar(n)+' '+(n<=10?'شهور':'شهر');}
 function sessWord(n){return n===1?'حصة':n===2?'حصتين':ar(n)+' '+(n>=3&&n<=10?'حصص':'حصة');}
+function sessMonths(n,len){
+  n=Number(n)||0; len=Number(len)>0?Number(len):8;
+  if(n<len) return sessionCount(n);
+  var full=Math.floor(n/len), extra=n%len;
+  return monthsWord(full)+(extra?' و'+sessWord(extra):'')+' ('+sessionCount(n)+')';
+}
 function cycleText(ci){
   if(ci.done>ci.len){
     var full=Math.floor(ci.done/ci.len), extra=ci.done%ci.len;
@@ -1778,7 +1851,7 @@ function viewPayments(){
     h += '<div class="sec"><h2>آخر المدفوعات</h2></div><div class="rows">' + hist.map(function(p){
       var st = studentById(p.studentId); if(!st) return "";
       return '<div class="row"><div class="r-main"><div class="r-name" style="font-size:13.5px">'+esc(st.name)+'</div>'
-        + '<div class="r-sub"><span>'+esc(dayShort(p.date))+'</span>'+(p.sessions? '<span class="dot"></span><span>'+sessionCount(Number(p.sessions))+settledCycles(p)+'</span>':'<span class="dot"></span><span>دفعة قديمة</span>')+'</div></div>'
+        + '<div class="r-sub"><span>'+esc(dayShort(p.date))+'</span>'+(p.sessions? '<span class="dot"></span><span>'+sessMonths(p.sessions,p.len)+'</span>':'<span class="dot"></span><span>دفعة قديمة</span>')+'</div></div>'
         + '<span class="tag green">'+money(p.amount)+'</span></div>';
     }).join("") + '</div>';
   }
@@ -1792,9 +1865,9 @@ function paySheet(sid){
     + esc(st.name)+' · '+esc(gName(st.groupId))+'<br>'+cycleText(ci)+'</div>'
     + carryLine(ci)
     + '<button class="btn sm" data-act="edit-student" data-sid="'+esc(sid)+'" style="margin-bottom:10px">تعديل بداية العد / الرقم</button>'
-    + '<div class="field"><label for="paySessions">عدد الحصص اللي بتقفلها الدفعة</label><input id="paySessions" type="number" inputmode="numeric" min="1" step="1" max="'+ci.done+'" value="'+ci.done+'">'
-    + '<div class="hint">أقصى عدد: '+ar(ci.done)+'</div></div>'
-    + '<div class="field"><label for="payAmt">المبلغ المحصل</label><input id="payAmt" type="number" inputmode="decimal" min="0" step="any" value="'+(ci.done===ci.len?pr:'')+'" placeholder="اكتب المبلغ اللي قبضته">'
+    + '<div class="field"><label for="paySessions">عدد الحصص اللي بتقفلها الدفعة</label><input id="paySessions" type="number" inputmode="numeric" min="1" step="1" max="'+ci.done+'" value="'+Math.min(ci.done,ci.len)+'">'
+    + '<div class="hint">أقصى عدد: '+sessMonths(ci.done,ci.len)+'</div></div>'
+    + '<div class="field"><label for="payAmt">المبلغ المحصل</label><input id="payAmt" type="number" inputmode="decimal" min="0" step="any" value="'+(ci.done>=ci.len?pr:'')+'" placeholder="اكتب المبلغ اللي قبضته">'
     + '<div class="hint">سعر الدورة الواحدة: '+money(pr)+' جنيه</div></div>'
     + '<div class="field"><label for="payDate">تاريخ الدفع</label><input id="payDate" type="date" value="'+TODAY+'"></div>'
     + '<div id="payPreview" class="hint" aria-live="polite"></div>';
@@ -1807,22 +1880,27 @@ function paySheet(sid){
     var outstandingPrior=Math.max(0,live.done-live.att.length), coveredApp=Math.max(0,n-outstandingPrior);
     var start=Math.max(0,live.att.length-live.done), first=coveredApp?live.att[start]:null, last=coveredApp?live.att[start+coveredApp-1]:null;
     var p={id:uid('p'),studentId:sid,groupId:st.groupId,amount:amt,date:dt,sessions:n,len:live.len,
-      dueRemainder:live.due?live.done-n:0,from:first?first.date:'',to:last?last.date:''};
+      dueRemainder:(live.due&&n<live.len)?live.done-n:0,from:first?first.date:'',to:last?last.date:''};
     var payments=(S.payments||[]).concat(p);
     try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{payments:payments})));}
     catch(e){toast('مش قادر أحفظ الدفعة. جرّب تاني بعد ما تفضّي مساحة.');return false;}
     S.payments=payments; pushHist(); render();
     var after=cycleInfo(st);
-    toast('دفع '+sessionCount(n)+' · '+(after.done?'باقي '+sessionCount(after.done)+(after.due?' مستحقة':' في الدورة'): 'مفيش حصص مستحقة')+settledCycles(p));
+    toast('دفع '+sessMonths(n,live.len)+' · '+(after.done?'باقي '+sessMonths(after.done,live.len)+(after.due?' مستحقة':' في الدورة'): 'مفيش حصص مستحقة'));
   }});
   var qty=document.getElementById('paySessions'), amount=document.getElementById('payAmt'), manual=false;
   function preview(){
     var n=Number(qty.value), valid=Number.isSafeInteger(n)&&n>0&&n<=ci.done, left=ci.done-n;
-    document.getElementById('payPreview').textContent=valid?(left?'بعد الدفع: باقي '+sessionCount(left)+(ci.due?' مستحقة':' في الدورة'):'بعد الدفع: مفيش حصص مستحقة')+settledCycles({sessions:n,len:ci.len}):'اكتب عدد حصص من 1 إلى '+ar(ci.done);
+    document.getElementById('payPreview').textContent=valid?('دفعة '+sessMonths(n,ci.len)+' · ')+(left?'بعد الدفع: باقي '+sessMonths(left,ci.len)+((left>=ci.len||(ci.due&&n<ci.len))?' مستحقة':' في الدورة'):'بعد الدفع: مفيش حصص مستحقة'):'اكتب عدد حصص من 1 إلى '+ar(ci.done);
     if(!manual)amount.value=valid&&n===ci.len?pr:'';
   }
-  amount.addEventListener('input',function(){manual=true;});
-  qty.addEventListener('input',preview);preview();
+  var qManual=false;
+  amount.addEventListener('input',function(){
+    manual=true; var a=Number(amount.value);
+    if(!qManual&&pr>0&&Number.isFinite(a)&&a>0)qty.value=Math.max(1,Math.min(ci.done,Math.round(a/pr*ci.len)));
+    preview();
+  });
+  qty.addEventListener('input',function(){qManual=true;preview();});preview();
 }
 function exportPayments(){
   var rows = [["المجموعة","الطالب","رقم ولي الأمر","الحالة","حصص الدورة","سعر الدورة","المبلغ","تاريخ الدفع"]];
@@ -3442,12 +3520,15 @@ document.addEventListener("click", function(e){
     var sid = el.getAttribute("data-sid");
     var gid = el.getAttribute("data-gid");
     var g2  = el.getAttribute("data-gid2");
-    if(pinLocked() && !/^pin-(forgot|back|keep|restore|pick-backup)$/.test(a))return;
+    if(pinLocked() && !/^pin-(forgot|back|keep|restore|pick-backup|usepin)$/.test(a))return;
     switch(a){
       case 'stu-filter': sub.f=el.getAttribute('data-f')||''; render(); return;
       case 'toggle-theme':{var nt=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',nt);try{localStorage.setItem('mt_theme',nt);}catch(e){}var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',nt==='light'?'#f3f6fb':'#080d17');render();return;}
       case 'pin-settings': if(pinCfg)pinDialog('settings');else pinSettings();return;
       case 'pin-reveal': if(pinCfg)pinDialog('reveal');else pinSettings();return;
+      case 'pin-usepin': patFallback=true;render();return;
+      case 'pat-setup': patSetup();return;
+      case 'pat-clear': storePin(Object.assign({},pinCfg,{pat:null}));closeSheet();toast('اتلغى النقش. الدخول بالكود');return;
       case 'pin-hide': figuresAt=0;clearTimeout(figureTimer);render();return;
       case 'pin-forgot': pinForgot();return;
       case 'pin-pick-backup': document.getElementById('pinBackup').click();return;
