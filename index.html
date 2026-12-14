@@ -332,6 +332,28 @@ html[data-theme=light] .sec h2,html[data-theme=light] .page-title,html[data-them
 html[data-theme=light] .g-time.now{color:var(--green)}
 html[data-theme=light] #tabs{background:rgba(255,255,255,.94)}
 .stat .v .home-mask{display:inline-block}
+.fbar{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
+.fb{flex:none;padding:8px 13px;border-radius:11px;font-size:13px;font-weight:600;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut)}
+.fb b{font-weight:800;margin-right:6px}
+.fb.on{background:var(--blue-soft);border-color:var(--blue);color:var(--txt)}
+.cyc{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12.5px;color:var(--mut)}
+.cyc .mini-bar{flex:1;max-width:120px;height:5px}
+.fls{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fl{font-size:11px;font-weight:700;padding:1px 9px;border-radius:20px;border:1px solid}
+.fl.red{color:var(--red);background:var(--red-soft);border-color:var(--red)}
+.fl.amber{color:var(--amber);background:var(--amber-soft);border-color:var(--amber)}
+html[data-theme=light] .fb{background:rgba(15,30,60,.045)}
+/* شاشة الحضور: أزرار أكبر، ملخص ثابت، تلوين صف الغياب والتأخير */
+.rows .seg-b{padding:11px 12px;min-width:54px;font-size:13px}
+.rows .row .seg{gap:3px}
+.att-sum{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:6;background:var(--card);box-shadow:0 8px 18px -12px rgba(0,0,0,.55)}
+.rows .row:has(.seg-b.on[data-mark=absent]){background:var(--red-soft)}
+.rows .row:has(.seg-b.on[data-mark=late]){background:var(--amber-soft)}
+html[data-theme=light] .sum .p{color:var(--txt)!important}
+html[data-theme=light] .seg-b.on[data-mark=present]{color:#047857}
+html[data-theme=light] .seg-b.on[data-mark=late]{color:#92400e}
+html[data-theme=light] .seg-b.on[data-mark=absent]{color:#b91c1c}
+html[data-theme=light] .seg{background:rgba(15,30,60,.07)}
 .stat{min-width:0;overflow:hidden}
 .icon-btn:focus-visible,.tab:focus-visible,.stat:focus-visible,.gcard:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 </style>
@@ -884,30 +906,48 @@ function recentCard(){
 }
 
 /* =======================  الطلبة  ======================= */
+function stuFlags(s){
+  var due=false; try{due=!!cycleInfo(s).due;}catch(e){}
+  var abs=0, ss=sessionsOf(s.groupId);
+  for(var i=0;i<ss.length;i++){ var m=ss[i].marks&&ss[i].marks[s.id]; if(!m) continue; if(m==='absent') abs++; else break; }
+  return {due:due, abs:abs>=2?abs:0};
+}
 function viewStudents(){
   var q = sub.q.trim().toLowerCase();
   var list = S.students.slice();
   if(q) list = list.filter(function(s){ return s.name.toLowerCase().indexOf(q)>=0 || gName(s.groupId).toLowerCase().indexOf(q)>=0 || String(s.no||"").indexOf(q)>=0; });
+  var FL={}, nDue=0, nAbs=0;
+  S.students.forEach(function(s){ FL[s.id]=stuFlags(s); if(FL[s.id].due)nDue++; if(FL[s.id].abs)nAbs++; });
+  if(sub.f==='due') list=list.filter(function(s){return FL[s.id].due;});
+  else if(sub.f==='abs') list=list.filter(function(s){return FL[s.id].abs;});
   list.sort(function(a,b){ return a.name.localeCompare(b.name,"ar"); });
   var h = '';
   h += '<div class="top"><div><div class="page-title">الطلبة</div><div class="page-sub">'+count(S.students.length,"طالب واحد","طالبين","طلاب","طالب")+' في '+count(S.groups.length,"مجموعة واحدة","مجموعتين","مجموعات","مجموعة")+'</div></div><div class="spacer"></div>'
      + '<button class="icon-btn" data-act="student-import" aria-label="استيراد طلبة من شيت">'+ico("up",19)+'</button>'
      + '<button class="icon-btn" data-act="add-student" aria-label="إضافة طالب">'+ico("plus",20)+'</button></div>';
   h += '<div class="search">'+ico("search",18)+'<input id="q" type="search" placeholder="ابحث بالاسم أو المجموعة" value="'+esc(sub.q)+'" autocomplete="off"></div>';
+  if(S.students.length){
+    h += '<div class="fbar">'+[['','الكل',S.students.length],['due','مستحقين للدفع',nDue],['abs','غياب متكرر',nAbs]].map(function(x){
+      return '<button type="button" class="fb'+((sub.f||'')===x[0]?' on':'')+'" data-act="stu-filter" data-f="'+x[0]+'">'+x[1]+'<b>'+ar(x[2])+'</b></button>';
+    }).join('')+'</div>';
+  }
   if(!S.students.length){
     h += '<div class="card empty"><div class="e-ic">'+ico("users",22)+'</div><b>لسه مفيش طلبة</b>ضيف الطلبة وحدد مجموعة كل واحد.</div>'
       + '<div style="margin-top:12px"><button class="btn primary block" data-act="add-student">'+ico("plus",18)+' إضافة طالب</button></div>';
     return h;
   }
-  if(!list.length){ h += '<div class="card empty">مفيش نتايج للبحث عن «'+esc(sub.q)+'».</div>'; return h; }
+  if(!list.length){ h += '<div class="card empty">'+(sub.f&&!q?'مفيش طلبة في الفلتر ده.':'مفيش نتايج للبحث عن «'+esc(sub.q)+'».')+'</div>'; return h; }
   h += '<div class="rows">' + list.map(function(s){
     var st = studentStats(s.id);
     var p = st.rate===null?null:Math.round(st.rate*100);
+    var ci0=cycleInfo(s), pc0=Math.min(100,Math.round(ci0.done/ci0.len*100));
+    var cyc='<div class="cyc"><div class="mini-bar"><i style="width:'+pc0+'%;background:'+(ci0.due?"#fbbf24":"#34d399")+'"></i></div><span>'+cycleText(ci0)+'</span></div>';
+    var f = FL[s.id], fh = (f.due?'<span class="fl red">مستحق للدفع</span>':'')+(f.abs?'<span class="fl amber">غايب '+(f.abs===2?'حصتين':ar(f.abs)+' حصص')+' ورا بعض</span>':'');
     return '<div class="row tappable" role="button" tabindex="0" data-act="edit-student" data-sid="'+s.id+'">'
       + '<div class="av">'+esc(s.name.trim().charAt(0)||"?")+'</div>'
       + '<div class="r-main"><div class="r-name">'+esc(s.name)+'</div>'
       + '<div class="r-sub"><span dir="ltr" style="font-variant-numeric:tabular-nums">#'+esc(String(s.no||"—"))+'</span><span class="dot"></span><span>'+esc(gName(s.groupId))+'</span>'
-      + (p===null? '' : '<span class="dot"></span><span class="pct '+(p<60?"bad":p<80?"low":"")+'">'+ar(p)+'٪ حضور</span>')+'</div></div>'
+      + (p===null? '' : '<span class="dot"></span><span class="pct '+(p<60?"bad":p<80?"low":"")+'">'+ar(p)+'٪ حضور</span>')+'</div>'+cyc+(fh?'<div class="fls">'+fh+'</div>':'')+'</div>'
       + '<span style="color:var(--mut2)">'+ico("chev",18)+'</span></div>';
   }).join("") + '</div>';
   h += '<div style="margin-top:12px"><button class="btn block" data-act="add-student">'+ico("plus",17)+' إضافة طالب</button></div>';
@@ -997,7 +1037,7 @@ function viewAttend(){
 
   var c = attCounts();
   var hc = hwCounts();
-  h += '<div class="sum" style="display:block">'
+  h += '<div class="sum att-sum" style="display:block">'
      + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b>'
      + (mode==="att" ? ('حضر '+ar(c.present+c.late)+' من '+ar(c.total))
                      : ('سلّم '+ar(hc.done)+' من '+ar(hc.total)))
@@ -1571,10 +1611,12 @@ function cycleInfo(st){
   return {done:done,len:len,due:done>=len||remainder,remainder:remainder,att:att,carry:carry,prior:prior,legacy:hasLegacy(st)};
 }
 function sessionCount(n){return ar(n)+' '+(n>=3&&n<=10?'حصص':'حصة');}
+function monthsWord(n){return n===1?'شهر':n===2?'شهرين':ar(n)+' '+(n<=10?'شهور':'شهر');}
+function sessWord(n){return n===1?'حصة':n===2?'حصتين':ar(n)+' '+(n>=3&&n<=10?'حصص':'حصة');}
 function cycleText(ci){
   if(ci.done>ci.len){
     var full=Math.floor(ci.done/ci.len), extra=ci.done%ci.len;
-    return sessionCount(ci.done)+' · '+(full===1?'دورة واحدة':full===2?'دورتين':ar(full)+' '+(full<=10?'دورات':'دورة'))+(extra?' + '+sessionCount(extra)+' زيادة':'');
+    return monthsWord(full)+(extra?' و'+sessWord(extra):'');
   }
   return ci.remainder && ci.done<ci.len?'باقي '+sessionCount(ci.done)+' مستحقة':ar(ci.done)+' من '+ar(ci.len)+' حصة';
 }
@@ -3402,6 +3444,7 @@ document.addEventListener("click", function(e){
     var g2  = el.getAttribute("data-gid2");
     if(pinLocked() && !/^pin-(forgot|back|keep|restore|pick-backup)$/.test(a))return;
     switch(a){
+      case 'stu-filter': sub.f=el.getAttribute('data-f')||''; render(); return;
       case 'toggle-theme':{var nt=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',nt);try{localStorage.setItem('mt_theme',nt);}catch(e){}var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',nt==='light'?'#f3f6fb':'#080d17');render();return;}
       case 'pin-settings': if(pinCfg)pinDialog('settings');else pinSettings();return;
       case 'pin-reveal': if(pinCfg)pinDialog('reveal');else pinSettings();return;
