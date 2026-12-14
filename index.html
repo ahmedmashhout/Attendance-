@@ -1708,7 +1708,7 @@ function money(n){
 
 /* =======================  الإعدادات والرسائل  ======================= */
 var DEFAULT_TPL = {
-  late: "السلام عليكم، {student} عليه {sessions} حصة مستحقة في {group} — متأخر {days}. المطلوب {amount} جنيه. شكرًا — {teacher}",
+  late: "السلام عليكم، {student} عليه {sessions} مستحقة في {group} — متأخر {days}. المطلوب {amount} جنيه. شكرًا — {teacher}",
   absent: "السلام عليكم، {student} غاب النهاردة {date} عن حصة {group}. شكرًا — {teacher}",
   due: "السلام عليكم، {student} خلّص {count} حصص في {group}. المستحق عن الدورة ({cycle} حصص): {amount} جنيه. شكرًا — {teacher}",
   hw: "السلام عليكم، {student} ما سلّمش واجب حصة {date} في {group}. شكرًا — {teacher}",
@@ -1746,10 +1746,10 @@ function msgDue(st){
   return fillTpl(t, msgVars(st, TODAY));
 }
 function msgLate(st, li){
-  var t = settings().templates.late || DEFAULT_TPL.late;
+  var t = String(settings().templates.late || DEFAULT_TPL.late).replace('{sessions} حصة','{sessions}');
   var v = msgVars(st, TODAY);
   if(li){
-    v.sessions = li.sessions;
+    v.sessions = sessMonths(li.sessions, li.ci.len);
     v.amount = money(li.amount || li.price);
     v.days = li.days === null ? "من فترة" : (li.days + " يوم");
   }
@@ -1846,16 +1846,48 @@ function viewPayments(){
       + '</div>';
   }).join("") + '</div>';
 
-  var hist = (S.payments||[]).slice().sort(function(a,b){ return (a.date||"") < (b.date||"") ? 1 : -1; }).slice(0,6);
+  var hist = (S.payments||[]).slice().sort(function(a,b){ return (a.date||"") < (b.date||"") ? 1 : -1; }).slice(0,12);
   if(hist.length){
-    h += '<div class="sec"><h2>آخر المدفوعات</h2></div><div class="rows">' + hist.map(function(p){
+    h += '<div class="sec"><h2>آخر المدفوعات</h2></div><p class="pin-copy" style="margin:0 0 8px">اضغط على أي دفعة لتعديل المبلغ أو حذفها.</p><div class="rows">' + hist.map(function(p){
       var st = studentById(p.studentId); if(!st) return "";
-      return '<div class="row"><div class="r-main"><div class="r-name" style="font-size:13.5px">'+esc(st.name)+'</div>'
+      return '<div class="row tappable" role="button" tabindex="0" data-act="edit-pay" data-pid="'+esc(p.id)+'"><div class="r-main"><div class="r-name" style="font-size:13.5px">'+esc(st.name)+'</div>'
         + '<div class="r-sub"><span>'+esc(dayShort(p.date))+'</span>'+(p.sessions? '<span class="dot"></span><span>'+sessMonths(p.sessions,p.len)+'</span>':'<span class="dot"></span><span>دفعة قديمة</span>')+'</div></div>'
         + '<span class="tag green">'+money(p.amount)+'</span></div>';
     }).join("") + '</div>';
   }
   return h;
+}
+function editPaySheet(pid){
+  var p=(S.payments||[]).find(function(x){return x.id===pid;}); if(!p)return;
+  var st=studentById(p.studentId); if(!st){toast('الطالب مش موجود');return;}
+  var ci0=cycleInfo(st), len=ci0.len, others=paidThrough(st.id)-(Number(p.sessions)||0);
+  var base=ci0.prior+ci0.att.length-others-ci0.carry;
+  var body='<div style="font-size:12.5px;color:var(--mut);margin-bottom:10px;line-height:1.8">'+esc(st.name)+' · '+esc(gName(st.groupId))+'</div>'
+    +'<div class="field"><label for="epAmt">المبلغ المدفوع</label><input id="epAmt" type="number" inputmode="decimal" min="0" step="any" value="'+esc(String(p.amount))+'"></div>'
+    +'<div class="field"><label for="epSes">عدد الحصص اللي قفلتها الدفعة</label><input id="epSes" type="number" inputmode="numeric" min="0" step="1" value="'+(Number(p.sessions)||0)+'">'
+    +'<div class="hint">٠ = المبلغ يتسجل في الدخل من غير ما يخصم من حصص الطالب. سعر الدورة: '+money(priceOf(st))+' جنيه = '+ar(len)+' حصص.</div></div>'
+    +'<div class="field"><label for="epDate">تاريخ الدفع</label><input id="epDate" type="date" value="'+esc(p.date||TODAY)+'"></div>'
+    +'<div id="epPrev" class="hint" aria-live="polite"></div>'
+    +'<div style="margin-top:6px"><button class="btn danger block" data-act="del-pay" data-pid="'+esc(p.id)+'">'+ico("trash",17)+' حذف الدفعة</button></div>';
+  openSheet({title:'تعديل دفعة',body:body,okText:'حفظ التعديل',onOk:function(){
+    var n=Number(document.getElementById('epSes').value), amt=Number(document.getElementById('epAmt').value);
+    if(!Number.isSafeInteger(n)||n<0||n>999){toast('اكتب عدد حصص صحيح من 0 إلى 999');return false;}
+    if(document.getElementById('epAmt').value===''||!Number.isFinite(amt)||amt<0){toast('اكتب المبلغ الصحيح');return false;}
+    var dt=document.getElementById('epDate').value||p.date||TODAY;
+    var att=ci0.att, dW=Math.max(0,base), outP=Math.max(0,dW-att.length), cov=Math.max(0,n-outP), start=Math.max(0,att.length-dW);
+    var first=cov?att[start]:null, last=cov?att[Math.min(att.length-1,start+cov-1)]:null;
+    var np=Object.assign({},p,{amount:amt,date:dt,sessions:n,len:len,dueRemainder:(dW>=len&&n<len)?Math.max(0,dW-n):0,from:first?first.date:'',to:last?last.date:''});
+    var payments=S.payments.map(function(x){return x.id===pid?np:x;});
+    try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{payments:payments})));}
+    catch(e){toast('مش قادر أحفظ التعديل. جرّب تاني بعد ما تفضّي مساحة.');return false;}
+    S.payments=payments; pushHist(); render(); toast('اتعدّلت الدفعة');
+  }});
+  var qty=document.getElementById('epSes');
+  function prev(){
+    var n=Number(qty.value), ok=Number.isSafeInteger(n)&&n>=0, left=base-n, el2=document.getElementById('epPrev');
+    el2.textContent=ok?('بعد التعديل: '+(left>0?cycleText({done:left,len:len,remainder:false}):'مفيش حصص مستحقة')+(left<0?' (مدفوع مقدمًا '+sessMonths(-left,len)+')':'')):'اكتب عدد حصص صحيح.';
+  }
+  qty.addEventListener('input',prev);prev();
 }
 function paySheet(sid){
   var st=studentById(sid); if(!st)return;
@@ -2748,7 +2780,7 @@ function parentReportText(sid, mk){
   if(absDays.length) lines.push("الغياب: "+absDays.length+" حصة ("+absDays.join("، ")+")");
   var li = lateInfo(d.st);
   if(li){
-    lines.push("الدفع: "+cycleText(d.ci)+(li.cycles? " — متأخر "+ar(li.sessions)+" حصة ("+count(li.cycles,"دورة واحدة","دورتين","دورات","دورة")+")" : "")
+    lines.push("الدفع: "+cycleText(d.ci)+(li.cycles? " — متأخر "+sessMonths(li.sessions,li.ci.len) : "")
       + (li.price>0? " · المطلوب "+money(li.amount)+" جنيه" : " · مستحق الدفع")
       + " · دفعات مقفولة قبل كده: "+d.paid);
   } else {
@@ -3448,8 +3480,8 @@ function viewLate(){
     return '<div class="row" style="align-items:flex-start">'
       + '<div class="av">'+esc(st.name.trim().charAt(0)||"?")+'</div>'
       + '<div class="r-main"><div class="r-name">'+esc(st.name)+'</div>'
-      + '<div class="r-sub"><span class="tag">'+esc(gName(st.groupId))+'</span><span>'+ar(x.sessions)+' حصة مستحقة</span>'
-      + '<span class="dot"></span><span>'+(x.cycles? count(x.cycles,"دورة واحدة","دورتين","دورات","دورة") : "ناقص دورة")+'</span></div>'
+      + '<div class="r-sub"><span class="tag">'+esc(gName(st.groupId))+'</span><span>'+sessMonths(x.sessions,x.ci.len)+' مستحقة</span>'
+      + '</div>'
       + '<div class="r-sub" style="display:block">'+esc(daysText(x.days))+(x.since? ' · من '+esc(dayShort(x.since)) : '')+'</div>'
       + (x.price>0? '<div class="r-sub" style="display:block;color:#fcd34d;font-weight:700">المطلوب '+money(x.amount)+' جنيه</div>' : '<div class="r-sub" style="display:block;color:var(--mut2)">مفيش سعر دورة محدد</div>')
       + '</div>'
@@ -3529,6 +3561,18 @@ document.addEventListener("click", function(e){
       case 'pin-usepin': patFallback=true;render();return;
       case 'pat-setup': patSetup();return;
       case 'pat-clear': storePin(Object.assign({},pinCfg,{pat:null}));closeSheet();toast('اتلغى النقش. الدخول بالكود');return;
+      case 'edit-pay': editPaySheet(el.getAttribute('data-pid')); return;
+      case 'del-pay': {
+        var dp=(S.payments||[]).find(function(x){return x.id===el.getAttribute('data-pid');}); if(!dp)return;
+        closeSheet();
+        confirmSheet('حذف الدفعة','هتحذف دفعة '+money(dp.amount)+' جنيه، والحصص اللي قفلتها هترجع للعداد.','حذف',function(){
+          var np=S.payments.filter(function(x){return x.id!==dp.id;});
+          try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{payments:np})));}
+          catch(e){toast('مش قادر أحفظ التعديل.');return false;}
+          S.payments=np; pushHist(); render(); toast('اتحذفت الدفعة');
+        });
+        return;
+      }
       case 'pin-hide': figuresAt=0;clearTimeout(figureTimer);render();return;
       case 'pin-forgot': pinForgot();return;
       case 'pin-pick-backup': document.getElementById('pinBackup').click();return;
