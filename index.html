@@ -342,6 +342,8 @@ html[data-theme=light] #tabs{background:rgba(255,255,255,.94)}
 .patline{fill:none;stroke:var(--blue);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .cyc{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12.5px;color:var(--mut)}
 .cyc .mini-bar{flex:1;max-width:120px;height:5px}
+.cyc.stk{display:block}
+.cyc.stk .mini-bar{width:100%;max-width:none;margin-top:3px}
 .fls{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .fl{font-size:11px;font-weight:700;padding:1px 9px;border-radius:20px;border:1px solid}
 .fl.red{color:var(--red);background:var(--red-soft);border-color:var(--red)}
@@ -852,9 +854,24 @@ function cairoGroupDate(){
   function get(k){return p.find(function(x){return x.type===k;}).value;}
   return get('year')+'-'+get('month')+'-'+get('day');
 }
+function cairoMinutes(now){
+  var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(now||new Date());
+  return (Number(p.find(function(x){return x.type==='hour';}).value)%24)*60+Number(p.find(function(x){return x.type==='minute';}).value);
+}
+function groupMinutes(g){var m=/^(\d{1,2}):(\d{2})/.exec(String((g&&g.time)||''));return m?Number(m[1])*60+Number(m[2]):null;}
 function scheduleSections(now){
   var day=cairoGroupDay(now), sections=GROUP_DAYS.map(function(x){return {id:x.id,label:x.label,today:x.days.indexOf(day)>=0,groups:[]};});
   S.groups.forEach(function(g){(sections.find(function(x){return x.id===g.schedule;})||sections[3]).groups.push(g);});
+  var nm=cairoMinutes(now);
+  sections.forEach(function(sec){
+    var key=function(g){var v=groupMinutes(g);return v==null?1e6:v;};
+    sec.groups.sort(function(a,b){return key(a)-key(b);});
+    if(sec.today){
+      var up=[],past=[];
+      sec.groups.forEach(function(g){var v=groupMinutes(g);(v!=null&&v<nm-30?past:up).push(g);});
+      sec.groups=up.concat(past);
+    }
+  });
   var i=sections.findIndex(function(x){return x.today;});if(i>0)sections.unshift(sections.splice(i,1)[0]);
   return sections.filter(function(x){return x.groups.length;});
 }
@@ -1138,7 +1155,9 @@ function viewAttend(){
         + '<button class="icon-btn" data-act="wa-hw" data-sid="'+s.id+'" aria-label="رسالة واجب" style="color:#7ee0b8;'+(v==="missed"?"":"display:none")+'">'+ico("wa",16)+'</button></div>';
     }
     var m = sub.marks[s.id]||"present";
-    return '<div class="row"><div class="r-main"><div class="r-name">'+esc(s.name)+'</div></div>'
+    var cia=cycleInfo(s), pca=Math.min(100,Math.round(cia.done/cia.len*100));
+    return '<div class="row"><div class="r-main"><div class="r-name">'+esc(s.name)+'</div>'
+      + '<div class="cyc stk"><span>'+cycleText(cia)+'</span><div class="mini-bar"><i style="width:'+pca+'%;background:'+(cia.due?"#fbbf24":"#34d399")+'"></i></div></div></div>'
       + '<button class="icon-btn" data-act="wa-absent" data-sid="'+s.id+'" aria-label="إبلاغ ولي الأمر" style="color:#7ee0b8;'+(m==="absent"?"":"display:none")+'">'+ico("wa",16)+'</button>'
       + '<div class="seg" data-sid="'+s.id+'">'
       + '<button class="seg-b'+(m==="present"?" on":"")+'" data-act="mark" data-sid="'+s.id+'" data-mark="present">حاضر</button>'
@@ -1336,6 +1355,11 @@ function viewBackup(){
   h += '<div class="card">'
      + '<div class="field"><label>اسمك (بيظهر في آخر رسالة واتساب)</label>'
      + '<input id="setTeacher" value="'+esc(settings().teacher||"")+'" placeholder="مثال: أ. أحمد"></div>'
+     + '<div class="field"><label>رقم واتساب المدرس (بيظهر لولي الأمر في صفحة المتابعة)</label>'
+     + '<input id="setTPhone" type="tel" inputmode="tel" dir="ltr" value="'+esc(settings().tphone||"")+'" placeholder="01xxxxxxxxx"></div>'
+     + '<div class="field"><label>رابط صفحة ولي الأمر (بعد ما ترفع parent.html)</label>'
+     + '<input id="setParentUrl" type="url" dir="ltr" value="'+esc(settings().parentUrl||"")+'" placeholder="https://اسمك.github.io/parent.html">'
+     + '<div class="hint">لازم يبدأ بـ https. من غير أي حاجة بعد علامة #.</div></div>'
      + '<div class="field"><label>رسالة الغياب</label>'
      + '<textarea id="setAbsent" rows="3">'+esc(settings().templates.absent||DEFAULT_TPL.absent)+'</textarea></div>'
      + '<div class="field"><label>رسالة استحقاق الدفع</label>'
@@ -2791,6 +2815,31 @@ function parentReportText(sid, mk){
   lines.push("", "— "+d.teacher);
   return lines.join("\n");
 }
+function b64u(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function intlPhone(v){var d=String(v||'').replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='20'+d.slice(1);return d;}
+function parentLinkData(sid, mk){
+  var d=parentReportData(sid,mk); if(!d)return null;
+  var st=d.st, g=S.groups.find(function(x){return x.id===st.groupId;})||{};
+  var cm={present:'p',late:'l',absent:'x'}, hm={done:'d',missed:'m',excused:'e'};
+  var log=S.sessions.filter(function(x){return x.groupId===st.groupId&&x.marks&&x.marks[sid];})
+    .sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,8)
+    .map(function(x){return [dayShort(x.date),cm[x.marks[sid]]||'p',hm[hwOf(x,sid)]||'',0];});
+  var ex=S.grades.filter(function(gr){return gr.groupId===st.groupId&&gr.marks&&gr.marks[sid]!=null&&Number(gr.max)>0&&isFinite(Number(gr.marks[sid]));})
+    .sort(function(a,b){return a.date<b.date?-1:1;}).slice(-6)
+    .map(function(gr){return [gr.title,Number(gr.marks[sid]),Number(gr.max),dayShort(gr.date)];});
+  var li=lateInfo(st);
+  var o={n:st.name,g:gName(st.groupId),t:d.teacher,ph:intlPhone(settings().tphone),m:monthLabel(mk),u:dayShort(TODAY),log:log,ex:ex,cy:{done:d.ci.done,len:d.ci.len}};
+  if(d.note)o.note=d.note;
+  var nx=groupTimeText(g); if(nx)o.nx={d:nx};
+  if(li)o.pay={s:'due',a:li.price>0?li.amount:0};
+  return o;
+}
+function parentLinkUrl(){
+  var base=String(settings().parentUrl||'').trim().split('#')[0];
+  if(!/^https:\/\//i.test(base)){toast('اضبط رابط صفحة ولي الأمر في الإعدادات الأول (صفحة النسخ الاحتياطي)');return null;}
+  var o=parentLinkData(sub.parentSid,parentMonth); if(!o)return null;
+  return {url:base+'#d='+b64u(o),name:o.n,teacher:o.t};
+}
 function viewParentReport(){
   var sid = sub.parentSid, mk = parentMonth;
   var d = parentReportData(sid, mk);
@@ -2842,7 +2891,9 @@ function viewParentReport(){
      + '<button class="btn sm" data-act="save-note" style="margin-top:8px">حفظ الملاحظة</button></div>';
 
   h += '<div style="display:flex;flex-direction:column;gap:9px;margin-top:14px">'
-     + '<button class="btn primary block" data-act="print-report">'+ico("doc",18)+' طباعة / حفظ PDF</button>'
+     + '<button class="btn primary block" data-act="send-parent-link">'+ico("wa",18)+' إرسال رابط المتابعة لولي الأمر</button>'
+     + '<button class="btn block" data-act="copy-parent-link">'+ico("doc",18)+' نسخ رابط المتابعة</button>'
+     + '<button class="btn block" data-act="print-report">'+ico("doc",18)+' طباعة / حفظ PDF</button>'
      + '<button class="btn block" data-act="copy-report">'+ico("doc",18)+' نسخ التقرير كنص</button>'
      + '<button class="btn block" data-act="share-report">'+ico("wa",18)+' مشاركة التقرير</button>'
      + '<button class="btn block" data-act="wa-parent">'+ico("wa",18)+' إرسال على واتساب</button>'
@@ -3725,6 +3776,12 @@ document.addEventListener("click", function(e){
         var txt = parentReportText(sub.parentSid, parentMonth);
         copyText(txt); return;
       }
+      case "send-parent-link": {
+        var pl=parentLinkUrl(); if(!pl)return;
+        waSheet(sub.parentSid,"custom",null,"السلام عليكم، ده رابط متابعة "+pl.name+" (الحضور والدرجات والمصروفات):\n"+pl.url+"\n\n— "+pl.teacher);
+        return;
+      }
+      case "copy-parent-link": { var pc=parentLinkUrl(); if(pc)copyText(pc.url); return; }
       case "wa-parent": {
         var stx = studentById(sub.parentSid);
         if(!stx) return;
@@ -3788,6 +3845,8 @@ document.addEventListener("click", function(e){
       case "import-grade": openImportSheet(); return;
       case "save-settings": {
         settings().teacher = document.getElementById("setTeacher").value.trim();
+        settings().tphone = document.getElementById("setTPhone").value.trim();
+        settings().parentUrl = document.getElementById("setParentUrl").value.trim();
         settings().templates.absent = document.getElementById("setAbsent").value.trim();
         settings().templates.due = document.getElementById("setDue").value.trim();
         settings().templates.late = document.getElementById("setLate").value.trim();
