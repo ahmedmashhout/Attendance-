@@ -3605,7 +3605,10 @@ document.addEventListener("click", function(e){
           });
         return;
       }
-      case "add-student": studentSheet(null, gid || sub.gid); return;
+      case "add-student":
+        var presetG = gid;
+        if(!presetG && route==="students"){ var qn=String(sub.q||"").trim(); var gq=S.groups.find(function(x){return x.name===qn;}); if(gq) presetG=gq.id; }
+        studentSheet(null, presetG || sub.gid); return;
       case "edit-student": studentSheet(studentById(sid)); return;
       case "del-student": {
         var s = studentById(sid); if(!s) return;
