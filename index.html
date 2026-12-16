@@ -343,6 +343,10 @@ html[data-theme=light] #tabs{background:rgba(255,255,255,.94)}
 .cyc{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12.5px;color:var(--mut)}
 .cyc .mini-bar{flex:1;max-width:120px;height:5px}
 .cyc.stk{display:block}
+.cycl{display:flex;align-items:center;gap:8px}
+.payq{font:inherit;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--mut)}
+.payq.due{border-color:#fbbf24;color:#fbbf24;background:rgba(251,191,36,.12)}
+html[data-theme=light] .payq.due{color:#92400e;border-color:#b45309;background:rgba(180,83,9,.12)}
 .cyc.stk .mini-bar{width:100%;max-width:none;margin-top:3px}
 .fls{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .fl{font-size:11px;font-weight:700;padding:1px 9px;border-radius:20px;border:1px solid}
@@ -895,7 +899,7 @@ function viewHome(){
   h += '<div class="top"><div class="brand"><div class="logo">'+ico("book",19)+'</div><div><h1>منصتي التعليمية</h1><div class="sub">'+esc(dayLong(TODAY))+'</div></div></div><div class="spacer"></div><button class="icon-btn" data-act="'+(figuresShown()?'pin-hide':'pin-reveal')+'" aria-label="'+(figuresShown()?'إخفاء الأرقام':'إظهار الأرقام')+'">'+ico(figuresShown()?"eye":"eyeoff",20)+'</button><button class="icon-btn" data-act="toggle-theme" aria-label="تبديل الوضع الفاتح والداكن">'+ico(document.documentElement.getAttribute("data-theme")==="light"?"moon":"sun",20)+'</button><button class="icon-btn" data-act="nav" data-route="backup" aria-label="النسخ الاحتياطي">'+ico("gear",20)+'</button></div>';
 
   var bannerH = '';
-  if(backupHasData() && daysSince(settings().backupAt) > 7){
+  if(backupHasData() && daysSince(settings().backupAt) > backupEvery()){
     bannerH += '<div class="card" style="margin-top:16px;margin-bottom:4px;border-color:var(--line);background:var(--card)">'
       + '<div style="display:flex;align-items:center;gap:10px">'
       + '<div style="flex:1;font-size:12.5px;line-height:1.7;color:var(--mut)">'
@@ -1157,7 +1161,7 @@ function viewAttend(){
     var m = sub.marks[s.id]||"present";
     var cia=cycleInfo(s), pca=Math.min(100,Math.round(cia.done/cia.len*100));
     return '<div class="row"><div class="r-main"><div class="r-name">'+esc(s.name)+'</div>'
-      + '<div class="cyc stk"><span>'+cycleText(cia)+'</span><div class="mini-bar"><i style="width:'+pca+'%;background:'+(cia.due?"#fbbf24":"#34d399")+'"></i></div></div></div>'
+      + '<div class="cyc stk"><div class="cycl"><span>'+cycleText(cia)+'</span><button type="button" class="payq'+(cia.due?' due':'')+'" data-act="pay-student" data-sid="'+s.id+'">'+(cia.due?'تسجيل دفع':'دفع')+'</button></div><div class="mini-bar"><i style="width:'+pca+'%;background:'+(cia.due?"#fbbf24":"#34d399")+'"></i></div></div></div>'
       + '<button class="icon-btn" data-act="wa-absent" data-sid="'+s.id+'" aria-label="إبلاغ ولي الأمر" style="color:#7ee0b8;'+(m==="absent"?"":"display:none")+'">'+ico("wa",16)+'</button>'
       + '<div class="seg" data-sid="'+s.id+'">'
       + '<button class="seg-b'+(m==="present"?" on":"")+'" data-act="mark" data-sid="'+s.id+'" data-mark="present">حاضر</button>'
@@ -1389,7 +1393,10 @@ function viewBackup(){
   h += '<div class="card" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px">'
      + '<div><div style="font-size:11.5px;color:var(--mut2)">آخر نسخة احتياطية</div>'
      + '<div style="font-size:14px;font-weight:700">'+(lastB? esc(dayLong(lastB)) : "لسه مفيش")+'</div></div>'
-     + '<button class="btn sm primary" data-act="backup-json" style="margin-right:auto">خد نسخة دلوقتي</button></div></div>';
+     + '<button class="btn sm primary" data-act="backup-json" style="margin-right:auto">خد نسخة دلوقتي</button></div>'
+     + '<div style="font-size:11.5px;color:var(--mut2);margin:12px 0 6px">فكّرني بالنسخة كل:</div><div class="fbar" style="margin:0">'
+     + [[1,'يوم'],[3,'٣ أيام'],[7,'أسبوع']].map(function(x){return '<button type="button" class="fb'+(backupEvery()===x[0]?' on':'')+'" data-act="set-backup-every" data-n="'+x[0]+'">'+x[1]+'</button>';}).join('')
+     + '</div></div>';
 
   h += '<div class="sec"><h2>استيراد</h2></div>';
   h += '<div style="display:flex;flex-direction:column;gap:9px">'
@@ -1607,13 +1614,33 @@ function exportGrades(){
 function backupHasData(){
   return S.groups.length||S.students.length||S.sessions.length||S.grades.length||(S.payments||[]).length||(S.examClasses||[]).some(function(c){return c.rows.length;});
 }
-function backupJSON(){
+async function backupJSON(){
   var now=new Date(), day=isoOf(now), nextSettings=Object.assign({},S.settings,{backupAt:day});
   var data=Object.assign({},S,{app:'monty-teaching',version:2,exportedAt:now.toISOString(),settings:nextSettings});
-  try{download('backup-'+day+'.json',JSON.stringify(data,null,2),'application/json');}
-  catch(e){toast('مقدرناش نجهّز ملف النسخة الاحتياطية');return;}
-  S.settings=nextSettings;saveState();render();toast('ملف النسخة جاهز. احفظه في مكان آمن.');
+  var text=JSON.stringify(data,null,2), name='backup-'+day+'.json';
+  try{
+    var file=new File([text],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'نسخة احتياطية - منصتي'});}
+    else download(name,text,'application/json');
+  }catch(e){
+    if(e&&e.name==='AbortError'){toast('النسخة اتلغت. لسه محتاج تحفظ نسخة.');return;}
+    try{download(name,text,'application/json');}catch(e2){toast('مقدرناش نجهّز ملف النسخة الاحتياطية');return;}
+  }
+  S.settings=nextSettings;saveState();render();toast('تمت النسخة. احفظ الملف في الملفات أو Drive.');
 }
+function backupEvery(){var n=Number(settings().backupEvery);return n>0?n:3;}
+var backupAskDone=false;
+function maybeAskBackup(){
+  if(backupAskDone||pinLocked()||!backupHasData())return;
+  if(!document.getElementById('sheetWrap').hidden)return;
+  backupAskDone=true;
+  if(daysSince(settings().backupAt)<=backupEvery())return;
+  var today=isoOf(new Date()); if(settings().backupAskedAt===today)return;
+  settings().backupAskedAt=today; saveState();
+  var last=settings().backupAt;
+  openSheet({title:'وقت النسخة الاحتياطية',body:'<p style="font-size:13.5px;color:var(--mut);line-height:1.9">'+(last?'آخر نسخة كانت '+esc(dayLong(last))+'.':'لسه معملتش أي نسخة احتياطية.')+' بياناتك على الجهاز ده بس، ونسخة واحدة بتاخد ثواني وبتحميك لو الموبايل اتمسح أو ضاع. اختار "الملفات" أو Drive من قايمة المشاركة.</p>',okText:'احفظ نسخة دلوقتي',cancelText:'بعدين',onOk:function(){backupJSON();}});
+}
+setInterval(function(){if(!document.hidden)maybeAskBackup();},3000);
 function doImport(file){
   var r=new FileReader();
   r.onerror=function(){toast('مقدرناش نقرأ الملف. بياناتك زي ما هي.');};
@@ -3776,6 +3803,8 @@ document.addEventListener("click", function(e){
         var txt = parentReportText(sub.parentSid, parentMonth);
         copyText(txt); return;
       }
+      case "set-backup-every": settings().backupEvery=Number(el.getAttribute("data-n"))||3; saveState(); render(); toast("اتضبط التذكير"); return;
+      case "pay-student": paySheet(el.getAttribute("data-sid")); return;
       case "send-parent-link": {
         var pl=parentLinkUrl(); if(!pl)return;
         waSheet(sub.parentSid,"custom",null,"السلام عليكم، ده رابط متابعة "+pl.name+" (الحضور والدرجات والمصروفات):\n"+pl.url+"\n\n— "+pl.teacher);
