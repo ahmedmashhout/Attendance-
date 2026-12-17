@@ -1726,6 +1726,29 @@ function stuNoAllText(){
   });
   return parts.join("\n\n");
 }
+/* نسخ للشيت: سطر لكل طالب، 3 أعمدة مفصولة بـ Tab — رقم الطالب / الاسم / الصف أو المجموعة.
+   الترتيب زي الشاشة: أقسام الأيام، وبعدها المجموعات، وبعدها ترتيب الطلبة جوه المجموعة. */
+function stuNoSheetRows(){
+  var rows = [];
+  stuNoSections().forEach(function(sec){
+    sec.items.forEach(function(it){
+      var gname = (it.group && it.group.name) ? it.group.name : "بدون مجموعة";
+      it.students.forEach(function(st){
+        var no = stNoText(st);
+        if(!no) return;
+        var nm = String(st.name||"").replace(/[\t\r\n]+/g," ").trim();
+        rows.push([no, nm, String(gname).replace(/[\t\r\n]+/g," ").trim()]);
+      });
+    });
+  });
+  return rows;
+}
+function stuNoSheetCopy(){
+  var rows = stuNoSheetRows();
+  if(!rows.length){ toast("مفيش أرقام تنسخها"); return; }
+  var tsv = rows.map(function(r){ return r.join("\t"); }).join("\n");
+  stuNoCopy(tsv, "اتنسخ " + ar(rows.length) + " صف للشيت ✓");
+}
 function stuNoCopy(text, msg){
   if(!text){ toast("مفيش أرقام تنسخها"); return; }
   var done = function(){ toast(msg); };
@@ -1873,6 +1896,7 @@ function stuNumbersSheet(preset){
       + '</div>';
   });
   body += '<button type="button" class="btn block" data-act="nos-copy-all" style="margin-top:2px">'+ico("copy",16)+' نسخ كل الأرقام ('+ar(withNo)+' طالب)</button>';
+  body += '<button type="button" class="btn block" data-act="nos-copy-sheet" style="margin-top:8px">'+ico("doc",16)+' نسخ للشيت ('+ar(withNo)+' صف: رقم · اسم · صف)</button>';
   body += '<button type="button" class="btn block" data-act="nos-renumber" style="margin-top:8px">'+ico("chart",16)+' تنظيم الأرقام</button>';
   body += '<div class="hint">اللي من غير رقم مش بينزل في النسخ. عيّن له رقم من شاشة الطالب وارجع انسخ تاني.</div>';
   openSheet({title:"أرقام الطلاب", body:body, okText:"تمام", onOk:function(){}});
@@ -4567,6 +4591,7 @@ document.addEventListener("click", function(e){
           stuNoCopy(g.name+"\n"+stuNoBlockText(g), "اتنسخت أرقام "+g.name+" ✓");
         })(); return;
       case 'nos-copy-all': stuNoCopy(stuNoAllText(), "اتنسخت كل الأرقام ✓"); return;
+      case 'nos-copy-sheet': stuNoSheetCopy(); return;
       case 'nos-copy-group': (function(){
           var gid = el.getAttribute('data-gid');
           var g = stuNoGroups().filter(function(x){ return x.id===gid; })[0];
