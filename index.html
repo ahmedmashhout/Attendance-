@@ -1837,6 +1837,7 @@ function stuNoRenumberNow(){
   p.plan.forEach(function(b){ b.items.forEach(function(x){ x.s.no = x.next; }); });
   S.idSeq = p.last;
   saveState(); render();
+  syncRoster();
   var body = '<p style="font-size:13px;color:var(--mut);line-height:1.85;margin-bottom:10px">كل مجموعة بقت بأرقام ورا بعض، والمجموعات ورا بعض من <b>1001</b>، ومفيش رقم متكرر بين مجموعتين.</p>'
     + '<div class="nonums">'
     + '<div class="nonum"><b>'+ar(total)+'</b><span>طالب اتظبط رقمه</span></div>'
@@ -1856,6 +1857,128 @@ function stuNoRenumberNow(){
       setTimeout(function(){ stuNumbersSheet(nosPick); }, 140);
     }
   });
+}
+
+/* =======================  مزامنة أرقام الطلاب مع شيت البوابة  ======================= */
+/* المفتاح بيتبعت جوه الطلب بس — مش بيظهر في الشاشة، ولا في التخزين، ولا في أي رسالة. */
+var SYNC_URL = "https://script.google.com/macros/s/AKfycbwdXZMzi5pAfxbH0uSDeOEho9fcmfru8nUW-KiOkhKH24bvqlQl4VcBGFTKwWONNIHg/exec";
+var SYNC_KEY = "gk_0018dcb0fe3e08f46de3bcddaf24d9d2";
+var SYNC_MAX_URL = 6000;   /* الرابط الطويل بترفضه جوجل، فالطلبة بيتبعتوا على دفعات */
+var syncSt = {at:"", ok:false, sent:false, rows:0, total:0, failStreak:0, busy:false, seq:0};
+
+function syncQs(o){
+  return Object.keys(o).map(function(k){ return k+"="+encodeURIComponent(o[k]); }).join("&");
+}
+function syncClsOf(st){
+  var nm = gName(st.groupId);
+  return String(nm || "بدون مجموعة").replace(/[\t\r\n]+/g," ").trim();
+}
+function syncUrl(params){ return SYNC_URL + "?" + syncQs(params); }
+function syncOneUrl(st){
+  var no = stNoText(st);
+  if(!no) return null;
+  return syncUrl({action:"upsert", key:SYNC_KEY, num:no,
+    name:String(st.name||"").replace(/[\t\r\n]+/g," ").trim(), cls:syncClsOf(st)});
+}
+function syncChunkUrl(arr){
+  return syncUrl({action:"upsert", key:SYNC_KEY, students:JSON.stringify(arr)});
+}
+/* الرoster كله مقسوم لدفعات، كل دفعة رابطها أقصر من SYNC_MAX_URL */
+function syncAllUrls(){
+  var rows = stuNoSheetRows();
+  if(!rows.length) return null;
+  var urls = [], cur = [];
+  rows.forEach(function(r){
+    cur.push({num:Number(r[0]), name:r[1], cls:r[2]});
+    if(cur.length > 1 && syncChunkUrl(cur).length > SYNC_MAX_URL){
+      var last = cur.pop();
+      urls.push(syncChunkUrl(cur));
+      cur = [last];
+    }
+  });
+  if(cur.length) urls.push(syncChunkUrl(cur));
+  return urls;
+}
+function syncStamp(){
+  var d = new Date();
+  return pad2(d.getHours())+":"+pad2(d.getMinutes());
+}
+function syncStatusText(){
+  if(syncSt.busy) return "بتبعت للشيت...";
+  if(!syncSt.at) return "المزامنة بتحصل لوحدها لما تضيف طالب أو تغيّر اسمه أو مجموعته.";
+  if(syncSt.ok) return "آخر مزامنة "+syncSt.at+" — الشيت رد وقال تمام ✓ ("+ar(syncSt.rows)+" صف)";
+  if(syncSt.sent) return "آخر مزامنة "+syncSt.at+" — اتبعتت، بس مقدرتش أقرا رد الشيت عشان أتأكد.";
+  return "آخر مزامنة "+syncSt.at+" فشلت — هحاول تاني مع أول تعديل.";
+}
+function syncPaint(){
+  var el = document.getElementById("syncStat");
+  if(!el) return;
+  el.textContent = syncStatusText();
+  el.style.color = (syncSt.at && !syncSt.busy && !syncSt.ok) ? "#f87171" : "";
+}
+/* مفيش انتظار في الواجهة: الطلبات بتمشي في الخلفية، والحالة بس اللي بتتحدث. */
+function syncSend(url, cb){
+  try{
+    fetch(url, {method:"GET", mode:"cors", cache:"no-store"})
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var j = null;
+        try{ j = JSON.parse(txt); }catch(e){}
+        cb(j && j.ok === true ? "ok" : "fail", j);
+      })
+      .catch(function(){
+        /* الرد مقروءش — نبعت من غير ما نستنى رد، والنجاح مش بنعلنه */
+        try{
+          fetch(url, {method:"GET", mode:"no-cors", cache:"no-store", keepalive:true})
+            .then(function(){ cb("sent", null); }, function(){ cb("fail", null); });
+        }catch(e){ cb("fail", null); }
+      });
+  }catch(e){ cb("fail", null); }
+}
+function syncBatch(urls, i, agg, token){
+  if(i >= urls.length){ syncReport(agg, token); return; }
+  syncSend(urls[i], function(kind, info){
+    if(token !== syncSt.seq) return;
+    if(kind === "ok"){
+      agg.ok++;
+      if(info && info.total != null) agg.total = info.total;
+      if(info && info.rows != null) agg.rowsOk += info.rows;
+    } else if(kind === "sent"){ agg.sent++; }
+    else { agg.fail++; }
+    syncBatch(urls, i+1, agg, token);
+  });
+}
+function syncReport(agg, token){
+  if(token !== syncSt.seq) return;
+  syncSt.busy = false; syncSt.at = syncStamp();
+  if(agg.fail){
+    syncSt.ok = false; syncSt.sent = false; syncSt.failStreak++;
+    if(syncSt.failStreak === 1) toast("المزامنة مع الشيت ما نجحتش — هحاول تاني مع أول تعديل");
+  } else if(agg.sent){
+    syncSt.ok = false; syncSt.sent = true; syncSt.failStreak = 0;
+  } else {
+    syncSt.ok = true; syncSt.sent = true; syncSt.failStreak = 0;
+  }
+  syncSt.rows = agg.rowsOk || agg.rows;
+  syncSt.total = agg.total || 0;
+  syncPaint();
+}
+function syncStart(urls, rows){
+  if(!urls || !urls.length) return;
+  syncSt.seq++;
+  syncSt.busy = true; syncPaint();
+  syncBatch(urls, 0, {ok:0, sent:0, fail:0, rows:rows, rowsOk:0, total:0}, syncSt.seq);
+}
+function syncStudent(st){
+  if(!st) return;
+  var u = syncOneUrl(st);
+  if(!u) return;
+  syncStart([u], 1);
+}
+function syncRoster(manual){
+  var urls = syncAllUrls();
+  if(!urls){ if(manual) toast("مفيش طلبة بأرقام تتزامن"); return; }
+  syncStart(urls, stuNoSheetRows().length);
 }
 
 function stuNumbersSheet(preset){
@@ -1898,6 +2021,8 @@ function stuNumbersSheet(preset){
   body += '<button type="button" class="btn block" data-act="nos-copy-all" style="margin-top:2px">'+ico("copy",16)+' نسخ كل الأرقام ('+ar(withNo)+' طالب)</button>';
   body += '<button type="button" class="btn block" data-act="nos-copy-sheet" style="margin-top:8px">'+ico("doc",16)+' نسخ للشيت ('+ar(withNo)+' صف: رقم · اسم · صف)</button>';
   body += '<button type="button" class="btn block" data-act="nos-renumber" style="margin-top:8px">'+ico("chart",16)+' تنظيم الأرقام</button>';
+  body += '<button type="button" class="btn block" data-act="nos-sync" style="margin-top:8px">'+ico("up",16)+' مزامنة مع الشيت</button>';
+  body += '<div class="hint" id="syncStat" style="margin-top:6px">'+esc(syncStatusText())+'</div>';
   body += '<div class="hint">اللي من غير رقم مش بينزل في النسخ. عيّن له رقم من شاشة الطالب وارجع انسخ تاني.</div>';
   openSheet({title:"أرقام الطلاب", body:body, okText:"تمام", onOk:function(){}});
   var sel = document.getElementById("nosPick");
@@ -2388,12 +2513,14 @@ function groupSheet(g){
       var timeV = cleanTime(document.getElementById("gTime").value);
       var dayV = document.getElementById("gDay").value;
       if(!weekDayById(dayV)) dayV = 'sat';
+      var oldGName = g ? g.name : "";
       if(g){
         g.name = v; g.fee = feeN; g.cycle = cycN; g.schedule=schedule;
         if(timeV){ g.time = timeV; g.day = dayV; } else { delete g.time; delete g.day; }
       }
       else { var ng = {id:uid("g"), name:v, fee:feeN, cycle:cycN, schedule:schedule}; if(timeV){ ng.time = timeV; ng.day = dayV; } S.groups.push(ng); sub.gid = ng.id; sub.key=null; }
       saveState(); render(); toast(g? "تم تعديل المجموعة" : "تمت إضافة المجموعة");
+      if(g && oldGName !== v) syncRoster();
     }
   });
 }
@@ -2446,6 +2573,7 @@ function studentSheet(st, presetGid){
         var clash = S.students.filter(function(x){ return Number(x.no)===nv2 && (!st || x.id!==st.id); });
         if(clash.length){ toast("الرقم "+nov+" مستخدم لطالب تاني"); return false; }
       }
+      var syncTarget = st || null;
       if(st){
         st.name = n; st.groupId = gid; st.fee = fn; st.phone = phv; st.carry = cv; st.carryAtt = ca;
         if(nov) st.no = Number(nov); else if(!st.no) st.no = nextStudentNo();
@@ -2453,10 +2581,13 @@ function studentSheet(st, presetGid){
       }
       else {
         var nno = nov ? Number(nov) : nextStudentNo();
-        S.students.push({id:uid("s"), name:n, groupId:gid, fee:fn, phone:phv, carry:cv, carryAtt:ca, joinedAt:TODAY, no:nno});
+        var nst = {id:uid("s"), name:n, groupId:gid, fee:fn, phone:phv, carry:cv, carryAtt:ca, joinedAt:TODAY, no:nno};
+        S.students.push(nst);
         if(nno > Number(S.idSeq||0)) S.idSeq = nno;
+        syncTarget = nst;
       }
       saveState(); sub.key = null; render(); toast(st? "تم التعديل" : "تمت إضافة الطالب");
+      syncStudent(syncTarget);
     }
   });
 }
@@ -4407,6 +4538,7 @@ function stuAddAll(){
   if(!added){ toast("مفيش طلبة جداد يتضافوا"); return; }
   saveState(); sub.key = null; closeSheet(); render();
   toast("اتضاف "+ar(added)+" طالب"+(skipped? " · اتخطى "+ar(skipped)+" مكرر":"")+(noPhone? " · "+ar(noPhone)+" من غير رقم":""));
+  syncRoster();
 }
 
 /* =======================  متأخرين في الدفع  ======================= */
@@ -4592,6 +4724,7 @@ document.addEventListener("click", function(e){
         })(); return;
       case 'nos-copy-all': stuNoCopy(stuNoAllText(), "اتنسخت كل الأرقام ✓"); return;
       case 'nos-copy-sheet': stuNoSheetCopy(); return;
+      case 'nos-sync': syncRoster(true); return;
       case 'nos-copy-group': (function(){
           var gid = el.getAttribute('data-gid');
           var g = stuNoGroups().filter(function(x){ return x.id===gid; })[0];
