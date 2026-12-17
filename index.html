@@ -2223,6 +2223,7 @@ function viewGrades(){
   h += '<div class="top"><div><div class="page-title">الدرجات</div><div class="page-sub">درجة لكل درس أو اختبار</div></div><div class="spacer"></div>'
      + '<button class="icon-btn" data-act="import-grade" aria-label="استيراد درجات">'+ico("up",19)+'</button>'
      + '<button class="icon-btn" data-act="new-grade" aria-label="درس جديد">'+ico("plus",20)+'</button></div>';
+  h += '<button type="button" class="btn block" data-act="nav" data-route="all-exams" style="margin-bottom:10px">'+ico("chart",17)+' ردود الاختبارات من البوابة</button>';
   if(!S.groups.length){
     h += '<div class="card empty"><div class="e-ic">'+ico("chart",22)+'</div><b>محتاج مجموعة الأول</b>ضيف مجموعة وطلبتها الأول.</div>';
     return h;
@@ -3776,6 +3777,167 @@ function classResponses(c){
       + '<div><dt>وقت الرد</dt><dd class="raw-cell" dir="auto">'+rawResponseValue(row[cols.time])+'</dd></div></dl></div>';
   }).join('')+'</div>';
 }
+/* =======================  ردود الامتحانات من البوابة  ======================= */
+/* نفس المفتاح اللي في الصفحة، وقراءة بس: البوابة هي اللي عارفة نتايج كل امتحان فين. */
+var GATE_LIMIT = 800;
+var gateRes = Object.create(null);    /* id -> {busy|ok|error, at, total} */
+var gateTried = Object.create(null);  /* id -> آخر محاولة بالمللي */
+var gateEpoch = 0;
+
+function gateExamName(c){ return String((c && c.form) || '').trim(); }
+function gateResultsUrl(exam, limit){
+  var p = {action:"results", key:SYNC_KEY};
+  if(exam){ p.exam = exam; p.limit = String(limit || GATE_LIMIT); }
+  return SYNC_URL + "?" + syncQs(p);
+}
+function gateNote(c, st){ if(c) gateRes[c.id] = st; }
+function gateFreshMs(c){
+  var t = (c && c.syncedAt) ? Date.parse(c.syncedAt) : 0;
+  return t ? (Date.now() - t) : 0;
+}
+function gateAgeText(c){
+  var ms = gateFreshMs(c);
+  if(!ms) return "";
+  var m = Math.round(ms/60000);
+  if(m < 1) return "دلوقتي";
+  if(m < 60) return "من "+ar(m)+" دقيقة";
+  var hr = Math.round(m/60);
+  if(hr < 24) return "من "+ar(hr)+" ساعة";
+  return "من "+ar(Math.round(hr/24))+" يوم";
+}
+function gateStamp(c){
+  if(!c || !c.syncedAt) return "";
+  var d = new Date(c.syncedAt);
+  return pad2(d.getHours())+":"+pad2(d.getMinutes());
+}
+function gateStale(c){ var ms = gateFreshMs(c); return !!ms && ms > 60*60*1000; }
+function gateWhyText(err){
+  if(err === 'noexam') return 'الصف ده مش مربوط بامتحان في البوابة. اكتب اسم الامتحان بالحرف في خانة «اسم الفورم» من تعديل الصف.';
+  if(err === 'unauthorized') return 'البوابة رفضت المفتاح.';
+  if(err === 'unknown_exam') return 'البوابة مش لاقية امتحان بالاسم ده. راجع «اسم الفورم» في تعديل الصف.';
+  if(err === 'noscore') return 'الردود رجعت من غير عمود درجة.';
+  if(err === 'noheaders') return 'الردود رجعت من غير عناوين أعمدة.';
+  if(err === 'storage') return 'مقدرناش نحفظ الردود على الجهاز.';
+  if(err === 'badreply') return 'البوابة ردت برد مش مفهوم.';
+  if(err === 'refused') return 'البوابة رفضت الطلب.';
+  return 'التحديث الجديد فشل.';
+}
+function gateStatusHtml(c){
+  var st = gateRes[c.id];
+  if(st && st.busy) return '<p class="exam-over-meta" role="status">بيجيب الردود من البوابة…</p>';
+  if(st && st.error){
+    var last = c.syncedAt
+      ? ' اللي تحت من آخر تحديث '+gateStamp(c)+' ('+gateAgeText(c)+').'
+      : ' ومفيش ردود محفوظة قبل كده.';
+    return '<p class="pin-warning" role="status">'+esc(gateWhyText(st.error))+last+'</p>';
+  }
+  if(c.syncedAt){
+    var old = gateStale(c) ? ' · الردود دي قديمة، اضغط تحديث.' : '';
+    var shown = (c.rows||[]).length;
+    var tot = (st && st.total) || shown;
+    var cnt = tot > shown ? ar(shown)+' من '+ar(tot)+' رد' : ar(shown)+' رد';
+    return '<p class="exam-over-meta" role="status">آخر تحديث من البوابة: '+esc(gateStamp(c))+' ('+esc(gateAgeText(c))+') · '+cnt+esc(old)+'</p>';
+  }
+  return '<p class="exam-over-meta">مفيش ردود محفوظة للصف ده لسه.</p>';
+}
+function gateDraw(){
+  if(route !== 'all-exams' || pinLocked()) return;
+  render();
+}
+async function gateLoad(exam, limit){
+  var res = await fetch(gateResultsUrl(exam, limit), {method:'GET', mode:'cors', cache:'no-store'});
+  var txt = await res.text();
+  var data = null;
+  try{ data = JSON.parse(txt); }catch(e){}
+  if(!data) throw new Error('badreply');
+  if(data.ok !== true) throw new Error(String(data.error || 'refused'));
+  return data;
+}
+function gateRows(list){
+  return Array.isArray(list) ? list.filter(Array.isArray).map(function(r){
+    return r.map(function(v){ return v==null ? '' : String(v); });
+  }) : [];
+}
+async function gateFetchClass(id, opts){
+  var c = examClass(id);
+  if(!c || pinLocked()) return;
+  var exam = gateExamName(c);
+  if(!exam){ gateNote(c, {error:'noexam'}); gateDraw(); return; }
+  var now = Date.now();
+  if(!(opts && opts.force) && gateTried[id] && now - gateTried[id] < 15000) return;
+  gateTried[id] = now;
+  gateNote(c, {busy:true}); gateDraw();
+  var epoch = gateEpoch;
+  try{
+    var data = await gateLoad(exam, GATE_LIMIT);
+    var headers = Array.isArray(data.headers) ? data.headers.map(function(x){ return String(x).replace(/\s+/g,' ').trim(); }) : [];
+    var rows = gateRows(data.rows);
+    var total = Number(data.total || rows.length);
+    /* البوابة بترجع الأحدث لحد الـlimit وtotal العدد الحقيقي: نكبر الطلب لو فيه أكتر */
+    if(total > rows.length){
+      var big = Math.min(total, 2000);
+      var more = await gateLoad(exam, big);
+      var h2 = Array.isArray(more.headers) ? more.headers.map(function(x){ return String(x).replace(/\s+/g,' ').trim(); }) : [];
+      if(h2.length) headers = h2;
+      rows = gateRows(more.rows);
+      total = Number(more.total || rows.length);
+    }
+    if(!headers.length) throw new Error('noheaders');
+    var cols = classColumns(headers);
+    if(cols.score < 0) throw new Error('noscore');
+    if(epoch !== gateEpoch || pinLocked()) return;
+    var stamp = new Date();
+    var next = S.examClasses.map(function(x){
+      return x.id === id ? Object.assign({}, x, {headers:headers, rows:rows, importedAt:isoOf(stamp), syncedAt:stamp.toISOString()}) : x;
+    });
+    if(!storeExamClasses(next)) throw new Error('storage');
+    gateNote(examClass(id) || c, {ok:true, at:stamp.toISOString(), total:total, shown:rows.length});
+  }catch(err){
+    if(epoch !== gateEpoch) return;
+    gateNote(examClass(id) || c, {error:String((err && err.message) || 'fail')});
+  }finally{
+    gateDraw();
+  }
+}
+/* فتح الصف = محاولة تحديث واحدة، ولو الصف مش مربوط بامتحان نستخدم مسار جوجل القديم */
+function gateAutoSync(id){
+  var c = examClass(id);
+  if(!c) return;
+  if(gateExamName(c)){ gateFetchClass(id); return; }
+  if(sheetsOnline()){ syncPrivateSheet(id); return; }
+  gateNote(c, {error:'noexam'}); gateDraw();
+}
+
+/* =======================  ستة امتحانات زيادة في البوابة  ======================= */
+/* الامتحانات دي موجودة في البوابة وملهاش صفوف في المنصة. بتتضاف مرة واحدة بس،
+   ولو اتحذفت بإيده مش بترجع تاني (العلامة محفوظة في الإعدادات). */
+var EXAM_ADDONS = [
+  ['class-9',  'الثانى الإعدادي', 'CSS'],
+  ['class-10', 'الثانى الإعدادي', 'School Project'],
+  ['class-11', 'الأول الإعدادي',  'Prep1 Access'],
+  ['class-12', 'الثالث الإعدادي', 'Prep3 Python'],
+  ['class-13', 'الثالث الإعدادي', 'Prep3 AI'],
+  ['class-14', 'السادس الإبتدائي','Grade6 HTML']
+];
+function ensureExamAddons(){
+  try{
+    var st = S.settings || (S.settings = {});
+    if(st.examAddons === 'v1') return;
+    var list = (S.examClasses || []).slice();
+    EXAM_ADDONS.forEach(function(x){
+      var exists = list.some(function(c){ return c.id === x[0] || normName(c.form) === normName(x[2]); });
+      if(exists) return;
+      var row = {id:x[0], name:x[1], form:x[2], sheetId:'', sheetTab:'', headers:[], rows:[], importedAt:'', syncedAt:''};
+      var at = -1;
+      list.forEach(function(c, i){ if(normName(c.name) === normName(x[1])) at = i; });
+      if(at >= 0) list.splice(at + 1, 0, row); else list.push(row);
+    });
+    S.examClasses = list;
+    st.examAddons = 'v1';
+    saveState();
+  }catch(e){}
+}
+
 function viewAllExams(){
   var list=S.examClasses||defaultExamClasses(), c=examClass(openExamClass);
   if(c){
@@ -3785,6 +3947,10 @@ function viewAllExams(){
       + '<div class="card exam-over-list"><div class="exam-over-row"><strong>عدد الردود: '+ar(c.rows.length)+'</strong><span class="exam-over-meta">'+classImportDate(c)+'</span></div>'
       + '<button type="button" class="btn primary block" data-act="class-import">'+ico('up',18)+' استيراد ردود من ملف</button>'
       + '<input type="file" class="hidden" hidden id="classCsv" accept=".csv,text/csv,text/plain"></div>'
+      + '<div class="card exam-over-list"><div class="exam-over-row"><strong>ردود من البوابة</strong>'
+      + '<span class="exam-over-meta" dir="auto">'+esc(gateExamName(c) || 'مش مربوط بامتحان')+'</span></div>'
+      + '<button type="button" class="btn primary block" data-act="gate-sync" data-eid="'+esc(c.id)+'">'+ico('down',17)+' تحديث الردود من البوابة</button>'
+      + gateStatusHtml(c) + '</div>'
       + sheetsControls(c) + classResponses(c);
   }
   var total=list.reduce(function(n,x){return n+x.rows.length;},0), withRows=list.filter(function(x){return x.rows.length;}).length;
@@ -3795,7 +3961,9 @@ function viewAllExams(){
     + '<div class="exam-over-list">'+list.map(function(x){
       return '<button type="button" class="card exam-over-card" data-act="all-exam-open" data-eid="'+esc(x.id)+'">'
         + '<div class="exam-over-row"><div class="exam-over-name"><strong>'+esc(x.name)+'</strong><div class="exam-over-meta" dir="auto">'+classForm(x)+'</div></div>'+ico('chev',18)+'</div>'
-        + '<div class="exam-over-row class-count"><span>عدد الردود: '+ar(x.rows.length)+'</span><span class="exam-over-meta">'+classImportDate(x)+'</span></div></button>';
+        + '<div class="exam-over-row class-count"><span>عدد الردود: '+ar(x.rows.length)+'</span><span class="exam-over-meta">'
+        + (x.syncedAt ? 'آخر تحديث '+esc(gateStamp(x))+' ('+esc(gateAgeText(x))+')' : classImportDate(x))
+        + '</span>'+(gateStale(x)?'<span class="tag" style="color:#fca5a5">قديم</span>':'')+'</div></button>';
     }).join('')+'</div>';
 }
 function storeExamClasses(list){
@@ -4926,7 +5094,8 @@ document.addEventListener("click", function(e){
       case 'sheet-login': connectSheets();return;
       case 'sheet-logout': sheetsDisconnect();render();return;
       case 'sheet-sync': if(sheetsOnline())syncPrivateSheet(openExamClass);else connectSheets();return;
-      case "all-exam-open": openExamClass=el.getAttribute("data-eid"); window.scrollTo(0,0); render(); if(sheetsOnline())syncPrivateSheet(openExamClass);return;
+      case "all-exam-open": openExamClass=el.getAttribute("data-eid"); window.scrollTo(0,0); render(); gateAutoSync(openExamClass);return;
+      case "gate-sync": gateFetchClass(el.getAttribute("data-eid"), {force:true}); return;
       case "all-exam-back": openExamClass=""; window.scrollTo(0,0); render(); return;
       case "exams": sub.gid = gid || sub.gid; route="exams"; window.scrollTo(0,0); render(); return;
       case "wa-exam": {
@@ -5053,6 +5222,7 @@ document.getElementById("importFile").addEventListener("change", function(e){
 });
 
 /* =======================  بدء  ======================= */
+ensureExamAddons();
 render();
 try{ if(backupHasData()) pushHist(); }catch(e){}
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
