@@ -114,6 +114,29 @@ a{color:var(--blue)}
 .row .r-sub{font-size:11.5px;color:var(--mut2);margin-top:1px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .tag{font-size:10.5px;padding:1px 7px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
 .tag.blue{background:var(--blue-soft);border-color:rgba(59,130,246,.3);color:#9dc0ff}
+/* ---------- رقم الطالب ---------- */
+.stno{display:inline-flex;align-items:center;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;padding:2px 8px;border-radius:20px;background:var(--blue-soft);border:1px solid rgba(59,130,246,.34);color:#bcd5ff;letter-spacing:.4px}
+.stno.none{direction:rtl;font-weight:700;font-size:11px;letter-spacing:0;padding:1px 7px;background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.32);color:#fcd34d}
+.stno-sm{font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;color:#9dc0ff;letter-spacing:.4px;margin-left:6px}
+.stno-copy{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:none;height:32px;padding:0 8px;border-radius:10px;font-family:inherit;font-size:11px;font-weight:800;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--mut)}
+.stno-copy:active{background:rgba(37,99,235,.25);color:#fff}
+.stno-copy.ok{background:var(--green-soft);border-color:rgba(52,211,153,.42);color:#7ee0b8}
+.stno-tools{display:flex;align-items:center;gap:8px;margin:-2px 0 12px}
+.stno-note{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut2);line-height:1.6}
+.stno-tools{flex-wrap:wrap}
+.stno-tools .btn{white-space:nowrap}
+.nonums{display:flex;gap:9px;margin-bottom:12px}
+.nonum{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
+.nonum b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.nonum span{font-size:11px;color:var(--mut2)}
+.nonum.warn{border-color:rgba(251,191,36,.34);background:rgba(251,191,36,.08)}
+.nonum.warn b{color:#fcd34d}
+.nogroup{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:rgba(255,255,255,.02)}
+.nogroup-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nogroup-head b{flex:1;font-size:13.5px;font-weight:800}
+.nogroup-head span{font-size:11px;color:var(--mut2);font-variant-numeric:tabular-nums}
+.nolines{font-size:13px;line-height:1.95;color:#dbe5f6;white-space:pre-wrap;word-break:break-word}
+.nolines .muted{color:var(--mut2)}
 .tag.green{background:var(--green-soft);border-color:rgba(52,211,153,.28);color:#7ee0b8}
 .tag.red{background:var(--red-soft);border-color:rgba(248,113,113,.28);color:#fca5a5}
 .tag.amber{background:var(--amber-soft);border-color:rgba(251,191,36,.28);color:#fcd34d}
@@ -235,6 +258,10 @@ a{color:var(--blue)}
 .ct-term{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--mut2);margin:12px 2px 7px}
 .ct-term .ct-addlesson{margin-right:auto;font-size:11px;font-weight:700;color:#9dc0ff;background:var(--blue-soft);border:1px solid rgba(59,130,246,.3);border-radius:20px;padding:3px 10px;display:inline-flex;align-items:center;gap:4px}
 .ct-copy{flex:none;min-width:52px;justify-content:center}
+.ct-acts{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
+.ct-a-line{display:flex;gap:6px;align-items:center}
+.ct-a-line .icon-btn{width:34px;height:34px;border-radius:10px}
+.ct-prev{margin-top:2px;font-size:11.5px;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct-copy.ok{background:var(--green-soft);border-color:rgba(52,211,153,.4);color:#6ee7b7}
 .ct-list{display:flex;flex-direction:column;gap:9px}
 .ct-pub{display:flex;flex-direction:column;gap:2px;padding:13px;border-radius:15px;border:1px solid rgba(52,211,153,.28);background:linear-gradient(135deg,rgba(52,211,153,.1),rgba(52,211,153,.03))}
@@ -659,7 +686,19 @@ function ctForStudents(x){
 }
 function ctCleanItems(list){
   if(!Array.isArray(list)) return [];
-  return list.filter(function(x){ return x && typeof x.id==='string' && typeof x.url==='string' && x.url; });
+  return list.filter(function(x){
+    if(!x || typeof x.id!=='string') return false;
+    var u=(typeof x.url==='string')?x.url:'';
+    var t=(typeof x.text==='string')?x.text:'';
+    return !!(u||t);
+  });
+}
+function ctFirstLine(t){
+  var s=String(t||'').replace(/\r/g,'');
+  var i=s.indexOf('\n');
+  if(i>=0) s=s.slice(0,i);
+  s=s.trim();
+  return s.length>90 ? s.slice(0,90)+'…' : s;
 }
 function ctCleanLessons(list){
   if(!Array.isArray(list)) return [];
@@ -712,14 +751,21 @@ function ctLessonNames(grade,term){
 }
 function ctItemRow(x){
   var t=ctType(x.type);
+  var hasU=!!(x.url&&x.url), hasT=!!(x.text&&x.text);
+  var acts='';
+  if(hasU) acts+='<div class="ct-a-line">'
+    + '<button type="button" class="btn sm ct-copy" data-act="ct-copy" data-url="'+esc(x.url)+'" aria-label="نسخ اللينك">نسخ</button>'
+    + '<button type="button" class="icon-btn" data-act="ct-open" data-url="'+esc(x.url)+'" aria-label="فتح اللينك">'+ico("link",17)+'</button>'
+    + '</div>';
+  if(hasT) acts+='<button type="button" class="btn sm ct-copy" data-act="ct-copytext" data-id="'+esc(x.id)+'" aria-label="نسخ النص">نسخ النص</button>';
   return '<div class="row">'
     + '<div class="av ct-av">'+ico(t.icon,17)+'</div>'
     + '<div class="r-main ct-main" role="button" tabindex="0" data-act="ct-edit" data-id="'+esc(x.id)+'">'
       + '<div class="r-name">'+esc(x.title||'من غير عنوان')+'</div>'
+      + (hasT?'<div class="ct-prev">'+esc(ctFirstLine(x.text))+'</div>':'')
       + '<div class="r-sub"><span class="tag">'+esc(t.label)+'</span>'+(ctForStudents(x)?'<span class="dot"></span><span>للطلاب</span>':'')+'</div>'
     + '</div>'
-    + '<button type="button" class="btn sm ct-copy" data-act="ct-copy" data-url="'+esc(x.url)+'" aria-label="نسخ اللينك">نسخ</button>'
-    + '<button type="button" class="icon-btn" data-act="ct-open" data-url="'+esc(x.url)+'" aria-label="فتح اللينك">'+ico("link",17)+'</button>'
+    + '<div class="ct-acts">'+acts+'</div>'
     + '</div>';
 }
 function ctLessonCard(L){
@@ -742,7 +788,7 @@ function viewContent(){
     if(CTTYPE!=='all' && x.type!==CTTYPE) return false;
     if(CTGRADE!=='all' && (x.grade||'عام')!==CTGRADE) return false;
     if(!q) return true;
-    return (String(x.title||'')+' '+String(x.lesson||'')+' '+String(x.url||'')+' '+String(x.grade||'')).toLowerCase().indexOf(q)>=0;
+    return (String(x.title||'')+' '+String(x.lesson||'')+' '+String(x.url||'')+' '+String(x.text||'')+' '+String(x.grade||'')).toLowerCase().indexOf(q)>=0;
   });
   var h='';
   h += '<div class="top"><div><div class="page-title">المحتوى</div><div class="page-sub">اللي هتضيفه هنا هو اللي هيظهر في صفحة الطلاب</div></div><div class="spacer"></div>'
@@ -843,7 +889,9 @@ function contentSheet(it, preset){
     + '</select></div>'
     + '<label class="ct-check" style="margin-bottom:12px"><input type="checkbox" id="ctStudents"'+(pub0?' checked':'')+'><span>تظهر في صفحة الطلاب</span></label>'
     + '<div class="field"><label for="ctTitle">العنوان</label><input id="ctTitle" value="'+esc(it?it.title:'')+'" placeholder="مثال: اختبار الدرس 5" maxlength="100"></div>'
-    + '<div class="field"><label for="ctUrl">الرابط</label><input id="ctUrl" dir="ltr" inputmode="url" value="'+esc(it?it.url:'')+'" placeholder="https://..." maxlength="400"></div>'
+    + '<div class="field"><label for="ctText">النص (للإعلان أو مع اللينك)</label><textarea id="ctText" rows="4" maxlength="2000" placeholder="اكتب الإعلان هنا، سطر لكل جملة...">'+esc(it?it.text||'':'')+'</textarea></div>'
+    + '<div class="field"><label for="ctUrl">الرابط (اختياري)</label><input id="ctUrl" dir="ltr" inputmode="url" value="'+esc(it?it.url:'')+'" placeholder="https://..." maxlength="400">'
+    + '<div class="hint">حط لينك أو اكتب نص، واحد منهم على الأقل. الاتنين مع بعض ينفع برضه.</div></div>'
     + (isEdit ? '<div style="margin-top:14px"><button type="button" class="btn danger block" data-act="ct-del" data-id="'+esc(it.id)+'">حذف العنصر</button></div>' : '');
   openSheet({title:isEdit?'تعديل عنصر':'إضافة عنصر', body:body, okText:isEdit?'حفظ':'إضافة', onOk:function(){
     var grade=document.getElementById('ctGrade').value;
@@ -852,15 +900,18 @@ function contentSheet(it, preset){
     var lesson=(sel.value==='__new__') ? document.getElementById('ctLessonNew').value.trim() : sel.value;
     var title=document.getElementById('ctTitle').value.trim();
     var url=document.getElementById('ctUrl').value.trim();
+    var text=document.getElementById('ctText').value.trim();
     if(!title){ toast('اكتب عنوان للعنصر'); return false; }
-    if(!url){ toast('حط الرابط'); return false; }
-    if(!/^https?:\/\//i.test(url)) url='https://'+url;
-    if(!/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(url)){ toast('الرابط مش شكله صح'); return false; }
+    if(!url && !text){ toast('حط رابط أو اكتب نص'); return false; }
+    if(url){
+      if(!/^https?:\/\//i.test(url)) url='https://'+url;
+      if(!/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(url)){ toast('الرابط مش شكله صح'); return false; }
+    }
     var rec={
       id: isEdit ? it.id : uid('ct'),
       grade: grade, term: term, lesson: lesson,
       type: document.getElementById('ctType').value,
-      title: title, url: url,
+      title: title, url: url, text: text,
       students: !!document.getElementById('ctStudents').checked,
       at: isEdit ? (it.at||Date.now()) : Date.now()
     };
@@ -916,19 +967,21 @@ function ctLegacyCopy(t){
     return ok;
   }catch(e){ return false; }
 }
-function contentCopy(url,el){
-  url=String(url||''); if(!url) return;
+function ctCopyTo(v,msg,el){
+  v=String(v==null?'':v); if(!v) return;
   var done=function(){
-    toast('اتنسخ اللينك ✓');
+    toast(msg);
     if(el && el.classList){ el.classList.add('ok'); setTimeout(function(){ el.classList.remove('ok'); },1000); }
   };
-  var fail=function(){ toast('مقدرتش أنسخ — دوس مطوّل على اللينك وانسخه'); };
+  var fail=function(){ toast('مقدرتش أنسخ — حدد النص وانسخه بإيدك'); };
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(done, function(){ ctLegacyCopy(url)?done():fail(); });
+    navigator.clipboard.writeText(v).then(done, function(){ ctLegacyCopy(v)?done():fail(); });
   }else{
-    ctLegacyCopy(url)?done():fail();
+    ctLegacyCopy(v)?done():fail();
   }
 }
+function contentCopy(url,el){ if(!url) return; ctCopyTo(url,'اتنسخ اللينك ✓',el); }
+function contentCopyText(t,el){ if(!t) return; ctCopyTo(t,'اتنسخ النص ✓',el); }
 
 /* ---------- صفحة الطلاب: بتتبني من نفس البيانات ---------- */
 function ctStudentData(){
@@ -943,7 +996,7 @@ function ctStudentData(){
         if(String(x.term||'0')!==t) return;
         var n=x.lesson||'';
         if(!map[n]){ map[n]={name:n,items:[]}; order.push(n); }
-        map[n].items.push({t:x.type,label:ctType(x.type).label,title:x.title||'',url:x.url});
+        map[n].items.push({t:x.type,label:ctType(x.type).label,title:x.title||'',url:x.url||'',text:x.text||''});
       });
       if(order.length){ terms[t]=order.map(function(n){ return map[n]; }); any=true; }
     });
@@ -951,7 +1004,7 @@ function ctStudentData(){
   });
   return {grades:grades};
 }
-var CT_STUDENT_CSS = '*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080d17;color:#e9effb;font-family:Cairo,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-size:15px;line-height:1.55;background-image:radial-gradient(900px 420px at 50% -8%,#14243f 0,rgba(8,13,23,0) 70%)}a{color:inherit;text-decoration:none}.wrap{max-width:520px;margin:0 auto;padding:0 16px 40px}.hero{padding:26px 0 4px}.brand{font-size:12px;font-weight:600;color:#6b7f9d}.hero h1{margin:4px 0 0;font-size:23px;font-weight:800}.sub{margin:5px 0 0;font-size:13px;color:#8ba0c0}.list{display:flex;flex-direction:column;gap:10px;margin-top:18px}.gcard{display:flex;align-items:center;gap:10px;padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,.075);background:linear-gradient(180deg,#16233a,#111c30)}.gcard:active{background:#1a2842}.gname{flex:1;min-width:0;font-size:15px;font-weight:700}.gmeta{font-size:11.5px;color:#6b7f9d}.chev{color:#6b7f9d;flex:none}.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(8,13,23,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.075)}.back{flex:none;padding:7px 12px;border-radius:999px;background:#16233a;border:1px solid rgba(255,255,255,.13);font-size:12.5px;font-weight:700;color:#cfe0f7}.bt{min-width:0}.bn{font-size:15px;font-weight:700}.bs{font-size:11px;color:#6b7f9d;margin-top:-2px}.term{margin:20px 2px 9px;font-size:12.5px;font-weight:700;color:#a9bcd9}.lesson{margin-bottom:10px;padding:13px;border-radius:15px;border:1px solid rgba(255,255,255,.075);background:linear-gradient(180deg,#16233a,#111c30)}.ln{margin-bottom:10px;font-size:14px;font-weight:700;overflow-wrap:anywhere}.acts{display:flex;flex-direction:column;gap:8px}.act{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;font-size:13px;font-weight:600}.act.go{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}.act.soft{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#e9effb}.at{flex:1;min-width:0;overflow-wrap:anywhere}.al{flex:none;font-size:10.5px;font-weight:700;opacity:.85;border:1px solid currentColor;border-radius:999px;padding:1px 8px}.foot{margin-top:26px;text-align:center;font-size:11.5px;color:#6b7f9d}.empty{padding:22px 16px;border-radius:15px;border:1px dashed rgba(255,255,255,.13);text-align:center;color:#6b7f9d;font-size:13px}';
+var CT_STUDENT_CSS = '*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080d17;color:#e9effb;font-family:Cairo,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-size:15px;line-height:1.55;background-image:radial-gradient(900px 420px at 50% -8%,#14243f 0,rgba(8,13,23,0) 70%)}a{color:inherit;text-decoration:none}.wrap{max-width:520px;margin:0 auto;padding:0 16px 40px}.hero{padding:26px 0 4px}.brand{font-size:12px;font-weight:600;color:#6b7f9d}.hero h1{margin:4px 0 0;font-size:23px;font-weight:800}.sub{margin:5px 0 0;font-size:13px;color:#8ba0c0}.list{display:flex;flex-direction:column;gap:10px;margin-top:18px}.gcard{display:flex;align-items:center;gap:10px;padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,.075);background:linear-gradient(180deg,#16233a,#111c30)}.gcard:active{background:#1a2842}.gname{flex:1;min-width:0;font-size:15px;font-weight:700}.gmeta{font-size:11.5px;color:#6b7f9d}.chev{color:#6b7f9d;flex:none}.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(8,13,23,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.075)}.back{flex:none;padding:7px 12px;border-radius:999px;background:#16233a;border:1px solid rgba(255,255,255,.13);font-size:12.5px;font-weight:700;color:#cfe0f7}.bt{min-width:0}.bn{font-size:15px;font-weight:700}.bs{font-size:11px;color:#6b7f9d;margin-top:-2px}.term{margin:20px 2px 9px;font-size:12.5px;font-weight:700;color:#a9bcd9}.lesson{margin-bottom:10px;padding:13px;border-radius:15px;border:1px solid rgba(255,255,255,.075);background:linear-gradient(180deg,#16233a,#111c30)}.ln{margin-bottom:10px;font-size:14px;font-weight:700;overflow-wrap:anywhere}.acts{display:flex;flex-direction:column;gap:8px}.act{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;font-size:13px;font-weight:600}.act.go{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}.act.soft{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#e9effb}.act.txt{display:block;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#e9effb}.act.txt .at{display:block;font-weight:700;margin-bottom:5px}.act.txt .tt{display:block;white-space:pre-wrap;font-weight:500;font-size:12.5px;line-height:1.75;color:#cfe0f7}.at{flex:1;min-width:0;overflow-wrap:anywhere}.al{flex:none;font-size:10.5px;font-weight:700;opacity:.85;border:1px solid currentColor;border-radius:999px;padding:1px 8px}.foot{margin-top:26px;text-align:center;font-size:11.5px;color:#6b7f9d}.empty{padding:22px 16px;border-radius:15px;border:1px dashed rgba(255,255,255,.13);text-align:center;color:#6b7f9d;font-size:13px}';
 function ctStudentRuntime(){
   var D=JSON.parse(document.getElementById("sd").textContent||"{}");
   var G=D.grades||[];
@@ -960,7 +1013,7 @@ function ctStudentRuntime(){
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return MAP[c]; }); }
   function cnt(n,a,b,c,d){ if(n===1) return a; if(n===2) return b; if(n>=3&&n<=10) return n+" "+c; return n+" "+d; }
   function idx(){
-    var h='<div class="wrap"><div class="hero"><div class="brand">منصة أ. أحمد مشهوت</div><h1>المحتوى والامتحانات</h1><p class="sub">اختار صفك.</p></div>';
+    var h='<div class="wrap"><div class="hero"><div class="brand">منصة أ. أحمد مشحوت</div><h1>المحتوى والامتحانات</h1><p class="sub">اختار صفك.</p></div>';
     h+='<div class="list">';
     if(!G.length) h+='<div class="empty">مفيش محتوى متنزل لسه.</div>';
     G.forEach(function(g,i){
@@ -969,26 +1022,31 @@ function ctStudentRuntime(){
       h+='<a class="gcard" href="#/g'+i+'"><span class="gname">'+esc(g.name)+'</span>'
         +'<span class="gmeta">'+cnt(n,"رابط واحد","رابطان","روابط","رابط")+'</span><span class="chev">‹</span></a>';
     });
-    h+='</div><p class="foot">أ/ أحمد مشهوت</p></div>';
+    h+='</div><p class="foot">أ/ أحمد مشحوت</p></div>';
     return h;
   }
   function gradePage(i){
     var g=G[i]; if(!g) return idx();
     var h='<div class="bar"><a class="back" href="#/">الصفوف</a><div class="bt"><div class="bn">'+esc(g.name)+'</div>'
-      +'<div class="bs">منصة أ. أحمد مشهوت</div></div></div><div class="wrap">';
+      +'<div class="bs">منصة أ. أحمد مشحوت</div></div></div><div class="wrap">';
     ["1","2"].forEach(function(t){
       var ls=g.terms[t]; if(!ls||!ls.length) return;
       h+='<div class="term">'+(t==="1"?"الترم الأول":"الترم الثاني")+'</div>';
       ls.forEach(function(L){
         h+='<div class="lesson"><div class="ln">'+esc(L.name||"دروس عامة")+'</div><div class="acts">';
         L.items.forEach(function(it){
-          h+='<a class="act '+(it.t==="exam"?"go":"soft")+'" href="'+esc(it.url)+'" target="_blank" rel="noopener">'
-            +'<span class="at">'+esc(it.title||it.label)+'</span><span class="al">'+esc(it.label)+'</span></a>';
+          if(it.url){
+            h+='<a class="act '+(it.t==="exam"?"go":"soft")+'" href="'+esc(it.url)+'" target="_blank" rel="noopener">'
+              +'<span class="at">'+esc(it.title||it.label)+'</span><span class="al">'+esc(it.label)+'</span></a>';
+          }
+          if(it.text){
+            h+='<div class="act txt"><div class="at">'+esc(it.title||it.label)+'</div><div class="tt">'+esc(it.text)+'</div></div>';
+          }
         });
         h+='</div></div>';
       });
     });
-    h+='<p class="foot">أ/ أحمد مشهوت</p></div>';
+    h+='<p class="foot">أ/ أحمد مشحوت</p></div>';
     return h;
   }
   function route(){
@@ -1006,7 +1064,7 @@ function buildStudentPage(){
   var payload=JSON.stringify(d).replace(/</g,'\\u003c');
   return '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
     + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-    + '<title>المحتوى والامتحانات · أ/ أحمد مشهوت</title>\n'
+    + '<title>المحتوى والامتحانات · أ/ أحمد مشحوت</title>\n'
     + '<meta name="theme-color" content="#080d17">\n'
     + '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
     + '<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet">\n'
@@ -1481,6 +1539,150 @@ function stuFlags(s){
   for(var i=0;i<ss.length;i++){ var m=ss[i].marks&&ss[i].marks[s.id]; if(!m) continue; if(m==='absent') abs++; else break; }
   return {due:due, abs:abs>=2?abs:0};
 }
+/* =======================  أرقام الطلبة  =======================
+   الرقم ده هو نفسه رقم الطالب المحفوظ في بيانات الطالب (S.students[].no):
+   بيتحفظ من شاشة الطالب، وبيستخدم في صفحة الاختبار، وفي مطابقة ردود
+   الاختبارات، وفي تقرير ولي الأمر. مفيش رقم تاني. */
+function stNoText(st){
+  if(!st || st.no==null) return "";
+  return String(st.no).replace(/[^0-9]/g,"");
+}
+function noInline(st){
+  var n = stNoText(st);
+  return n ? '<span class="stno-sm" dir="ltr">'+esc(n)+'</span>' : '';
+}
+function noBadge(st){
+  var n = stNoText(st);
+  if(!n) return '<span class="stno none" role="button" tabindex="0" data-act="stu-no-sheet" data-sid="'+esc(st.id)+'">من غير رقم</span>';
+  return '<span class="stno" role="button" tabindex="0" data-act="stu-no-sheet" data-sid="'+esc(st.id)+'">#'+esc(n)+'</span>';
+}
+function copyStudentNo(sid, el){
+  var st = studentById(sid); if(!st) return;
+  var n = stNoText(st);
+  if(!n){ stuNoSheet(sid); return; }
+  var done = function(){
+    toast("اتنسخ رقم الطالب: "+n+" ✓");
+    if(el && el.classList){ el.classList.add('ok'); setTimeout(function(){ el.classList.remove('ok'); },1200); }
+  };
+  var fail = function(){ toast("مقدرتش أنسخ — الرقم "+n); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(n).then(done, function(){ ctLegacyCopy(n)?done():fail(); });
+  } else { ctLegacyCopy(n)?done():fail(); }
+}
+function stuNoSheet(sid){
+  var st = studentById(sid); if(!st) return;
+  var cur = stNoText(st);
+  var body = '<div class="field"><label for="stNoEdit">رقم الطالب</label>'
+    + '<input id="stNoEdit" type="tel" inputmode="numeric" dir="ltr" maxlength="6" value="'+esc(cur)+'" placeholder="1001"'
+    + ' style="text-align:center;font-size:22px;font-weight:800;letter-spacing:3px;font-variant-numeric:tabular-nums">'
+    + '<div class="hint">من 3 لـ 6 أرقام، وميتكررش مع طالب تاني. الطالب بيكتب الرقم ده في صفحة الاختبار.</div></div>'
+    + '<div class="hint" style="font-size:12.5px;color:var(--mut);margin-bottom:4px">'+esc(st.name)+'</div>'
+    + '<button type="button" class="btn block" data-act="stu-copy-no" data-sid="'+esc(st.id)+'" style="margin-top:10px">'+ico("copy",16)+' نسخ الرقم</button>';
+  openSheet({
+    title: "رقم الطالب",
+    body: body,
+    okText: "حفظ الرقم",
+    onOk: function(){
+      var el = document.getElementById("stNoEdit");
+      var v = String(el?el.value:"").replace(/[^0-9]/g,"");
+      if(!v){ toast("اكتب رقم الطالب"); return false; }
+      if(v.length<3 || v.length>6){ toast("رقم الطالب من 3 لـ 6 أرقام"); return false; }
+      var nv = Number(v);
+      var clash = S.students.filter(function(x){ return Number(x.no)===nv && x.id!==st.id; });
+      if(clash.length){ toast("الرقم "+v+" مستخدم لـ "+clash[0].name); return false; }
+      st.no = nv;
+      if(nv > Number(S.idSeq||0)) S.idSeq = nv;
+      saveState(); render(); toast("اتحفظ رقم "+st.name+": "+v);
+    }
+  });
+}
+function stuFillNos(){
+  var missing = S.students.filter(function(s){ return !stNoText(s); });
+  if(!missing.length){ toast("كل الطلبة عندهم أرقام ✓"); return; }
+  var from = maxStudentNo() + 1, to = from + missing.length - 1;
+  openSheet({
+    title: "ترقيم الطلبة",
+    body: '<p style="font-size:13.5px;color:var(--mut);line-height:1.8">هياخد <b>'+ar(missing.length)+'</b> طالب من غير رقم أرقام جديدة ورا بعض: من <b>'+ar(from)+'</b> لـ <b>'+ar(to)+'</b>. أرقام باقي الطلبة مش هتتغير.</p>',
+    okText: "ترقيم",
+    onOk: function(){
+      var seq = maxStudentNo();
+      missing.forEach(function(s){ seq++; s.no = seq; });
+      S.idSeq = seq;
+      saveState(); render();
+      toast("اترقّم "+ar(missing.length)+" طالب — من "+ar(from)+" لـ "+ar(to));
+    }
+  });
+}
+
+/* =======================  شاشة أرقام الطلاب  =======================
+   قايمة كل طالب ورقمه، مقسّمة على المجموعات، وزرار نسخ يطلع سطور
+   نضيفة (اسم - رقم) جاهزة للصق في واتساب. الرقم هو نفسه S.students[].no. */
+function stuNoGroups(){
+  var out = [], known = {};
+  S.groups.forEach(function(g){ known[g.id]=1; out.push({id:g.id, name:g.name, list:studentsOf(g.id).slice()}); });
+  var orph = S.students.filter(function(s){ return !known[s.groupId]; });
+  if(orph.length) out.push({id:"", name:"بدون مجموعة", list:orph});
+  out.forEach(function(g){
+    g.list.sort(function(a,b){
+      var na = Number(stNoText(a)||0), nb = Number(stNoText(b)||0);
+      if(na && nb) return na - nb;
+      if(na) return -1;
+      if(nb) return 1;
+      return a.name.localeCompare(b.name,"ar");
+    });
+  });
+  return out;
+}
+function stuNoBlockText(g){
+  return g.list.filter(function(s){ return !!stNoText(s); })
+    .map(function(s){ return s.name.trim()+" - "+stNoText(s); }).join("\n");
+}
+function stuNoAllText(){
+  var parts = [];
+  stuNoGroups().forEach(function(g){
+    var t = stuNoBlockText(g);
+    if(t) parts.push(g.name+"\n"+t);
+  });
+  return parts.join("\n\n");
+}
+function stuNoCopy(text, msg){
+  if(!text){ toast("مفيش أرقام تنسخها"); return; }
+  var done = function(){ toast(msg); };
+  var fail = function(){ toast("مش قادر ينسخ — علّم النص وانسخه"); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ ctLegacyCopy(text)?done():fail(); });
+  } else { ctLegacyCopy(text)?done():fail(); }
+}
+function stuNumbersSheet(){
+  var withNo = S.students.filter(function(s){ return !!stNoText(s); }).length;
+  var miss = S.students.length - withNo;
+  var body = '<div class="nonums">'
+    + '<div class="nonum"><b>'+ar(withNo)+'</b><span>معاهم رقم</span></div>'
+    + '<div class="nonum'+(miss?' warn':'')+'"><b>'+ar(miss)+'</b><span>من غير رقم</span></div>'
+    + '</div>';
+  if(!S.students.length){
+    body += '<div class="hint">لسه مفيش طلبة. ضيف الطلبة الأول.</div>';
+    openSheet({title:"أرقام الطلاب", body:body, okText:"تمام", onOk:function(){}});
+    return;
+  }
+  body += '<button type="button" class="btn block" data-act="nos-copy-all" style="margin-bottom:12px">'
+    + ico("copy",16)+' نسخ كل الأرقام ('+ar(withNo)+' طالب)</button>';
+  stuNoGroups().forEach(function(g){
+    var n = g.list.filter(function(s){ return !!stNoText(s); }).length;
+    var lines = g.list.map(function(s){
+      var no = stNoText(s);
+      if(no) return esc(s.name.trim())+' - <span dir="ltr" style="font-weight:800">'+esc(no)+'</span>';
+      return '<span class="muted">'+esc(s.name.trim())+' - من غير رقم</span>';
+    }).join("\n");
+    body += '<div class="nogroup"><div class="nogroup-head"><b>'+esc(g.name)+'</b>'
+      + '<span>'+ar(n)+' من '+ar(g.list.length)+'</span>'
+      + (n ? '<button type="button" class="stno-copy" data-act="nos-copy-group" data-gid="'+esc(g.id)+'">'+ico("copy",13)+'<span>نسخ</span></button>' : '')
+      + '</div><div class="nolines">'+lines+'</div></div>';
+  });
+  body += '<div class="hint">اللي من غير رقم مش بينزل في النسخ. عيّن له رقم من شاشة الطالب وارجع انسخ تاني.</div>';
+  openSheet({title:"أرقام الطلاب", body:body, okText:"تمام", onOk:function(){}});
+}
+
 function viewStudents(){
   var q = sub.q.trim().toLowerCase();
   var list = S.students.slice();
@@ -1494,11 +1696,20 @@ function viewStudents(){
   h += '<div class="top"><div><div class="page-title">الطلبة</div><div class="page-sub">'+count(S.students.length,"طالب واحد","طالبين","طلاب","طالب")+' في '+count(S.groups.length,"مجموعة واحدة","مجموعتين","مجموعات","مجموعة")+'</div></div><div class="spacer"></div>'
      + '<button class="icon-btn" data-act="student-import" aria-label="استيراد طلبة من شيت">'+ico("up",19)+'</button>'
      + '<button class="icon-btn" data-act="add-student" aria-label="إضافة طالب">'+ico("plus",20)+'</button></div>';
-  h += '<div class="search">'+ico("search",18)+'<input id="q" type="search" placeholder="ابحث بالاسم أو المجموعة" value="'+esc(sub.q)+'" autocomplete="off"></div>';
+  h += '<div class="search">'+ico("search",18)+'<input id="q" type="search" placeholder="ابحث بالاسم أو رقم الطالب أو المجموعة" value="'+esc(sub.q)+'" autocomplete="off"></div>';
   if(S.students.length){
     h += '<div class="fbar">'+[['','الكل',S.students.length],['due','مستحقين للدفع',nDue],['abs','غياب متكرر',nAbs]].map(function(x){
       return '<button type="button" class="fb'+((sub.f||'')===x[0]?' on':'')+'" data-act="stu-filter" data-f="'+x[0]+'">'+x[1]+'<b>'+ar(x[2])+'</b></button>';
     }).join('')+'</div>';
+  }
+  if(S.students.length){
+    var missNo = S.students.filter(function(s){ return !stNoText(s); }).length;
+    h += '<div class="stno-tools">'
+      + (missNo
+          ? '<button type="button" class="btn sm" data-act="stu-fill-nos">'+ico("plus",15)+' ترقيم '+ar(missNo)+' طالب من غير رقم</button>'
+          : '<span class="stno-note">'+ico("check",14)+' كل الطلبة عندهم رقم — الأرقام بتتولد لوحدها من 1001</span>')
+      + '<button type="button" class="btn sm" data-act="nos-open" style="margin-inline-start:auto">'+ico("copy",15)+' أرقام الطلاب</button>'
+      + '</div>';
   }
   if(!S.students.length){
     h += '<div class="card empty"><div class="e-ic">'+ico("users",22)+'</div><b>لسه مفيش طلبة</b>ضيف الطلبة وحدد مجموعة كل واحد.</div>'
@@ -1515,8 +1726,9 @@ function viewStudents(){
     return '<div class="row tappable" role="button" tabindex="0" data-act="edit-student" data-sid="'+s.id+'">'
       + '<div class="av">'+esc(s.name.trim().charAt(0)||"?")+'</div>'
       + '<div class="r-main"><div class="r-name">'+esc(s.name)+'</div>'
-      + '<div class="r-sub"><span dir="ltr" style="font-variant-numeric:tabular-nums">#'+esc(String(s.no||"—"))+'</span><span class="dot"></span><span>'+esc(gName(s.groupId))+'</span>'
+      + '<div class="r-sub">'+noBadge(s)+'<span class="dot"></span><span>'+esc(gName(s.groupId))+'</span>'
       + (p===null? '' : '<span class="dot"></span><span class="pct '+(p<60?"bad":p<80?"low":"")+'">'+ar(p)+'٪ حضور</span>')+'</div>'+cyc+(fh?'<div class="fls">'+fh+'</div>':'')+'</div>'
+      + '<button type="button" class="stno-copy" data-act="stu-copy-no" data-sid="'+s.id+'" aria-label="نسخ رقم الطالب">'+ico("copy",14)+'<span>نسخ</span></button>'
       + '<span style="color:var(--mut2)">'+ico("chev",18)+'</span></div>';
   }).join("") + '</div>';
   h += '<div style="margin-top:12px"><button class="btn block" data-act="add-student">'+ico("plus",17)+' إضافة طالب</button></div>';
@@ -1631,7 +1843,7 @@ function viewAttend(){
   h += '<div class="rows">' + sts.map(function(s){
     if(mode==="hw"){
       var v = (sub.hw||{})[s.id] || "";
-      return '<div class="row"><div class="r-main"><div class="r-name">'+esc(s.name)+'</div></div>'
+      return '<div class="row"><div class="r-main"><div class="r-name">'+noInline(s)+esc(s.name)+'</div></div>'
         + '<div class="seg" data-hw-sid="'+s.id+'">'
         + '<button class="seg-b'+(v==="done"?" on":"")+'" data-act="mark-hw" data-sid="'+s.id+'" data-hw="done" data-mark="present">سلّم</button>'
         + '<button class="seg-b'+(v==="missed"?" on":"")+'" data-act="mark-hw" data-sid="'+s.id+'" data-hw="missed" data-mark="absent">متسلّمش</button>'
@@ -1641,7 +1853,7 @@ function viewAttend(){
     }
     var m = sub.marks[s.id]||"present";
     var cia=cycleInfo(s), pca=Math.min(100,Math.round(cia.done/cia.len*100));
-    return '<div class="row"><div class="r-main"><div class="r-name">'+esc(s.name)+'</div>'
+    return '<div class="row"><div class="r-main"><div class="r-name">'+noInline(s)+esc(s.name)+'</div>'
       + '<div class="cyc stk"><div class="cycl"><span>'+cycleText(cia)+'</span><button type="button" class="payq'+(cia.due?' due':'')+'" data-act="pay-student" data-sid="'+s.id+'">'+(cia.due?'تسجيل دفع':'دفع')+'</button></div><div class="mini-bar"><i style="width:'+pca+'%;background:'+(cia.due?"#fbbf24":"#34d399")+'"></i></div></div></div>'
       + '<button class="icon-btn" data-act="wa-absent" data-sid="'+s.id+'" aria-label="إبلاغ ولي الأمر" style="color:#7ee0b8;'+(m==="absent"?"":"display:none")+'">'+ico("wa",16)+'</button>'
       + '<div class="seg" data-sid="'+s.id+'">'
@@ -1717,7 +1929,7 @@ function viewGradeEdit(){
 
   h += '<div class="rows">' + sts.map(function(s){
     var v = (g.marks&&g.marks[s.id]!=null) ? g.marks[s.id] : "";
-    return '<div class="row"><div class="r-main"><div class="r-name">'+esc(s.name)+'</div></div>'
+    return '<div class="row"><div class="r-main"><div class="r-name">'+noInline(s)+esc(s.name)+'</div></div>'
       + '<input class="mk" type="number" inputmode="decimal" min="0" max="'+g.max+'" step="0.5" value="'+esc(v)+'" data-mk="'+s.id+'" aria-label="درجة '+esc(s.name)+'">'
       + '<span style="font-size:11px;color:var(--mut2)">/ '+ar(g.max)+'</span></div>';
   }).join("") + '</div>';
@@ -1743,7 +1955,7 @@ function viewReports(){
     var st = studentStats(s.id), p = st.rate===null?null:Math.round(st.rate*100);
     return '<button class="row" style="width:100%;text-align:right" data-act="open-report" data-sid="'+s.id+'">'
       + '<div class="av">'+esc(s.name.trim().charAt(0)||"?")+'</div>'
-      + '<div class="r-main"><div class="r-name">'+esc(s.name)+'</div><div class="r-sub"><span class="tag">'+esc(gName(s.groupId))+'</span>'
+      + '<div class="r-main"><div class="r-name">'+noInline(s)+esc(s.name)+'</div><div class="r-sub"><span class="tag">'+esc(gName(s.groupId))+'</span>'
       + (p===null? '<span>مفيش حضور مسجل</span>' : '<span class="pct '+(p<60?"bad":p<80?"low":"")+'">'+ar(p)+'٪</span>')+'</div></div>'
       + '<span style="color:var(--mut2)">'+ico("chev",18)+'</span></button>';
   }).join("") + '</div>';
@@ -4116,6 +4328,7 @@ document.addEventListener("click", function(e){
       case 'ct-add': contentSheet(null,{grade:el.getAttribute('data-grade')||'',term:el.getAttribute('data-term')||'',lesson:el.getAttribute('data-lesson')||''}); return;
       case 'ct-edit': { var ct1=contentById(el.getAttribute('data-id')); if(ct1) contentSheet(ct1); return; }
       case 'ct-copy': contentCopy(el.getAttribute('data-url'), el); return;
+      case 'ct-copytext': { var ctT=contentById(el.getAttribute('data-id')); if(ctT) contentCopyText(ctT.text, el); return; }
       case 'ct-open': { var cu=el.getAttribute('data-url'); if(cu) window.open(cu,'_blank','noopener'); return; }
       case 'ct-filter': CTTYPE=el.getAttribute('data-t')||'all'; render(); return;
       case 'ct-grade': CTGRADE=el.getAttribute('data-g')||'all'; render(); return;
@@ -4144,6 +4357,16 @@ document.addEventListener("click", function(e){
         return;
       }
       case 'stu-filter': sub.f=el.getAttribute('data-f')||''; render(); return;
+      case 'stu-copy-no': copyStudentNo(el.getAttribute('data-sid'), el); return;
+      case 'stu-no-sheet': stuNoSheet(el.getAttribute('data-sid')); return;
+      case 'stu-fill-nos': stuFillNos(); return;
+      case 'nos-open': stuNumbersSheet(); return;
+      case 'nos-copy-all': stuNoCopy(stuNoAllText(), "اتنسخت كل الأرقام ✓"); return;
+      case 'nos-copy-group': (function(){
+          var gid = el.getAttribute('data-gid');
+          var g = stuNoGroups().filter(function(x){ return x.id===gid; })[0];
+          if(g) stuNoCopy(g.name+"\n"+stuNoBlockText(g), "اتنسخت أرقام "+g.name+" ✓");
+        })(); return;
       case 'toggle-theme':{var nt=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',nt);try{localStorage.setItem('mt_theme',nt);}catch(e){}var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',nt==='light'?'#f3f6fb':'#080d17');render();return;}
       case 'pin-settings': if(pinCfg)pinDialog('settings');else pinSettings();return;
       case 'pin-reveal': if(pinCfg)pinDialog('reveal');else pinSettings();return;
