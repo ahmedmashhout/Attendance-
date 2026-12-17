@@ -299,6 +299,7 @@ a{color:var(--blue)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
 /* ---------- toast ---------- */
+#sheetBody{padding-bottom:78px}
 #toast{position:fixed;left:50%;transform:translate(-50%,14px);bottom:calc(92px + env(safe-area-inset-bottom));background:#1b2942;border:1px solid var(--line2);color:#eaf1ff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:100;opacity:0;pointer-events:none;transition:.22s;box-shadow:0 10px 30px -10px #000;max-width:88vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .pill{padding:6px 11px;border-radius:20px;font-size:11.5px;font-weight:600;border:1px solid;white-space:nowrap;flex:none}
@@ -921,6 +922,17 @@ function viewContent(){
   });
   return h;
 }
+function ctUrlField(it){
+  return '<div class="field"><label for="ctUrl">الرابط</label><input id="ctUrl" dir="ltr" inputmode="url" value="'+esc(it?it.url:'')+'" placeholder="https://..." maxlength="400">'
+    + '<div class="hint">حط لينك أو اكتب نص، واحد منهم على الأقل. الاتنين مع بعض ينفع برضه.</div></div>';
+}
+function ctSheetErr(msg){
+  var e=document.getElementById('ctErr');
+  if(!e) return;
+  e.textContent=msg||'';
+  e.style.display=msg?'block':'none';
+  if(msg){ var sh=document.querySelector('.sheet'); if(sh) sh.scrollTop=0; }
+}
 function contentSheet(it, preset){
   var isEdit=!!it;
   var p0=preset||{};
@@ -933,6 +945,7 @@ function contentSheet(it, preset){
   var type0=it?it.type:(p0.type||'exam');
   var pub0=it?ctForStudents(it):true;
   var body = ''
+    + '<div id="ctErr" style="display:none;margin-bottom:10px;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#fca5a5;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.8"></div>'
     + '<div class="field"><label for="ctGrade">الصف</label><select id="ctGrade">'
       + CT_GRADES.map(function(g){ return '<option value="'+esc(g)+'"'+(g===g0?' selected':'')+'>'+esc(g)+'</option>'; }).join('')
     + '</select></div>'
@@ -947,24 +960,26 @@ function contentSheet(it, preset){
       + CT_TYPES.map(function(t){ return '<option value="'+t.id+'"'+(type0===t.id?' selected':'')+'>'+t.label+'</option>'; }).join('')
     + '</select></div>'
     + '<label class="ct-check" style="margin-bottom:12px"><input type="checkbox" id="ctStudents"'+(pub0?' checked':'')+'><span>تظهر في صفحة الطلاب</span></label>'
-    + '<div class="field"><label for="ctTitle">العنوان</label><input id="ctTitle" value="'+esc(it?it.title:'')+'" placeholder="مثال: اختبار الدرس 5" maxlength="100"></div>'
+    + (termOnly ? ctUrlField(it) : '')
+    + '<div class="field"><label for="ctTitle">'+(termOnly?'العنوان (اختياري)':'العنوان')+'</label><input id="ctTitle" value="'+esc(it?it.title:'')+'" placeholder="مثال: اختبار الدرس 5" maxlength="100"></div>'
     + '<div class="field"><label for="ctText">النص (للإعلان أو مع اللينك)</label><textarea id="ctText" rows="4" maxlength="2000" placeholder="اكتب الإعلان هنا، سطر لكل جملة...">'+esc(it?it.text||'':'')+'</textarea></div>'
-    + '<div class="field"><label for="ctUrl">الرابط (اختياري)</label><input id="ctUrl" dir="ltr" inputmode="url" value="'+esc(it?it.url:'')+'" placeholder="https://..." maxlength="400">'
-    + '<div class="hint">حط لينك أو اكتب نص، واحد منهم على الأقل. الاتنين مع بعض ينفع برضه.</div></div>'
+    + (termOnly ? '' : ctUrlField(it))
     + (isEdit ? '<div style="margin-top:14px"><button type="button" class="btn danger block" data-act="ct-del" data-id="'+esc(it.id)+'">حذف العنصر</button></div>' : '');
   openSheet({title:isEdit?'تعديل عنصر':'إضافة عنصر', body:body, okText:isEdit?'حفظ':'إضافة', onOk:function(){
     var grade=document.getElementById('ctGrade').value;
     var term=document.getElementById('ctTerm').value;
     var sel=document.getElementById('ctLesson');
     var lesson=termOnly ? '' : ((sel && sel.value==='__new__') ? document.getElementById('ctLessonNew').value.trim() : (sel?sel.value:''));
+    var recType=document.getElementById('ctType').value;
     var title=document.getElementById('ctTitle').value.trim();
     var url=document.getElementById('ctUrl').value.trim();
     var text=document.getElementById('ctText').value.trim();
-    if(!title){ toast('اكتب عنوان للعنصر'); return false; }
-    if(!url && !text){ toast('حط رابط أو اكتب نص'); return false; }
+    if(!title && ctIsTermType(recType)) title=ctType(recType).label;
+    if(!title){ ctSheetErr('اكتب عنوان للعنصر الأول.'); return false; }
+    if(!url && !text){ ctSheetErr('حط لينك أو اكتب نص، واحد منهم على الأقل.'); return false; }
     if(url){
       if(!/^https?:\/\//i.test(url)) url='https://'+url;
-      if(!/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(url)){ toast('الرابط مش شكله صح'); return false; }
+      if(!/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(url)){ ctSheetErr('الرابط مش شكله صح — اتأكد إنه بيبدأ بـ https:// واسم الموقع مكتوب صح.'); return false; }
     }
     var rec={
       id: isEdit ? it.id : uid('ct'),
@@ -984,6 +999,10 @@ function contentSheet(it, preset){
     render(); toast(isEdit?'اتحفظ التعديل':'اتضاف في المحتوى');
     return true;
   }});
+  ['ctTitle','ctUrl','ctText'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.addEventListener('input',function(){ ctSheetErr(''); });
+  });
   ctFillLessonSelect(g0,t0,known?l0:(l0?'__new__':''));
 }
 function ctFillLessonSelect(grade,term,current){
