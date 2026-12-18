@@ -2217,6 +2217,187 @@ function viewAttend(){
 }
 
 /* =======================  الدرجات  ======================= */
+/* =======================  نشر البيانات لصفحة ولي الأمر  ======================= */
+/* المفتاح بيتحفظ في إعدادات الجهاز، وبيتبعت للسيرفر اللي في الخانة بس. */
+var pubSt = {busy:false, kind:'', msg:''};
+function parentApiUrl(){
+  var u = String((settings()||{}).parentApi || "").trim();
+  if(!/^https:\/\/[^\s]+$/i.test(u)) return "";
+  return u;
+}
+function parentToken(){ return String((settings()||{}).parentToken || "").trim(); }
+/* التأكد من السيرفر بعد النشر: بنسأل ?action=status لحد ما lastSync يتغيّر والأعداد تطابق */
+var PUB_POLL_MS = 3000, PUB_WAIT_MS = 45000;
+function pubStatusUrl(){
+  var u = parentApiUrl();
+  if(!u) return "";
+  return u + (u.indexOf("?") >= 0 ? "&" : "?") + "action=status&t=" + Date.now();
+}
+async function pubReadStatus(){
+  var url = pubStatusUrl();
+  if(!url) return null;
+  var ctl = null, timer = null;
+  try{
+    ctl = new AbortController();
+    timer = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 22000);
+    var r = await fetch(url, {method:"GET", mode:"cors", cache:"no-store", signal:ctl.signal});
+    var txt = await r.text();
+    var j = null;
+    try{ j = JSON.parse(txt); }catch(e){}
+    return (j && j.ok === true) ? j : null;
+  }catch(e){ return null; }
+  finally{ if(timer) clearTimeout(timer); }
+}
+function pubCountsOf(p){
+  return {students:(p.students||[]).length, attendance:(p.attendance||[]).length, exams:(p.exams||[]).length, payments:(p.payments||[]).length};
+}
+function pubCountsLine(c){
+  c = c || {};
+  return ar(Number(c.students)||0)+" طالب · "+ar(Number(c.attendance)||0)+" حضور · "+ar(Number(c.exams)||0)+" درجة · "+ar(Number(c.payments)||0)+" دفعة";
+}
+async function pubConfirm(payload, t0){
+  var want = pubCountsOf(payload), badFresh = 0;
+  var deadline = Date.now() + PUB_WAIT_MS;
+  while(Date.now() < deadline){
+    var st = await pubReadStatus();
+    if(st){
+      var at = Date.parse(String(st.lastSync || ""));
+      var fresh = !!at && at >= (t0 - 120000);
+      var c = st.counts || {};
+      var match = Number(c.students) === want.students && Number(c.attendance) === want.attendance &&
+                  Number(c.exams) === want.exams && Number(c.payments) === want.payments;
+      if(fresh && match){
+        pubSt = {busy:false, kind:'ok', msg:"اتنشر ✓ " + pubCountsLine(c)};
+        render(); return;
+      }
+      if(fresh && !match){
+        badFresh++;
+        if(badFresh >= 2){
+          pubSt = {busy:false, kind:'warn', msg:"وصل للسيرفر، بس الأعداد مختلفة عن اللي اتبعت — السيرفر عنده: " + pubCountsLine(c)};
+          render(); return;
+        }
+      }
+    }
+    pubSt = {busy:true, kind:'', msg:"جاري التأكد من السيرفر…"}; render();
+    await new Promise(function(res){ setTimeout(res, PUB_POLL_MS); });
+  }
+  pubSt = {busy:false, kind:'sent', msg:"اتبعتت، اتأكد بعد شوية."}; render();
+}
+function pubWhy(err){
+  var m = {bad_token:'مفتاح النشر غلط', empty_payload:'مفيش طلبة في البيانات', too_many:'العدد أكبر من المسموح', bad_json:'البيانات مش مقروءة'};
+  return m[err] || ('مشكلة: ' + String(err || 'مش معروفة'));
+}
+function pubStatusHtml(){
+  if(!pubSt.msg) return '<div class="hint" id="pubStat" style="margin-top:8px">النشر بيبعت كل الطلبة والحضور والدرجات والمدفوعات مرة واحدة، وبيستبدل اللي عند السيرفر.</div>';
+  var color = pubSt.kind === 'ok' ? '#34d399' : (pubSt.kind === 'err' ? '#f87171' : (pubSt.kind === 'warn' ? '#fbbf24' : ''));
+  return '<div class="hint" id="pubStat" role="status" style="margin-top:8px;'+(color?'color:'+color:'')+'">'+esc(pubSt.msg)+'</div>';
+}
+/* البيانات اللي المنصة شايلاها فعلاً — مفيش أي قيمة مخترعة */
+function parentPublishPayload(){
+  var t = (settings()||{}).teacher || "المدرس";
+  var mk = monthOf(new Date());
+  var noOf = {};
+  var students = [], attendance = [], exams = [], payments = [];
+  S.students.forEach(function(st){
+    var no = stNoText(st);
+    if(!no) return;
+    noOf[st.id] = no;
+    var g = S.groups.find(function(x){ return x.id === st.groupId; }) || null;
+    var ci = cycleInfo(st);
+    students.push({
+      no: no,
+      name: String(st.name || "").replace(/[\t\r\n]+/g," ").trim(),
+      group: gName(st.groupId),
+      sessionTime: groupTimeText(g) || "",
+      teacher: t,
+      sessionsLeft: Math.max(0, Number(ci.len) - Number(ci.done)),
+      note: reportNote(st.id, mk) || ""
+    });
+  });
+  S.sessions.forEach(function(se){
+    var date = String(se.date || "");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    var marks = se.marks || {};
+    Object.keys(marks).forEach(function(sid){
+      var no = noOf[sid]; if(!no) return;
+      var m = marks[sid];
+      if(m !== "present" && m !== "late" && m !== "absent" && m !== "excused") return;
+      attendance.push({no:no, date:date, status:m});
+    });
+  });
+  S.grades.forEach(function(g){
+    var date = String(g.date || "");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    var marks = g.marks || {};
+    Object.keys(marks).forEach(function(sid){
+      var no = noOf[sid]; if(!no) return;
+      var sc = Number(marks[sid]);
+      if(!isFinite(sc)) return;
+      exams.push({no:no, title:String(g.title||""), date:date, score:sc, max:Number(g.max)||0});
+    });
+  });
+  var paidBy = {};
+  (S.payments || []).forEach(function(p){
+    if(!p || !p.studentId) return;
+    paidBy[p.studentId] = (paidBy[p.studentId] || 0) + Number(p.amount || 0);
+  });
+  S.students.forEach(function(st){
+    var no = noOf[st.id]; if(!no) return;
+    var ci = cycleInfo(st), price = priceOf(st);
+    var cycles = Math.max(1, Math.ceil(Number(ci.done) / Math.max(1, Number(ci.len))));
+    var total = price * cycles;
+    var li = lateInfo(st);
+    payments.push({
+      no: no,
+      paid: Number(paidBy[st.id] || 0),
+      total: total,
+      label: "دورة " + gName(st.groupId),
+      due: (li && li.since) ? li.since : ""
+    });
+  });
+  return {action:"sync", token:parentToken(), teacher:t, students:students, attendance:attendance, exams:exams, payments:payments};
+}
+function parentPublish(){
+  if(pubSt.busy) return;
+  /* يقرا الخانتين من الشاشة الأول (لو هو كاتبهم ولسه ما حفظش) */
+  var apiEl = document.getElementById("setParentApi"), tokEl = document.getElementById("setParentToken");
+  if(apiEl) settings().parentApi = String(apiEl.value || "").trim();
+  if(tokEl) settings().parentToken = String(tokEl.value || "").trim();
+  if(apiEl || tokEl) saveState();
+  var url = parentApiUrl(), tok = parentToken();
+  if(!url){ toast("ظبط رابط سيرفر صفحة ولي الأمر الأول (لازم يبدأ بـ https)"); return; }
+  if(!tok){ toast("اكتب مفتاح النشر الأول"); return; }
+  var payload = parentPublishPayload();
+  if(!payload.students.length){ toast("مفيش طلبة بأرقام تنشرهم"); return; }
+  var body = JSON.stringify(payload);
+  var t0 = Date.now();
+  pubSt = {busy:true, kind:'', msg:"جاري النشر…"}; render();
+  var fail = function(m){ pubSt = {busy:false, kind:'err', msg:m}; render(); };
+  try{
+    fetch(url, {method:"POST", mode:"cors", cache:"no-store", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:body})
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var j = null;
+        try{ j = JSON.parse(txt); }catch(e){}
+        if(j && j.ok === false){ fail("السيرفر رفض النشر: " + pubWhy(j.error)); return; }
+        /* سواء الرد مقروء أو لأ: منعلنش نجاح قبل ما نسأل السيرفر */
+        pubConfirm(payload, t0);
+      })
+      .catch(function(){
+        /* الرد مش مقروء من المتصفح — نبعت من غير ما نستنى رد، وبعدها نسأل السيرفر */
+        try{
+          fetch(url, {method:"POST", mode:"no-cors", cache:"no-store", keepalive:true, headers:{"Content-Type":"text/plain;charset=utf-8"}, body:body})
+            .then(function(){ pubConfirm(payload, t0); },
+                  function(){ fail("النشر فشل — اتأكد من النت والرابط وجرّب تاني."); });
+        }catch(e){
+          fail("النشر فشل — اتأكد من النت والرابط وجرّب تاني.");
+        }
+      });
+  }catch(e){
+    fail("النشر فشل — اتأكد من النت والرابط وجرّب تاني.");
+  }
+}
+
 function viewGrades(){
   var h = '';
   if(sub.gradeId) return viewGradeEdit();
@@ -2404,6 +2585,14 @@ function viewBackup(){
      + '<div class="field"><label>رابط صفحة ولي الأمر (بعد ما ترفع parent.html)</label>'
      + '<input id="setParentUrl" type="url" dir="ltr" value="'+esc(settings().parentUrl||"")+'" placeholder="https://اسمك.github.io/parent.html">'
      + '<div class="hint">لازم يبدأ بـ https. من غير أي حاجة بعد علامة #.</div></div>'
+     + '<div class="field"><label>رابط سيرفر صفحة ولي الأمر</label>'
+     + '<input id="setParentApi" type="url" dir="ltr" autocomplete="off" value="'+esc(settings().parentApi||"")+'" placeholder="https://script.google.com/macros/s/.../exec">'
+     + '<div class="hint">رابط النشر بتاع صفحة ولي الأمر (الـ/exec).</div></div>'
+     + '<div class="field"><label>مفتاح النشر</label>'
+     + '<input id="setParentToken" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(settings().parentToken||"")+'" placeholder="الصق المفتاح هنا">'
+     + '<div class="hint">المفتاح بيتحفظ في إعداداتك على الجهاز ده بس، وبيتبعت للسيرفر اللي فوق لوحده.</div></div>'
+     + '<button class="btn primary block" data-act="parent-publish" style="margin-top:10px"'+(pubSt.busy?' disabled':'')+'>'+ico("up",17)+' '+(pubSt.busy?'جاري النشر…':'نشر لصفحة ولي الأمر')+'</button>'
+     + pubStatusHtml()
      + '<div class="field"><label>رسالة الغياب</label>'
      + '<textarea id="setAbsent" rows="3">'+esc(settings().templates.absent||DEFAULT_TPL.absent)+'</textarea></div>'
      + '<div class="field"><label>رسالة استحقاق الدفع</label>'
@@ -5195,6 +5384,8 @@ document.addEventListener("click", function(e){
         settings().teacher = document.getElementById("setTeacher").value.trim();
         settings().tphone = document.getElementById("setTPhone").value.trim();
         settings().parentUrl = document.getElementById("setParentUrl").value.trim();
+        settings().parentApi = document.getElementById("setParentApi").value.trim();
+        settings().parentToken = document.getElementById("setParentToken").value.trim();
         settings().templates.absent = document.getElementById("setAbsent").value.trim();
         settings().templates.due = document.getElementById("setDue").value.trim();
         settings().templates.late = document.getElementById("setLate").value.trim();
@@ -5202,6 +5393,7 @@ document.addEventListener("click", function(e){
         settings().templates.exam = document.getElementById("setExam").value.trim();
         saveState(); toast("اتحفظت الإعدادات"); return;
       }
+      case "parent-publish": parentPublish(); return;
       case "export-pay": exportPayments(); return;
       case "export-att": exportAttendance(); return;
       case "export-grades": exportGrades(); return;
