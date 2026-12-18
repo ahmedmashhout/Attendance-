@@ -3,140 +3,863 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>متابعة الطالب</title>
+<meta name="theme-color" content="#080d17">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:,">
+<title>صفحة ولي الأمر | منصتي التعليمية</title>
+
+<!--
+  ============================================================================
+  عقد البيانات — نفس عقد Code.gs v2 بالظبط، وزيادة اختيارية (اختيارية بالكامل)
+  ============================================================================
+  الصفحة بتبعت POST واحد لرابط Apps Script (JSON في الـbody):
+      { "no": "1001", "code": "K7QM3XPD" }
+
+  والسيرفر يرجّع:
+  {
+    "ok": true,
+    "student": { "no":"1001", "name":"يوسف أحمد", "group":"Ict 6 (جودى) السبت",
+                 "teacher":"أ. أحمد مشحوت", "sessionTime":"السبت 10:00 ص" },
+    "attendance": { "pct":88, "present":12, "late":2, "absent":2, "attended":14, "total":16 },
+    "sessions": [ { "date":"2026-12-12", "status":"present" } ],
+    "exams":    [ { "title":"اختبار الوحدة 3", "date":"2026-12-05", "score":27, "max":30 } ],
+    "payments": { "paid":600, "total":1200, "label":"دورة نوفمبر", "due":"الاستحقاق 1 ديسمبر" }
+  }
+  status: "present" أو "late" أو "absent" (و"excused" لو حبيت تسجل معذور).
+  payments ممكن تكون null لو مفيش مدفوعات.
+
+  أخطاء: { "ok":false, "error":"bad_code" | "no_data" | "throttled" }
+
+  ---------------------------------------------------------------------------
+  حقلان اختياريان — الصفحة بتشتغل من غيرهم عادي، وبتعرض بلوكهم أول ما يوصلوا:
+    student.sessionsLeft : رقم (عدد الحصص الباقية في الباقة)  ← كارت «باقي حصص»
+    student.note         : نص قصير (ملاحظة المعلم)            ← بلوك «ملاحظات المعلم»
+  لو مش موجودين، كارت الحصص بيعرض «حصص حضرها» من البيانات الموجودة،
+  وبلوك الملاحظات بيختفي. مفيش أي رقم مخترع ومفيش صفر وهمي.
+  ---------------------------------------------------------------------------
+-->
+
 <style>
-:root{--bg:#f3f7f6;--card:#fff;--ink:#0f2227;--mut:#3f5a60;--line:#d3e0de;--brand:#0b6b6f;--soft:#e3f2f0;--ok:#1a7a42;--okb:#e1f4e8;--late:#8a5a0a;--lateb:#fbf0d9;--bad:#b02a1c;--badb:#fbe5e2;--wa:#128c4a}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1618;--card:#12262a;--ink:#eef6f4;--mut:#b2c9cc;--line:#2a474c;--brand:#4cc4c8;--soft:#173337;--ok:#55d08a;--okb:#143324;--late:#f0b955;--lateb:#38290f;--bad:#ff8a7a;--badb:#3d1c18;--wa:#1f9d5c}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;padding-top:env(safe-area-inset-top,0px)}
-.w{max-width:520px;margin:0 auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom,0px))}
-h1,h2,p{margin:0}
-.sm{font-size:14px;color:var(--mut)}
-.hd{display:flex;align-items:center;gap:10px}
-.mk{width:38px;height:38px;border-radius:11px;background:var(--brand);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px}
-h1{font-size:28px;line-height:1.35;font-weight:800;margin:14px 0 0}
-h2{font-size:18px;font-weight:800;margin:24px 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.sum{margin-top:14px;background:var(--soft);border-color:transparent;font-size:18px;line-height:1.8}
-.al{margin-top:10px;display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 14px;font-weight:600}
-.al.bad{background:var(--badb);color:var(--bad)}.al.late{background:var(--lateb);color:var(--late)}
-.nx{display:flex;justify-content:space-between;gap:12px;align-items:center}
-.nx b{font-size:18px}
-.k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
-.k4{grid-template-columns:repeat(2,1fr)}
-.ph,.pf{display:none}
-.k .t{font-size:13.5px;color:var(--mut);margin-top:4px}
-.k .n{font-size:22px;font-weight:800;line-height:1.2;min-height:48px;display:grid;place-items:center}
-.k .w2{font-weight:700;font-size:14px}
-.ok{color:var(--ok)}.late{color:var(--late)}.bad{color:var(--bad)}
-.note{border-right:4px solid var(--brand)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-.row:first-child{border-top:0}
-.ch{font-weight:700;font-size:13.5px;padding:1px 10px;border-radius:99px;white-space:nowrap}
-.ch.ok{background:var(--okb)}.ch.late{background:var(--lateb)}.ch.bad{background:var(--badb)}.ch.n{background:var(--soft);color:var(--mut)}
-.cols{display:flex;gap:6px}
-.th{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;padding-bottom:4px}
-.bar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--brand)}
-.bt{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
-.bt .in{max-width:520px;margin:0 auto;display:flex;gap:10px}
-.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font:inherit;font-weight:700;text-decoration:none;border:0;cursor:pointer}
-.wa{flex:1;background:var(--wa);color:#fff}
-.pr{padding:0 16px;background:var(--soft);color:var(--brand)}
-.btn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-.demo{background:var(--lateb);color:var(--late);padding:8px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
-@media print{
- body{background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .bt,.demo{display:none}.w{padding-bottom:20px}
- .ph{display:block;font-weight:800;font-size:19px;border-bottom:2px solid #0b6b6f;margin-bottom:10px;padding-bottom:6px}
- .pf{display:block;margin-top:18px;color:#444;font-size:13px;text-align:center}
- .card,.k{break-inside:avoid}
+:root{
+  --bg:#080d17; --bg2:#0b1322; --card:#111c30; --card2:#16233a;
+  --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.13);
+  --txt:#e9effb; --mut:#8ba0c0; --mut2:#6b7f9d;
+  --blue:#3b82f6; --blue2:#2563eb; --blue-soft:rgba(59,130,246,.15);
+  --green:#34d399; --green-soft:rgba(52,211,153,.14);
+  --red:#f87171; --red-soft:rgba(248,113,113,.13);
+  --amber:#fbbf24; --amber-soft:rgba(251,191,36,.14);
+  --r:16px;
 }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--txt); font-size:15px; line-height:1.55;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic","Geeza Pro","Arial",sans-serif;
+  background:radial-gradient(900px 420px at 50% -8%,#14243f 0%,rgba(8,13,23,0) 70%),var(--bg);
+  background-attachment:fixed; min-height:100dvh;
+}
+button,input{font-family:inherit;font-size:inherit;color:inherit;color-scheme:dark}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,p{margin:0}
+a{color:var(--blue)}
+[hidden]{display:none!important}
+#app{max-width:520px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom))}
+.ic{display:block;flex:none}
+
+/* ---------- headers ---------- */
+.top{display:flex;align-items:center;gap:8px;padding:6px 2px 12px}
+.top .brand{display:flex;align-items:center;gap:9px;min-width:0}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#3b82f6,#1d4ed8);display:grid;place-items:center;color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.35);flex:none}
+.top h1{font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{font-size:11.5px;color:var(--mut2);margin-top:1px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.spacer{flex:1}
+.icon-btn{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);flex:none}
+.icon-btn:active{background:rgba(255,255,255,.1)}
+
+/* ---------- cards / sections ---------- */
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.sec{display:flex;align-items:center;gap:8px;margin:16px 2px 9px}
+.sec h2{font-size:14px;font-weight:700;color:#cfdcf1}
+.sec .count{font-size:11px;color:var(--mut2);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:1px 7px;border-radius:20px}
+
+/* ---------- hero (student header) ---------- */
+.hero{padding:14px;border-color:rgba(59,130,246,.22);background:linear-gradient(180deg,rgba(59,130,246,.10),rgba(59,130,246,0) 65%),linear-gradient(180deg,var(--card2),var(--card));display:flex;align-items:center;gap:11px}
+.hero .av{width:44px;height:44px;border-radius:14px;background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.32);display:grid;place-items:center;color:#9dc0ff;flex:none;font-weight:800;font-size:17px}
+.hero .hm{min-width:0;flex:1}
+.hero .hn{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .hs{font-size:11.5px;color:var(--mut);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* ---------- KPI tiles ---------- */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.kpi{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:11px 12px 10px;min-width:0}
+.kpi .kl{font-size:11px;color:var(--mut2);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.kpi .kv{font-size:25px;font-weight:800;line-height:1.16;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:.3px;color:#dbe6f7}
+.kpi .kv small{font-size:12.5px;font-weight:700;color:var(--mut);margin-inline-start:2px}
+.kpi .kc{font-size:10.5px;color:var(--mut2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.g{border-color:rgba(52,211,153,.24);background:linear-gradient(180deg,rgba(52,211,153,.07),rgba(52,211,153,0) 70%),linear-gradient(180deg,var(--card2),var(--card))}
+.kpi.g .kv{color:#6ee7b7}
+.kpi.b{border-color:rgba(59,130,246,.24)}
+.kpi.b .kv{color:#9dc0ff}
+.kpi.a{border-color:rgba(251,191,36,.24)}
+.kpi.a .kv{color:#fcd34d}
+.kpi.r{border-color:rgba(248,113,113,.24)}
+.kpi.r .kv{color:#fca5a5}
+
+/* ---------- tags / pills / chips ---------- */
+.tag{font-size:10.5px;padding:1px 7px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.blue{background:var(--blue-soft);border-color:rgba(59,130,246,.3);color:#9dc0ff}
+.pill{padding:6px 11px;border-radius:20px;font-size:11.5px;font-weight:600;border:1px solid;white-space:nowrap;flex:none}
+.pill.paid{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.32);color:#7ee0b8}
+.pill.unpaid{background:rgba(255,255,255,.045);border-color:var(--line2);color:var(--mut)}
+.pill.due{background:var(--amber-soft);border-color:rgba(251,191,36,.35);color:#fcd34d}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:20px;border:1px solid;flex:none;white-space:nowrap}
+.chip i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.chip.green{background:var(--green-soft);border-color:rgba(52,211,153,.3);color:#7ee0b8}
+.chip.amber{background:var(--amber-soft);border-color:rgba(251,191,36,.3);color:#fcd34d}
+.chip.red{background:var(--red-soft);border-color:rgba(248,113,113,.3);color:#fca5a5}
+.chip.blue{background:var(--blue-soft);border-color:rgba(59,130,246,.3);color:#9dc0ff}
+.chip.gray{background:rgba(255,255,255,.055);border-color:var(--line2);color:var(--mut)}
+
+/* ---------- rows ---------- */
+.rows{display:flex;flex-direction:column;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.row{display:flex;align-items:center;gap:11px;padding:10px 13px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .r-main{min-width:0;flex:1}
+.row .r-name{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .r-sub{font-size:11.5px;color:var(--mut2);margin-top:1px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.empty{padding:14px 13px;font-size:12.5px;color:var(--mut2);text-align:center}
+.dot{width:3px;height:3px;border-radius:50%;background:var(--mut2);opacity:.7;flex:none}
+.sc{display:flex;align-items:baseline;gap:4px;background:var(--blue-soft);border:1px solid rgba(59,130,246,.3);border-radius:11px;padding:4px 10px;flex:none}
+.sc b{font-size:16px;font-weight:800;color:#bcd5ff;font-variant-numeric:tabular-nums}
+.sc span{font-size:10.5px;color:var(--mut2)}
+
+/* ---------- notes ---------- */
+.notes{border-color:rgba(59,130,246,.2);background:linear-gradient(180deg,rgba(59,130,246,.07),rgba(59,130,246,0) 62%),linear-gradient(180deg,var(--card2),var(--card))}
+.notes .q{font-size:13px;line-height:1.9;color:#dbe6f7}
+.notes .who{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:11.5px;color:var(--mut2)}
+.notes .who b{color:var(--mut);font-weight:700}
+
+/* ---------- payments ---------- */
+.pay{padding:13px 14px}
+.pay .pay-top{display:flex;align-items:center;gap:8px}
+.pay .pay-top .t{font-size:13.5px;font-weight:700;flex:1;min-width:0}
+.pay .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:9px}
+.pay .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+.pay .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.pay .n{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:8px 10px;min-width:0}
+.pay .n span{display:block;font-size:10.5px;color:var(--mut2)}
+.pay .n b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.pay .n b small{font-size:10.5px;font-weight:700;color:var(--mut2);margin-inline-start:2px}
+.pay .pay-foot{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:11.5px;color:var(--mut2);flex-wrap:wrap}
+
+/* ---------- footer line ---------- */
+.foot{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:20px;font-size:12px;color:var(--mut2);text-align:center}
+.foot .ic{opacity:.85}
+.sample{margin-top:7px;text-align:center;font-size:10px;color:#4d5b74;letter-spacing:.2px}
+.foot-wrap{display:flex;flex-direction:column;align-items:center;margin-top:18px}
+.out-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:11.5px;color:var(--mut2);border:1px solid var(--line);background:rgba(255,255,255,.04);padding:7px 12px;border-radius:11px}
+.out-link:active{background:rgba(255,255,255,.09)}
+
+/* ---------- demo badge ---------- */
+.demo-badge{
+  position:relative; z-index:30;
+  display:flex;align-items:flex-start;gap:8px;
+  background:rgba(251,191,36,.16); border:1px solid rgba(251,191,36,.45);
+  color:#fcd34d; border-radius:12px; padding:8px 11px;
+  font-size:12px; font-weight:700; line-height:1.45;
+  margin-bottom:10px; backdrop-filter:blur(8px);
+  box-shadow:0 6px 18px -10px rgba(0,0,0,.9);
+}
+.demo-badge .ic{margin-top:2px}
+
+/* ---------- login ---------- */
+.login-intro{padding:16px 15px 15px}
+.login-intro .t{font-size:19px;font-weight:800;letter-spacing:.2px}
+.login-intro .s{font-size:12.5px;color:var(--mut2);margin-top:5px;line-height:1.8}
+.field{margin-top:13px}
+.field label{display:block;font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:600}
+.field input{
+  width:100%; background:rgba(255,255,255,.05); border:1px solid var(--line);
+  border-radius:12px; padding:12px 13px; font-size:16px; outline:0; color:var(--txt);
+  font-variant-numeric:tabular-nums;
+}
+.field input::placeholder{color:#4d5b74}
+.field input:focus{border-color:rgba(59,130,246,.55);background:rgba(59,130,246,.07)}
+.field input.bad{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.07)}
+.field input.code{letter-spacing:2px;text-align:center;font-size:18px;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.field .hint{font-size:11px;color:var(--mut2);margin-top:5px}
+.err{
+  display:none;margin-top:12px;background:var(--red-soft);border:1px solid rgba(248,113,113,.35);
+  color:#fca5a5;border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.7;
+}
+.err.on{display:block}
+.remember{display:flex;align-items:center;gap:11px;margin-top:14px;padding:11px 12px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;text-align:start;width:100%}
+.remember .txt{flex:1;min-width:0}
+.remember .t{font-size:13px;font-weight:700;color:var(--txt)}
+.remember .s{font-size:10.5px;color:var(--mut2);margin-top:2px;line-height:1.6}
+.sw{width:42px;height:25px;border-radius:20px;background:rgba(255,255,255,.12);border:1px solid var(--line2);position:relative;flex:none;transition:background .18s,border-color .18s}
+.sw::after{content:"";position:absolute;top:2px;right:2px;width:19px;height:19px;border-radius:50%;background:#cbd5e1;transition:right .18s,left .18s,background .18s}
+.sw.on{background:linear-gradient(135deg,#3b82f6,#2563eb);border-color:transparent}
+.sw.on::after{right:auto;left:2px;background:#fff}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 16px;border-radius:12px;font-size:15px;font-weight:700;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);width:100%;
+}
+.btn:active{background:rgba(255,255,255,.12)}
+.btn.primary{background:linear-gradient(135deg,#3b82f6,#2563eb);border-color:transparent;color:#fff;box-shadow:0 8px 20px -10px rgba(37,99,235,.9)}
+.btn[disabled]{opacity:.55}
+.wa-link{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  margin-top:14px;padding:9px 10px;font-size:12.5px;font-weight:600;
+  color:#7ee0b8;text-decoration:none;border-radius:11px;
+  border:1px solid rgba(52,211,153,.28);background:rgba(52,211,153,.09);
+}
+.wa-link:active{background:rgba(52,211,153,.16)}
+.note{font-size:11px;color:var(--mut2);margin-top:10px;text-align:center;line-height:1.8}
+.noscript{margin:16px;padding:14px;border:1px solid var(--line2);border-radius:12px;color:#fca5a5;font-size:13px}
+.saved-hint{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:11.5px;color:#9dc0ff;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28);border-radius:11px;padding:9px 11px}
 </style>
 </head>
 <body>
-<div class="w" id="app"></div>
+
+<noscript><div class="noscript">الصفحة دي محتاجة JavaScript شغال في المتصفح عشان تفتح.</div></noscript>
+
+<div id="app">
+
+  <div id="demoBadge" class="demo-badge" hidden>
+    <span aria-hidden="true" id="demoBadgeIcon"></span>
+    <span id="demoBadgeText">نسخة تجريبية · دي بيانات عرض بس، مش بيانات طالب حقيقي</span>
+  </div>
+
+  <!-- ============ شاشة الدخول ============ -->
+  <section id="loginView">
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true" id="logoLogin"></div>
+        <div style="min-width:0"><h1>منصتي التعليمية</h1><div class="sub">صفحة ولي الأمر</div></div>
+      </div>
+    </div>
+
+    <div class="card login-intro">
+      <div class="t">دخول ولي الأمر</div>
+      <div class="s">اكتب رقم الطالب وكود ولي الأمر اللي المدرس بعتهولك، وهتشوف حضور ابنك ودرجاته ومدفوعاته.</div>
+
+      <form id="loginForm" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="inNo">رقم الطالب</label>
+          <input id="inNo" type="tel" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="8" placeholder="1001" aria-describedby="noHint">
+          <div class="hint" id="noHint">أرقام بس</div>
+        </div>
+
+        <div class="field">
+          <label for="inCode">كود ولي الأمر</label>
+          <input id="inCode" class="code" type="text" dir="ltr" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" aria-describedby="codeHint">
+          <div class="hint" id="codeHint">8 حروف أو أرقام، زي ما هي مكتوبة على الكارت</div>
+        </div>
+
+        <button type="button" class="remember" id="rememberBtn" role="switch" aria-checked="false" aria-labelledby="remTitle remSub">
+          <span class="txt">
+            <span class="t" id="remTitle">تذكرني على الجهاز</span>
+            <span class="s" id="remSub">مقفول: الكود مش بيتخزن على الجهاز. لو شغّلته، رقم الطالب والكود هيتخزنوا في المتصفح على الموبايل ده، وأي حد يفتح الموبايل ده هيعرف يفتح صفحة ابنك. شغّله على موبايلك انت بس.</span>
+          </span>
+          <span class="sw" id="remSw" aria-hidden="true"></span>
+        </button>
+
+        <div class="err" id="loginErr" role="alert" aria-live="polite"></div>
+
+        <div style="margin-top:14px">
+          <button class="btn primary" id="loginBtn" type="submit">دخول</button>
+        </div>
+      </form>
+
+      <a class="wa-link" id="waLink" href="#" target="_blank" rel="noopener">
+        <span id="waIcon" aria-hidden="true"></span>
+        <span>مش عارف الكود؟ كلّم المدرس</span>
+      </a>
+
+      <div class="note" id="demoHint" hidden>للتجربة: رقم الطالب <b dir="ltr">1001</b> وكود ولي الأمر <b dir="ltr">K7QM3XPD</b></div>
+    </div>
+
+    <div class="foot"><span>منصتي التعليمية</span></div>
+  </section>
+
+  <!-- ============ شاشة الطالب ============ -->
+  <section id="stuView" hidden>
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true" id="logoStu"></div>
+        <div style="min-width:0">
+          <h1>صفحة ولي الأمر</h1>
+          <div class="sub">منصتي التعليمية</div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="logoutBtn" type="button" aria-label="تسجيل الخروج" title="تسجيل الخروج"></button>
+    </div>
+
+    <!-- الطالب -->
+    <div class="card hero">
+      <div class="av" id="stuInitial" aria-hidden="true">—</div>
+      <div class="hm">
+        <div class="hn" id="stuName">—</div>
+        <div class="hs"><span id="stuGroup">—</span><span class="dot" id="heroDot"></span><span id="stuTeacher">—</span></div>
+      </div>
+    </div>
+
+    <!-- الأربعة أرقام -->
+    <div class="kpis" id="kpis"></div>
+
+    <!-- المدفوعات -->
+    <div id="payWrap" hidden>
+      <div class="sec"><h2>المدفوعات</h2></div>
+      <div class="card pay" id="payCard"></div>
+    </div>
+
+    <!-- آخر الحصص -->
+    <div class="sec"><h2>آخر الحصص</h2><span class="count" id="sesCount">0</span></div>
+    <div class="rows" id="sesRows"></div>
+
+    <!-- نتائج الاختبارات -->
+    <div class="sec"><h2>نتائج الاختبارات</h2><span class="count" id="exCount">0</span></div>
+    <div class="rows" id="exRows"></div>
+
+    <!-- ملاحظات المعلم -->
+    <div id="noteWrap" hidden>
+      <div class="sec"><h2>ملاحظات المعلم</h2></div>
+      <div class="card notes" id="noteCard"></div>
+    </div>
+
+    <div class="foot-wrap">
+      <div class="foot"><span id="footClock" aria-hidden="true"></span><span>ميعاد المجموعة: <span id="footTime">—</span></span></div>
+      <div class="sample" id="sampleLine">بيانات تجريبية للعرض فقط</div>
+      <button type="button" class="out-link" id="logoutBtn2"><span id="outIcon" aria-hidden="true"></span><span>تسجيل الخروج من الجهاز</span></button>
+    </div>
+  </section>
+
+</div>
+
 <script>
-/* الرابط: #d=<base64 لنص JSON>
-   n الاسم، g المجموعة، t المدرس، ph واتساب المدرس، m الشهر، u آخر تحديث
-   nx: {d: موعد الحصة الجاية, n: المطلوب}   note: ملاحظة المعلم
-   log: [[تاريخ, حضور "p"|"l"|"x", واجب "d"|"m"|"e"|"", دقائق التأخير], ...]  (الأحدث أولاً)
-   ex: [[الاسم, الدرجة, النهاية, التاريخ], ...] (الأقدم أولاً)   pay: {s:"paid"|"due", a:المبلغ} */
-var DEMO={n:"أحمد محمود السيد",g:"تالتة إعدادي – ICT",t:"أ. اسمك",ph:"201000000000",m:"ديسمبر ٢٠٢٦",u:"النهاردة ٨:٣٠ م",
- nx:{d:"السبت ١٩ ديسمبر – ٥ م",n:"حلّ واجب الوحدة الثالثة وإحضار الكتاب"},
- note:"أحمد طالب متميز ومتفاعل في الحصة، محتاج بس تركيز أكتر في المسائل المركبة.",
- log:[["الثلاثاء ٨ ديسمبر","p","d",0],["السبت ٥ ديسمبر","l","d",10],["الثلاثاء ١ ديسمبر","x","e",0],["السبت ٢٨ نوفمبر","p","m",0],["الثلاثاء ٢٤ نوفمبر","p","d",0]],
- ex:[["تسميع الوحدة الثالثة",10,10,"٥ ديسمبر"],["اختبار شهر نوفمبر",18.5,20,"٢٨ نوفمبر"],["اختبار الوحدة الثانية",19,20,"١٢ ديسمبر"]],
- pay:{s:"due",a:150},cy:{done:5,len:8}};
-function load(){var m=/[#&]d=([^&]+)/.exec(location.hash);if(!m)return{d:DEMO,demo:1};
- try{return{d:JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]).replace(/-/g,"+").replace(/_/g,"/"))))),demo:0}}catch(e){return null}}
-function ar(n){return String(n).replace(/[0-9]/g,function(c){return"٠١٢٣٤٥٦٧٨٩"[c]}).replace(".","٫")}
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function put(p,c){p.appendChild(c);return c}
-function lvl(p){return p>=90?["ممتاز","ok"]:p>=75?["جيد","ok"]:p>=60?["مقبول","late"]:["محتاج متابعة","bad"]}
-var r=load(),app=document.getElementById("app");
-if(!r){put(app,el("p","sm","الرابط ده غير صالح. اطلب من المدرس يبعتلك الرابط تاني."))}
-else{
- var d=r.d,log=d.log||[],ex=d.ex||[],tot=log.length,came=log.filter(function(a){return a[1]!=="x"}).length;
- var att=tot?Math.round(came/tot*100):0;
- var hwT=log.filter(function(a){return a[2]&&a[2]!=="e"}),hwD=hwT.filter(function(a){return a[2]==="d"}).length,hwP=hwT.length?Math.round(hwD/hwT.length*100):0;
- var pc=ex.map(function(e){return e[1]/e[2]*100}),avg=pc.length?Math.round(pc.reduce(function(a,b){return a+b},0)/pc.length):0;
- if(r.demo)put(app,el("div","demo","ده مثال توضيحي. الرابط الحقيقي بيظهر فيه بيانات ابنك."));
- put(app,el("div","ph","تقرير "+d.m+" · "+d.t));document.title="تقرير "+d.n+" – "+d.m;
- var hd=put(app,el("div","hd"));put(hd,el("div","mk",(d.t||"").replace("أ. ","").charAt(0)||"م"));
- var ht=put(hd,el("div"));put(ht,el("div",null,d.t));put(ht,el("div","sm","متابعة "+d.m+(d.u?" · آخر تحديث: "+d.u:"")));
- put(app,el("h1",null,d.n));put(app,el("p","sm",d.g));
+"use strict";
+/* ============================================================
+   1) إعدادات المدرس — عدّل من هنا وبس
+   ============================================================ */
 
- var first=d.n.split(" ")[0],lastEx=ex.length?ex[ex.length-1]:null;
- var need=[];if(d.hw_m||hwT.length-hwD>0&&log[0]&&log[0][2]==="m")need.push("تسليم الواجب");if(d.nx&&d.nx.n)need.push(d.nx.n);
- var s=first+" "+(att>=85&&(avg>=80||!pc.length)?"ماشي كويس":"محتاج متابعة")+": حضر "+ar(came)+" من "+ar(tot)+" حصة"+(lastEx?"، وآخر اختبار "+ar(lastEx[1])+" من "+ar(lastEx[2]):"")+".";
- put(put(app,el("div","card sum")),el("span",null,s));
+/* رابط Apps Script. سايبه فاضي = الصفحة بتشتغل بنسخة تجريبية. */
+var API_URL = "https://script.google.com/macros/s/AKfycbw-oc7R6MCUca0saFx-oDMWIHhH0qHucv42Nx6I8pjeagm8IWtJjFPqAX-ej_JlOisaHQ/exec";
 
- var al=[];if(d.pay&&d.pay.s==="due")al.push(["bad",d.pay.a?"مستحق "+ar(d.pay.a)+" جنيه مصروفات":"مصروفات الدورة مستحقة"]);
- if(log[0]&&log[0][1]==="x")al.push(["late","غاب في آخر حصة"]);
- if(log[0]&&log[0][2]==="m")al.push(["late","واجب آخر حصة لم يُسلَّم"]);
- al.forEach(function(a){put(app,el("div","al "+a[0],a[1]))});
+/* رقم واتساب المدرس (بصيغة دولية من غير + ومن غير أصفار). */
+var TEACHER_WA = "201021552958";
 
- if(d.nx){put(app,el("h2",null,"الحصة الجاية"));var nc=put(app,el("div","card"));
-  put(nc,el("b",null,d.nx.d));if(d.nx.n)put(nc,el("div","sm","المطلوب: "+d.nx.n))}
+/* نص رسالة الواتساب الجاهزة اللي بتفتح للمدرس. */
+var WA_TEXT = "السلام عليكم أ. أحمد، أنا ولي أمر طالب في المنصة وعايز كود الدخول لصفحة ولي الأمر.";
 
- var k=put(app,el("div","k3"));
- function kpi(n,w,l,svg){var c=put(k,el("div","k"));var nn=put(c,el("div","n"));
-  if(svg)nn.innerHTML=svg;else nn.textContent=n;var q=lvl(w);put(c,el("div","w2 "+q[1],q[0]));put(c,el("div","t",l))}
- var C=2*Math.PI*18;
- kpi(0,att,"الحضور",'<svg width="52" height="52" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--soft)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--brand)" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(C*att/100)+' '+C+'" transform="rotate(-90 22 22)"/><text x="22" y="26.5" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">'+ar(att)+'٪</text></svg>');
- var sp="";if(pc.length>1){var mn=Math.min.apply(null,pc),mx=Math.max.apply(null,pc);var pts=pc.map(function(v,i){return(4+i*(92/(pc.length-1))).toFixed(1)+","+(30-(v-mn)/(mx-mn||1)*24).toFixed(1)}).join(" ");sp='<svg width="64" height="34" viewBox="0 0 100 34"><polyline points="'+pts+'" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
- if(pc.length){kpi(0,avg,"متوسط الدرجات "+ar(avg)+"٪",null);k.lastChild.querySelector(".n").innerHTML=sp?sp:ar(avg)+"٪";}
- if(hwT.length)kpi(ar(hwP)+"٪",hwP,"تسليم الواجب");
- if(d.cy&&d.cy.len>0){
-  var rem=Math.max(0,d.cy.len-d.cy.done),over=d.cy.done>=d.cy.len,c4=put(k,el("div","k"));
-  put(put(c4,el("div","n")),el("span",over?"bad":"",over?"مستحق":ar(rem)));
-  put(c4,el("div","w2 "+(over?"bad":rem<=2?"late":"ok"),over?"مطلوب دفع":rem<=2?"قرّبت تخلص":"في الدورة"));
-  put(c4,el("div","t","باقي حصص"));
- }
- if(k.children.length!==3)k.classList.add("k4");
+/* مفتاح «تذكرني على الجهاز» — الكود بيتخزن على الجهاز ده بس. */
+var LS_KEY = "mt_parent_remember_v1";
 
- if(d.note){put(app,el("h2",null,"ملاحظة المعلم"));var nt=put(app,el("div","card note"));put(nt,el("p",null,d.note));put(nt,el("p","sm","– "+d.t))}
+/* ============================================================
+   2) بيانات النسخة التجريبية — بنفس شكل رد Code.gs v2 بالظبط
+   ============================================================ */
+var DEMO_NO = "1001", DEMO_CODE = "K7QM3XPD";
 
- if(ex.length){put(app,el("h2",null,"آخر الاختبارات"));var ec=put(app,el("div","card"));
-  ex.slice().reverse().forEach(function(e){var row=put(ec,el("div","row")),l=put(row,el("div"));l.style.flex="1";
-   put(l,el("div",null,e[0]));if(e[3])put(l,el("div","sm",e[3]));var b=put(l,el("div","bar")),i=put(b,document.createElement("i"));i.style.width=Math.round(e[1]/e[2]*100)+"%";
-   put(row,el("b",null,ar(e[1])+" / "+ar(e[2])))})}
+var DEMO = {
+  ok:true,
+  student:{no:"1001", name:"يوسف أحمد", group:"Ict 6 (جودى) السبت", teacher:"أ. أحمد مشحوت", sessionTime:"السبت 10:00 ص"},
+  attendance:{pct:88, present:12, late:2, absent:2, attended:14, total:16},
+  sessions:[
+    {date:"2026-12-12", status:"present"},
+    {date:"2026-12-05", status:"present"},
+    {date:"2026-11-28", status:"late"},
+    {date:"2026-11-21", status:"absent"},
+    {date:"2026-11-14", status:"present"},
+    {date:"2026-11-07", status:"present"}
+  ],
+  exams:[
+    {title:"اختبار الوحدة 3", date:"2026-12-05", score:27, max:30},
+    {title:"اختبار الوحدة 2", date:"2026-11-07", score:24, max:30},
+    {title:"اختبار الشهر", date:"2026-10-24", score:18, max:20}
+  ],
+  payments:{paid:600, total:1200, label:"دورة نوفمبر", due:"الاستحقاق 1 ديسمبر"}
+};
 
- if(log.length){put(app,el("h2",null,"سجل الحصص"));var lc=put(app,el("div","card"));
-  var th=put(lc,el("div","th"));put(th,el("span",null,"الحصة"));var tc=put(th,el("span","cols"));put(tc,el("span",null,"الحضور · الواجب"));
-  var A={p:["حضر","ok"],l:["متأخر","late"],x:["غاب","bad"]},H={d:["سلّم","ok"],m:["لم يسلّم","bad"],e:["معذور","n"]};
-  log.forEach(function(a){var row=put(lc,el("div","row"));put(row,el("span",null,a[0]));var cs=put(row,el("span","cols"));
-   put(cs,el("span","ch "+A[a[1]][1],A[a[1]][0]+(a[1]==="l"&&a[3]?" "+ar(a[3])+" د":"")));
-   if(a[2])put(cs,el("span","ch "+H[a[2]][1],H[a[2]][0]))});
-  put(lc,el("p","sm","معذور: الواجب مش مطلوب في الحصة دي ومش بيتحسب على الطالب."))}
+/* معاينة اختيارية (?preview=1): نفس البيانات + الحقلين الاختياريين
+   اللي الصفحة مستنياها من الشيت (باقي الحصص + ملاحظة المعلم). */
+var DEMO_PREVIEW = JSON.parse(JSON.stringify(DEMO));
+DEMO_PREVIEW.student.sessionsLeft = 5;
+DEMO_PREVIEW.student.note = "يوسف متحسن بشكل واضح في آخر شهر، وحل الواجبات بقى منتظم. محتاج تركيز أكتر في المسائل الطويلة، والباقي تمام.";
 
- put(app,el("p","pf","للتواصل مع "+d.t+": "+d.ph));
- var bt=put(document.body,el("div","bt")),bi=put(bt,el("div","in"));
- if(d.ph){var a=put(bi,el("a","btn wa","كلّم المعلم على واتساب"));a.href="https://wa.me/"+d.ph+"?text="+encodeURIComponent("السلام عليكم، بخصوص "+d.n);a.target="_blank";a.rel="noopener";}
- var p=put(bi,el("button","btn pr","حفظ التقرير PDF"));p.type="button";p.onclick=function(){window.print()};
+/* ============================================================
+   3) أدوات صغيرة
+   ============================================================ */
+var P = {
+  book:'<path d="M4 4.8h5.6A2.4 2.4 0 0 1 12 7.2v12.4a2 2 0 0 0-2-2H4z"/><path d="M20 4.8h-5.6A2.4 2.4 0 0 0 12 7.2v12.4a2 2 0 0 1 2-2h6z"/>',
+  home:'<path d="M3 10.4 12 3.2l9 7.2"/><path d="M5.2 9.3V20.8h13.6V9.3"/><path d="M9.6 20.8v-5.4h4.8v5.4"/>',
+  check:'<path d="M20 6.5 9.4 17.1 4 11.7"/>',
+  chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
+  cash:'<rect x="2.6" y="6" width="18.8" height="12" rx="2.6"/><circle cx="12" cy="12" r="2.7"/><path d="M6 10v4"/><path d="M18 10v4"/>',
+  clock:'<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/>',
+  cal:'<path d="M7.4 3.2v3"/><path d="M16.6 3.2v3"/><rect x="3.6" y="5.6" width="16.8" height="15.2" rx="2.6"/><path d="M3.6 10.4h16.8"/>',
+  out:'<path d="M14.5 8.2V5.6A2.1 2.1 0 0 0 12.4 3.5H5.6A2.1 2.1 0 0 0 3.5 5.6v12.8a2.1 2.1 0 0 0 2.1 2.1h6.8a2.1 2.1 0 0 0 2.1-2.1v-2.6"/><path d="M9.4 12h11"/><path d="M17.4 8.8 20.6 12l-3.2 3.2"/>',
+  wa:'<path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3.8 20.2l1.3-4.2a8.2 8.2 0 1 1 15.1-4.3z"/><path d="M8.9 8.3c.4-.1.7 0 .9.3l.7 1.2c.1.2.1.4 0 .6l-.5.6c-.1.2-.2.3 0 .6.5.8 1.3 1.6 2.1 2 .3.1.4.1.6 0l.6-.5c.2-.2.4-.2.6-.1l1.2.7c.3.2.4.5.3.9-.2.9-1 1.6-1.9 1.6-2.9 0-6.1-3.2-6.1-6.1 0-.9.6-1.6 1.5-1.8z"/>',
+  alert:'<path d="M12 3.6 2.8 20h18.4z"/><path d="M12 9.4v4.6"/><path d="M12 17h.01"/>',
+  note:'<path d="M5 3.6h9.4L19.6 9v11.4a1.6 1.6 0 0 1-1.6 1.6H5a1.6 1.6 0 0 1-1.6-1.6V5.2A1.6 1.6 0 0 1 5 3.6z"/><path d="M14 3.8V9h5.2"/><path d="M7.4 13.2h9.2"/><path d="M7.4 16.6h6"/>',
+  ticket:'<path d="M3.4 9.2V6.4A1.6 1.6 0 0 1 5 4.8h14a1.6 1.6 0 0 1 1.6 1.6v2.8a2.8 2.8 0 0 0 0 5.6v2.8a1.6 1.6 0 0 1-1.6 1.6H5a1.6 1.6 0 0 1-1.6-1.6v-2.8a2.8 2.8 0 0 0 0-5.6z"/><path d="M12 8.4v7.2"/>'
+};
+function ico(n,size){
+  return '<svg class="ic" width="'+(size||22)+'" height="'+(size||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||"")+'</svg>';
 }
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function n0(v){ var n=Number(v); return isFinite(n)? n : 0; }
+function clampPct(v){ var n=n0(v); if(n<0) n=0; if(n>100) n=100; return Math.round(n); }
+function hasNum(v){ return v !== null && v !== "" && v !== undefined && isFinite(Number(v)); }
+function dayLong(ds){
+  var s = String(ds==null?"":ds);
+  var d = new Date(s.length===10 ? s+"T12:00:00" : s);
+  if(isNaN(d.getTime())) return s;
+  try{
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long"}).format(d);
+  }catch(e){ return s; }
+}
+function sess(n){
+  var v = Math.abs(n0(n));
+  if(v === 1) return "حصة";
+  if(v === 2) return "حصتين";
+  if(v >= 3 && v <= 10) return "حصص";
+  return "حصة";
+}
+function money(n){
+  var v = n0(n);
+  return v.toLocaleString("en-US");
+}
+
+var ST = {
+  present:{l:"حاضر", c:"green"},
+  late:   {l:"متأخر", c:"amber"},
+  absent: {l:"غايب", c:"red"},
+  excused:{l:"معذور", c:"blue"}
+};
+
+var MSG = {
+  noNo:"اكتب رقم الطالب الأول.",
+  noCode:"اكتب كود ولي الأمر.",
+  shortCode:"الكود 8 حروف أو أرقام. اكتبه كامل زي ما هو على الكارت.",
+  throttled:"محاولات كتير غلط على الرقم ده. استنى شوية وجرّب تاني، أو كلّم المدرس.",
+  badCode:"الرقم أو الكود مش مظبوط. راجع رقم الطالب والكود اللي المدرس بعتهولك، أو كلّم المدرس.",
+  noData:"مفيش بيانات للطالب ده. راجع رقم الطالب مع المدرس.",
+  offline:"مفيش نت. اتأكد من الاتصال بالإنترنت وجرّب تاني.",
+  timeout:"السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.",
+  generic:"حصلت مشكلة وإحنا بنجيب البيانات. جرّب تاني.",
+  badData:"وصل رد مش مفهوم من السيرفر. جرّب تاني أو كلّم المدرس."
+};
+
+/* ============================================================
+   4) عناصر الشاشة + الأيقونات
+   ============================================================ */
+var inNo = $("inNo"), inCode = $("inCode"), loginErr = $("loginErr"), loginBtn = $("loginBtn");
+var rememberBtn = $("rememberBtn"), remSw = $("remSw");
+
+$("logoLogin").innerHTML = ico("book",19);
+$("logoStu").innerHTML = ico("book",19);
+$("logoutBtn").innerHTML = ico("out",19);
+$("outIcon").innerHTML = ico("out",14);
+$("waIcon").innerHTML = ico("wa",16);
+$("footClock").innerHTML = ico("clock",14);
+$("demoBadgeIcon").innerHTML = ico("alert",15);
+
+(function(){
+  var href = "https://wa.me/" + encodeURIComponent(TEACHER_WA) + "?text=" + encodeURIComponent(WA_TEXT);
+  var a = $("waLink");
+  a.href = href;
+  a.setAttribute("aria-label","كلّم المدرس على واتساب");
+})();
+
+/* نسخة تجريبية / معاينة */
+var DEMO_MODE = !API_URL;
+var PREVIEW = false;
+try{ PREVIEW = /(\?|&)preview=1\b/.test(String(window.location.search||"")); }catch(e){ PREVIEW = false; }
+
+if(DEMO_MODE){
+  $("demoBadge").hidden = false;
+  $("demoHint").hidden = false;
+  if(PREVIEW){
+    $("demoBadgeText").textContent = "معاينة · نفس البيانات التجريبية + الحقلين الاختياريين (باقي حصص وملاحظة المعلم)";
+  }
+}else{
+  $("sampleLine").hidden = true;
+}
+
+/* ============================================================
+   5) «تذكرني على الجهاز»
+   ============================================================ */
+function readSaved(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return null;
+    var o = JSON.parse(raw);
+    if(!o || !o.no || !o.code) return null;
+    return {no:String(o.no), code:String(o.code), name:String(o.name||"")};
+  }catch(e){ return null; }
+}
+function saveCred(no, code, name){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify({no:no, code:code, name:name||"", t:Date.now()})); }catch(e){}
+}
+function clearCred(){
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+}
+var REMEMBER = false;
+function paintRemember(){
+  rememberBtn.setAttribute("aria-checked", REMEMBER ? "true" : "false");
+  remSw.classList.toggle("on", REMEMBER);
+}
+rememberBtn.addEventListener("click", function(){
+  REMEMBER = !REMEMBER;
+  paintRemember();
+  if(!REMEMBER) clearCred();
+});
+paintRemember();
+
+/* ============================================================
+   6) شاشة الدخول
+   ============================================================ */
+function showErr(msg){
+  loginErr.textContent = msg || "";
+  loginErr.classList.toggle("on", !!msg);
+}
+function busy(on){
+  loginBtn.disabled = on;
+  loginBtn.textContent = on ? "بجيب البيانات…" : "دخول";
+}
+function markBad(el, on){ el.classList.toggle("bad", !!on); }
+
+inNo.addEventListener("input", function(){
+  var v = String(inNo.value).replace(/[^0-9]/g,"").slice(0,8);
+  if(v !== inNo.value) inNo.value = v;
+  if(v) markBad(inNo,false);
+  showErr("");
+});
+inCode.addEventListener("input", function(){
+  var v = String(inCode.value).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+  if(v !== inCode.value) inCode.value = v;
+  if(v.length===8) markBad(inCode,false);
+  showErr("");
+});
+
+$("loginForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var no = String(inNo.value).replace(/[^0-9]/g,"");
+  var code = String(inCode.value).toUpperCase().replace(/[^A-Z0-9]/g,"");
+
+  markBad(inNo,false); markBad(inCode,false);
+  if(!no){ markBad(inNo,true); showErr(MSG.noNo); inNo.focus(); return; }
+  if(!code){ markBad(inCode,true); showErr(MSG.noCode); inCode.focus(); return; }
+  if(code.length !== 8){ markBad(inCode,true); showErr(MSG.shortCode); inCode.focus(); return; }
+
+  if(DEMO_MODE){ demoLogin(no, code); return; }
+  load(no, code, false);
+});
+
+function demoLogin(no, code){
+  busy(true);
+  setTimeout(function(){
+    busy(false);
+    if(no !== DEMO_NO){ markBad(inNo,true); showErr(MSG.noData); return; }
+    if(code !== DEMO_CODE){ markBad(inCode,true); showErr(MSG.badCode); return; }
+    showErr("");
+    var d = PREVIEW ? DEMO_PREVIEW : DEMO;
+    if(REMEMBER) saveCred(no, code, d.student && d.student.name);
+    render(d);
+  }, 200);
+}
+
+/* ============================================================
+   7) قراءة البيانات من Apps Script (نفس العقد، مفيش أي تغيير)
+   ============================================================ */
+function load(no, code, auto){
+  if(navigator.onLine === false){
+    busy(false);
+    if(!auto) showErr(MSG.offline);
+    return;
+  }
+
+  busy(true); if(!auto) showErr("");
+  var ctl = (typeof AbortController === "function") ? new AbortController() : null;
+  var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 12000);
+
+  /* بنجرّب POST الأول. Apps Script بيرجّع redirect، وساعات المتصفح بيرفض
+     يقرا الرد، فبنرجع لـ GET بنفس البيانات لو POST فشل. */
+  function postReq(){
+    return fetch(API_URL, {
+      method:"POST",
+      cache:"no-store",
+      redirect:"follow",
+      /* text/plain عشان Apps Script ميعملش preflight */
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({action:"parent", no:no, code:code}),
+      signal: ctl ? ctl.signal : undefined
+    });
+  }
+  function getReq(){
+    var u = API_URL + (API_URL.indexOf("?") < 0 ? "?" : "&")
+          + "action=parent&no=" + encodeURIComponent(no)
+          + "&code=" + encodeURIComponent(code)
+          + "&t=" + Date.now();
+    return fetch(u, {method:"GET", cache:"no-store", redirect:"follow", signal: ctl ? ctl.signal : undefined});
+  }
+  var req;
+  try{ req = postReq(); }catch(e){ req = getReq(); }
+  req.catch(function(){ return getReq(); }).then(function(r){
+    clearTimeout(timer);
+    if(!r.ok){ busy(false); if(!auto) showErr(MSG.generic); return null; }
+    return r.text();
+  }).then(function(txt){
+    if(txt === null) return;
+    busy(false);
+    var j;
+    try{ j = JSON.parse(txt); }catch(e){ if(!auto) showErr(MSG.badData); return; }
+
+    if(!j || typeof j !== "object"){ if(!auto) showErr(MSG.badData); return; }
+    if(j.ok === false){
+      if(j.error === "bad_code"){
+        clearCred();
+        if(auto){ showErr("الكود اللي محفوظ على الجهاز بقى مش شغال. اكتب الكود الجديد من المدرس."); return; }
+        markBad(inCode,true); showErr(MSG.badCode); return;
+      }
+      if(j.error === "no_data"){
+        clearCred();
+        if(auto){ showErr("مفيش بيانات للرقم المحفوظ على الجهاز. اكتب رقم الطالب تاني."); return; }
+        markBad(inNo,true); showErr(MSG.noData); return;
+      }
+      if(j.error === "throttled"){ showErr(MSG.throttled); return; }
+      showErr(MSG.generic); return;
+    }
+    if(!j.student || !j.student.name){ if(!auto) showErr(MSG.noData); return; }
+
+    showErr("");
+    if(REMEMBER) saveCred(no, code, j.student.name);
+    render(j);
+  }).catch(function(e){
+    clearTimeout(timer);
+    busy(false);
+    if(!auto) showErr(e && e.name === "AbortError" ? MSG.timeout : MSG.offline);
+  });
+}
+
+/* ============================================================
+   8) رسم شاشة الطالب
+   ============================================================ */
+function kpi(o){
+  return '<div class="kpi '+(o.cls||"")+'">'
+    + '<div class="kl"><span>' + esc(o.label) + '</span></div>'
+    + '<div class="kv">' + o.value + '</div>'
+    + '<div class="kc">' + esc(o.caption) + '</div>'
+    + '</div>';
+}
+
+function render(d){
+  var st = d.student || {};
+  var at = d.attendance || {};
+  var ses = Array.isArray(d.sessions) ? d.sessions : [];
+  var ex  = Array.isArray(d.exams) ? d.exams : [];
+  var pay = d.payments || null;
+
+  /* ---------- بيانات الطالب ---------- */
+  var nm = String(st.name || "").trim() || "—";
+  $("stuName").textContent = nm;
+  $("stuInitial").textContent = nm === "—" ? "؟" : nm.slice(0,1);
+  $("stuGroup").textContent = st.group || "";
+  $("stuTeacher").textContent = st.teacher || "";
+  var hasSub = !!(st.group || st.teacher);
+  $("stuGroup").parentNode.hidden = !hasSub;
+
+  var total = n0(at.total);
+  var attended = n0(at.attended);
+
+  /* ---------- الأربعة أرقام ---------- */
+  var tiles = [];
+
+  /* 1) الحضور */
+  if(total > 0){
+    var pct = clampPct(at.pct);
+    tiles.push(kpi({
+      icon:"check", label:"نسبة الحضور",
+      cls: pct >= 80 ? "g" : (pct >= 60 ? "a" : "r"),
+      value: esc(String(pct)) + '<small>٪</small>',
+      caption: "حضر " + attended + " من " + total + " " + sess(total)
+    }));
+  }else{
+    tiles.push(kpi({
+      icon:"check", label:"نسبة الحضور", cls:"",
+      value: "—",
+      caption: "مفيش حصص مسجلة لسه"
+    }));
+  }
+
+  /* 2) متوسط الدرجات — متوسط نسبة كل اختبار (الدرجة ÷ النهاية) */
+  var pcts = [];
+  for(var i=0;i<ex.length;i++){
+    var mx = n0(ex[i] && ex[i].max);
+    if(mx > 0) pcts.push(n0(ex[i] && ex[i].score) / mx * 100);
+  }
+  var avg = pcts.length ? Math.round(pcts.reduce(function(a,b){ return a+b; },0) / pcts.length) : null;
+  tiles.push(kpi({
+    icon:"chart", label:"متوسط الدرجات", cls: avg===null ? "" : "b",
+    value: avg===null ? "—" : (esc(String(avg)) + '<small>٪</small>'),
+    caption: avg===null ? "مفيش نتائج اختبارات لسه"
+                      : "متوسط نسب " + pcts.length + (pcts.length===1 ? " اختبار" : (pcts.length<=10 ? " اختبارات" : " اختبار"))
+  }));
+
+  /* 3) باقي الحصص لو الشيت بعتها، وإلا الحصص اللي حضرها */
+  if(hasNum(st.sessionsLeft)){
+    var left = Math.max(0, Math.round(Number(st.sessionsLeft)));
+    tiles.push(kpi({
+      icon:"ticket", label:"باقي حصص", cls: left<=2 ? "a" : "",
+      value: esc(String(left)),
+      caption: left===0 ? "الباقة خلصت" : "لسه في الباقة"
+    }));
+  }else if(total > 0){
+    var absN = n0(at.absent);
+    tiles.push(kpi({
+      icon:"ticket", label:"غياب",
+      cls: absN === 0 ? "g" : (absN <= 2 ? "a" : "r"),
+      value: esc(String(absN)),
+      caption: "من " + total + " " + sess(total)
+    }));
+  }else{
+    tiles.push(kpi({
+      icon:"ticket", label:"غياب", cls:"",
+      value: "—", caption: "لسه مفيش حصص"
+    }));
+  }
+
+  /* 4) المدفوعات */
+  if(pay && (n0(pay.total) > 0 || pay.label)){
+    var pTotal = n0(pay.total), pPaid = n0(pay.paid);
+    var pLeft = Math.max(0, pTotal - pPaid);
+    if(pTotal > 0){
+      tiles.push(kpi({
+        icon:"cash", label: pLeft === 0 ? "الحساب" : "الباقي عليه",
+        cls: pLeft === 0 ? "g" : "r",
+        value: pLeft === 0 ? "خلص" : (esc(money(pLeft)) + '<small>ج.م</small>'),
+        caption: pLeft === 0 ? "مدفوع بالكامل" : "من " + money(pTotal) + " جنيه"
+      }));
+    }else{
+      tiles.push(kpi({
+        icon:"cash", label:"المدفوعات", cls:"",
+        value: esc(String(pay.label || "—")), caption:"لسه من غير مبلغ"
+      }));
+    }
+  }else{
+    tiles.push(kpi({
+      icon:"cash", label:"المدفوعات", cls:"",
+      value:"—", caption:"لسه مفيش مدفوعات مسجلة"
+    }));
+  }
+
+  $("kpis").innerHTML = tiles.join("");
+
+  /* ---------- المدفوعات بالتفصيل ---------- */
+  if(pay && (n0(pay.total) > 0 || pay.label)){
+    var tot = n0(pay.total), paid = n0(pay.paid), rest = Math.max(0, tot - paid);
+    var pp = tot > 0 ? clampPct(paid / tot * 100) : 0;
+    $("payWrap").hidden = false;
+    var pillTxt = pay.label || (rest === 0 ? "مدفوع" : "عليه باقي");
+    $("payCard").innerHTML =
+        '<div class="pay-top">'
+      +   '<div class="t">' + (tot > 0 ? "دفع " + money(paid) + " من " + money(tot) + " جنيه" : esc(pay.label || "المدفوعات")) + '</div>'
+      +   '<span class="pill ' + (rest === 0 ? "paid" : "due") + '">' + esc(pillTxt) + '</span>'
+      + '</div>'
+      + (tot > 0 ? '<div class="bar"><i style="width:' + pp + '%"></i></div>' : "")
+      + '<div class="nums">'
+      +   '<div class="n"><span>المدفوع</span><b>' + money(paid) + '<small>جنيه</small></b></div>'
+      +   '<div class="n"><span>الباقي</span><b style="color:' + (rest === 0 ? "#6ee7b7" : "#fca5a5") + '">'
+      +     (rest === 0 ? "خلص" : money(rest) + '<small>جنيه</small>') + '</b></div>'
+      + '</div>'
+      + '<div class="pay-foot">'
+      +   (pay.due ? '<span>' + esc(pay.due) + '</span>' : '')
+      +   (pay.due && tot > 0 ? '<span class="dot"></span>' : '')
+      +   (tot > 0 ? '<span>دفع ' + pp + '٪ من إجمالي الدورة</span>' : '')
+      + '</div>';
+  }else{
+    $("payWrap").hidden = true;
+  }
+
+  /* ---------- آخر الحصص بالألوان ---------- */
+  $("sesCount").textContent = ses.length ? (ses.length + (total ? " من " + total : "")) : "0";
+  $("sesRows").innerHTML = ses.length ? ses.map(function(s){
+    var m = String((s && s.status) || "").toLowerCase();
+    var stt = ST[m] || {l:"غير محدد", c:"gray"};
+    return '<div class="row">'
+      + '<div class="r-main"><div class="r-name">' + esc(dayLong(s && s.date)) + '</div></div>'
+      + '<span class="chip ' + stt.c + '"><i></i>' + esc(stt.l) + '</span>'
+      + '</div>';
+  }).join("") : '<div class="empty">مفيش حصص مسجلة لحد دلوقتي</div>';
+
+  /* ---------- نتائج الاختبارات ---------- */
+  $("exCount").textContent = ex.length;
+  $("exRows").innerHTML = ex.length ? ex.map(function(e){
+    var sc = n0(e && e.score), mxx = n0(e && e.max) || 30;
+    var one = mxx > 0 ? Math.round(sc / mxx * 100) : 0;
+    return '<div class="row">'
+      + '<div class="r-main"><div class="r-name">' + esc((e && e.title) || "اختبار") + '</div>'
+      + '<div class="r-sub"><span>' + esc(dayLong(e && e.date)) + '</span><span class="dot"></span><span>' + one + '٪</span></div></div>'
+      + '<div class="sc"><b>' + sc + '</b><span>من ' + mxx + '</span></div>'
+      + '</div>';
+  }).join("") : '<div class="empty">مفيش نتائج اختبارات لحد دلوقتي</div>';
+
+  /* ---------- ملاحظات المعلم ---------- */
+  var note = String(st.note != null ? st.note : (d.note != null ? d.note : "")).trim();
+  if(note){
+    $("noteWrap").hidden = false;
+    $("noteCard").innerHTML = '<div class="q">' + esc(note) + '</div>'
+      + '<div class="who">' + ico("note",13) + '<b>' + esc(st.teacher || "المعلم") + '</b></div>';
+  }else{
+    $("noteWrap").hidden = true;
+  }
+
+  /* ---------- التذييل ---------- */
+  $("footTime").textContent = st.sessionTime || "لسه مش متحدد";
+
+  $("loginView").hidden = true;
+  $("stuView").hidden = false;
+  if(!REMEMBER) inCode.value = "";
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   9) الخروج
+   ============================================================ */
+function doLogout(){
+  clearCred();
+  $("stuView").hidden = true;
+  $("loginView").hidden = false;
+  inNo.value = ""; inCode.value = "";
+  markBad(inNo,false); markBad(inCode,false);
+  showErr("");
+  paintRemember();
+  window.scrollTo(0,0);
+  try{ inNo.focus(); }catch(e){}
+}
+$("logoutBtn").addEventListener("click", doLogout);
+$("logoutBtn2").addEventListener("click", doLogout);
+
+/* ============================================================
+   10) الدخول التلقائي لو الجهاز متذكر (الوضع الحقيقي بس)
+   ============================================================ */
+(function boot(){
+  if(DEMO_MODE) return;
+  var saved = readSaved();
+  if(!saved) return;
+  REMEMBER = true;
+  paintRemember();
+  inNo.value = saved.no;
+  busy(true);
+  load(saved.no, saved.code, true);
+})();
 </script>
 </body>
 </html>
