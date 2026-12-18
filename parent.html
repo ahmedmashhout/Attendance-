@@ -243,25 +243,19 @@ a{color:var(--blue)}
 
     <div class="card login-intro">
       <div class="t">دخول ولي الأمر</div>
-      <div class="s">اكتب رقم الطالب وكود ولي الأمر اللي المدرس بعتهولك، وهتشوف حضور ابنك ودرجاته ومدفوعاته.</div>
+      <div class="s">اكتب رقم الطالب اللي المدرس بعتهولك، وهتشوف حضور ابنك ودرجاته ومدفوعاته.</div>
 
       <form id="loginForm" autocomplete="off" novalidate>
         <div class="field">
           <label for="inNo">رقم الطالب</label>
           <input id="inNo" type="tel" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="8" placeholder="1001" aria-describedby="noHint">
-          <div class="hint" id="noHint">أرقام بس</div>
-        </div>
-
-        <div class="field">
-          <label for="inCode">كود ولي الأمر</label>
-          <input id="inCode" class="code" type="text" dir="ltr" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" aria-describedby="codeHint">
-          <div class="hint" id="codeHint">8 حروف أو أرقام، زي ما هي مكتوبة على الكارت</div>
+          <div class="hint" id="noHint">أرقام بس — زي ما المدرس بعتهالك بالظبط</div>
         </div>
 
         <button type="button" class="remember" id="rememberBtn" role="switch" aria-checked="false" aria-labelledby="remTitle remSub">
           <span class="txt">
             <span class="t" id="remTitle">تذكرني على الجهاز</span>
-            <span class="s" id="remSub">مقفول: الكود مش بيتخزن على الجهاز. لو شغّلته، رقم الطالب والكود هيتخزنوا في المتصفح على الموبايل ده، وأي حد يفتح الموبايل ده هيعرف يفتح صفحة ابنك. شغّله على موبايلك انت بس.</span>
+            <span class="s" id="remSub">مقفول: رقم الطالب مش بيتخزن على الجهاز. لو شغّلته، الرقم هيتخزن في المتصفح على الموبايل ده، وأي حد يفتح الموبايل ده هيعرف يفتح صفحة ابنك. شغّله على موبايلك انت بس.</span>
           </span>
           <span class="sw" id="remSw" aria-hidden="true"></span>
         </button>
@@ -275,10 +269,10 @@ a{color:var(--blue)}
 
       <a class="wa-link" id="waLink" href="#" target="_blank" rel="noopener">
         <span id="waIcon" aria-hidden="true"></span>
-        <span>مش عارف الكود؟ كلّم المدرس</span>
+        <span>مش عارف رقم الطالب؟ كلّم المدرس</span>
       </a>
 
-      <div class="note" id="demoHint" hidden>للتجربة: رقم الطالب <b dir="ltr">1001</b> وكود ولي الأمر <b dir="ltr">K7QM3XPD</b></div>
+      <div class="note" id="demoHint" hidden>للتجربة: رقم الطالب <b dir="ltr">1001</b></div>
     </div>
 
     <div class="foot"><span>منصتي التعليمية</span></div>
@@ -346,13 +340,13 @@ a{color:var(--blue)}
    ============================================================ */
 
 /* رابط Apps Script. سايبه فاضي = الصفحة بتشتغل بنسخة تجريبية. */
-var API_URL = "https://script.google.com/macros/s/AKfycbw-oc7R6MCUca0saFx-oDMWIHhH0qHucv42Nx6I8pjeagm8IWtJjFPqAX-ej_JlOisaHQ/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycbyKtp0rbmEmntNdaGtfSeJIuKOelvt0YNQjzIrKR4eriF9KVsV9SlGHqMAeUhpCBHsnqA/exec";
 
 /* رقم واتساب المدرس (بصيغة دولية من غير + ومن غير أصفار). */
 var TEACHER_WA = "201021552958";
 
 /* نص رسالة الواتساب الجاهزة اللي بتفتح للمدرس. */
-var WA_TEXT = "السلام عليكم أ. أحمد، أنا ولي أمر طالب في المنصة وعايز كود الدخول لصفحة ولي الأمر.";
+var WA_TEXT = "السلام عليكم أ. أحمد، أنا ولي أمر طالب في المنصة ومحتاج رقم الطالب بتاع صفحة ولي الأمر.";
 
 /* مفتاح «تذكرني على الجهاز» — الكود بيتخزن على الجهاز ده بس. */
 var LS_KEY = "mt_parent_remember_v1";
@@ -360,7 +354,7 @@ var LS_KEY = "mt_parent_remember_v1";
 /* ============================================================
    2) بيانات النسخة التجريبية — بنفس شكل رد Code.gs v2 بالظبط
    ============================================================ */
-var DEMO_NO = "1001", DEMO_CODE = "K7QM3XPD";
+var DEMO_NO = "1001";
 
 var DEMO = {
   ok:true,
@@ -446,11 +440,9 @@ var ST = {
 
 var MSG = {
   noNo:"اكتب رقم الطالب الأول.",
-  noCode:"اكتب كود ولي الأمر.",
-  shortCode:"الكود 8 حروف أو أرقام. اكتبه كامل زي ما هو على الكارت.",
   throttled:"محاولات كتير غلط على الرقم ده. استنى شوية وجرّب تاني، أو كلّم المدرس.",
-  badCode:"الرقم أو الكود مش مظبوط. راجع رقم الطالب والكود اللي المدرس بعتهولك، أو كلّم المدرس.",
-  noData:"مفيش بيانات للطالب ده. راجع رقم الطالب مع المدرس.",
+  badCode:"الرقم مش مظبوط. راجع رقم الطالب اللي المدرس بعتهولك، أو كلّم المدرس.",
+  noData:"الرقم مش مظبوط. راجع رقم الطالب اللي المدرس بعتهولك، أو كلّم المدرس.",
   offline:"مفيش نت. اتأكد من الاتصال بالإنترنت وجرّب تاني.",
   timeout:"السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.",
   generic:"حصلت مشكلة وإحنا بنجيب البيانات. جرّب تاني.",
@@ -460,7 +452,7 @@ var MSG = {
 /* ============================================================
    4) عناصر الشاشة + الأيقونات
    ============================================================ */
-var inNo = $("inNo"), inCode = $("inCode"), loginErr = $("loginErr"), loginBtn = $("loginBtn");
+var inNo = $("inNo"), loginErr = $("loginErr"), loginBtn = $("loginBtn");
 var rememberBtn = $("rememberBtn"), remSw = $("remSw");
 
 $("logoLogin").innerHTML = ico("book",19);
@@ -501,12 +493,21 @@ function readSaved(){
     var raw = localStorage.getItem(LS_KEY);
     if(!raw) return null;
     var o = JSON.parse(raw);
-    if(!o || !o.no || !o.code) return null;
-    return {no:String(o.no), code:String(o.code), name:String(o.name||"")};
+    if(!o || !o.no) return null;
+    return {no:String(o.no), name:String(o.name||"")};
   }catch(e){ return null; }
 }
-function saveCred(no, code, name){
-  try{ localStorage.setItem(LS_KEY, JSON.stringify({no:no, code:code, name:name||"", t:Date.now()})); }catch(e){}
+function saveCred(no, name){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify({no:no, name:name||"", t:Date.now()})); }catch(e){}
+}
+/* معرّف عشوائي للجهاز — بيمنع إن حد يمسح الأرقام كلها بسرعة. مش بيانات شخصية. */
+var DEV_KEY = "mt_parent_device_v1";
+function deviceId(){
+  try{
+    var d = localStorage.getItem(DEV_KEY);
+    if(!d){ d = "d" + Math.random().toString(36).slice(2,10) + Date.now().toString(36); localStorage.setItem(DEV_KEY, d); }
+    return d;
+  }catch(e){ return ""; }
 }
 function clearCred(){
   try{ localStorage.removeItem(LS_KEY); }catch(e){}
@@ -542,36 +543,26 @@ inNo.addEventListener("input", function(){
   if(v) markBad(inNo,false);
   showErr("");
 });
-inCode.addEventListener("input", function(){
-  var v = String(inCode.value).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
-  if(v !== inCode.value) inCode.value = v;
-  if(v.length===8) markBad(inCode,false);
-  showErr("");
-});
 
 $("loginForm").addEventListener("submit", function(ev){
   ev.preventDefault();
   var no = String(inNo.value).replace(/[^0-9]/g,"");
-  var code = String(inCode.value).toUpperCase().replace(/[^A-Z0-9]/g,"");
 
-  markBad(inNo,false); markBad(inCode,false);
+  markBad(inNo,false);
   if(!no){ markBad(inNo,true); showErr(MSG.noNo); inNo.focus(); return; }
-  if(!code){ markBad(inCode,true); showErr(MSG.noCode); inCode.focus(); return; }
-  if(code.length !== 8){ markBad(inCode,true); showErr(MSG.shortCode); inCode.focus(); return; }
 
-  if(DEMO_MODE){ demoLogin(no, code); return; }
-  load(no, code, false);
+  if(DEMO_MODE){ demoLogin(no); return; }
+  load(no, false);
 });
 
-function demoLogin(no, code){
+function demoLogin(no){
   busy(true);
   setTimeout(function(){
     busy(false);
-    if(no !== DEMO_NO){ markBad(inNo,true); showErr(MSG.noData); return; }
-    if(code !== DEMO_CODE){ markBad(inCode,true); showErr(MSG.badCode); return; }
+    if(no !== DEMO_NO){ markBad(inNo,true); showErr(MSG.badCode); return; }
     showErr("");
     var d = PREVIEW ? DEMO_PREVIEW : DEMO;
-    if(REMEMBER) saveCred(no, code, d.student && d.student.name);
+    if(REMEMBER) saveCred(no, d.student && d.student.name);
     render(d);
   }, 200);
 }
@@ -579,7 +570,7 @@ function demoLogin(no, code){
 /* ============================================================
    7) قراءة البيانات من Apps Script (نفس العقد، مفيش أي تغيير)
    ============================================================ */
-function load(no, code, auto){
+function load(no, auto){
   if(navigator.onLine === false){
     busy(false);
     if(!auto) showErr(MSG.offline);
@@ -599,14 +590,14 @@ function load(no, code, auto){
       redirect:"follow",
       /* text/plain عشان Apps Script ميعملش preflight */
       headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body: JSON.stringify({action:"parent", no:no, code:code}),
+      body: JSON.stringify({action:"parent", no:no, d:deviceId()}),
       signal: ctl ? ctl.signal : undefined
     });
   }
   function getReq(){
     var u = API_URL + (API_URL.indexOf("?") < 0 ? "?" : "&")
           + "action=parent&no=" + encodeURIComponent(no)
-          + "&code=" + encodeURIComponent(code)
+          + "&d=" + encodeURIComponent(deviceId())
           + "&t=" + Date.now();
     return fetch(u, {method:"GET", cache:"no-store", redirect:"follow", signal: ctl ? ctl.signal : undefined});
   }
@@ -624,23 +615,18 @@ function load(no, code, auto){
 
     if(!j || typeof j !== "object"){ if(!auto) showErr(MSG.badData); return; }
     if(j.ok === false){
-      if(j.error === "bad_code"){
+      if(j.error === "bad_code" || j.error === "no_data"){
         clearCred();
-        if(auto){ showErr("الكود اللي محفوظ على الجهاز بقى مش شغال. اكتب الكود الجديد من المدرس."); return; }
-        markBad(inCode,true); showErr(MSG.badCode); return;
-      }
-      if(j.error === "no_data"){
-        clearCred();
-        if(auto){ showErr("مفيش بيانات للرقم المحفوظ على الجهاز. اكتب رقم الطالب تاني."); return; }
-        markBad(inNo,true); showErr(MSG.noData); return;
+        if(auto){ showErr("الرقم المحفوظ على الجهاز مش موجود. اكتب رقم الطالب تاني."); return; }
+        markBad(inNo,true); showErr(MSG.badCode); return;
       }
       if(j.error === "throttled"){ showErr(MSG.throttled); return; }
       showErr(MSG.generic); return;
     }
-    if(!j.student || !j.student.name){ if(!auto) showErr(MSG.noData); return; }
+    if(!j.student || !j.student.name){ if(!auto) showErr(MSG.badCode); return; }
 
     showErr("");
-    if(REMEMBER) saveCred(no, code, j.student.name);
+    if(REMEMBER) saveCred(no, j.student.name);
     render(j);
   }).catch(function(e){
     clearTimeout(timer);
@@ -826,7 +812,6 @@ function render(d){
 
   $("loginView").hidden = true;
   $("stuView").hidden = false;
-  if(!REMEMBER) inCode.value = "";
   window.scrollTo(0,0);
 }
 
@@ -837,8 +822,8 @@ function doLogout(){
   clearCred();
   $("stuView").hidden = true;
   $("loginView").hidden = false;
-  inNo.value = ""; inCode.value = "";
-  markBad(inNo,false); markBad(inCode,false);
+  inNo.value = "";
+  markBad(inNo,false);
   showErr("");
   paintRemember();
   window.scrollTo(0,0);
@@ -858,7 +843,7 @@ $("logoutBtn2").addEventListener("click", doLogout);
   paintRemember();
   inNo.value = saved.no;
   busy(true);
-  load(saved.no, saved.code, true);
+  load(saved.no, true);
 })();
 </script>
 </body>
