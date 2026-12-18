@@ -219,6 +219,10 @@ a{color:var(--blue)}
 .note{font-size:11px;color:var(--mut2);margin-top:10px;text-align:center;line-height:1.8}
 .noscript{margin:16px;padding:14px;border:1px solid var(--line2);border-radius:12px;color:#fca5a5;font-size:13px}
 .saved-hint{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:11.5px;color:#9dc0ff;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28);border-radius:11px;padding:9px 11px}
+.load-ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(8,13,23,.72)}
+.load-card{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px 22px;font-size:14px;font-weight:800;color:#e7eefb;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.22);border-top-color:#3b82f6;animation:sp .8s linear infinite;display:inline-block;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -252,12 +256,12 @@ a{color:var(--blue)}
           <div class="hint" id="noHint">أرقام بس — زي ما المدرس بعتهالك بالظبط</div>
         </div>
 
-        <button type="button" class="remember" id="rememberBtn" role="switch" aria-checked="false" aria-labelledby="remTitle remSub">
+        <button type="button" class="remember" id="rememberBtn" role="switch" aria-checked="true" aria-labelledby="remTitle remSub">
           <span class="txt">
             <span class="t" id="remTitle">تذكرني على الجهاز</span>
-            <span class="s" id="remSub">مقفول: رقم الطالب مش بيتخزن على الجهاز. لو شغّلته، الرقم هيتخزن في المتصفح على الموبايل ده، وأي حد يفتح الموبايل ده هيعرف يفتح صفحة ابنك. شغّله على موبايلك انت بس.</span>
+            <span class="s" id="remSub">شغّال: بعد أول دخول، الصفحة بتفتح لوحدها على الموبايل ده من غير ما تكتب الرقم تاني. الرقم بيتخزن في المتصفح على الجهاز ده بس. لو مش عايزه يتخزن، اقفل الزرار وهيتشال على طول.</span>
           </span>
-          <span class="sw" id="remSw" aria-hidden="true"></span>
+          <span class="sw on" id="remSw" aria-hidden="true"></span>
         </button>
 
         <div class="err" id="loginErr" role="alert" aria-live="polite"></div>
@@ -444,7 +448,7 @@ var MSG = {
   badCode:"الرقم مش مظبوط. راجع رقم الطالب اللي المدرس بعتهولك، أو كلّم المدرس.",
   noData:"الرقم مش مظبوط. راجع رقم الطالب اللي المدرس بعتهولك، أو كلّم المدرس.",
   offline:"مفيش نت. اتأكد من الاتصال بالإنترنت وجرّب تاني.",
-  timeout:"السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.",
+  timeout:"التحميل بياخد وقت أطول من المعتاد. جرّب تاني مرة كمان.",
   generic:"حصلت مشكلة وإحنا بنجيب البيانات. جرّب تاني.",
   badData:"وصل رد مش مفهوم من السيرفر. جرّب تاني أو كلّم المدرس."
 };
@@ -512,7 +516,7 @@ function deviceId(){
 function clearCred(){
   try{ localStorage.removeItem(LS_KEY); }catch(e){}
 }
-var REMEMBER = false;
+var REMEMBER = true;
 function paintRemember(){
   rememberBtn.setAttribute("aria-checked", REMEMBER ? "true" : "false");
   remSw.classList.toggle("on", REMEMBER);
@@ -534,6 +538,8 @@ function showErr(msg){
 function busy(on){
   loginBtn.disabled = on;
   loginBtn.textContent = on ? "بجيب البيانات…" : "دخول";
+  var ov = $("loadOverlay");
+  if(ov) ov.hidden = !on;
 }
 function markBad(el, on){ el.classList.toggle("bad", !!on); }
 
@@ -579,7 +585,7 @@ function load(no, auto){
 
   busy(true); if(!auto) showErr("");
   var ctl = (typeof AbortController === "function") ? new AbortController() : null;
-  var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 20000);
+  var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 35000);
 
   /* قراءة بالـ GET. الـ POST بيعلّق في المتصفح ورا redirect جوجل،
      فبنستخدم الطريق اللي بيشتغل على طول. */
@@ -831,9 +837,12 @@ $("logoutBtn2").addEventListener("click", doLogout);
   REMEMBER = true;
   paintRemember();
   inNo.value = saved.no;
-  busy(true);
+  busy(true);          /* نفس شاشة التحميل بالظبط */
   load(saved.no, true);
 })();
 </script>
+<div class="load-ov" id="loadOverlay" hidden>
+  <div class="load-card"><span class="spin" aria-hidden="true"></span><span>بيتم التحميل…</span></div>
+</div>
 </body>
 </html>
