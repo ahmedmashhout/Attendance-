@@ -3785,10 +3785,31 @@ var gateTried = Object.create(null);  /* id -> آخر محاولة بالملل�
 var gateEpoch = 0;
 
 function gateExamName(c){ return String((c && c.form) || '').trim(); }
+/* مفتاح القراءة: بيتكتب مرة واحدة، بيتحفظ على الجهاز بس، ومش بيدخل في S ولا في النسخ الاحتياطية. */
+var GATE_RKEY_STORE = "mt_gate_read_key";
+function gateReadKey(){
+  try{ return String(localStorage.getItem(GATE_RKEY_STORE) || "").trim(); }catch(e){ return ""; }
+}
+function gateSetReadKey(k){
+  try{
+    var v = String(k || "").trim();
+    if(!v){ localStorage.removeItem(GATE_RKEY_STORE); return true; }
+    localStorage.setItem(GATE_RKEY_STORE, v);
+    return true;
+  }catch(e){ return false; }
+}
 function gateResultsUrl(exam, limit){
-  var p = {action:"results", key:SYNC_KEY};
+  var k = gateReadKey();
+  if(!k) return "";
+  var p = {action:"results", key:k};
   if(exam){ p.exam = exam; p.limit = String(limit || GATE_LIMIT); }
   return SYNC_URL + "?" + syncQs(p);
+}
+function gateKeyFormHtml(msg){
+  return '<div class="field" style="margin-top:8px"><label for="gateKeyIn">مفتاح القراءة</label>'
+    + '<input id="gateKeyIn" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الصق المفتاح هنا" style="text-align:left">'
+    + '<div class="hint">'+(msg ? esc(msg)+' ' : '')+'المفتاح بيتكتب مرة واحدة ويتحفظ على جهازك انت بس — مش جوه الملف، ومش بيتبعت لحد غير بوابة شيتك.</div></div>'
+    + '<button type="button" class="btn block" data-act="gate-key-save">حفظ المفتاح وتحديث الردود</button>';
 }
 function gateNote(c, st){ if(c) gateRes[c.id] = st; }
 function gateFreshMs(c){
@@ -3825,6 +3846,16 @@ function gateWhyText(err){
 function gateStatusHtml(c){
   var st = gateRes[c.id];
   if(st && st.busy) return '<p class="exam-over-meta" role="status">بيجيب الردود من البوابة…</p>';
+  if(st && st.needkey){
+    var why = '';
+    if(st.error){
+      var lastK = c.syncedAt
+        ? ' اللي تحت من آخر تحديث '+gateStamp(c)+' ('+gateAgeText(c)+').'
+        : ' ومفيش ردود محفوظة قبل كده.';
+      why = '<p class="pin-warning" role="status">'+esc(gateWhyText(st.error))+lastK+'</p>';
+    }
+    return why + gateKeyFormHtml(st.error ? 'المفتاح اللي اتكتب مش مقبول — جرّب المفتاح الصح.' : '');
+  }
   if(st && st.error){
     var last = c.syncedAt
       ? ' اللي تحت من آخر تحديث '+gateStamp(c)+' ('+gateAgeText(c)+').'
@@ -3863,6 +3894,7 @@ async function gateFetchClass(id, opts){
   if(!c || pinLocked()) return;
   var exam = gateExamName(c);
   if(!exam){ gateNote(c, {error:'noexam'}); gateDraw(); return; }
+  if(!gateReadKey()){ gateNote(c, {needkey:true}); gateDraw(); return; }
   var now = Date.now();
   if(!(opts && opts.force) && gateTried[id] && now - gateTried[id] < 15000) return;
   gateTried[id] = now;
@@ -3894,7 +3926,8 @@ async function gateFetchClass(id, opts){
     gateNote(examClass(id) || c, {ok:true, at:stamp.toISOString(), total:total, shown:rows.length});
   }catch(err){
     if(epoch !== gateEpoch) return;
-    gateNote(examClass(id) || c, {error:String((err && err.message) || 'fail')});
+    var msg = String((err && err.message) || 'fail');
+    gateNote(examClass(id) || c, msg === 'unauthorized' ? {error:msg, needkey:true} : {error:msg});
   }finally{
     gateDraw();
   }
@@ -3950,7 +3983,9 @@ function viewAllExams(){
       + '<div class="card exam-over-list"><div class="exam-over-row"><strong>ردود من البوابة</strong>'
       + '<span class="exam-over-meta" dir="auto">'+esc(gateExamName(c) || 'مش مربوط بامتحان')+'</span></div>'
       + '<button type="button" class="btn primary block" data-act="gate-sync" data-eid="'+esc(c.id)+'">'+ico('down',17)+' تحديث الردود من البوابة</button>'
-      + gateStatusHtml(c) + '</div>'
+      + gateStatusHtml(c)
+      + (gateReadKey() ? '<button type="button" class="btn block" data-act="gate-key-change" style="margin-top:8px">تغيير مفتاح القراءة</button>' : '')
+      + '</div>'
       + sheetsControls(c) + classResponses(c);
   }
   var total=list.reduce(function(n,x){return n+x.rows.length;},0), withRows=list.filter(function(x){return x.rows.length;}).length;
@@ -5096,6 +5131,24 @@ document.addEventListener("click", function(e){
       case 'sheet-sync': if(sheetsOnline())syncPrivateSheet(openExamClass);else connectSheets();return;
       case "all-exam-open": openExamClass=el.getAttribute("data-eid"); window.scrollTo(0,0); render(); gateAutoSync(openExamClass);return;
       case "gate-sync": gateFetchClass(el.getAttribute("data-eid"), {force:true}); return;
+      case "gate-key-save": {
+        var kin = document.getElementById("gateKeyIn");
+        var kv = kin ? String(kin.value || "").trim() : "";
+        if(!kv){ toast("الصق مفتاح القراءة الأول"); return; }
+        if(!gateSetReadKey(kv)){ toast("مش قادر أحفظ المفتاح على الجهاز"); return; }
+        if(kin) kin.value = "";
+        gateTried[openExamClass] = 0;
+        toast("اتحفظ المفتاح على جهازك");
+        gateFetchClass(openExamClass, {force:true});
+        return;
+      }
+      case "gate-key-change": {
+        var kc = examClass(openExamClass);
+        gateSetReadKey("");
+        if(kc) gateNote(kc, {needkey:true});
+        render();
+        return;
+      }
       case "all-exam-back": openExamClass=""; window.scrollTo(0,0); render(); return;
       case "exams": sub.gid = gid || sub.gid; route="exams"; window.scrollTo(0,0); render(); return;
       case "wa-exam": {
