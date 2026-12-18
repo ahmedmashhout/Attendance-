@@ -579,21 +579,10 @@ function load(no, auto){
 
   busy(true); if(!auto) showErr("");
   var ctl = (typeof AbortController === "function") ? new AbortController() : null;
-  var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 12000);
+  var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 20000);
 
-  /* بنجرّب POST الأول. Apps Script بيرجّع redirect، وساعات المتصفح بيرفض
-     يقرا الرد، فبنرجع لـ GET بنفس البيانات لو POST فشل. */
-  function postReq(){
-    return fetch(API_URL, {
-      method:"POST",
-      cache:"no-store",
-      redirect:"follow",
-      /* text/plain عشان Apps Script ميعملش preflight */
-      headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body: JSON.stringify({action:"parent", no:no, d:deviceId()}),
-      signal: ctl ? ctl.signal : undefined
-    });
-  }
+  /* قراءة بالـ GET. الـ POST بيعلّق في المتصفح ورا redirect جوجل،
+     فبنستخدم الطريق اللي بيشتغل على طول. */
   function getReq(){
     var u = API_URL + (API_URL.indexOf("?") < 0 ? "?" : "&")
           + "action=parent&no=" + encodeURIComponent(no)
@@ -601,9 +590,9 @@ function load(no, auto){
           + "&t=" + Date.now();
     return fetch(u, {method:"GET", cache:"no-store", redirect:"follow", signal: ctl ? ctl.signal : undefined});
   }
-  var req;
-  try{ req = postReq(); }catch(e){ req = getReq(); }
-  req.catch(function(){ return getReq(); }).then(function(r){
+  var req = getReq();
+  req.then(function(r){
+
     clearTimeout(timer);
     if(!r.ok){ busy(false); if(!auto) showErr(MSG.generic); return null; }
     return r.text();
