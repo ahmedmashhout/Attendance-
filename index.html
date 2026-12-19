@@ -285,6 +285,39 @@ a{color:var(--blue)}
 .ct-pub-url{margin-top:9px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22);font-size:11px;color:#9fb0cc;direction:ltr;text-align:left;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace}
 .ct-check{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);font-size:13px}
 .ct-check input{width:18px;height:18px;accent-color:#3b82f6;flex:none}
+/* ---------- محتوى: قوائم الكتب والملازم والامتحانات والدروس ---------- */
+.ct-grp{padding:0;margin-bottom:9px;border-radius:15px;overflow:hidden}
+.ct-grp-h{display:flex;align-items:center;gap:9px;width:100%;padding:11px 12px;background:rgba(255,255,255,.025);border:0;color:var(--txt);font:inherit;text-align:right;cursor:pointer}
+.ct-grp-h:active{background:rgba(255,255,255,.05)}
+.ct-grp-ic{width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#b9cbe6;display:grid;place-items:center;flex:none}
+.ct-grp-t{display:block;flex:1;min-width:0}
+.ct-grp-n{display:block;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-grp-s{display:block;font-size:11px;color:var(--mut2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-grp-c{flex:none;min-width:22px;text-align:center;font-size:11px;font-weight:800;color:#9dc0ff;background:var(--blue-soft);border:1px solid rgba(59,130,246,.3);border-radius:20px;padding:1px 7px}
+.ct-chev{flex:none;display:grid;place-items:center;color:var(--mut2);transition:transform .15s ease}
+.ct-grp.on .ct-chev,.ct-lcard.on .ct-chev{transform:rotate(-90deg)}
+.ct-grp-b{display:none;border-top:1px solid var(--line)}
+.ct-grp.on .ct-grp-b{display:block}
+.ct-grp-add{margin:9px 11px 11px;width:calc(100% - 22px)}
+.ct-note{padding:11px 12px;font-size:12px;color:var(--mut2)}
+.ct-row{display:flex;align-items:center;gap:9px;padding:9px 11px}
+.ct-row + .ct-row{border-top:1px solid var(--line)}
+.ct-row .ct-av{width:30px;height:30px;border-radius:9px}
+.ct-rmain{flex:1;min-width:0;cursor:pointer}
+.ct-rmain:active{opacity:.7}
+.ct-rname{font-size:13.5px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.ct-rsub{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--mut2);flex-wrap:wrap}
+.ct-rsub .dot{width:4px;height:4px;border-radius:4px;background:var(--mut2);flex:none}
+.ct-ract{display:flex;gap:6px;align-items:center;flex:none}
+.ct-ract .ct-copy{min-width:46px;height:32px;padding:0 9px;font-size:12px}
+.ct-ract .icon-btn{width:32px;height:32px;border-radius:10px}
+.ct-lcard{border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.02);overflow:hidden;margin-bottom:8px}
+.ct-lrow{display:flex;align-items:center;gap:7px;width:100%;padding:9px 10px;background:transparent;border:0;color:var(--txt);font:inherit;text-align:right;cursor:pointer}
+.ct-lrow:active{background:rgba(255,255,255,.04)}
+.ct-ltools{display:flex;gap:5px;flex:none}
+.ct-ltools .icon-btn,.ct-ltools .ct-addbtn{width:30px;height:30px;border-radius:9px}
+.ct-lbody{display:none;border-top:1px solid var(--line)}
+.ct-lcard.on .ct-lbody{display:block}
 
 /* ---------- sheet ---------- */
 .sheet-wrap{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
@@ -706,12 +739,16 @@ function ctForStudents(x){
 }
 function ctCleanItems(list){
   if(!Array.isArray(list)) return [];
-  return list.filter(function(x){
-    if(!x || typeof x.id!=='string') return false;
+  var seen={}, out=[];
+  list.forEach(function(x){
+    if(!x || typeof x.id!=='string') return;
     var u=(typeof x.url==='string')?x.url:'';
     var t=(typeof x.text==='string')?x.text:'';
-    return !!(u||t);
+    if(!u && !t) return;
+    if(seen[x.id]) return;
+    seen[x.id]=1; out.push(x);
   });
+  return out;
 }
 function ctFirstLine(t){
   var s=String(t||'').replace(/\r/g,'');
@@ -722,7 +759,14 @@ function ctFirstLine(t){
 }
 function ctCleanLessons(list){
   if(!Array.isArray(list)) return [];
-  return list.filter(function(x){ return x && typeof x.id==='string' && typeof x.name==='string' && x.name; });
+  var seen={}, out=[];
+  list.forEach(function(x){
+    if(!x || typeof x.id!=='string' || typeof x.name!=='string' || !x.name) return;
+    var k=(x.grade||'عام')+'|'+String(x.term||'0')+'|'+x.name;
+    if(seen[k]) return;
+    seen[k]=1; out.push(x);
+  });
+  return out;
 }
 function ctLoad(){
   try{
@@ -773,69 +817,220 @@ function ctItemRow(x){
   var t=ctType(x.type);
   var hasU=!!(x.url&&x.url), hasT=!!(x.text&&x.text);
   var acts='';
-  if(hasU) acts+='<div class="ct-a-line">'
-    + '<button type="button" class="btn sm ct-copy" data-act="ct-copy" data-url="'+esc(x.url)+'" aria-label="نسخ اللينك">نسخ</button>'
-    + '<button type="button" class="icon-btn" data-act="ct-open" data-url="'+esc(x.url)+'" aria-label="فتح اللينك">'+ico("link",17)+'</button>'
-    + '</div>';
+  if(hasU) acts+='<button type="button" class="btn sm ct-copy" data-act="ct-copy" data-url="'+esc(x.url)+'" aria-label="نسخ اللينك">نسخ</button>'
+    + '<button type="button" class="icon-btn" data-act="ct-open" data-url="'+esc(x.url)+'" aria-label="فتح اللينك">'+ico("link",16)+'</button>';
   if(hasT) acts+='<button type="button" class="btn sm ct-copy" data-act="ct-copytext" data-id="'+esc(x.id)+'" aria-label="نسخ النص">نسخ النص</button>';
-  return '<div class="row">'
-    + '<div class="av ct-av">'+ico(t.icon,17)+'</div>'
-    + '<div class="r-main ct-main" role="button" tabindex="0" data-act="ct-edit" data-id="'+esc(x.id)+'">'
-      + '<div class="r-name">'+esc(x.title||'من غير عنوان')+'</div>'
+  return '<div class="ct-row">'
+    + '<div class="ct-av">'+ico(t.icon,16)+'</div>'
+    + '<div class="ct-rmain" role="button" tabindex="0" data-act="ct-edit" data-id="'+esc(x.id)+'">'
+      + '<div class="ct-rname">'+esc(x.title||'من غير عنوان')+'</div>'
       + (hasT?'<div class="ct-prev">'+esc(ctFirstLine(x.text))+'</div>':'')
-      + '<div class="r-sub"><span class="tag">'+esc(t.label)+'</span>'+(ctForStudents(x)?'<span class="dot"></span><span>للطلاب</span>':'')+'</div>'
+      + '<div class="ct-rsub"><span class="tag">'+esc(t.label)+'</span><span class="dot"></span><span>'+(ctForStudents(x)?'للطلاب':'مخفي')+'</span></div>'
     + '</div>'
-    + '<div class="ct-acts">'+acts+'</div>'
+    + '<div class="ct-ract">'+acts+'</div>'
     + '</div>';
 }
 function ctLessonCard(L){
   var name=L.name||CT_NOLESSON;
-  var head='<div class="ct-lhead"><div class="ct-lt"><div class="ct-lname">'+esc(name)+'</div>'
+  var key=ctKeyOf(L.grade,L.term,'lesson:'+encodeURIComponent(L.name||''));
+  var open=ctUiGet(key,false);
+  var head='<div class="ct-lrow" data-act="ct-ltoggle" data-k="'+esc(key)+'" role="button" tabindex="0" aria-expanded="'+(open?'true':'false')+'">'
+    + '<div class="ct-lt"><div class="ct-lname">'+esc(name)+'</div>'
     + '<div class="ct-lsub">'+count(L.items.length,'عنصر واحد','عنصرين','عناصر','عنصر')+'</div></div>'
-    + (L.items.length===0 && L.lid ? '<button type="button" class="icon-btn" data-act="ct-lesson-del" data-id="'+esc(L.lid)+'" aria-label="حذف الدرس">'+ico("trash",17)+'</button>' : '')
-    + '<button type="button" class="ct-addbtn" data-act="ct-add" data-grade="'+esc(L.grade)+'" data-term="'+esc(L.term)+'" data-lesson="'+esc(L.name||'')+'" aria-label="إضافة عنصر للدرس">'+ico("plus",17)+'</button>'
-    + '</div>';
+    + '<div class="ct-ltools">'
+    + '<button type="button" class="icon-btn" data-act="ct-lesson-edit" data-grade="'+esc(L.grade)+'" data-term="'+esc(L.term)+'" data-name="'+esc(L.name||'')+'" aria-label="تعديل الدرس">'+ico("edit",15)+'</button>'
+    + '<button type="button" class="ct-addbtn" data-act="ct-add" data-grade="'+esc(L.grade)+'" data-term="'+esc(L.term)+'" data-lesson="'+esc(L.name||'')+'" aria-label="إضافة عنصر للدرس">'+ico("plus",16)+'</button>'
+    + '</div>'
+    + '<span class="ct-chev">'+ico("chev",15)+'</span></div>';
   var body = L.items.length
     ? '<div class="ct-items">'+L.items.map(ctItemRow).join('')+'</div>'
-    : '<div class="ct-empty"><span>لسه مفيش عناصر في الدرس ده.</span><button type="button" class="btn sm" data-act="ct-add" data-grade="'+esc(L.grade)+'" data-term="'+esc(L.term)+'" data-lesson="'+esc(L.name||'')+'">'+ico("plus",15)+' إضافة عنصر</button></div>';
-  return '<div class="card ct-lesson">'+head+body+'</div>';
+    : '<div class="ct-empty"><span>لسه مفيش عناصر في الدرس ده.</span><button type="button" class="btn sm" data-act="ct-add" data-grade="'+esc(L.grade)+'" data-term="'+esc(L.term)+'" data-lesson="'+esc(L.name||'')+'">'+ico("plus",14)+' إضافة عنصر</button></div>';
+  return '<div class="ct-lcard'+(open?' on':'')+'">'+head+'<div class="ct-lbody">'+body+'</div></div>';
 }
 var CT_TERM_TYPES = ['book','booklet','termexam'];
 function ctIsTermType(t){ return CT_TERM_TYPES.indexOf(t)>=0; }
-function ctTermRes(grade, term){
-  var out = {book:null, booklet:null, exams:[]};
-  contentItems().forEach(function(x){
+function ctByAt(a,b){ return (a.at||0)-(b.at||0); }
+function ctTermLabel(term){
+  var t=CT_TERMS.filter(function(x){ return x.id===String(term); })[0];
+  return t?t.label:'';
+}
+function ctTermRes(grade, term, src){
+  var out = {books:[], handouts:[], exams:[]};
+  (src||contentItems()).forEach(function(x){
     if((x.grade||'عام')!==grade) return;
     if(String(x.term||'0')!==String(term)) return;
-    if(!ctIsTermType(x.type)) return;
-    if(x.type==='book'){ if(!out.book) out.book=x; return; }
-    if(x.type==='booklet'){ if(!out.booklet) out.booklet=x; return; }
-    out.exams.push(x);
+    if(x.type==='book') out.books.push(x);
+    else if(x.type==='booklet') out.handouts.push(x);
+    else if(x.type==='termexam') out.exams.push(x);
   });
-  out.exams.sort(function(a,b){ return (a.at||0)-(b.at||0); });
+  out.books.sort(ctByAt); out.handouts.sort(ctByAt); out.exams.sort(ctByAt);
   return out;
 }
-function ctTermAddBtn(grade, term, type, label){
-  return '<button type="button" class="btn sm ct-term-add" data-act="ct-term-add" data-grade="'+esc(grade)+'" data-term="'+esc(term)+'" data-type="'+type+'">'+ico("plus",14)+' '+label+'</button>';
-}
-function ctTermResCard(grade, term){
-  var r = ctTermRes(grade, term);
-  return '<div class="card ct-termres">'
-    + '<div class="ct-lhead"><div class="ct-lt"><div class="ct-lname">مصادر الترم</div>'
-    + '<div class="ct-lsub">رابط الكتاب · ملزمة شاملة · امتحانات عامة على الترم كله</div></div></div>'
-    + '<div class="ct-tr-row"><span class="ct-tr-lab">رابط الكتاب</span>'
-    + (r.book ? ctItemRow(r.book) : ctTermAddBtn(grade,term,'book','إضافة رابط الكتاب'))
-    + '</div>'
-    + '<div class="ct-tr-row"><span class="ct-tr-lab">الملزمة الشاملة</span>'
-    + (r.booklet ? ctItemRow(r.booklet) : ctTermAddBtn(grade,term,'booklet','إضافة الملزمة الشاملة'))
-    + '</div>'
-    + '<div class="ct-tr-row"><span class="ct-tr-lab">امتحانات عامة على الترم</span>'
-    + (r.exams.length ? '<div class="ct-items">'+r.exams.map(ctItemRow).join('')+'</div>' : '<div class="ct-tr-none">لسه مفيش امتحانات عامة.</div>')
-    + ctTermAddBtn(grade,term,'termexam','إضافة امتحان عام')
-    + '</div>'
+function ctGroupCard(grade,term,kind,title,sub,iconName,items,addType,addLabel,emptyMsg){
+  var key=ctKeyOf(grade,term,kind);
+  var open=ctUiGet(key,items.length>0);
+  var body=(items.length
+      ? '<div class="ct-items">'+items.map(ctItemRow).join('')+'</div>'
+      : '<div class="ct-note">'+esc(emptyMsg)+'</div>')
+    + '<button type="button" class="btn sm ct-grp-add" data-act="ct-term-add" data-grade="'+esc(grade)+'" data-term="'+esc(term)+'" data-type="'+addType+'">'+ico("plus",14)+' '+esc(addLabel)+'</button>';
+  return '<div class="card ct-grp'+(open?' on':'')+'">'
+    + '<button type="button" class="ct-grp-h" data-act="ct-gtoggle" data-k="'+esc(key)+'" aria-expanded="'+(open?'true':'false')+'">'
+      + '<span class="ct-grp-ic">'+ico(iconName,16)+'</span>'
+      + '<span class="ct-grp-t"><span class="ct-grp-n">'+esc(title)+'</span><span class="ct-grp-s">'+esc(sub)+'</span></span>'
+      + '<span class="ct-grp-c">'+ar(items.length)+'</span>'
+      + '<span class="ct-chev">'+ico("chev",15)+'</span>'
+    + '</button>'
+    + '<div class="ct-grp-b">'+body+'</div>'
     + '</div>';
 }
-
+function ctTermResCards(grade, term, src){
+  var r=ctTermRes(grade, term, src);
+  return ctGroupCard(grade,term,'books','الكتب','روابط كتاب الترم','book',r.books,'book','إضافة كتاب','لسه مفيش كتب على الترم ده.')
+    + ctGroupCard(grade,term,'handouts','الملازم','ملازم ومذكرات','doc',r.handouts,'booklet','إضافة ملزمة','لسه مفيش ملازم على الترم ده.')
+    + ctGroupCard(grade,term,'exams','الامتحانات العامة','امتحانات على الترم كله','chart',r.exams,'termexam','إضافة امتحان عام','لسه مفيش امتحانات عامة على الترم ده.');
+}
+function ctLessonsCard(grade,term,list){
+  var key=ctKeyOf(grade,term,'lessons');
+  var open=ctUiGet(key,list.length>0);
+  var body=list.length
+    ? '<div style="padding:9px 10px 1px">'+list.map(ctLessonCard).join('')+'</div>'
+    : '<div class="ct-note">لسه مفيش دروس على الترم ده. اضغط «+ درس» فوق.</div>';
+  return '<div class="card ct-grp'+(open?' on':'')+'">'
+    + '<button type="button" class="ct-grp-h" data-act="ct-gtoggle" data-k="'+esc(key)+'" aria-expanded="'+(open?'true':'false')+'">'
+      + '<span class="ct-grp-ic">'+ico("folder",16)+'</span>'
+      + '<span class="ct-grp-t"><span class="ct-grp-n">الدروس</span><span class="ct-grp-s">الوحدات والدروس</span></span>'
+      + '<span class="ct-grp-c">'+ar(list.length)+'</span>'
+      + '<span class="ct-chev">'+ico("chev",15)+'</span>'
+    + '</button>'
+    + '<div class="ct-grp-b">'+body+'</div>'
+    + '</div>';
+}
+/* ---------- حالة الفتح والقفل: محفوظة على الجهاز، مش جوّه نسخة الاحتياط ---------- */
+var CT_UI_KEY = KEY+'_ctui', ctUiCache = null;
+function ctKeyOf(grade,term,kind){ return (grade||'عام')+'|'+String(term||'0')+'|'+kind; }
+function ctUiAll(){
+  if(ctUiCache) return ctUiCache;
+  try{
+    var d=JSON.parse(localStorage.getItem(CT_UI_KEY)||'{}');
+    ctUiCache=(d&&typeof d==='object'&&!Array.isArray(d))?d:{};
+  }catch(e){ ctUiCache={}; }
+  return ctUiCache;
+}
+function ctUiGet(k,def){
+  var d=ctUiAll();
+  if(Object.prototype.hasOwnProperty.call(d,k)) return !!d[k];
+  return !!def;
+}
+function ctUiFlip(k,def){
+  var d=ctUiAll();
+  d[k]=!ctUiGet(k,def);
+  try{ localStorage.setItem(CT_UI_KEY, JSON.stringify(d)); }catch(e){}
+}
+function ctUiSet(k,val){
+  var d=ctUiAll();
+  d[k]=!!val;
+  try{ localStorage.setItem(CT_UI_KEY, JSON.stringify(d)); }catch(e){}
+}
+function ctGroupKeyFor(grade,term,type){
+  return ctKeyOf(grade,term, type==='book'?'books' : type==='booklet'?'handouts' : type==='termexam'?'exams' : 'lessons');
+}
+function ctLessonItems(grade,term,name){
+  return contentItems().filter(function(x){
+    return (x.grade||'عام')===grade && String(x.term||'0')===String(term) && (x.lesson||'')===name;
+  });
+}
+function ctLessonList(grade,term,items,includeEmpty){
+  var map={}, order=[];
+  function add(n){
+    var k=n||'';
+    if(!map[k]){ map[k]={grade:grade,term:String(term),name:n||'',items:[]}; order.push(k); }
+    return map[k];
+  }
+  (items||[]).forEach(function(x){ if(ctIsTermType(x.type)) return; add(x.lesson||'').items.push(x); });
+  if(includeEmpty!==false){
+    contentData().lessons.forEach(function(L){
+      if((L.grade||'عام')!==grade) return;
+      if(String(L.term||'0')!==String(term)) return;
+      add(L.name);
+    });
+  }
+  return order.map(function(k){ return map[k]; });
+}
+function ctRenameLesson(grade,term,oldName,newName){
+  var data=contentData(), n=0;
+  data.items.forEach(function(x){
+    if((x.grade||'عام')!==grade) return;
+    if(String(x.term||'0')!==String(term)) return;
+    if((x.lesson||'')!==oldName) return;
+    x.lesson=newName; n++;
+  });
+  var hasNew=data.lessons.some(function(L){
+    return (L.grade||'عام')===grade && String(L.term||'0')===String(term) && L.name===newName;
+  });
+  data.lessons=data.lessons.filter(function(L){
+    return !((L.grade||'عام')===grade && String(L.term||'0')===String(term) && L.name===oldName);
+  });
+  if(!hasNew && newName) data.lessons=data.lessons.concat([{id:uid('cl'),grade:grade,term:term,name:newName}]);
+  if(!ctStore(data)) return -1;
+  return n;
+}
+function ctDeleteLesson(grade,term,name){
+  var data=contentData();
+  data.items.forEach(function(x){
+    if((x.grade||'عام')!==grade) return;
+    if(String(x.term||'0')!==String(term)) return;
+    if((x.lesson||'')!==name) return;
+    x.lesson='';
+  });
+  data.lessons=data.lessons.filter(function(L){
+    return !((L.grade||'عام')===grade && String(L.term||'0')===String(term) && L.name===name);
+  });
+  return ctStore(data);
+}
+function ctLessonEditSheet(grade,term,name){
+  var its=ctLessonItems(grade,term,name);
+  var body='<div class="field"><label for="ctLessonName">اسم الدرس</label>'
+    + '<input id="ctLessonName" value="'+esc(name)+'" placeholder="مثال: الوحدة 3 · الدرس 1" maxlength="60"></div>'
+    + '<div class="hint" style="margin:-4px 0 12px">'+esc(grade)+' · '+esc(ctTermLabel(term))
+    + (its.length?' · '+count(its.length,'عنصر واحد','عنصرين','عناصر','عنصر')+' هيتنقلوا مع الاسم الجديد':'')+'</div>'
+    + '<button type="button" class="btn danger block" data-act="ct-lesson-del" data-grade="'+esc(grade)+'" data-term="'+esc(term)+'" data-name="'+esc(name)+'">'+ico("trash",16)+' حذف الدرس</button>';
+  openSheet({title:'تعديل الدرس', body:body, okText:'حفظ', onOk:function(){
+    var v=document.getElementById('ctLessonName').value.trim();
+    if(!v){ toast('اكتب اسم الدرس'); return false; }
+    if(v===name) return true;
+    var dup=ctLessonNames(grade,term).some(function(n){ return n===v; });
+    if(dup){ toast('فيه درس بنفس الاسم بالفعل'); return false; }
+    if(ctRenameLesson(grade,term,name,v)<0) return false;
+    render(); toast('اتحفظ اسم الدرس'); return true;
+  }});
+}
+/* ---------- ترحيل مرة واحدة: امتحان سادسة — تكنولوجيا المستقبل ---------- */
+var CT_MIG_KEY = KEY+'_ctmig';
+function ctMigDone(id){
+  try{ var m=JSON.parse(localStorage.getItem(CT_MIG_KEY)||'[]'); return Array.isArray(m)&&m.indexOf(id)>=0; }
+  catch(e){ return false; }
+}
+function ctMigMark(id){
+  try{
+    var m=JSON.parse(localStorage.getItem(CT_MIG_KEY)||'[]');
+    if(!Array.isArray(m)) m=[];
+    if(m.indexOf(id)<0){ m.push(id); localStorage.setItem(CT_MIG_KEY, JSON.stringify(m)); }
+  }catch(e){}
+}
+function ctMigrate(){
+  /* امتحان سادسة ابتدائي — الترم الأول · الدرس 2 «تكنولوجيا المستقبل».
+     بيتضاف مرة واحدة بس: لو اللينك موجود مش بيتكرر، ولو اتحذف بعد كده مش بيرجع تاني. */
+  var MIG='g6-term1-l2-future-tech';
+  if(ctMigDone(MIG)) return;
+  var U='https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson2.html';
+  var data=contentData();
+  var exists=data.items.some(function(x){ return String(x.url||'').trim().toLowerCase()===U; });
+  if(!exists){
+    data.items=[{id:uid('ct'),grade:'سادسة ابتدائي',term:'1',lesson:'تكنولوجيا المستقبل',type:'exam',title:'تكنولوجيا المستقبل',url:U,text:'',students:true,at:Date.now()}].concat(data.items);
+    if(!ctStore(data)) return;
+  }
+  ctMigMark(MIG);
+}
 function viewContent(){
   var data=contentData();
   var items=data.items;
@@ -885,6 +1080,10 @@ function viewContent(){
 
   var grades=[];
   shown.forEach(function(L){ if(grades.indexOf(L.grade)<0) grades.push(L.grade); });
+  list.forEach(function(x){ var gg=x.grade||'عام'; if(grades.indexOf(gg)<0) grades.push(gg); });
+  if(!q && CTTYPE==='all'){
+    data.lessons.forEach(function(L){ var gg=L.grade||'عام'; if(grades.indexOf(gg)<0) grades.push(gg); });
+  }
   if(CTGRADE!=='all' && grades.indexOf(CTGRADE)<0) grades.push(CTGRADE);
   grades.sort(function(a,b){
     var ia=CT_GRADES.indexOf(a), ib=CT_GRADES.indexOf(b);
@@ -904,20 +1103,19 @@ function viewContent(){
   }
 
   grades.forEach(function(g){
-    var mine=shown.filter(function(L){ return L.grade===g; });
-    var n=mine.reduce(function(k,L){ return k+L.items.length; },0);
+    var n=list.filter(function(x){ return (x.grade||'عام')===g; }).length;
     h += '<div class="sec"><h2>'+esc(g)+'</h2><span class="count">'+count(n,'رابط واحد','رابطان','روابط','رابط')+'</span></div>';
     CT_TERMS.forEach(function(t){
-      var rows=mine.filter(function(L){ return L.term===t.id; });
-      var tres=ctTermRes(g,t.id);
-      var hasTres=!!(tres.book||tres.booklet||tres.exams.length);
-      if(!rows.length && CTGRADE==='all' && !hasTres) return;
-      if(!rows.length && CTGRADE!=='all' && t.id==='0' && !hasTres) return;
+      var tres=ctTermRes(g,t.id,list);
+      var hasTres=!!(tres.books.length||tres.handouts.length||tres.exams.length);
+      var tItems=list.filter(function(x){ return (x.grade||'عام')===g && String(x.term||'0')===t.id && !ctIsTermType(x.type); });
+      var llist=ctLessonList(g,t.id,tItems,!(q||CTTYPE!=='all'));
+      if(!hasTres && !llist.length && CTGRADE==='all') return;
+      if(!hasTres && !llist.length && CTGRADE!=='all' && t.id==='0') return;
       h += '<div class="ct-term"><span>'+t.label+'</span>'
         + '<button type="button" class="ct-addlesson" data-act="ct-addlesson" data-grade="'+esc(g)+'" data-term="'+t.id+'">'+ico("plus",12)+' درس</button></div>';
-      h += ctTermResCard(g,t.id);
-      if(rows.length) h += '<div class="ct-list">'+rows.map(ctLessonCard).join('')+'</div>';
-      else h += '<div class="card empty" style="padding:14px">لسه مفيش دروس على '+t.label+'.</div>';
+      h += ctTermResCards(g,t.id,list);
+      h += ctLessonsCard(g,t.id,llist);
     });
   });
   return h;
@@ -996,6 +1194,8 @@ function contentSheet(it, preset){
       data.lessons = data.lessons.concat([{id:uid('cl'),grade:grade,term:term,name:lesson}]);
     }
     if(!ctStore(data)) return false;
+    if(ctIsTermType(rec.type)) ctUiSet(ctGroupKeyFor(grade,term,rec.type),true);
+    else { ctUiSet(ctKeyOf(grade,term,'lessons'),true); ctUiSet(ctKeyOf(grade,term,'lesson:'+encodeURIComponent(lesson)),true); }
     render(); toast(isEdit?'اتحفظ التعديل':'اتضاف في المحتوى');
     return true;
   }});
@@ -1025,13 +1225,15 @@ function ctFillLessonSelect(grade,term,current){
 function ctLessonSheet(grade,term){
   var body='<div class="field"><label for="ctLessonName">اسم الدرس</label>'
     + '<input id="ctLessonName" placeholder="مثال: الوحدة 3 · الدرس 1" maxlength="60"></div>'
-    + '<div class="field"><label>مكانه</label><div class="hint">'+esc(grade)+' · '+esc((CT_TERMS.filter(function(t){return t.id===term;})[0]||{}).label||'')+'</div></div>';
+    + '<div class="field"><label>مكانه</label><div class="hint">'+esc(grade)+' · '+esc(ctTermLabel(term))+'</div></div>';
   openSheet({title:'إضافة درس', body:body, okText:'إضافة', onOk:function(){
     var name=document.getElementById('ctLessonName').value.trim();
     if(!name){ toast('اكتب اسم الدرس'); return false; }
+    if(ctLessonNames(grade,term).some(function(n){ return n===name; })){ toast('الدرس ده موجود بالفعل'); return false; }
     var data=contentData();
     data.lessons=data.lessons.concat([{id:uid('cl'),grade:grade,term:term,name:name}]);
     if(!ctStore(data)) return false;
+    ctUiSet(ctKeyOf(grade,term,'lessons'),true);
     render(); toast('اتضاف الدرس'); return true;
   }});
 }
@@ -1175,6 +1377,7 @@ async function ctBuildStudents(){
 }
 
 contentInit();
+ctMigrate();
 document.addEventListener("input", function(e){
   if(e.target && e.target.id==="ctq"){
     CTQ=e.target.value;
@@ -5071,6 +5274,9 @@ document.addEventListener("click", function(e){
     var g2  = el.getAttribute("data-gid2");
     if(pinLocked() && !/^pin-(forgot|back|keep|restore|pick-backup|usepin)$/.test(a))return;
     switch(a){
+      case 'ct-gtoggle': ctUiFlip(el.getAttribute('data-k'),true); render(); return;
+      case 'ct-ltoggle': ctUiFlip(el.getAttribute('data-k'),false); render(); return;
+      case 'ct-lesson-edit': ctLessonEditSheet(el.getAttribute('data-grade')||'', el.getAttribute('data-term')||'1', el.getAttribute('data-name')||''); return;
       case 'ct-add': contentSheet(null,{grade:el.getAttribute('data-grade')||'',term:el.getAttribute('data-term')||'',lesson:el.getAttribute('data-lesson')||''}); return;
       case 'ct-term-add': contentSheet(null,{grade:el.getAttribute('data-grade')||'',term:el.getAttribute('data-term')||'',lesson:'',type:el.getAttribute('data-type')||'book',termOnly:true}); return;
       case 'ct-edit': { var ct1=contentById(el.getAttribute('data-id')); if(ct1) contentSheet(ct1); return; }
@@ -5083,11 +5289,13 @@ document.addEventListener("click", function(e){
       case 'ct-build': ctBuildStudents(); return;
       case 'ct-addlesson': ctLessonSheet(el.getAttribute('data-grade')||'', el.getAttribute('data-term')||'1'); return;
       case 'ct-lesson-del': {
-        var cl1=el.getAttribute('data-id');
-        confirmSheet('حذف الدرس','هتشيل الدرس الفاضي من القايمة. مفيش عناصر جواه عشان تتأثر.','حذف',function(){
-          var dd=contentData();
-          dd.lessons=dd.lessons.filter(function(x){ return x.id!==cl1; });
-          if(!ctStore(dd)) return false;
+        var lgg=el.getAttribute('data-grade')||'', lgt=el.getAttribute('data-term')||'1', lgn=el.getAttribute('data-name')||'';
+        var lit=ctLessonItems(lgg,lgt,lgn);
+        var lmsg=lit.length
+          ? 'هتشيل الدرس «'+esc(lgn)+'» من القايمة. '+count(lit.length,'عنصر واحد','عنصرين','عناصر','عنصر')+' هيفضلوا في المحتوى وهيرجعوا تحت «من غير درس».'
+          : 'هتشيل الدرس الفاضي «'+esc(lgn)+'» من القايمة.';
+        confirmSheet('حذف الدرس',lmsg,'حذف',function(){
+          if(!ctDeleteLesson(lgg,lgt,lgn)) return false;
           render(); toast('اتشال الدرس'); return true;
         });
         return;
