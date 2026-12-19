@@ -420,6 +420,60 @@ button.exam-over-card:active{background:#1a2842}
   #app{padding-left:22px;padding-right:22px}
   body{background-attachment:fixed}
 }
+/* ---------- راجع قبل النشر ---------- */
+.rv-sum{padding:14px 14px 12px}
+.rv-sum-top{display:flex;align-items:center;gap:10px}
+.rv-big{font-size:27px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.rv-lbl{font-size:11px;color:var(--mut2);margin-top:3px}
+.rv-pill{margin-right:auto;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:20px;border:1px solid;white-space:nowrap;flex:none}
+.rv-pill.g{background:var(--green-soft);border-color:rgba(52,211,153,.3);color:#7ee0b8}
+.rv-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.rv-tile{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 5px;text-align:center;color:var(--txt)}
+.rv-tile b{display:block;font-size:18px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.rv-tile span{display:block;font-size:9.5px;color:var(--mut2);line-height:1.35;margin-top:2px}
+.rv-tile.on{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.1)}
+.rv-tile.zero{opacity:.5}
+.rv-note{font-size:11px;color:#fcd34d;margin-top:9px;line-height:1.7}
+.rv-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.rv-row{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:12px}
+.rv-row.pend{border-color:rgba(251,191,36,.3)}
+.rv-row.ok{border-color:rgba(52,211,153,.2)}
+.rv-row.out{opacity:.7}
+.rv-row-top{display:flex;align-items:baseline;gap:8px}
+.rv-nm{font-size:14.5px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-sc{font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums;color:#dbe6f7;flex:none}
+.rv-sc span{font-size:11.5px;font-weight:600;color:var(--mut2)}
+.rv-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:var(--mut2)}
+.rv-why{font-size:11.5px;color:#cbd9ee;margin-top:8px;line-height:1.75;background:rgba(255,255,255,.03);border-radius:9px;padding:7px 9px}
+.rv-why b{color:#e9effb;font-weight:700}
+.rv-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.rv-btns .btn{flex:1 1 0;min-width:96px;margin:0}
+.rv-tries{margin-top:8px;border-top:1px solid var(--line);padding-top:7px}
+.rv-try{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--mut);padding:3px 0}
+.rv-try b{font-variant-numeric:tabular-nums;color:var(--txt)}
+.rv-try .tag{margin-right:auto}
+.rv-pubsum{font-size:13px;line-height:2;color:var(--mut)}
+.rv-pubsum b{color:var(--txt);font-weight:800}
+.rv-warn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.32);color:#fcd34d;border-radius:10px;padding:9px 11px;font-size:12px;margin-top:10px;line-height:1.75}
+.rv-status{font-size:11.5px;color:var(--mut2);margin-top:10px;line-height:1.7}
+.rv-status.ok{color:#7ee0b8}
+.rv-status.err{color:#fca5a5}
+.rv-head2{display:flex;align-items:center;gap:7px;margin:18px 2px 9px;font-size:12px;color:var(--mut2)}
+.rv-head2 b{font-size:13px;color:#cfe0ff;font-weight:800}
+html[data-theme=light] .rv-row,html[data-theme=light] .rv-tile{background:rgba(15,30,60,.035)}
+html[data-theme=light] .rv-sc{color:#0f1b2d}
+html[data-theme=light] .rv-why{background:rgba(15,30,60,.05);color:#0f1b2d}
+html[data-theme=light] .rv-note,html[data-theme=light] .rv-warn{color:#92400e}
+html[data-theme=light] .rv-pill.g{color:#047857}
+html[data-theme=light] .rv-status.ok{color:#047857}
+html[data-theme=light] .rv-status.err{color:#b91c1c}
+html[data-theme=light] .actionbar.rv-bar .in{background:rgba(255,255,255,.97);border-color:rgba(15,30,60,.14);box-shadow:0 12px 28px -14px rgba(15,30,60,.4)}
+html[data-theme=light] .actionbar.rv-bar .lbl{color:#5d708c}
+html[data-theme=light] .actionbar.rv-bar .lbl b{color:#0f1b2d}
+.rv-btns .btn.rv-wide{flex:1 1 100%}
+html[data-theme=light] .actionbar.rv-bar .btn.primary{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-color:transparent}
+.rv-preview{margin-top:10px;font-size:11px;font-weight:700;color:#fcd34d;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.32);border-radius:10px;padding:7px 10px;line-height:1.6}
+html[data-theme=light] .rv-preview{color:#92400e}
 </style>
 <style id="theme-light">
 html[data-theme=light]{--bg:#f3f6fb;--bg2:#e9eef7;--card:#fff;--card2:#f7f9fd;--line:rgba(15,30,60,.11);--line2:rgba(15,30,60,.18);--txt:#0f1b2d;--mut:#4a5d7a;--mut2:#5d708c;--blue:#2563eb;--blue-soft:rgba(37,99,235,.10);--green:#047857;--green-soft:rgba(5,150,105,.12);--red:#dc2626;--red-soft:rgba(220,38,38,.10);--amber:#b45309;--amber-soft:rgba(180,83,9,.13);color-scheme:light}
@@ -537,9 +591,9 @@ if(!S.idSeq) S.idSeq = 1000;
 function loadState(){
   try{
     var raw = localStorage.getItem(KEY);
-    if(!raw) return {groups:[],students:[],sessions:[],grades:[],payments:[],settings:{},reports:{},idSeq:1000,examClasses:defaultExamClasses()};
+    if(!raw) return {groups:[],students:[],sessions:[],grades:[],payments:[],settings:{},reports:{},review:{},idSeq:1000,examClasses:defaultExamClasses()};
     return normalizePlatformData(JSON.parse(raw));
-  }catch(e){ return {groups:[],students:[],sessions:[],grades:[],payments:[],settings:{},reports:{},idSeq:1000,examClasses:defaultExamClasses()}; }
+  }catch(e){ return {groups:[],students:[],sessions:[],grades:[],payments:[],settings:{},reports:{},review:{},idSeq:1000,examClasses:defaultExamClasses()}; }
 }
 function normalizePlatformData(d){
     var pays = (d.payments||[]).map(function(p){
@@ -560,14 +614,14 @@ function normalizePlatformData(d){
     sts2.forEach(function(x){ var n=Number(x.no); if(n>mxNo) mxNo = n; });
     if(seq < mxNo) seq = mxNo;
     sts2.forEach(function(x){ if(!x.no){ seq++; x.no = seq; } });
-    return {groups:grs,students:sts2,sessions:ses2,grades:d.grades||[],payments:pays,settings:d.settings||{},reports:d.reports||{},idSeq:seq,examClasses:readExamClasses(d.examClasses)};
+    return {groups:grs,students:sts2,sessions:ses2,grades:d.grades||[],payments:pays,settings:d.settings||{},reports:d.reports||{},review:(d.review&&typeof d.review==='object'&&!Array.isArray(d.review))?d.review:{},idSeq:seq,examClasses:readExamClasses(d.examClasses)};
   }
 
 function saveState(){
   var ok = false;
   try{ localStorage.setItem(KEY, JSON.stringify(S)); ok = true; }
   catch(e){ toast("مش قادر أحفظ على الجهاز — المساحة ممكن تكون مليانة"); }
-  if(ok) pushHist();
+  if(ok){ pushHist(); try{ driveMaybeSchedule(); }catch(e){} }
   return ok;
 }
 function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
@@ -1428,6 +1482,7 @@ function render(){
     route==="plan" ? viewPlan() :
     route==="exams" ? viewExams() :
     route==="all-exams" ? viewAllExams() :
+    route==="review" ? viewReview() :
     route==="parent" ? viewParentReport() :
     route==="backup" ? viewBackup() :
     route==="saved" ? viewSaved() :
@@ -2608,6 +2663,7 @@ function viewGrades(){
      + '<button class="icon-btn" data-act="import-grade" aria-label="استيراد درجات">'+ico("up",19)+'</button>'
      + '<button class="icon-btn" data-act="new-grade" aria-label="درس جديد">'+ico("plus",20)+'</button></div>';
   h += '<button type="button" class="btn block" data-act="nav" data-route="all-exams" style="margin-bottom:10px">'+ico("chart",17)+' ردود الاختبارات من البوابة</button>';
+  h += rvGradesEntry();
   if(!S.groups.length){
     h += '<div class="card empty"><div class="e-ic">'+ico("chart",22)+'</div><b>محتاج مجموعة الأول</b>ضيف مجموعة وطلبتها الأول.</div>';
     return h;
@@ -2813,6 +2869,19 @@ function viewBackup(){
   h += '<div class="card"><div style="display:flex;align-items:center;gap:10px">'
      + '<div style="flex:1;font-size:12px;color:var(--mut);line-height:1.8">آخر '+ar(HIST_MAX)+' حالة حفظتها المنصة على الجهاز. ترجعك خطوة لو حصل غلط جوه المنصة — مش بديل عن ملف النسخة الاحتياطية.</div>'
      + '<button class="btn sm" data-act="nav" data-route="saved">فتح السجل</button></div></div>';
+  h += '<div class="sec"><h2>نسخة تلقائية على Drive</h2></div>';
+  h += '<div class="card">'
+     + '<label class="pin-switch"><input type="checkbox" id="driveOn"'+(driveOn()?' checked':'')+'> احفظ نسخة تلقائية على درايفي</label>'
+     + '<div style="display:flex;align-items:flex-start;gap:8px;margin-top:12px">'
+     + '<span id="driveDot" aria-hidden="true" style="width:9px;height:9px;border-radius:50%;margin-top:7px;flex:0 0 auto;background:'+driveDotColor()+'"></span>'
+     + '<div id="driveLine" role="status" style="font-size:12.5px;color:var(--mut);line-height:1.85">'+esc(driveStatusText())+'</div></div>'
+     + '<div style="display:flex;gap:8px;margin-top:12px">'
+     + '<button class="btn sm primary" data-act="drive-now"'+(driveBusy?' disabled':'')+'>'+ico("up",16)+' نسخ احتياطي الآن</button>'
+     + '<button class="btn sm" data-act="drive-list">استرجاع من Drive</button></div>'
+     + (driveOn()&&driveState.needsAuth?'<button class="btn block" style="margin-top:9px" data-act="drive-signin">تسجيل دخول جوجل تاني</button>':'')
+     + '<p class="hint" style="margin-top:10px">النسخة اللي على Drive فيها بياناتك كلها ما عدا مفتاح النشر بتاع صفحة ولي الأمر — المفتاح بيفضل على الجهاز بس. لو رجعت نسخة على جهاز جديد، اكتب المفتاح تاني من الإعدادات.</p>'
+     + '<p class="hint" style="margin-top:8px">النسخ بتروح على حسابك انت في Google Drive، في فولدر «'+esc(DRIVE_FOLDER)+'»، وبنسيب أحدث '+ar(DRIVE_KEEP)+' نسخة بس والباقي بيتشال. الصلاحية اللي بنطلبها بتخلي المنصة تشوف الملفات اللي عملتها هي بس — مش باقي درايفك، ومفيش أي حاجة بتتشارك مع حد.</p>'
+     + '</div>';
   h += '<div class="sec"><h2>تصدير</h2></div>';
   h += '<div style="display:flex;flex-direction:column;gap:9px">'
      + '<button class="btn block" data-act="export-att">'+ico("down",18)+' حضور كل الحصص (CSV لإكسل)</button>'
@@ -3053,9 +3122,15 @@ function exportGrades(){
 function backupHasData(){
   return S.groups.length||S.students.length||S.sessions.length||S.grades.length||(S.payments||[]).length||(S.examClasses||[]).some(function(c){return c.rows.length;});
 }
-async function backupJSON(){
-  var now=new Date(), day=isoOf(now), nextSettings=Object.assign({},S.settings,{backupAt:day});
+function backupPayload(now){
+  now=now||new Date();
+  var day=isoOf(now), nextSettings=Object.assign({},S.settings,{backupAt:day});
   var data=Object.assign({},S,{app:'monty-teaching',version:2,exportedAt:now.toISOString(),settings:nextSettings,content:contentData()});
+  return {data:data, nextSettings:nextSettings, day:day};
+}
+async function backupJSON(){
+  var now=new Date(), day=isoOf(now), payload=backupPayload(now), nextSettings=payload.nextSettings;
+  var data=payload.data;
   var text=JSON.stringify(data,null,2), name='backup-'+day+'.json';
   try{
     var file=new File([text],name,{type:'application/json'});
@@ -3080,6 +3155,471 @@ function maybeAskBackup(){
   openSheet({title:'وقت النسخة الاحتياطية',body:'<p style="font-size:13.5px;color:var(--mut);line-height:1.9">'+(last?'آخر نسخة كانت '+esc(dayLong(last))+'.':'لسه معملتش أي نسخة احتياطية.')+' بياناتك على الجهاز ده بس، ونسخة واحدة بتاخد ثواني وبتحميك لو الموبايل اتمسح أو ضاع. اختار "الملفات" أو Drive من قايمة المشاركة.</p>',okText:'احفظ نسخة دلوقتي',cancelText:'بعدين',onOk:function(){backupJSON();}});
 }
 setInterval(function(){if(!document.hidden)maybeAskBackup();},3000);
+/* =======================  نسخة تلقائية على Google Drive  =======================
+   دي النسخة اللي بتفضل لو الموبايل ضاع أو بيانات المتصفح اتمسحت: ملف JSON بيتحفظ
+   على حساب جوجل بتاعه هو، في فولدر واحد، وبنسيب أحدث DRIVE_KEEP نسخة وبس.
+   الصلاحية drive.file: المنصة بتشوف الملفات اللي هي عملتها هي بس، مش باقي الدرايف،
+   ومفيش أي حاجة بتتشارك مع حد. الرفع بيحصل بعد ما التعديلات تهدى (debounce)،
+   وعمره ما بيشتغل والتطبيق مقفول — الكود ده جوه الصفحة. */
+var DRIVE_KEY = KEY + "_drive";
+var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+var DRIVE_FOLDER = "منصتي - نسخ احتياطي";
+var DRIVE_KEEP = 10;
+var DRIVE_DEBOUNCE_MS = 45000;    /* 45 ثانية سكون بعد آخر تعديل */
+var DRIVE_MAXWAIT_MS = 300000;    /* لو التعديلات مكملة، بنرفع بعد 5 دقايق على الأقصى */
+var DRIVE_API = "https://www.googleapis.com/drive/v3/files";
+var DRIVE_UP = "https://www.googleapis.com/upload/drive/v3/files";
+var driveAuth = null, driveBusy = false, driveTimer = 0, driveDirtyAt = 0, driveEpoch = 0;
+var driveSilentAt = 0, driveSilentFails = 0;
+var driveState = driveRead();
+
+function driveRead(){
+  var out = {on:false,lastAt:0,ok:false,error:"",folderId:"",fileId:"",size:0,hash:"",needsAuth:false};
+  try{
+    var d = JSON.parse(localStorage.getItem(DRIVE_KEY)||"null");
+    if(d && typeof d==="object"){
+      out.on = d.on===true;
+      out.lastAt = Number(d.lastAt)||0;
+      out.ok = d.ok===true;
+      out.error = typeof d.error==="string"?d.error:"";
+      out.folderId = typeof d.folderId==="string"?d.folderId:"";
+      out.fileId = typeof d.fileId==="string"?d.fileId:"";
+      out.size = Number(d.size)||0;
+      out.hash = typeof d.hash==="string"?d.hash:"";
+      out.needsAuth = d.needsAuth===true;
+    }
+  }catch(e){}
+  return out;
+}
+function driveWrite(patch){
+  driveState = Object.assign({}, driveState, patch||{});
+  try{ localStorage.setItem(DRIVE_KEY, JSON.stringify(driveState)); }catch(e){}
+  drivePaint();
+}
+function driveOn(){ return driveState.on===true; }
+function driveErr(code, msg){ var e = new Error(msg||code); e.driveCode = code; return e; }
+function driveHash(s){
+  var h = 0, i;
+  for(i=0;i<s.length;i++){ h = ((h<<5)-h+s.charCodeAt(i))|0; }
+  return (h>>>0).toString(36);
+}
+function driveKB(n){ return ar(Math.max(1,Math.round(n/1024)))+" كيلوبايت"; }
+function driveWhen(ms){
+  try{
+    var d = new Date(ms), now = new Date();
+    var t = new Intl.DateTimeFormat("ar-EG-u-nu-latn",{hour:"2-digit",minute:"2-digit"}).format(d);
+    if(isoOf(d)===isoOf(now)) return "النهاردة "+t;
+    if(isoOf(d)===isoOf(new Date(now.getTime()-86400000))) return "امبارح "+t;
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long"}).format(d)+" "+t;
+  }catch(e){ return String(ms); }
+}
+function driveStatusText(){
+  if(!driveOn()) return "النسخ التلقائي مقفول. فعّله، وهنحفظ نسخة على درايفك بعد كل تعديل.";
+  if(driveBusy) return "جاري رفع النسخة على Drive…";
+  var line = driveState.lastAt ? ("آخر نسخة على Drive: "+driveWhen(driveState.lastAt)) : "لسه مفيش نسخة اترفعت.";
+  if(driveState.lastAt){
+    line += driveState.ok ? " — نجحت" : " — ما نجحتش";
+    if(driveState.ok && driveState.size) line += " ("+driveKB(driveState.size)+")";
+    if(!driveState.ok && driveState.error) line += ": "+driveState.error;
+  }
+  if(driveState.needsAuth) line += " · محتاج تسجيل دخول جوجل تاني عشان النسخ تكمل";
+  else if(driveDirtyAt && !driveBusy) line += " · فيه تعديلات لسه مستنية الرفع";
+  return line;
+}
+function driveDotColor(){
+  if(!driveOn()) return "rgba(148,163,184,.75)";
+  if(driveBusy) return "#fbbf24";
+  if(driveState.lastAt && !driveState.ok) return "#f87171";
+  if(driveState.lastAt) return "#34d399";
+  return "rgba(148,163,184,.75)";
+}
+function drivePaint(){
+  try{
+    var line = document.getElementById("driveLine");
+    if(line) line.textContent = driveStatusText();
+    var dot = document.getElementById("driveDot");
+    if(dot) dot.style.background = driveDotColor();
+    var box = document.getElementById("driveOn");
+    if(box && box.checked !== driveOn()) box.checked = driveOn();
+  }catch(e){}
+}
+
+/* ---------- جلسة جوجل ---------- */
+function driveLib(){
+  if(window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  return googleSheetLibrary();
+}
+function driveToken(interactive){
+  if(driveAuth && Date.now()+60000 < driveAuth.until) return Promise.resolve(driveAuth.token);
+  return driveLib().then(function(){
+    return new Promise(function(resolve,reject){
+      if(!(window.google && google.accounts && google.accounts.oauth2)){ reject(driveErr('lib','جوجل مش جاهز دلوقتي')); return; }
+      var done = false, timer = setTimeout(function(){ if(!done){ done = true; reject(driveErr('timeout','نافذة جوجل ما ردّتش')); } }, 90000);
+      function finish(fn, v){ if(done) return; done = true; clearTimeout(timer); fn(v); }
+      var client;
+      try{
+        client = google.accounts.oauth2.initTokenClient({client_id:sheetClientId(), scope:DRIVE_SCOPE, include_granted_scopes:false,
+          callback:function(reply){
+            if(!reply || reply.error || !reply.access_token || !google.accounts.oauth2.hasGrantedAllScopes(reply, DRIVE_SCOPE)){
+              var why = (reply && reply.error) ? String(reply.error) : '';
+              finish(reject, driveErr('consent', why==='invalid_scope'
+                ? 'مشروع جوجل مش مفعّل فيه صلاحية drive.file. ضيفها من Google Cloud، ومتنساش تفعيل Google Drive API.'
+                : 'الموافقة على الوصول لدرايف ما كملتش')); return;
+            }
+            driveAuth = {token:reply.access_token, until:Date.now()+(Number(reply.expires_in)||3600)*1000};
+            finish(resolve, driveAuth.token);
+          },
+          error_callback:function(err){
+            var t = err && err.type;
+            finish(reject, driveErr('popup', t==='popup_closed' ? 'نافذة جوجل اتقفلت قبل الموافقة' : 'مقدرناش نفتح نافذة جوجل'));
+          }});
+        client.requestAccessToken({prompt: interactive ? 'select_account' : ''});
+      }catch(err){ finish(reject, driveErr('client','مقدرناش نجهّز تسجيل دخول جوجل')); }
+    });
+  });
+}
+function driveOnline(){ return !!(driveAuth && Date.now()+60000 < driveAuth.until); }
+
+/* ---------- نداءات Drive ---------- */
+async function driveApi(url, opts){
+  opts = opts || {};
+  if(!driveAuth) throw driveErr('401','جلسة جوجل خلصت');
+  opts.headers = Object.assign({'Authorization':'Bearer '+driveAuth.token}, opts.headers||{});
+  opts.cache = 'no-store'; opts.credentials = 'omit';
+  var res = await fetch(url, opts);
+  if(res.status===401){ driveAuth = null; driveWrite({needsAuth:true}); throw driveErr('401','جلسة جوجل خلصت'); }
+  if(res.status===403){
+    var body = '';
+    try{ body = await res.text(); }catch(e){}
+    var quota = body.indexOf('quota')>=0 || body.indexOf('rateLimit')>=0 || body.indexOf('dailyLimit')>=0;
+    throw driveErr(quota?'429':'403', quota ? 'جوجل وقّف الطلبات مؤقتًا، جرّب بعد شوية' : 'محتاج تفعّل Google Drive API والصلاحية في مشروع جوجل، أو الحساب مش مسموح');
+  }
+  if(res.status===429) throw driveErr('429','جوجل وقّف الطلبات مؤقتًا، جرّب بعد شوية');
+  if(res.status===404) throw driveErr('404','الملف أو الفولدر مش موجود');
+  if(!res.ok) throw driveErr(String(res.status), 'جوجل رجّع خطأ '+res.status);
+  return res;
+}
+function driveCounts(d){
+  d = d || {};
+  return {groups:String((d.groups||[]).length), students:String((d.students||[]).length),
+    sessions:String((d.sessions||[]).length), grades:String((d.grades||[]).length), payments:String((d.payments||[]).length)};
+}
+async function driveFindFolder(){
+  var q = "mimeType='application/vnd.google-apps.folder' and name='"+DRIVE_FOLDER.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"' and trashed=false";
+  var res = await driveApi(DRIVE_API+"?q="+encodeURIComponent(q)+"&spaces=drive&pageSize=10&fields="+encodeURIComponent("files(id,name,createdTime)"));
+  var j = await res.json();
+  return (j && j.files && j.files.length) ? j.files[0].id : '';
+}
+async function driveEnsureFolder(){
+  var id = driveState.folderId;
+  if(id){
+    var r = await fetch(DRIVE_API+"/"+encodeURIComponent(id)+"?fields=id,trashed&spaces=drive",{headers:{'Authorization':'Bearer '+driveAuth.token},cache:'no-store',credentials:'omit'});
+    if(r.ok){ var j = await r.json(); if(j && !j.trashed) return id; }
+    else if(r.status===401){ driveAuth=null; driveWrite({needsAuth:true}); throw driveErr('401','جلسة جوجل خلصت'); }
+  }
+  var found = await driveFindFolder();
+  if(found){ driveWrite({folderId:found}); return found; }
+  var res = await driveApi(DRIVE_API+"?fields=id",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:DRIVE_FOLDER, mimeType:'application/vnd.google-apps.folder'})});
+  var made = await res.json();
+  if(!made || !made.id) throw driveErr('folder','مقدرناش نعمل الفولدر في Drive');
+  driveWrite({folderId:made.id});
+  return made.id;
+}
+async function driveListFiles(fields){
+  var folderId = await driveEnsureFolder();
+  var q = "'"+folderId+"' in parents and trashed=false";
+  var url = DRIVE_API+"?q="+encodeURIComponent(q)+"&orderBy="+encodeURIComponent("createdTime desc")+"&spaces=drive&pageSize=100&fields="+encodeURIComponent(fields);
+  var res = await driveApi(url);
+  var j = await res.json();
+  return {folderId:folderId, files:(j && Array.isArray(j.files)) ? j.files : []};
+}
+/* ---------- أسرار مش بتطلع للسحابة ----------
+   مفتاح النشر بتاع صفحة ولي الأمر (settings.parentToken) قاعد جوه S، فكان هيطلع
+   مع كل نسخة تلقائية على Drive. النسخة التلقائية بتتشال منها الأسرار: المفتاح
+   بيفضل على الجهاز بس، وأول استرجاع على جهاز جديد بيطلب كتابته تاني.
+   مفتاح قراءة الاختبارات (mt_gate_read_key) مش جوه S أصلًا، فمش بيدخل أي نسخة. */
+var BACKUP_SECRET_RE = /token|secret|passw|pin|api[-_]?key/i;
+function isBackupSecret(k){ return BACKUP_SECRET_RE.test(String(k||"")); }
+function stripBackupSecrets(data){
+  var out = Object.assign({}, data);
+  if(out.settings && typeof out.settings === "object"){
+    var clean = {};
+    Object.keys(out.settings).forEach(function(k){ if(!isBackupSecret(k)) clean[k] = out.settings[k]; });
+    out.settings = clean;
+  }
+  return out;
+}
+/* الاسترجاع ما يمسحش المفتاح اللي على الجهاز: لو النسخة مفيهاش مفتاح، بيفضل اللي هنا */
+function keepLocalSecrets(ready){
+  try{
+    var cur = (S && S.settings) || {};
+    if(!ready.settings) ready.settings = {};
+    Object.keys(cur).forEach(function(k){
+      if(!isBackupSecret(k)) return;
+      if(String(ready.settings[k]||"").trim()==="") ready.settings[k] = cur[k];
+    });
+  }catch(e){}
+  return ready;
+}
+
+/* بصمة على المحتوى بس (من غير وقت التصدير) عشان ما نرفعش نفس البيانات تاني */
+function drivePayloadHash(data){
+  var stable = JSON.stringify(Object.assign({}, data, {exportedAt:""}));
+  return stable.length + ":" + driveHash(stable);
+}
+function driveCheck(){
+  if(!driveOn() || !backupHasData()) return;
+  if(drivePayloadHash(stripBackupSecrets(backupPayload(new Date()).data)) !== driveState.hash){
+    driveDirtyAt = driveDirtyAt || Date.now();
+    driveMaybeSchedule();
+  }
+  drivePaint();
+}
+function driveFileName(d){
+  var n = new Date();
+  return "نسخة-منصتي-"+n.getFullYear()+"-"+pad2(n.getMonth()+1)+"-"+pad2(n.getDate())+"-"+pad2(n.getHours())+pad2(n.getMinutes())+".json";
+}
+async function driveUpload(text, data, name){
+  var folderId = await driveEnsureFolder();
+  var meta = {name:name, parents:[folderId], mimeType:'application/json',
+    appProperties:Object.assign({app:'monty-teaching', kind:'drive-backup'}, driveCounts(data))};
+  var boundary = "monty"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  var body = "--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"
+    + JSON.stringify(meta)
+    + "\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"
+    + text
+    + "\r\n--"+boundary+"--";
+  var res = await driveApi(DRIVE_UP+"?uploadType=multipart&fields="+encodeURIComponent("id,name,createdTime,size"),{
+    method:'POST', headers:{'Content-Type':'multipart/related; boundary='+boundary}, body:body});
+  var j = await res.json();
+  if(!j || !j.id) throw driveErr('upload','Drive ما رجّعش الملف');
+  return {id:j.id, size:Number(j.size)||text.length};
+}
+async function drivePrune(){
+  var list = await driveListFiles("files(id,name,createdTime)");
+  var extra = list.files.slice(DRIVE_KEEP);
+  var gone = 0;
+  for(var i=0;i<extra.length;i++){
+    try{
+      await driveApi(DRIVE_API+"/"+encodeURIComponent(extra[i].id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
+      gone++;
+    }catch(e){}
+  }
+  return gone;
+}
+
+/* ---------- الرفع ---------- */
+function driveClearPending(){ driveDirtyAt = 0; clearTimeout(driveTimer); driveTimer = 0; }
+function driveMaybeSchedule(){
+  if(!driveOn()) return;
+  if(driveBusy){ driveDirtyAt = Date.now(); drivePaint(); return; }
+  if(document.hidden) return;
+  var now = Date.now();
+  if(!driveDirtyAt) driveDirtyAt = now;
+  clearTimeout(driveTimer);
+  var wait = DRIVE_DEBOUNCE_MS, cap = (driveDirtyAt + DRIVE_MAXWAIT_MS) - now;
+  if(cap < wait) wait = Math.max(8000, cap);
+  driveTimer = setTimeout(function(){ driveTimer = 0; driveBackupNow('auto'); }, wait);
+  drivePaint();
+}
+async function driveBackupNow(kind){
+  kind = kind || 'manual';
+  if(!driveOn()){ if(kind!=='auto') toast("النسخ التلقائي مقفول — فعّله الأول"); return false; }
+  if(driveBusy) return false;
+  if(!navigator.onLine){ driveWrite({ok:false, error:"مفيش اتصال بالنت"}); if(kind!=='auto') toast("مفيش اتصال بالنت"); return false; }
+  /* مش بنرفع حالة فاضية: جهاز جديد قبل الاسترجاع ميعملش نسخة فاضية فوق نسخه */
+  if(!backupHasData()){ driveClearPending(); if(kind!=='auto') toast("مفيش بيانات تترفع"); return false; }
+  var epoch = driveEpoch;
+  driveBusy = true; drivePaint();
+  try{
+    var payload = backupPayload(new Date());
+    var safe = stripBackupSecrets(payload.data);
+    var text = JSON.stringify(safe);
+    var hash = drivePayloadHash(safe);
+    if(kind==='auto' && driveState.hash === hash){ driveClearPending(); return true; }
+    var token;
+    if(driveOnline()) token = driveAuth.token;
+    else if(kind==='manual') token = await driveToken(true);
+    else { driveWrite({needsAuth:true}); driveDirtyAt = driveDirtyAt || Date.now(); drivePaint(); return false; }
+    var up = await driveUpload(text, safe, driveFileName());
+    if(epoch!==driveEpoch) return false;
+    driveWrite({lastAt:Date.now(), ok:true, error:"", fileId:up.id, size:up.size, hash:hash, needsAuth:false});
+    driveMarkBackupDay(isoOf(new Date()));
+    driveClearPending();
+    try{ await drivePrune(); }catch(e){}
+    if(kind!=='auto') toast("اترفعت نسخة على Drive");
+    return true;
+  }catch(err){
+    var msg = (err && err.message) ? err.message : "الرفع ما كملش";
+    driveWrite({ok:false, lastAt:Date.now(), error:msg, needsAuth:(err && err.driveCode==='401')||(err && err.driveCode==='consent')||driveState.needsAuth});
+    if(err && (err.driveCode==='401'||err.driveCode==='consent')) driveAuth = null;
+    driveDirtyAt = driveDirtyAt || Date.now();
+    if(kind!=='auto') toast(msg);
+    return false;
+  }finally{
+    driveBusy = false; drivePaint();
+    if(kind!=='auto') render();
+  }
+}
+/* تاريخ آخر نسخة في الإعدادات (السطر اللي بيقول «آخر نسخة احتياطية») بيتحدّث كمان،
+   من غير ما نستدعي saveState — عشان ما نعملش لفة نسخ لا نهائية. */
+function driveMarkBackupDay(day){
+  try{
+    S.settings = Object.assign({}, S.settings, {backupAt:day});
+    localStorage.setItem(KEY, JSON.stringify(S));
+  }catch(e){}
+}
+function driveSignIn(){
+  return driveToken(true).then(function(){
+    driveWrite({needsAuth:false});
+    toast("تم ربط Google Drive");
+    render();
+    if(driveDirtyAt) driveBackupNow('manual');
+  },function(err){ toast(err && err.message ? err.message : "تسجيل الدخول ما كملش"); });
+}
+function driveToggle(on){
+  if(!on){
+    driveWrite({on:false}); driveClearPending(); render(); toast("النسخ التلقائي اتقفل"); return;
+  }
+  if(!sheetsOriginOK()){
+    toast("النسخ التلقائي بيشتغل من موقعك على GitHub Pages. افتح المنصة من اللينك.");
+    render(); return;
+  }
+  if(!sheetClientId()){ editSheetsClient(); return; }
+  driveWrite({error:""}); render();
+  driveToken(true).then(function(){
+    driveWrite({on:true, needsAuth:false}); driveDirtyAt = Date.now(); render();
+    toast("النسخ التلقائي اتشغّل");
+    if(backupHasData()) driveBackupNow('manual');
+  },function(err){
+    driveWrite({on:false, error:(err && err.message)||"التوافق ما كملش"});
+    render();
+    toast((err && err.message) ? err.message : "التوافق ما كملش");
+  });
+}
+function driveStartup(){
+  if(!driveOn()) return;
+  if(sheetsOriginOK()){ driveLib().catch(function(){}); }
+  /* لو فيه تعديلات ما اترفعتش من آخر مرة، بنلحقها بعد ما الصفحة تهدى.
+     المقارنة بالبصمة معناها إنه لو مفيش جديد مش هيحصل أي رفع. */
+  setTimeout(function(){ try{ driveCheck(); }catch(e){} }, 5000);
+}
+/* لو جلسة جوجل خلصت، بنحاول نجددها في أول لمسة منه (من غير نافذة موافقة جديدة). */
+function driveGestureRenew(){
+  if(!driveOn() || pinLocked() || driveBusy) return;
+  if(driveOnline()) return;
+  if(!driveDirtyAt && driveState.ok) return;
+  var now = Date.now();
+  if(now - driveSilentAt < 120000 || driveSilentFails >= 3) return;
+  driveSilentAt = now;
+  driveToken(false).then(function(){
+    driveSilentFails = 0; driveWrite({needsAuth:false});
+    if(driveDirtyAt) driveBackupNow('auto');
+  },function(){
+    driveSilentFails++; driveWrite({needsAuth:true});
+  });
+}
+window.addEventListener('online', function(){ if(driveOn() && driveDirtyAt) driveMaybeSchedule(); });
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){ if(driveOn() && driveDirtyAt && driveOnline() && !driveBusy) driveBackupNow('auto'); }
+  else if(driveOn() && driveDirtyAt) driveMaybeSchedule();
+});
+
+/* ---------- الاسترجاع من Drive ---------- */
+function driveRowCounts(f){
+  var p = (f && f.appProperties) || {};
+  if(!p.students && !p.groups) return "";
+  return ar(Number(p.groups)||0)+" مجموعة · "+ar(Number(p.students)||0)+" طالب · "+ar(Number(p.sessions)||0)+" حصة · "+ar(Number(p.payments)||0)+" دفعة";
+}
+async function driveListSheet(){
+  var opened = false;
+  try{
+    await driveLib();
+    if(!driveOnline()) await driveToken(true);
+    var list = await driveListFiles("files(id,name,createdTime,size,appProperties)");
+    var files = list.files.filter(function(f){ return /\.json$/i.test(f.name||""); });
+    var body;
+    if(!files.length){
+      body = '<p class="pin-copy">مفيش نسخ في فولدر «'+esc(DRIVE_FOLDER)+'» على درايفك لسه.</p>';
+    }else{
+      body = '<p class="pin-copy">أحدث '+count(files.length,'نسخة واحدة','نسختين','نسخ','نسخة')+' في فولدر «'+esc(DRIVE_FOLDER)+'»، من الأحدث للأقدم.</p>'
+        + '<div class="rows">'+files.map(function(f){
+            var when = f.createdTime ? driveWhen(Date.parse(f.createdTime)) : "";
+            var cnt = driveRowCounts(f);
+            return '<div class="row" style="align-items:flex-start">'
+              + '<div class="r-main"><div class="r-name" style="font-size:13.5px">'+esc(when)+'</div>'
+              + '<div class="r-sub" style="display:block;line-height:1.9">'+esc(cnt || (f.size?driveKB(Number(f.size)):""))+'</div></div>'
+              + '<button class="btn sm" data-act="drive-restore" data-id="'+esc(f.id)+'">استرجاع</button></div>';
+          }).join("")+'</div>'
+        + '<div style="font-size:11.5px;color:var(--mut2);line-height:1.8;margin-top:12px">الاسترجاع بيستبدل اللي على الجهاز بالنسخة اللي تختارها، وبنسيب نسخة من بياناتك الحالية الأول.</div>';
+    }
+    openSheet({title:'استرجاع من Drive', body:body, okText:'تمام', onOk:function(){ return true; }});
+    opened = true;
+  }catch(err){
+    if(!opened) toast((err && err.message) ? err.message : "مقدرناش نقرأ نسخ Drive");
+    if(err && (err.driveCode==='401'||err.driveCode==='consent')) driveWrite({needsAuth:true});
+    render();
+  }
+}
+async function driveRestoreAsk(id){
+  if(!id) return;
+  closeSheet();
+  try{
+    if(!driveOnline()) await driveToken(true);
+    var res = await driveApi(DRIVE_API+"/"+encodeURIComponent(id)+"?alt=media");
+    var d = await res.json();
+    if(!validPinBackup(d)){ toast("الملف اللي على Drive مش نسخة صالحة من المنصة"); return; }
+    var answers = (d.examClasses||[]).reduce(function(sum,c){ return sum + ((c.rows||[]).length); },0);
+    var rows = [['المجموعات',ar((d.groups||[]).length)],['الطلبة',ar((d.students||[]).length)],['الحصص',ar((d.sessions||[]).length)],
+      ['المدفوعات',ar((d.payments||[]).length)],['سجلات الدرجات',ar((d.grades||[]).length)],['ردود الاختبارات',ar(answers)]];
+    var body = '<p class="pin-copy">هترجع النسخة اللي على Drive. دي محتوياتها:</p><div class="backup-counts">'
+      + rows.map(function(x){ return '<div>'+x[0]+': <b>'+x[1]+'</b></div>'; }).join("")
+      + '</div><p class="pin-warning">الاسترجاع هيستبدل بيانات الجهاز بالنسخة. هنحفظ نسخة من بياناتك الحالية الأول في سجل «النسخ المحفوظة»، فتقدر ترجع عنها.</p>';
+    openSheet({title:'استرجاع نسخة من Drive', body:body, okText:'استرجاع النسخة', danger:true, onOk:function(){
+      driveApplyRestore(d);
+      return true;
+    }});
+  }catch(err){
+    toast((err && err.message) ? err.message : "مقدرناش نقرأ النسخة من Drive");
+    if(err && (err.driveCode==='401'||err.driveCode==='consent')) driveWrite({needsAuth:true});
+  }
+}
+function driveApplyRestore(d){
+  var ready;
+  try{ ready = normalizePlatformData(d); }
+  catch(e){ toast("النسخة دي مش صالحة — البيانات الحالية زي ما هي"); return false; }
+  ready.idSeq = Math.max(Number(S.idSeq)||1000, Number(ready.idSeq)||1000);
+  keepLocalSecrets(ready);
+  var old = null;
+  try{
+    old = localStorage.getItem(KEY+"_prev");
+    localStorage.setItem(KEY+"_prev", JSON.stringify(S));
+    try{ localStorage.setItem(KEY, JSON.stringify(ready)); }
+    catch(e){
+      try{ if(old==null) localStorage.removeItem(KEY+"_prev"); else localStorage.setItem(KEY+"_prev", old); }catch(ignored){}
+      throw e;
+    }
+  }catch(e){ toast("مش قادر أستبدل البيانات — المساحة على الجهاز ممكن تكون مليانة. بياناتك زي ما هي."); return false; }
+  /* نسخة أمان من الحالة الحالية تتحفظ على الجهاز (في السجل) قبل ما نستبدلها */
+  try{
+    var items = histRead();
+    items.unshift({at:Date.now(), data:JSON.stringify(S), counts:histCounts(S)});
+    histWrite(items.slice(0,HIST_MAX));
+  }catch(e){}
+  S = ready;
+  try{ contentRestore(d.content); }catch(e){}
+  sheetsDisconnect();
+  driveEpoch++;
+  driveState = Object.assign({}, driveState, {hash:""});
+  try{ localStorage.setItem(DRIVE_KEY, JSON.stringify(driveState)); }catch(e){}
+  pushHist();
+  driveClearPending(); driveDirtyAt = Date.now();
+  sub.gid = null; sub.key = null; sub.gradeId = null; sub.reportId = null; sub.parentSid = null; sub.q = ""; sub.fast = null;
+  openExamClass = ""; route = "backup";
+  render(); toast("رجعت النسخة من Drive");
+  return true;
+}
+
 function doImport(file){
   var r=new FileReader();
   r.onerror=function(){toast('مقدرناش نقرأ الملف. بياناتك زي ما هي.');};
@@ -4378,6 +4918,7 @@ function viewAllExams(){
       + gateStatusHtml(c)
       + (gateReadKey() ? '<button type="button" class="btn block" data-act="gate-key-change" style="margin-top:8px">تغيير مفتاح القراءة</button>' : '')
       + '</div>'
+      + rvEntryCard(c)
       + sheetsControls(c) + classResponses(c);
   }
   var total=list.reduce(function(n,x){return n+x.rows.length;},0), withRows=list.filter(function(x){return x.rows.length;}).length;
@@ -4390,7 +4931,7 @@ function viewAllExams(){
         + '<div class="exam-over-row"><div class="exam-over-name"><strong>'+esc(x.name)+'</strong><div class="exam-over-meta" dir="auto">'+classForm(x)+'</div></div>'+ico('chev',18)+'</div>'
         + '<div class="exam-over-row class-count"><span>عدد الردود: '+ar(x.rows.length)+'</span><span class="exam-over-meta">'
         + (x.syncedAt ? 'آخر تحديث '+esc(gateStamp(x))+' ('+esc(gateAgeText(x))+')' : classImportDate(x))
-        + '</span>'+(gateStale(x)?'<span class="tag" style="color:#fca5a5">قديم</span>':'')+'</div></button>';
+        + '</span>'+(gateStale(x)?'<span class="tag" style="color:#fca5a5">قديم</span>':'')+rvBadge(x)+'</div></button>';
     }).join('')+'</div>';
 }
 function storeExamClasses(list){
@@ -4433,6 +4974,783 @@ async function importClassResponses(file,id){
   if(c.rows.length){
     confirmSheet('استيراد ردود الصف','الملف فيه '+ar(rows.length)+' رد. هيستبدل '+ar(c.rows.length)+' رد محفوظ لنفس الصف. استخدم ملف الردود الكامل من الفورم.','استبدال الردود',commit);
   }else commit();
+}
+
+/* =======================  راجع قبل النشر  =======================
+   شاشة مراجعة نتائج الاختبار قبل ما تروح لصفحة ولي الأمر.
+   الردود الخام اللي جاية من البوابة (أو من ملف CSV) بتتحوّل لصفوف، وكل صف
+   ليه حالة: جاهز، أو محتاج مراجعة (رقم مش في القايمة، الاسم مش مطابق،
+   أكتر من محاولة). النشر بيكتب الصفوف الجاهزة بس جوه درجات المنصة، وبعدها
+   بيبعت نفس البيانات اللي زرار النشر بيبعتها. مفيش صف بيتحذف، ومفيش درجة
+   قديمة بتتشال. */
+var rvClass = "";
+var rvFilter = "review";
+var rvShow = 60;
+var rvMsg = {kind:"", msg:""};
+
+function rvRec(cid){
+  if(!S.review || typeof S.review !== "object" || Array.isArray(S.review)) S.review = {};
+  var r = S.review[cid];
+  if(!r || typeof r !== "object" || Array.isArray(r)) r = S.review[cid] = {};
+  if(!r.res || typeof r.res !== "object" || Array.isArray(r.res)) r.res = {};
+  if(!r.groupId) r.groupId = "";
+  if(!(Number(r.max) > 0)) r.max = 0;
+  if(!r.title) r.title = "";
+  if(!r.pubAt) r.pubAt = "";
+  return r;
+}
+function rvGuessGroup(c){
+  var gs = S.groups || [];
+  if(!gs.length) return "";
+  if(sub && sub.gid && gs.some(function(g){ return g.id === sub.gid; })) return sub.gid;
+  var cn = normName(c && c.name || "");
+  var hit = gs.filter(function(g){ var gn = normName(g.name); return cn && gn && (gn.indexOf(cn) >= 0 || cn.indexOf(gn) >= 0); })[0];
+  if(hit) return hit.id;
+  return gs[0].id;
+}
+function rvTitleOf(c, rec){
+  return String((rec && rec.title) || (c && (c.form || c.name)) || "").trim() || "اختبار";
+}
+function rvGradeOf(groupId, title){
+  return (S.grades || []).filter(function(x){ return x.groupId === groupId && normName(x.title) === normName(title); })[0] || null;
+}
+function rvMaxOf(rec, grade, det){
+  if(grade && Number(grade.max) > 0) return Number(grade.max);
+  if(rec && Number(rec.max) > 0) return Number(rec.max);
+  if(det && Number(det.max) > 0) return Number(det.max);
+  return 0;
+}
+/* عمود «Class» في ردود سادسة بيخلط قيمتين: علامة فصل زي «6/4»، ورقم طالب.
+   الرقم في العمود ده رقم طالب، مش اسم فصل. */
+function rvIsNumStr(v){ var t = String(v == null ? "" : v).replace(/\s+/g, ""); return /^\d{2,8}$/.test(t); }
+function rvClassOfRow(v){ var t = String(v == null ? "" : v).trim(); return rvIsNumStr(t) ? "" : t; }
+/* الدرجة النهائية من شكل الدرجة نفسه («27 / 25») — بنستخدمها لو كل الردود متطابقة */
+function rvDetectMax(rows, ci){
+  var vals = [];
+  (rows || []).forEach(function(r){
+    if(!Array.isArray(r)) return;
+    var m = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(String(r[ci] == null ? "" : r[ci]));
+    if(!m) return;
+    var d = Number(String(m[2]).replace(",", "."));
+    if(d > 0 && vals.indexOf(d) < 0) vals.push(d);
+  });
+  if(vals.length === 1) return {max: vals[0], mixed: false, found: true, vals: vals};
+  if(vals.length > 1) return {max: 0, mixed: true, found: true, vals: vals};
+  return {max: 0, mixed: false, found: false, vals: []};
+}
+function rvNameOK(typed, real){
+  var a = normName(typed), b = normName(real);
+  if(!a || !b) return true;
+  if(a === b) return true;
+  if(a.length >= 4 && (b.indexOf(a) === 0 || a.indexOf(b) === 0)) return true;
+  return false;
+}
+function rvTimeText(ts){
+  var t = String(ts || "").trim();
+  if(!t) return "";
+  return t.length > 26 ? t.slice(0, 26) : t;
+}
+function rvScoreOf(cell, max){
+  var t = String(cell == null ? "" : cell).trim();
+  if(!t) return null;
+  if(t.indexOf("%") >= 0){
+    if(!(Number(max) > 0)) return null;
+    return parseScore(t, Number(max));
+  }
+  var nums = t.replace(/[^\d.]/g, " ").split(/\s+/).filter(function(x){ return x !== "" && isFinite(Number(x)); });
+  if(!nums.length) return null;
+  var v = Number(nums[0]);
+  return isFinite(v) ? v : null;
+}
+
+function rvData(cid){
+  var c = examClass(cid);
+  var out = {c:c, ok:false, why:"", rows:[], ready:[], pending:[], counts:{total:0, ready:0, pending:0, excluded:0, id:0, name:0, multi:0, nonum:0},
+             group:null, groupId:"", title:"", max:0, grade:null, rec:null};
+  if(!c) return out;
+  var rec = rvRec(cid);
+  out.rec = rec;
+  var groupId = rec.groupId || "";
+  out.groupId = groupId;
+  out.group = (S.groups || []).filter(function(g){ return g.id === groupId; })[0] || null;
+  if(!out.group){ out.why = "nogroup"; return out; }
+  out.title = rvTitleOf(c, rec);
+  out.grade = rec.gradeId ? ((S.grades || []).filter(function(x){ return x.id === rec.gradeId; })[0] || null) : null;
+  if(!(c.rows || []).length){ out.why = "empty"; return out; }
+  var cols = classColumns(c.headers || []);
+  var keys = (c.headers || []).map(normName);
+  var clsCol = -1;
+  ["class","group","class name","الفصل","المجموعة","الصف","اسم الفصل"].forEach(function(w){
+    if(clsCol >= 0) return;
+    var k = normName(w), i = keys.findIndex(function(h){ return h === k || h.indexOf(k) === 0; });
+    if(i >= 0) clsCol = i;
+  });
+  out.clsCol = clsCol;
+  out.clsValues = [];
+  if(clsCol >= 0){
+    var seenCls = {};
+    (c.rows || []).forEach(function(row){
+      if(!Array.isArray(row)) return;
+      var v = rvClassOfRow(row[clsCol]);
+      if(!v) return;                       /* رقم طالب مش علامة فصل */
+      if(!seenCls[v]){ seenCls[v] = 0; out.clsValues.push(v); }
+      seenCls[v]++;
+    });
+  }
+  out.clsFilter = String(rec.clsFilter || "");
+  out.det = cols.score >= 0 ? rvDetectMax(c.rows, cols.score) : {max:0, mixed:false, found:false, vals:[]};
+  out.max = rvMaxOf(rec, out.grade, out.det);
+  if(cols.score < 0){ out.why = "noscore"; return out; }
+  if(cols.num < 0 && cols.name < 0 && !(clsCol >= 0)){ out.why = "nocol"; return out; }
+  out.ok = true;
+
+  var byNoAll = {};
+  (S.students || []).forEach(function(st){ var n = stNoText(st); if(n) byNoAll[n] = st; });
+  var roster = groupId ? studentsOf(groupId) : [];
+  var inRoster = {};
+  roster.forEach(function(st){ inRoster[st.id] = 1; });
+  var byName = {};
+  roster.forEach(function(st){ var k = normName(st.name); if(!k) return; (byName[k] = byName[k] || []).push(st); });
+
+  var seen = {}, items = [];
+  out.skipped = 0;
+  (c.rows || []).forEach(function(row, i){
+    if(!Array.isArray(row)) return;
+    var clsRaw = clsCol >= 0 ? String(row[clsCol] == null ? "" : row[clsCol]).trim() : "";
+    var clsVal = rvClassOfRow(clsRaw);
+    if(clsCol >= 0 && out.clsFilter && clsVal && clsVal !== out.clsFilter){ out.skipped++; return; }
+    var name = cols.name >= 0 ? String(row[cols.name] == null ? "" : row[cols.name]).trim() : "";
+    var rawNo = cols.num >= 0 ? String(row[cols.num] == null ? "" : row[cols.num]).replace(/[^0-9]/g, "") : "";
+    if(!rawNo && clsCol >= 0 && rvIsNumStr(clsRaw)) rawNo = clsRaw.replace(/[^0-9]/g, "");
+    var no = rawNo ? String(Number(rawNo)) : "";
+    if(!name && !no) return;
+    var sc = rvScoreOf(cols.score >= 0 ? row[cols.score] : "", out.max);
+    if(sc === null) return;
+    var ts = cols.time >= 0 ? String(row[cols.time] == null ? "" : row[cols.time]).trim() : "";
+    var base = [no, normName(name), String(sc), ts.slice(0, 40)].join("|");
+    seen[base] = (seen[base] || 0) + 1;
+    var st = null, how = "";
+    if(no && byNoAll[no]){ st = byNoAll[no]; how = "no"; }
+    else if(!no && name){ var ex = byName[normName(name)] || []; if(ex.length === 1){ st = ex[0]; how = "name"; } }
+    items.push({i:i, key:base + "#" + seen[base], no:no, name:name, score:sc, ts:ts,
+                st:st, how:how, sid:st ? st.id : "", res:rec.res[base + "#" + seen[base]] || null,
+                cat:"", confirmed:false, attempts:0, attemptNo:0, sibs:[]});
+  });
+
+  /* الحلول اللي المدرس عملها بتتطبق الأول */
+  items.forEach(function(it){
+    var r = it.res;
+    if(!r) return;
+    if(r.act === "exclude"){ it.cat = "excluded"; return; }
+    if(r.sid && inRoster[r.sid]){ var s2 = studentById(r.sid); if(s2){ it.st = s2; it.sid = s2.id; it.how = "picked"; } }
+    if(r.act === "confirm" || r.act === "pick") it.confirmed = true;
+  });
+
+  var bySid = {};
+  items.forEach(function(it){ if(it.cat === "excluded" || !it.sid) return; (bySid[it.sid] = bySid[it.sid] || []).push(it); });
+
+  items.forEach(function(it){
+    if(it.cat === "excluded") return;
+    if(!it.sid){
+      if(it.no && byNoAll[it.no]){ it.cat = "other"; it.other = byNoAll[it.no]; }
+      else if(it.no){ it.cat = "id"; }
+      else { it.cat = "name"; }
+      return;
+    }
+    if(it.st && !inRoster[it.st.id] && it.how !== "picked"){ it.cat = "other"; it.other = it.st; return; }
+    var sibs = bySid[it.sid] || [it];
+    it.sibs = sibs;
+    it.attempts = sibs.length;
+    it.attemptNo = sibs.indexOf(it) + 1;
+    if(it.confirmed){ it.cat = "ready"; return; }
+    if(sibs.length > 1){ it.cat = "multi"; return; }
+    if(!rvNameOK(it.name, it.st.name)){ it.cat = "mismatch"; return; }
+    it.cat = "ready";
+  });
+
+  /* لو أكتر من محاولة معتمدة لنفس الطالب: لازم يختار واحدة */
+  Object.keys(bySid).forEach(function(sid){
+    var list = bySid[sid];
+    var chosen = list.filter(function(x){ return x.confirmed && x.cat === "ready"; });
+    if(chosen.length > 1){
+      chosen.forEach(function(x){ x.cat = "multi"; x.confirmed = false; });
+      return;
+    }
+    if(chosen.length === 1){
+      list.forEach(function(x){ if(x !== chosen[0] && x.cat === "multi") x.cat = "superseded"; });
+    }
+  });
+
+  items.forEach(function(it){
+    if(it.cat === "ready" && it.st && !stNoText(it.st)){ it.nonum = true; it.cat = "nonum"; }
+  });
+
+  items.forEach(function(it){
+    if(it.cat === "excluded" || it.cat === "superseded"){ out.counts.excluded++; }
+    else if(it.cat === "ready"){ out.counts.ready++; out.ready.push(it); }
+    else {
+      out.counts.pending++; out.pending.push(it);
+      if(it.cat === "id" || it.cat === "other") out.counts.id++;
+      else if(it.cat === "name" || it.cat === "mismatch") out.counts.name++;
+      else if(it.cat === "multi") out.counts.multi++;
+      else if(it.cat === "nonum") out.counts.nonum++;
+    }
+  });
+  out.counts.total = items.length;
+  out.rows = items;
+  return out;
+}
+
+function rvOpen(cid){
+  if(!cid) return;
+  rvClass = String(cid);
+  openExamClass = String(cid);
+  var d = rvData(rvClass);
+  rvFilter = (d && d.counts.pending) ? "review" : "all";
+  rvShow = 60;
+  route = "review"; window.scrollTo(0, 0); render();
+}
+function rvPendingOf(c){
+  try{ var d = rvData(c.id); return d && d.ok ? d.counts.pending : 0; }catch(e){ return 0; }
+}
+function rvRowOf(cid, key){
+  var d = rvData(cid);
+  if(!d) return null;
+  return d.rows.filter(function(x){ return x.key === key; })[0] || null;
+}
+function rvSetRes(cid, key, res){
+  var rec = rvRec(cid);
+  if(!res) delete rec.res[key];
+  else rec.res[key] = res;
+  saveState(); render();
+}
+function rvPickSheet(cid, key){
+  var d = rvData(cid);
+  if(!d || !d.group){ toast("اختار المجموعة الأول"); return; }
+  var it = d.rows.filter(function(x){ return x.key === key; })[0];
+  if(!it) return;
+  var roster = studentsOf(d.groupId);
+  if(!roster.length){ toast("المجموعة دي مفيش فيها طلبة"); return; }
+  var body = '<div class="rv-pubsum" style="margin-bottom:10px">'
+    + '<div>اللي اتكتب في الرد: <b>'+esc(it.name || ("رقم " + it.no))+'</b>'+(it.no ? ' · <span dir="ltr">رقم '+esc(it.no)+'</span>' : '')+'</div>'
+    + '<div>الدرجة: <b>'+ar(it.score)+'</b>'+(d.max > 0 ? ' من '+ar(d.max) : '')+(it.ts ? ' · '+esc(rvTimeText(it.ts)) : '')+'</div></div>'
+    + '<div class="field"><label>النتيجة دي لمين؟</label><select id="rvPick">'
+    + '<option value="">— اختار الطالب —</option>'
+    + roster.map(function(st){
+        var same = normName(st.name) === normName(it.name);
+        return '<option value="'+esc(st.id)+'"'+(same ? ' selected' : '')+'>'+esc(st.name)+' — '+(stNoText(st) ? 'رقم '+esc(stNoText(st)) : 'من غير رقم')+'</option>';
+      }).join("")
+    + '</select><div class="hint">القايمة دي طلبة '+esc(d.group.name)+' بس. لو الطالب في مجموعة تانية، غيّر المجموعة من إعداد المراجعة.</div></div>';
+  openSheet({title:"اختار الطالب", body:body, okText:"تأكيد", onOk:function(){
+    var v = document.getElementById("rvPick").value;
+    if(!v){ toast("اختار الطالب الأول"); return false; }
+    rvSetRes(cid, key, {sid:v, act:"pick"});
+    toast("اتربطت بالطالب");
+  }});
+}
+function rvSetupSheet(cid){
+  var d = rvData(cid);
+  if(!d || !d.c) return;
+  var rec = rvRec(cid);
+  var gs = S.groups || [];
+  if(!gs.length){ toast("ضيف مجموعة وطلبتها الأول"); return; }
+  var gid = rec.groupId || "";
+  var body = '<div class="field"><label>المجموعة اللي بتصحح لها</label><select id="rvGroup">'
+    + '<option value="">— اختار المجموعة —</option>'
+    + gs.map(function(g){ return '<option value="'+esc(g.id)+'"'+(g.id === gid ? ' selected' : '')+'>'+esc(g.name)+' — '+ar(studentsOf(g.id).length)+' طالب</option>'; }).join("")
+    + '</select><div class="hint">أرقام الطلبة بتتقارن بقايمة المجموعة دي، ومفيش تخمين.</div></div>';
+  if(gid){
+    var mine = (S.grades || []).filter(function(g){ return g.groupId === gid; });
+    body += '<div class="field"><label>ده اختبار جديد ولا موجود؟</label><select id="rvGrade">'
+      + '<option value=""'+(rec.gradeId ? '' : ' selected')+'>اختبار جديد</option>'
+      + mine.map(function(g){ return '<option value="'+esc(g.id)+'"'+(g.id === rec.gradeId ? ' selected' : '')+'>'+esc(g.title)+' — من '+ar(g.max)+' · '+esc(dayShort(g.date))+'</option>'; }).join("")
+      + '</select><div class="hint">اختيار اختبار موجود بيمنع تكرار نفس الاختبار باسمين.</div></div>';
+    if(!rec.gradeId){
+      body += '<div class="field"><label>اسم الاختبار اللي هيظهر لولي الأمر</label><input id="rvTitle" maxlength="70" value="'+esc(rec.title || d.title)+'"></div>'
+        + '<div class="field"><label>الدرجة النهائية</label><input id="rvMax" type="number" inputmode="numeric" min="1" max="500" value="'+(Number(rec.max) > 0 ? rec.max : (d.det && d.det.max > 0 ? d.det.max : ''))+'" placeholder="مثال: 25">'
+        + '<div class="hint">'+(d.det && d.det.max > 0 ? 'الدرجات في الردود مكتوبة من '+ar(d.det.max)+' — ده الرقم اللي اتقرأ منها. ' : '')+'لازم تكون صح — الدرجة بتظهر لولي الأمر «X من Y».</div></div>';
+    }
+  }
+  if(d.clsCol >= 0 && d.clsValues.length){
+    body += '<div class="field"><label>الردود دي لمين؟ (عمود الفصل في الردود)</label><select id="rvCls">'
+      + '<option value=""'+(rec.clsFilter ? '' : ' selected')+'>كل الردود</option>'
+      + d.clsValues.map(function(v){ return '<option value="'+esc(v)+'"'+(rec.clsFilter === v ? ' selected' : '')+'>'+esc(v)+'</option>'; }).join("")
+      + '</select><div class="hint">لو الفورم بيجمع أكتر من فصل، اختار فصل واحد — الباقي مش هيدخل المراجعة. الصفوف اللي فيها رقم طالب بدل اسم الفصل بتفضل داخلة، لأن الرقم هو اللي بيحدد الطالب.</div></div>';
+  }
+  body += '<button type="button" class="btn block" data-act="rv-exam-pick" style="margin-top:4px">اختار اختبار موجود على السيرفر</button>';
+  openSheet({title:"إعداد المراجعة", body:body, okText:"حفظ", onOk:function(){
+    var gsel = document.getElementById("rvGroup").value;
+    if(!gsel){ toast("اختار المجموعة"); return false; }
+    rec.groupId = gsel;
+    if(!rec.examId) rec.examId = "ex_" + String(cid).replace(/[^a-zA-Z0-9]/g, "") + "_" + Date.now().toString(36);
+    var gselEl = document.getElementById("rvGrade");
+    var gid2 = gselEl ? gselEl.value : "";
+    var clsEl = document.getElementById("rvCls");
+    if(clsEl) rec.clsFilter = clsEl.value;
+    if(gid2){
+      var gr = (S.grades || []).filter(function(g){ return g.id === gid2; })[0];
+      if(!gr){ toast("الاختبار مش موجود"); return false; }
+      rec.gradeId = gr.id; rec.title = gr.title; rec.max = Number(gr.max) || 0;
+    }else{
+      var tEl = document.getElementById("rvTitle"), mEl = document.getElementById("rvMax");
+      var t = tEl ? String(tEl.value || "").trim() : String(rec.title || "").trim();
+      var mx = mEl ? (Number(mEl.value) || 0) : (Number(rec.max) || 0);
+      if(!t){ toast("اكتب اسم الاختبار"); return false; }
+      if(!(mx > 0) || mx > 500){ toast("اكتب درجة نهائية صحيحة"); return false; }
+      rec.gradeId = ""; rec.title = t; rec.max = mx;
+    }
+    saveState(); render(); toast("اتحفظ إعداد المراجعة");
+  }});
+  var gEl = document.getElementById("rvGroup");
+  if(gEl) gEl.onchange = function(){ rec.groupId = gEl.value; rvSetupSheet(cid); };
+}
+
+function rvCard(it, d){
+  var tag = "جاهزة", tcls = "green", cls = "ok";
+  if(it.cat === "excluded"){ tag = "مستبعدة"; tcls = ""; cls = "out"; }
+  else if(it.cat === "superseded"){ tag = "محاولة تانية"; tcls = ""; cls = "out"; }
+  else if(it.cat === "id"){ tag = "رقم مش في القايمة"; tcls = "amber"; cls = "pend"; }
+  else if(it.cat === "other"){ tag = "رقم لمجموعة تانية"; tcls = "amber"; cls = "pend"; }
+  else if(it.cat === "name"){ tag = "الاسم مش في القايمة"; tcls = "amber"; cls = "pend"; }
+  else if(it.cat === "mismatch"){ tag = "الاسم مش مطابق"; tcls = "amber"; cls = "pend"; }
+  else if(it.cat === "multi"){ tag = "أكتر من محاولة"; tcls = "amber"; cls = "pend"; }
+  else if(it.cat === "nonum"){ tag = "الطالب ملوش رقم"; tcls = "amber"; cls = "pend"; }
+  else if(it.confirmed){ tag = "اتأكدت منك"; }
+  var settled = it.cat === "ready" || it.cat === "nonum" || it.cat === "excluded" || it.cat === "superseded";
+  var showName = (it.st && settled) ? it.st.name : (it.name || ("رقم " + it.no));
+  var noShown = it.st ? stNoText(it.st) : it.no;
+  var h = '<div class="rv-row '+cls+'">';
+  h += '<div class="rv-row-top"><div class="rv-nm">'+esc(showName)+'</div>'
+     + '<div class="rv-sc">'+ar(it.score)+(d.max > 0 ? ' <span>/ '+ar(d.max)+'</span>' : '')+'</div></div>';
+  h += '<div class="rv-meta"><span class="tag '+tcls+'">'+tag+'</span>'
+     + (noShown ? '<span dir="ltr">رقم '+esc(noShown)+'</span>' : '<span>من غير رقم</span>')
+     + (it.ts ? '<span>'+esc(rvTimeText(it.ts))+'</span>' : '')
+     + (it.st && it.name && normName(it.name) !== normName(it.st.name) ? '<span>اتكتب: '+esc(it.name)+'</span>' : '')
+     + (it.cat === "multi" ? '<span>محاولة '+ar(it.attemptNo)+' من '+ar(it.attempts)+'</span>' : '')
+     + (it.cat === "ready" && it.how === "name" ? '<span>اتطابقت بالاسم</span>' : '')
+     + '</div>';
+  if(it.cat === "mismatch") h += '<div class="rv-why">الرقم ده بتاع <b>'+esc(it.st.name)+'</b>، بس الاسم اللي اتكتب في الرد مش اسمه.</div>';
+  if(it.cat === "other") h += '<div class="rv-why">الرقم <b dir="ltr">'+esc(it.no)+'</b> مسجل لـ <b>'+esc(it.other.name)+'</b> في '+esc(gName(it.other.groupId))+' — مش في '+esc(d.group ? d.group.name : "المجموعة المختارة")+'.</div>';
+  if(it.cat === "multi") h += '<div class="rv-why">الطالب <b>'+esc(it.st.name)+'</b> له '+ar(it.attempts)+' ردود في الاختبار ده. اعتمد محاولة واحدة بس، والباقي مش هيتنشر.</div>';
+  if(it.cat === "ready" && it.confirmed) h += '<div class="rv-why">اتأكدت إن النتيجة دي لـ <b>'+esc(it.st.name)+'</b>.</div>';
+  if(it.cat === "nonum") h += '<div class="rv-why">النتيجة لـ <b>'+esc(it.st.name)+'</b> بس الطالب ملوش رقم في المنصة، ورقم الطالب هو اللي بيوصل لولي الأمر.</div>';
+  if(it.cat === "multi" && it.sibs.length > 1){
+    h += '<div class="rv-tries">'+it.sibs.map(function(s, k){
+      return '<div class="rv-try"><span>محاولة '+ar(k+1)+'</span><b>'+ar(s.score)+'</b><span>'+esc(rvTimeText(s.ts) || "من غير وقت")+'</span>'
+        + (s.confirmed ? '<span class="tag green">معتمدة</span>' : '')+'</div>';
+    }).join("")+'</div>';
+  }
+  var key = esc(it.key);
+  h += '<div class="rv-btns">';
+  if(it.cat === "id" || it.cat === "other" || it.cat === "name"){
+    h += '<button class="btn sm primary" data-act="rv-pick" data-key="'+key+'">اختار الطالب</button>'
+       + '<button class="btn sm" data-act="rv-exclude" data-key="'+key+'">استبعاد</button>';
+  }else if(it.cat === "mismatch"){
+    h += '<button class="btn sm primary rv-wide" data-act="rv-confirm" data-key="'+key+'">النتيجة للطالب ده</button>'
+       + '<button class="btn sm" data-act="rv-pick" data-key="'+key+'">طالب تاني</button>'
+       + '<button class="btn sm" data-act="rv-exclude" data-key="'+key+'">استبعاد</button>';
+  }else if(it.cat === "multi"){
+    h += '<button class="btn sm primary" data-act="rv-confirm" data-key="'+key+'">اعتمد المحاولة دي</button>'
+       + '<button class="btn sm" data-act="rv-exclude" data-key="'+key+'">استبعاد</button>';
+  }else if(it.cat === "nonum"){
+    h += '<button class="btn sm primary" data-act="rv-stuno" data-sid="'+esc(it.sid)+'">ضيف رقم الطالب</button>'
+       + '<button class="btn sm" data-act="rv-exclude" data-key="'+key+'">استبعاد</button>';
+  }else if(it.cat === "ready"){
+    if(it.confirmed) h += '<button class="btn sm" data-act="rv-undo" data-key="'+key+'">تراجع</button>';
+    else h += '<button class="btn sm" data-act="rv-exclude" data-key="'+key+'">استبعاد</button>';
+  }else if(it.cat === "excluded"){
+    h += '<button class="btn sm" data-act="rv-undo" data-key="'+key+'">رجّعها</button>';
+  }
+  h += '</div></div>';
+  return h;
+}
+
+function rvExamsSet(skipGradeId){
+  var noOf = {};
+  (S.students || []).forEach(function(st){ var n = stNoText(st); if(n) noOf[st.id] = n; });
+  var set = {};
+  (S.grades || []).forEach(function(g){
+    if(skipGradeId && g.id === skipGradeId) return;
+    var date = String(g.date || "");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    Object.keys(g.marks || {}).forEach(function(sid){
+      var no = noOf[sid]; if(!no) return;
+      var sc = Number(g.marks[sid]); if(!isFinite(sc)) return;
+      set[[no, String(g.title || ""), date, sc, Number(g.max) || 0].join("|")] = 1;
+    });
+  });
+  return set;
+}
+/* المسودة بتتحفظ في S.review بس. الدرجات (S.grades) مش بتتلمس خالص،
+   فمستحيل تدخل في اللي بيبعته زرار النشر القديم. */
+function rvStage(cid, pub, d){
+  var rec = rvRec(cid);
+  var gradesBefore = JSON.stringify(S.grades || []);
+  var draft = {}, n = 0;
+  pub.forEach(function(it){
+    var sc = Number(it.score);
+    if(!isFinite(sc) || !it.sid) return;
+    draft[it.sid] = {score: sc, max: Number(d.max) || 0, ts: it.ts || "", key: it.key};
+    n++;
+  });
+  rec.draft = draft;
+  rec.stagedAt = new Date().toISOString();
+  rec.stagedCount = n;
+  rec.title = d.title; rec.groupId = d.groupId; rec.max = d.max;
+  if(JSON.stringify(S.grades || []) !== gradesBefore){
+    rvMsg = {kind:'err', msg:"اتلغى الحفظ: المسودة لمست الدرجات. مفيش حاجة اتغيرت."};
+    render(); return false;
+  }
+  saveState();
+  rvFilter = "all";
+  rvMsg = {kind:'ok', msg:"اتحفظت مسودة "+ar(n)+" نتيجة. مفيش حاجة اتبعتت ولا اتسجلت في الدرجات."};
+  render();
+  return true;
+}
+function rvStageSheet(cid){
+  var d = rvData(cid);
+  if(!d || !d.ok) return;
+  if(!d.group){ toast("اختار المجموعة الأول"); rvSetupSheet(cid); return; }
+  if(!(d.max > 0)){ toast("حدد الدرجة النهائية الأول"); rvSetupSheet(cid); return; }
+  var pub = d.ready.filter(function(it){ return it.st && stNoText(it.st); });
+  if(!pub.length){ toast("مفيش نتائج جاهزة"); return; }
+  var body = '<div class="rv-pubsum">'
+    + '<div>الاختبار: <b>'+esc(d.title)+'</b> · من <b>'+ar(d.max)+'</b></div>'
+    + '<div>المجموعة: <b>'+esc(d.group.name)+'</b></div>'
+    + '<div>هيتحفظ في المسودة: <b>'+ar(pub.length)+'</b> نتيجة</div>'
+    + '</div>';
+  if(d.counts.pending) body += '<div class="rv-warn">'+ar(d.counts.pending)+' نتيجة لسه محتاجة مراجعة — مش هتتحفظ.</div>';
+  body += '<p class="hint" style="font-size:11.5px;color:var(--mut2);line-height:1.85">المسودة بتتحفظ على الجهاز في شاشة المراجعة بس. مش بتتكتب في الدرجات، ومش بتتبعت لصفحة ولي الأمر، ومش بتظهر في اللي زرار النشر القديم بيبعته.</p>';
+  openSheet({title:"حفظ المسودة", body:body, okText:"احفظ "+ar(pub.length), onOk:function(){
+    return rvStage(cid, pub, d);
+  }});
+}
+
+/* ---------- النشر ----------
+   مسار واحد بس: grades.upsert. مفيش استبدال كامل، ومفيش أي كتابة لو السيرفر
+   مش بيرد على grades.list بالشكل الجديد. */
+function rvApiUrl(){ var st = settings(); return String(st.publishApi || st.parentApi || "").trim(); }
+function rvApiToken(){ var st = settings(); return String(st.publishToken || st.parentToken || "").trim(); }
+function rvExamId(cid){ return String(rvRec(cid).examId || ""); }
+function rvManaged(list){ return ((list && list.rows) || []).filter(function(r){ return String(r && r.source || "") === "managed"; }); }
+function rvPost(body){
+  var url = rvApiUrl();
+  if(!/^https:\/\//i.test(url)) return Promise.reject(new Error("no_endpoint"));
+  return fetch(url, {method:"POST", mode:"cors", cache:"no-store",
+    headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(body)})
+    .then(function(r){ return r.text().then(function(t){ return {status:r.status, text:t}; }); });
+}
+function rvParseJson(t){ try{ var j = JSON.parse(String(t||"")); return (j && typeof j === "object") ? j : null; }catch(e){ return null; } }
+function rvList(cid){
+  return rvPost({action:"grades.list", token: rvApiToken(), examId: rvExamId(cid)}).then(function(r){
+    var j = rvParseJson(r.text);
+    if(!j || j.ok !== true || !Array.isArray(j.rows)) return {supported:false};
+    return {supported:true, exam:j.exam||null, rows:j.rows, warnings:Array.isArray(j.warnings)?j.warnings:[]};
+  });
+}
+function rvFingerprint(rows){ return rows.map(function(r){ return r.no+":"+r.score+"/"+r.max; }).join(","); }
+function rvReqId(cid, fp){
+  var rec = rvRec(cid);
+  if(rec.req && rec.req.fp === fp && rec.req.id) return rec.req.id;
+  rec.req = {fp: fp, id: "rq_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)};
+  saveState();
+  return rec.req.id;
+}
+/* كل صف لازم يتحقق: موجود، بنفس الدرجة والنهاية، والإصدار اللي المفروض يكون بقى عليه */
+function rvVerifyRows(rows, managed, expected){
+  var byNo = {};
+  managed.forEach(function(r){ byNo[String(r.no)] = r; });
+  var bad = [];
+  rows.forEach(function(x){
+    var r = byNo[x.no];
+    if(!r){ bad.push({no:x.no, why:"missing"}); return; }
+    if(Number(r.score) !== Number(x.score) || Number(r.max) !== Number(x.max)){ bad.push({no:x.no, why:"value"}); return; }
+    var exp = Number(expected[x.no]);
+    if(isFinite(exp) && Number(r.revision) !== exp) bad.push({no:x.no, why:"revision", got:r.revision, exp:exp});
+  });
+  return bad;
+}
+function rvStoreRevs(cid, rows, managed, applied){
+  var rec = rvRec(cid); rec.rev = rec.rev || {};
+  var byNo = {};
+  managed.forEach(function(r){ byNo[String(r.no)] = r; });
+  (applied || []).forEach(function(a){ if(a && a.no != null) rec.rev[String(a.no)] = Number(a.revision) || 0; });
+  rows.forEach(function(x){ if(rec.rev[x.no] == null && byNo[x.no]) rec.rev[x.no] = Number(byNo[x.no].revision) || 0; });
+}
+function rvDone(cid, n, note){
+  var rec = rvRec(cid);
+  rec.publishedAt = new Date().toISOString(); rec.publishedCount = n;
+  saveState();
+  rvMsg = {kind:"ok", msg:"اتنشرت "+ar(n)+" نتيجة"+(note ? " — "+note : "")+"."};
+  render();
+}
+function rvUnconfirmed(cid, msg){ rvMsg = {kind:"err", msg:msg}; render(); }
+/* إعادة المحاولة بنفس رقم الطلب آمنة: السيرفر بيرد نفس النتيجة من غير كتابة تانية */
+function rvRetrySame(cid, d, rows, reqId, expected){
+  rvMsg = {kind:"", msg:"الرد مش وصل — بنعيد نفس الطلب مرة واحدة…"}; render();
+  var body = {action:"grades.upsert", token: rvApiToken(), requestId: reqId, examId: rvExamId(cid),
+              title: d.title, date: (d.grade && d.grade.date) ? d.grade.date : TODAY, results: rows};
+  rvPost(body).then(function(r){
+    var j = rvParseJson(r.text);
+    if(j && j.ok === true && Array.isArray(j.applied)){
+      rvStoreRevs(cid, rows, [], j.applied);
+      rvDone(cid, j.applied.length, j.replayed ? "السيرفر كان مستلمها قبل كده، مفيش كتابة تانية" : "");
+      return;
+    }
+    if(j && j.ok === false){
+      rvRec(cid).req = null; saveState();
+      rvRejectMsg(j); return;
+    }
+    rvConfirmByList(cid, rows, expected);
+  }, function(){ rvConfirmByList(cid, rows, expected); });
+}
+function rvConfirmByList(cid, rows, expected){
+  rvMsg = {kind:"", msg:"بنتأكد من السيرفر…"}; render();
+  rvList(cid).then(function(list){
+    if(!list.supported){ rvUnconfirmed(cid, "مش قادر أتأكد من السيرفر. الدفعة مش مؤكدة، ومفيش إعادة تلقائية."); return; }
+    var bad = rvVerifyRows(rows, rvManaged(list), expected);
+    if(!bad.length){
+      rvStoreRevs(cid, rows, rvManaged(list), null);
+      rvDone(cid, rows.length, "اتأكدت من كل صف على السيرفر");
+      return;
+    }
+    var miss = bad.filter(function(x){ return x.why === "missing"; }).length;
+    var diff = bad.length - miss;
+    rvUnconfirmed(cid, "مش متأكد: "+ar(miss)+" صف مش موجود على السيرفر، و"+ar(diff)+" صف مش مطابق. مفيش إعادة تلقائية — راجع وابعت تاني.");
+  }, function(){ rvUnconfirmed(cid, "مش قادر أتأكد من السيرفر. الدفعة مش مؤكدة."); });
+}
+function rvWhyAr(reason){
+  var m = {conflict:"اتغيرت على السيرفر بعد ما فتحت الشاشة", unknown_student:"الرقم مش في قايمة الطلبة على السيرفر",
+    ambiguous_student:"الرقم متكرر في قايمة الطلبة على السيرفر", duplicate_in_batch:"الرقم متكرر في نفس الدفعة",
+    bad_student_no:"رقم طالب غير صحيح", bad_score:"درجة غير صحيحة", bad_max:"درجة نهائية غير صحيحة",
+    score_above_max:"الدرجة أكبر من الدرجة النهائية", bad_revision:"نسخة الدرجة غير معروفة",
+    bad_exam_id:"الاختبار مش متعرف", bad_title:"اسم الاختبار ناقص", bad_date:"تاريخ الاختبار ناقص",
+    empty_results:"مفيش نتائج", too_many_results:"العدد أكبر من المسموح"};
+  return m[String(reason||"")] || "مشكلة في البيانات";
+}
+function rvRejectMsg(j){
+  var why = j.error === "unauthorized" ? "مفتاح النشر مرفوض."
+          : j.error === "throttled" ? "السيرفر مشغول دلوقتي — جرّب بعد شوية."
+          : j.error === "ambiguous_student" ? "في رقم طالب متكرر في قايمة السيرفر."
+          : "السيرفر رفض الدفعة.";
+  var probs = (j.problems || []).map(function(p){ return (p && p.no ? "رقم "+p.no+": " : "") + rvWhyAr(p && p.reason); }).join(" · ");
+  rvMsg = {kind:"err", msg: why + (probs ? " ("+probs+")" : "") + " — مفيش حاجة اتكتبت."};
+  render();
+}
+function rvSend(cid, d, rows){
+  var reqId = rvReqId(cid, rvFingerprint(rows));
+  var expected = {};
+  rows.forEach(function(x){ expected[x.no] = (Number(x.rev) || 0) + 1; });
+  var body = {action:"grades.upsert", token: rvApiToken(), requestId: reqId, examId: rvExamId(cid),
+              title: d.title, date: (d.grade && d.grade.date) ? d.grade.date : TODAY, results: rows};
+  rvMsg = {kind:"", msg:"جاري النشر…"}; render();
+  rvPost(body).then(function(r){
+    var j = rvParseJson(r.text);
+    if(j && j.ok === true && Array.isArray(j.applied)){
+      rvStoreRevs(cid, rows, [], j.applied);
+      rvDone(cid, j.applied.length);
+      return;
+    }
+    if(j && j.ok === false){ rvRec(cid).req = null; saveState(); rvRejectMsg(j); return; }
+    rvRetrySame(cid, d, rows, reqId, expected);
+  }, function(){ rvRetrySame(cid, d, rows, reqId, expected); });
+}
+function rvExamPicker(cid){
+  if(!rvApiUrl() || !rvApiToken()){ toast("ظبط رابط النشر ومفتاح النشر الأول"); return; }
+  rvMsg = {kind:"", msg:"بجيب اختبارات السيرفر…"}; render();
+  rvPost({action:"grades.exams", token: rvApiToken()}).then(function(r){
+    var j = rvParseJson(r.text);
+    rvMsg = {kind:"", msg:""}; render();
+    if(!j || j.ok !== true || !Array.isArray(j.exams)){
+      rvMsg = {kind:"err", msg:"السيرفر مش راجع بقايمة اختبارات. مفيش أي حاجة اتغيرت."}; render(); return;
+    }
+    var rec = rvRec(cid);
+    var body = '<p class="hint" style="font-size:12px;color:var(--mut);line-height:1.9">لو الاختبار ده متنشر قبل كده من جهاز تاني، اختاره من القايمة عشان الدرجات تروح لنفس الاختبار وميتعملش اختبار مكرر. مفيش مطابقة بالاسم — انت اللي بتختار.</p>';
+    body += '<div class="field"><label>اختبار على السيرفر</label><select id="rvExamPick">'
+      + '<option value="">— اختبار جديد —</option>'
+      + (j.exams || []).map(function(e){
+          return '<option value="'+esc(e.examId)+'"'+(e.examId === rec.examId ? ' selected' : '')+'>'
+            + esc(e.title || "(من غير اسم)") + ' · ' + esc(String(e.date || "")) + ' · ' + ar(Number(e.rows) || 0) + ' نتيجة</option>';
+        }).join("")
+      + '</select>';
+    if((j.legacy || []).length){
+      body += '<div class="hint">في '+ar(j.legacy.length)+' اختبار قديم من النشر القديم (مش من الشاشة دي) — مش هيتلمس.</div>';
+    }
+    body += '</div>';
+    openSheet({title:"اختبارات السيرفر", body:body, okText:"تأكيد", onOk:function(){
+      var v = document.getElementById("rvExamPick").value;
+      if(v){
+        rec.examId = v;
+        var hit = (j.exams || []).filter(function(e){ return e.examId === v; })[0];
+        if(hit && hit.title && !rec.title) rec.title = hit.title;
+      }else{
+        rec.examId = "ex_" + String(cid).replace(/[^a-zA-Z0-9]/g, "") + "_" + Date.now().toString(36);
+      }
+      rec.req = null;
+      saveState(); render();
+      toast(v ? "اتربط باختبار موجود" : "اتعمل معرّف اختبار جديد");
+    }});
+  }, function(){
+    rvMsg = {kind:"err", msg:"مش قادر أجيب اختبارات السيرفر. مفيش أي حاجة اتغيرت."}; render();
+  });
+}
+function rvPublish(cid){
+  var d = rvData(cid);
+  if(!d || !d.ok){ toast("مفيش ردود أراجعها"); return; }
+  if(!d.group){ toast("اختار المجموعة الأول"); rvSetupSheet(cid); return; }
+  if(!(d.max > 0)){ toast("حدد الدرجة النهائية الأول"); rvSetupSheet(cid); return; }
+  if(!rvExamId(cid)){ rvMsg = {kind:"err", msg:"الاختبار ده لسه مش متحدد على السيرفر. اختار اختبار موجود من القايمة، أو اعمل واحد جديد — عشان ما يتعملش اختبار مكرر."}; render(); rvExamPicker(cid); return; }
+  if(!rvApiUrl() || !rvApiToken()){ toast("ظبط رابط النشر ومفتاح النشر الأول (صفحة النسخ الاحتياطي)"); return; }
+  var pub = d.ready.filter(function(it){ return it.st && stNoText(it.st); });
+  if(!pub.length){ toast("مفيش نتائج جاهزة"); return; }
+  rvMsg = {kind:"", msg:"بنتأكد من السيرفر…"}; render();
+  rvList(cid).then(function(list){
+    if(!list.supported){
+      rvMsg = {kind:"err", msg:"السيرفر لسه مش جاهز يستقبل الدرجات من الشاشة دي. مفيش أي حاجة اتبعتت."};
+      render(); return;
+    }
+    var managed = rvManaged(list);
+    var byNo = {};
+    managed.forEach(function(r){ byNo[String(r.no)] = r; });
+    var rows = [], newN = 0, updN = 0;
+    pub.forEach(function(it){
+      var no = stNoText(it.st); if(!no) return;
+      var rr = byNo[no];
+      rows.push({no: no, score: it.score, max: d.max, rev: rr ? (Number(rr.revision) || 0) : 0});
+      if(rr) updN++; else newN++;
+    });
+    var remoteOnly = managed.filter(function(r){ return !rows.some(function(x){ return x.no === String(r.no); }); }).length;
+    var legacyN = (list.rows || []).length - managed.length;
+    var body = '<div class="rv-pubsum">'
+      + '<div>الاختبار: <b>'+esc(d.title)+'</b> · من <b>'+ar(d.max)+'</b></div>'
+      + '<div>المجموعة: <b>'+esc(d.group.name)+'</b></div>'
+      + '<div>هيتنشر: <b>'+ar(rows.length)+'</b> نتيجة · جديدة '+ar(newN)+(updN ? ' · تحديث '+ar(updN) : '')+'</div>'
+      + (remoteOnly ? '<div>على السيرفر <b>'+ar(remoteOnly)+'</b> نتيجة للاختبار ده مش في المراجعة دي — مش هتتلمس.</div>' : '')
+      + (legacyN ? '<div>وفي <b>'+ar(legacyN)+'</b> درجة قديمة من نشر قديم — بتفضل زي ما هي.</div>' : '')
+      + (list.warnings.length ? '<div>ملاحظات: <b>'+esc(list.warnings.length)+'</b> تحذير من السيرفر.</div>' : '')
+      + '</div>'
+      + (d.counts.pending ? '<div class="rv-warn">'+ar(d.counts.pending)+' نتيجة لسه محتاجة مراجعة — مش هتتنشر.</div>' : '')
+      + '<p class="hint" style="font-size:11.5px;color:var(--mut2);line-height:1.85">النشر بيكتب الصفوف دي بس، والدرجات اللي مش في المراجعة دي مش بتتلمس.</p>';
+    openSheet({title:"نشر الدرجات", body:body, okText:"انشر "+ar(rows.length), onOk:function(){ rvSend(cid, d, rows); return true; }});
+  }, function(){
+    rvMsg = {kind:"err", msg:"مش قادر أوصل للسيرفر — مفيش أي حاجة اتبعتت."}; render();
+  });
+}
+
+function viewReview(){
+  var cid = rvClass || openExamClass || "";
+  var c = cid ? examClass(cid) : null;
+  if(!c){
+    rvClass = "";
+    return '<div class="top"><button class="back-btn" data-act="nav" data-route="all-exams">'+ico("chevR",18)+' الاختبارات</button></div>'
+      + '<div class="card empty"><div class="e-ic">'+ico("check",22)+'</div><b>اختار صف اختبار الأول</b>من شاشة الاختبارات، افتح الصف، وبعدها «راجع قبل النشر».</div>';
+  }
+  var d = rvData(cid);
+  var h = '';
+  h += '<div class="top"><button class="back-btn" data-act="rv-back">'+ico("chevR",18)+' '+esc(c.name)+'</button><div class="spacer"></div>'
+     + '<button class="icon-btn" data-act="rv-setup" aria-label="إعداد المراجعة">'+ico("edit",17)+'</button></div>';
+  h += '<div class="page-title">راجع قبل النشر</div>';
+  h += '<div class="page-sub">'+esc(d.title)+(d.group ? ' · '+esc(d.group.name) : ' · من غير مجموعة')+(d.max > 0 ? ' · من '+ar(d.max) : ' · الدرجة النهائية مش محددة')+'</div>';
+  h += '<div class="rv-preview">نسخة معاينة · النشر بيحفظ الدرجات على سيرفر المنصة بس، ومش بيلمس أي درجة تانية</div>';
+
+  if(!d.ok){
+    var why = d.why === "noscore" ? "الردود اللي محفوظة للصف ده مفيهاش عمود درجة. راجع أعمدة الردود، أو استورد ملف CSV فيه درجة."
+            : d.why === "nocol" ? "الردود مفيهاش عمود رقم الطالب ولا اسمه، فمش ممكن نطابقها بحد."
+            : d.why === "nogroup" ? "مفيش مجموعة في المنصة، أو مفيش مجموعة مختارة. أرقام الطلبة بتتقارن بقايمة المجموعة."
+            : "لسه مفيش ردود محفوظة للصف ده.";
+    h += '<div class="card empty" style="margin-top:14px"><div class="e-ic">'+ico("doc",22)+'</div><b>مفيش حاجة أراجعها</b>'+why+'</div>'
+       + '<div style="margin-top:12px;display:flex;flex-direction:column;gap:9px">'
+       + '<button class="btn primary block" data-act="rv-back">افتح الصف وحدّث الردود</button>'
+       + '<button class="btn block" data-act="rv-setup">إعداد المراجعة</button></div>';
+    return h;
+  }
+
+  h += '<div class="card rv-sum" style="margin-top:14px"><div class="rv-sum-top">'
+     + '<div><div class="rv-big">'+ar(d.counts.total)+'</div><div class="rv-lbl">نتيجة في الردود</div></div>'
+     + '<div class="rv-pill g">'+ar(d.counts.ready)+' جاهزة للمسودة</div></div>'
+     + '<div class="rv-tiles">'
+     + '<button type="button" class="rv-tile'+(rvFilter === "id" ? " on" : "")+(d.counts.id ? "" : " zero")+'" data-act="rv-filter" data-f="id"><b>'+ar(d.counts.id)+'</b><span>رقم مش في القايمة</span></button>'
+     + '<button type="button" class="rv-tile'+(rvFilter === "name" ? " on" : "")+(d.counts.name ? "" : " zero")+'" data-act="rv-filter" data-f="name"><b>'+ar(d.counts.name)+'</b><span>الاسم مش مطابق</span></button>'
+     + '<button type="button" class="rv-tile'+(rvFilter === "multi" ? " on" : "")+(d.counts.multi ? "" : " zero")+'" data-act="rv-filter" data-f="multi"><b>'+ar(d.counts.multi)+'</b><span>أكتر من محاولة</span></button>'
+     + '</div>'
+     + (d.counts.nonum ? '<div class="rv-note">'+ar(d.counts.nonum)+' طالب ملوش رقم في المنصة — مش هيتنشر لحد ما تضيفه.</div>' : '')
+     + '</div>';
+
+  if(d.skipped) h += '<div class="rv-status">'+ar(d.skipped)+' رد من فصل تاني مش داخل المراجعة — غيّر الفصل من إعداد المراجعة لو محتاجهم.</div>';
+  if(d.rec.stagedAt){
+    var pw = 0; try{ pw = new Date(d.rec.stagedAt); }catch(e){}
+    h += '<div class="rv-status ok">مسودة محفوظة: '+ar(Number(d.rec.stagedCount) || 0)+' نتيجة · '+esc(dayLong(isoOf(pw)))+' '+pad2(pw.getHours())+':'+pad2(pw.getMinutes())+'.</div>';
+  }
+  if(d.det && d.det.mixed) h += '<div class="rv-note">الدرجات في الردود مكتوبة من أرقام مختلفة ('+esc(d.det.vals.join(" · "))+') — راجع الدرجة النهائية قبل الحفظ.</div>';
+  if(rvMsg.msg){
+    h += '<div class="rv-status '+(rvMsg.kind === 'ok' ? 'ok' : (rvMsg.kind === 'err' ? 'err' : ''))+'">'+esc(rvMsg.msg)+'</div>';
+  }
+
+  var chips = [["all","الكل"],["review","محتاج مراجعة"],["ready","جاهزة"],["excluded","مستبعدة"]];
+  h += '<div class="chips" style="margin-top:12px">'+chips.map(function(x){
+    var n = x[0] === "review" ? d.counts.pending : x[0] === "ready" ? d.counts.ready : x[0] === "excluded" ? d.counts.excluded : d.counts.total;
+    return '<button class="chip'+(rvFilter === x[0] ? " on" : "")+'" data-act="rv-filter" data-f="'+x[0]+'">'+x[1]+' '+ar(n)+'</button>';
+  }).join("")+'</div>';
+
+  var list = d.rows.filter(function(it){
+    if(rvFilter === "all") return true;
+    if(rvFilter === "review") return it.cat !== "ready" && it.cat !== "excluded" && it.cat !== "superseded";
+    if(rvFilter === "ready") return it.cat === "ready";
+    if(rvFilter === "excluded") return it.cat === "excluded" || it.cat === "superseded";
+    if(rvFilter === "id") return it.cat === "id" || it.cat === "other" || it.cat === "nonum";
+    if(rvFilter === "name") return it.cat === "name" || it.cat === "mismatch";
+    if(rvFilter === "multi") return it.cat === "multi";
+    return true;
+  });
+  if(rvFilter === "all"){
+    var order = {pend:0, ok:1, out:2};
+    list = list.slice().sort(function(a, b){
+      function k(x){ return x.cat === "ready" ? 1 : (x.cat === "excluded" || x.cat === "superseded") ? 2 : 0; }
+      return k(a) - k(b) || a.i - b.i;
+    });
+  }
+  var more = list.length > rvShow;
+  if(more) list = list.slice(0, rvShow);
+  if(!list.length){
+    h += '<div class="card empty">'+(rvFilter === "review" ? "مفيش حاجة محتاجة مراجعة — كل النتائج جاهزة للتسجيل." : "مفيش صفوف في الفلتر ده.")+'</div>';
+  }else{
+    h += '<div class="rv-list">'+list.map(function(it){ return rvCard(it, d); }).join("")+'</div>';
+  }
+  if(more) h += '<button class="btn block" data-act="rv-more" style="margin-top:10px">اعرض ١٠٠ كمان</button>';
+  h += '<div style="height:64px"></div>';
+
+  var pubCount = d.ready.filter(function(it){ return it.st && stNoText(it.st); }).length;
+  h += '<div class="actionbar rv-bar"><div class="in"><div class="lbl"><b>'+ar(pubCount)+' جاهزة للمسودة</b>'
+     + (d.counts.pending ? ar(d.counts.pending)+' لسه محتاجين مراجعة' : "مفيش حاجة محتاجة مراجعة")
+     + '</div><button class="btn sm" data-act="rv-stage"'+(pubCount ? '' : ' disabled')+'>مسودة</button>'
+     + '<button class="btn primary" data-act="rv-publish"'+(pubCount ? '' : ' disabled')+'>انشر</button></div></div>';
+  return h;
+}
+
+/* مداخل الشاشة: من تفاصيل الصف، ومن قايمة الاختبارات، ومن شاشة الدرجات */
+function rvEntryCard(c){
+  if(!c) return "";
+  var n = (c.rows || []).length;
+  if(!n) return "";
+  var pend = rvPendingOf(c);
+  return '<div class="card exam-over-list"><div class="exam-over-row"><strong>راجع قبل النشر</strong>'
+    + '<span class="exam-over-meta">'+ar(n)+' رد'+(pend ? ' · '+ar(pend)+' محتاج مراجعة' : '')+'</span></div>'
+    + '<button type="button" class="btn primary block" data-act="rv-open" data-eid="'+esc(c.id)+'">'+ico("check",17)+' افتح المراجعة</button>'
+    + '<p class="exam-over-meta">النتائج مش بتوصل لولي الأمر غير لما تعتمدها هنا.</p></div>';
+}
+function rvBadge(c){
+  var p = rvPendingOf(c);
+  if(!p) return "";
+  return '<span class="tag amber">'+ar(p)+' محتاج مراجعة</span>';
+}
+function rvGradesEntry(){
+  var list = (S.examClasses || []).filter(function(x){ return (x.rows || []).length; });
+  if(!list.length) return "";
+  var best = null, bestN = -1;
+  list.forEach(function(x){ var n = rvPendingOf(x); if(n > bestN){ bestN = n; best = x; } });
+  if(!best) return "";
+  return '<button type="button" class="btn block" data-act="rv-open" data-eid="'+esc(best.id)+'" style="margin-bottom:10px">'
+    + ico("check",17)+' راجع قبل النشر'+(bestN ? ' · '+ar(bestN)+' محتاج مراجعة' : '')+'</button>';
 }
 
 /* =======================  تقرير ولي الأمر  ======================= */
@@ -5354,6 +6672,23 @@ document.addEventListener("click", function(e){
       case 'pin-back': pinRecovery=null;render();return;
       case 'pin-keep': finishPinRecovery(false);return;
       case 'pin-restore': finishPinRecovery(true);return;
+      case "rv-open": rvOpen(el.getAttribute("data-eid")); return;
+      case "rv-back": { route="all-exams"; window.scrollTo(0,0); render(); if(openExamClass) gateAutoSync(openExamClass); return; }
+      case "rv-filter": rvFilter = el.getAttribute("data-f") || "all"; rvShow = 60; render(); return;
+      case "rv-more": rvShow += 100; render(); return;
+      case "rv-setup": rvSetupSheet(rvClass || openExamClass); return;
+      case "rv-pick": rvPickSheet(rvClass || openExamClass, el.getAttribute("data-key")); return;
+      case "rv-confirm": {
+        var rvc = rvRowOf(rvClass, el.getAttribute("data-key"));
+        if(!rvc || !rvc.sid){ toast("اختار الطالب الأول"); return; }
+        rvSetRes(rvClass, rvc.key, {sid:rvc.sid, act:"confirm"}); return;
+      }
+      case "rv-exclude": rvSetRes(rvClass, el.getAttribute("data-key"), {act:"exclude"}); return;
+      case "rv-undo": rvSetRes(rvClass, el.getAttribute("data-key"), null); return;
+      case "rv-stage": rvStageSheet(rvClass || openExamClass); return;
+      case "rv-publish": rvPublish(rvClass || openExamClass); return;
+      case "rv-exam-pick": rvExamPicker(rvClass || openExamClass); return;
+      case "rv-stuno": stuNoSheet(el.getAttribute("data-sid")); return;
       case "nav": closeSheet(); if(el.getAttribute("data-route")==="all-exams")openExamClass=""; go(el.getAttribute("data-route")); return;
       case "go-attend": enterToday(); return;
       case "today-section": enterToday(gid);return;
@@ -5606,6 +6941,10 @@ document.addEventListener("click", function(e){
       case "export-att": exportAttendance(); return;
       case "export-grades": exportGrades(); return;
       case "backup-json": backupJSON(); return;
+      case "drive-now": driveBackupNow('manual'); return;
+      case "drive-list": driveListSheet(); return;
+      case "drive-restore": driveRestoreAsk(el.getAttribute("data-id")); return;
+      case "drive-signin": driveSignIn(); return;
       case "restore-prev": {
         confirmSheet("استعادة النسخة السابقة", "هرجع البيانات اللي كانت موجودة قبل آخر استيراد. اللي موجود دلوقتي هيتشال.", "استعادة", function(){
           try{
@@ -5640,6 +6979,7 @@ document.addEventListener("input", function(e){
   }
 });
 document.addEventListener("change", function(e){
+  if(e.target.id==='driveOn'){ driveToggle(!!e.target.checked); return; }
   if(e.target.id==='todayGroup'){sub.gid=e.target.value;sub.key=null;render();return;}
   if(e.target.id==='classCsv'){
     var file=e.target.files && e.target.files[0];
@@ -5677,6 +7017,8 @@ document.getElementById("importFile").addEventListener("change", function(e){
 /* =======================  بدء  ======================= */
 ensureExamAddons();
 render();
+try{ driveStartup(); }catch(e){}
+document.addEventListener("click", function(){ try{ driveGestureRenew(); }catch(e){} }, true);
 try{ if(backupHasData()) pushHist(); }catch(e){}
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('./sw.js').catch(function(){});
