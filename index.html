@@ -4722,6 +4722,7 @@ function defaultExamClasses(){
     ['الثانى الثانوي','Ict2 Sec','1an__av_QQcgZMUnthzYWs49DDbsrEKszrHoacdaiK_c']
   ].map(function(x,i){return {id:'class-'+(i+1),name:x[0],form:x[1],sheetId:x[2]||sheetSeed('class-'+(i+1)),sheetTab:'',headers:[],rows:[],importedAt:''};});
 }
+function dedupeName(v){return String(v==null?'':v).replace(/\s+/g,' ').trim().toLowerCase();}
 function readExamClasses(value){
   if(!Array.isArray(value)) return defaultExamClasses();
   var seedList=defaultExamClasses();
@@ -4735,13 +4736,26 @@ function readExamClasses(value){
     }
     return out;
   });
-  /* إزالة التكرار: نفس الامتحان يظهر مرة واحدة، ونحتفظ بالصف اللي فيه ردود */
-  var seen={}, uniq=[];
+  /* إزالة التكرار: نفس الامتحان يظهر مرة واحدة.
+     المفتاح: اسم الصف بعد التطبيع (مسافات متطابقة، من غير حساسية لحالة الحروف)
+     أو نفس الفورم. بنحتفظ بالصف اللي فيه ردود، وأول واحد لو الاتنين فاضيين. */
+  var seenForm=Object.create(null), seenName=Object.create(null), uniq=[];
+  /* مش بنضيّع ربط الصف: لو اللي فضل من غير فورم أو من غير شيت، بناخدهم من المكرر */
+  function keepMeta(keeper, other){
+    if(!keeper.form && other.form) keeper.form=other.form;
+    if(!keeper.sheetId && other.sheetId) keeper.sheetId=other.sheetId;
+  }
   mapped.forEach(function(c){
-    var key=(c.form ? 'f:'+c.form : 'n:'+c.name).trim();
-    var at=seen[key];
-    if(at === undefined){ seen[key]=uniq.length; uniq.push(c); return; }
-    if(!uniq[at].rows.length && c.rows.length) uniq[at]=c;
+    var fk=c.form?dedupeName(c.form):'', nk=dedupeName(c.name);
+    if(!nk && !fk) nk='\u0000blank';   /* من غير اسم ولا فورم: يفضل يتجمّع زي الأول */
+    var at;
+    if(nk && seenName[nk]!==undefined) at=seenName[nk];
+    else if(fk && seenForm[fk]!==undefined) at=seenForm[fk];
+    if(at === undefined){ at=uniq.length; uniq.push(c); }
+    else if(!uniq[at].rows.length && c.rows.length){ keepMeta(c, uniq[at]); uniq[at]=c; }
+    else { keepMeta(uniq[at], c); }
+    if(nk) seenName[nk]=at;
+    if(fk) seenForm[fk]=at;
   });
   return uniq;
 }
