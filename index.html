@@ -570,10 +570,17 @@ html[data-theme=light] .rv-preview{color:#92400e}
   .tt-pay.green{background:var(--green-soft);color:var(--green)}
   .tt-pay.amber{background:var(--amber-soft);color:var(--amber)}
   .tt-pay.red{background:var(--red-soft);color:var(--red)}
-  .tt-sline{font-size:10.5px;color:var(--mut2);margin-top:2px}
+  .tt-sline{font-size:12.5px;font-weight:600;color:var(--mut);margin-top:3px;letter-spacing:0}
+  .tt-sesspill{font-size:15px;font-weight:800;padding:5px 12px;letter-spacing:0}
+  .tt-payb{border:1px solid var(--line2);border-radius:12px;background:#16233a;color:var(--txt);font-family:inherit;
+    font-size:13.5px;font-weight:800;line-height:1;padding:12px 13px;flex:none;min-width:62px}
+  .tt-payb.green{background:var(--green-soft);color:var(--green);border-color:rgba(52,211,153,.38)}
+  .tt-payb.amber{background:var(--amber-soft);color:var(--amber);border-color:rgba(251,191,36,.4)}
+  .tt-payb.red{background:var(--red-soft);color:var(--red);border-color:rgba(248,113,113,.4)}
+  .tt-payb:active{filter:brightness(1.15)}
   .tt-ctl{display:flex;background:#0b1424;border:1px solid var(--line2);border-radius:11px;padding:2px;gap:1px;flex:none}
-  .tt-b{border:0;background:transparent;color:var(--mut2);font-family:inherit;font-size:10.5px;font-weight:700;
-    padding:7px 7px;border-radius:8px;line-height:1;white-space:nowrap}
+  .tt-b{border:0;background:transparent;color:var(--mut2);font-family:inherit;font-size:11.5px;font-weight:700;
+    padding:9px 11px;border-radius:8px;line-height:1;white-space:nowrap}
   .tt-b.on-g{background:var(--green-soft);color:var(--green)}
   .tt-b.on-r{background:var(--red-soft);color:var(--red)}
   .tt-b.pay{border:1px solid transparent}
@@ -2634,7 +2641,7 @@ function viewToday(){
   h+='<div class="card tt-group">'
     +'<div class="tt-lbl">المجموعة</div>'
     +'<div class="tt-gsel"><select id="todayGroup">'+scheduleOptions(sub.gid)+'</select></div>'
-    +'<div class="tt-sess"><span class="pill blue num">الحصة '+ar(gs.idx)+' من '+ar(gs.len)+'</span>'
+    +'<div class="tt-sess"><span class="pill blue num tt-sesspill">الحصة '+ar(gs.idx)+' من '+ar(gs.len)+'</span>'
     + ttDots(gs)
     + '<span class="tt-left">'+(gs.left?'متبقي '+ar(gs.left):'آخر حصة')+'</span></div>'
     +'<div class="tt-note">'+(saved?'حضور النهارده متسجل. تقدر تعدّله هنا.':'الكل حاضر مبدئيًا. دوس على اللي غاب.')+'</div>'
@@ -2659,9 +2666,10 @@ function viewToday(){
       +'</div>'
       +'<div class="tt-ctl">'
         +'<button type="button" class="tt-b'+(m==='present'?' on-g':'')+'" data-act="today-set" data-sid="'+esc(st.id)+'" data-state="present">حاضر</button>'
-        +'<button type="button" class="tt-b pay '+pay.cls+'" data-act="open-pay" data-sid="'+esc(st.id)+'">دفع</button>'
         +'<button type="button" class="tt-b'+(m==='absent'?' on-r':'')+'" data-act="today-set" data-sid="'+esc(st.id)+'" data-state="absent">غايب</button>'
-      +'</div></div>';
+      +'</div>'
+      +'<button type="button" class="tt-payb '+pay.cls+'" data-act="open-pay" data-sid="'+esc(st.id)+'">دفع</button>'
+      +'</div>';
   }).join('')+'</div>';
   var waC=absenteesWaCard(); h += waC || '<div class="tt-tail" aria-hidden="true"></div>';
   return h+'<div class="card tt-savebar"><span class="tt-sum" id="todayTotal" aria-live="polite" data-absent="'+c.absent+'" data-size="'+sts.length+'">'+todayCount(sts,c.absent)+'</span>'
