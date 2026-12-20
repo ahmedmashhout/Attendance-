@@ -1172,6 +1172,27 @@ function ctMigrate(){
   }
   ctMigMark(MIG);
 }
+function ctMigrateLessons(){
+  /* تلات دروس على المنهج: بيتضافوا مرة واحدة بس. لو اللينك موجود مش بيتكرر،
+     ولو اتحذف بعد كده مش بيرجع تاني. مفيش أي تعديل على اللي عنده. */
+  var MIGS=[
+    {id:'g1sec-t1-l1-info-media', grade:'أولى ثانوي', term:'1', lesson:'الدرس الأول', title:'تكنولوجيا المعلومات والإعلام', url:'https://ahmedmashhout.github.io/sec1-tests/sec1-unit1-lesson1.html'},
+    {id:'g4-t1-l2-computer-devices', grade:'رابعة ابتدائي', term:'1', lesson:'الدرس الثاني', title:'أجهزة الكمبيوتر ومكوناتها', url:'https://ahmedmashhout.github.io/grade4-tests/grade4-unit1-lesson2.html'},
+    {id:'g5-t1-l1-accessories', grade:'خامسة ابتدائي', term:'1', lesson:'الدرس الأول', title:'ملحقات جهاز الكمبيوتر', url:'https://ahmedmashhout.github.io/grade5-tests/grade5-unit1-lesson1.html'}
+  ];
+  var todo=MIGS.filter(function(m){ return !ctMigDone(m.id); });
+  if(!todo.length) return;
+  var data=contentData(), changed=false;
+  todo.forEach(function(m){
+    var u=String(m.url).toLowerCase();
+    var exists=data.items.some(function(x){ return String(x.url||'').trim().toLowerCase()===u; });
+    if(exists) return;
+    data.items.push({id:uid('ct'),grade:m.grade,term:m.term,lesson:m.lesson,type:'exam',title:m.title,url:m.url,text:'',students:true,at:Date.now()});
+    changed=true;
+  });
+  if(changed && !ctStore(data)) return;   /* الحفظ فشل → مفيش تعليم، فهيتحاول تاني */
+  todo.forEach(function(m){ ctMigMark(m.id); });
+}
 function ctCats(){return [
   {id:'books',label:'كتب',icon:'book',cls:'amber',type:'book',add:'إضافة كتاب',empty:'لسه مفيش كتب على الترم ده.'},
   {id:'handouts',label:'ملازم',icon:'doc',cls:'blue',type:'booklet',add:'إضافة ملزمة',empty:'لسه مفيش ملازم على الترم ده.'},
@@ -1558,6 +1579,7 @@ async function ctBuildStudents(){
 
 contentInit();
 ctMigrate();
+ctMigrateLessons();
 document.addEventListener("input", function(e){
   if(e.target && e.target.id==="ctq"){
     CTQ=e.target.value;
