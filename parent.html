@@ -6,9 +6,6 @@
 <meta name="theme-color" content="#080d17">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://script.google.com" crossorigin>
-<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link rel="dns-prefetch" href="https://script.google.com">
 <title>صفحة ولي الأمر | منصتي التعليمية</title>
 
 <!--
@@ -558,28 +555,11 @@ function showErr(msg){
   loginErr.textContent = msg || "";
   loginErr.classList.toggle("on", !!msg);
 }
-var slowT1 = 0, slowT2 = 0;
 function busy(on){
   loginBtn.disabled = on;
   loginBtn.textContent = on ? "بجيب البيانات…" : "دخول";
   var ov = $("loadOverlay");
   if(ov) ov.hidden = !on;
-  var tx = ov && ov.querySelector(".load-card span:last-child");
-  clearTimeout(slowT1); clearTimeout(slowT2);
-  if(tx){
-    tx.textContent = "بيتم التحميل…";
-    if(on){
-      slowT1 = setTimeout(function(){ tx.textContent = "السيرفر بيصحى، ثواني وهيفتح…"; }, 5000);
-      slowT2 = setTimeout(function(){ tx.textContent = "لسه بنحاول، متقفلش الصفحة…"; }, 12000);
-    }
-  }
-}
-/* تسخين السيرفر: بنصحّي Apps Script أول ما الصفحة تفتح، قبل ما ولي الأمر يكتب الرقم */
-function warmUp(){
-  try{
-    fetch(API_URL + (API_URL.indexOf("?") < 0 ? "?" : "&") + "action=status&t=" + Date.now(),
-          {method:"GET", mode:"no-cors", cache:"no-store", keepalive:true}).catch(function(){});
-  }catch(e){}
 }
 function markBad(el, on){ el.classList.toggle("bad", !!on); }
 
@@ -616,24 +596,26 @@ function demoLogin(no){
 /* ============================================================
    7) قراءة البيانات من Apps Script (نفس العقد، مفيش أي تغيير)
    ============================================================ */
-function load(no, auto, quiet, att){
-  att = att || 0;
+/* رقم آخر طلب: أي رد بيوصل بعد ما اتبعت طلب أحدث بيتشال،
+   عشان رقم في الخانة ما يعرضش بيانات طالب تاني */
+var LOAD_SEQ = 0;
+function load(no, auto, quiet){
+  var mySeq = ++LOAD_SEQ;
+  function stale(){ return mySeq !== LOAD_SEQ; }
   if(navigator.onLine === false){
     busy(false);
     if(!auto) showErr(MSG.offline);
     return;
   }
 
-  if(!quiet){ busy(true); }
+  if(!quiet){
+    /* لو فيه صفحة طالب معروضة، بنشيلها الأول: ممنوع صفحة قديمة تفضل مكان اللي بيدوّر عليه */
+    if(!auto) showStudentScreen(false);
+    busy(true);
+  }
   if(!auto) showErr("");
   var ctl = (typeof AbortController === "function") ? new AbortController() : null;
-  var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, att ? 25000 : 15000);
-  /* أول محاولة بتتقطع بعد 15 ثانية وبنعيد مرة تانية: الغالب إن السيرفر كان نايم وبقى صاحي */
-  function retry(){
-    if(att >= 1) return false;
-    setTimeout(function(){ load(no, auto, quiet, att + 1); }, 1200);
-    return true;
-  }
+  var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 35000);
 
   /* قراءة بالـ GET. الـ POST بيعلّق في المتصفح ورا redirect جوجل،
      فبنستخدم الطريق اللي بيشتغل على طول. */
@@ -644,40 +626,36 @@ function load(no, auto, quiet, att){
           + "&t=" + Date.now();
     return fetch(u, {method:"GET", cache:"no-store", redirect:"follow", signal: ctl ? ctl.signal : undefined});
   }
-  /* لو السيرفر اتأخر 6 ثواني، بنبعت طلب تاني بالتوازي من غير ما نلغي الأول، واللي يرد الأول هو اللي بيتعرض */
-  var req = new Promise(function(resolve, reject){
-    var done = false, fails = 0, total = 1;
-    function go(){
-      getReq().then(function(r){ if(done) return; done = true; resolve(r); })
-              .catch(function(e){ fails++; if(!done && fails >= total){ done = true; reject(e); } });
-    }
-    go();
-    setTimeout(function(){ if(!done){ total = 2; go(); } }, 6000);
-  });
+  var req = getReq();
   req.then(function(r){
 
     clearTimeout(timer);
-    if(!r.ok){ if(retry()) return null; busy(false); if(!auto && !quiet) showErr(MSG.generic); return null; }
+    if(stale()) return null;
+    if(!r.ok){ busy(false); if(!auto && !quiet){ showStudentScreen(false); showErr(MSG.generic); } return null; }
     return r.text();
   }).then(function(txt){
     if(txt === null) return;
+    if(stale()) return;
     busy(false);
     var j;
-    try{ j = JSON.parse(txt); }catch(e){ if(retry()) return; if(!auto && !quiet) showErr(MSG.badData); return; }
+    try{ j = JSON.parse(txt); }catch(e){ if(!auto && !quiet) showErr(MSG.badData); return; }
 
     if(!j || typeof j !== "object"){ if(!auto && !quiet) showErr(MSG.badData); return; }
     if(j.ok === false){
       if(j.error === "bad_code" || j.error === "no_data"){
-        /* الرقم المحفوظ بقى مش موجود: بنرجع لشاشة الرقم بسطر قصير */
+        /* أي رفض: بنرجع لشاشة الرقم، وبنسيب اللي متخزن عشان مفيش صفحة قديمة تظهر تاني */
         clearCred();
-        if(auto){ showStudentScreen(false); showErr("الرقم المحفوظ على الجهاز مش موجود. اكتب رقم الطالب تاني."); return; }
+        showStudentScreen(false);
+        if(auto){ showErr("الرقم المحفوظ على الجهاز مش موجود. اكتب رقم الطالب تاني."); return; }
         markBad(inNo,true); showErr(MSG.badCode); return;
       }
       if(quiet){ return; }                    /* تحديث في الخلفية فشل: بنسيب اللي متخزن */
+      showStudentScreen(false);
       if(j.error === "throttled"){ showErr(MSG.throttled); return; }
       showErr(MSG.generic); return;
     }
     if(!j.student || !j.student.name){ if(!auto && !quiet) showErr(MSG.badCode); return; }
+    if(stale()) return;
 
     showErr("");
     if(REMEMBER) saveCred(no, j.student.name);
@@ -686,9 +664,9 @@ function load(no, auto, quiet, att){
     render(j);
   }).catch(function(e){
     clearTimeout(timer);
-    if(retry()) return;
+    if(stale()) return;
     busy(false);
-    if(!auto && !quiet) showErr(e && e.name === "AbortError" ? MSG.timeout : MSG.offline);
+    if(!auto && !quiet){ showStudentScreen(false); showErr(e && e.name === "AbortError" ? MSG.timeout : MSG.offline); }
   });
 }
 
@@ -901,7 +879,6 @@ $("logoutBtn2").addEventListener("click", doLogout);
    ============================================================ */
 (function boot(){
   if(DEMO_MODE) return;
-  warmUp();
   var saved = readSaved();
   if(!saved) return;
   REMEMBER = true;
