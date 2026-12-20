@@ -4725,7 +4725,7 @@ function defaultExamClasses(){
 function readExamClasses(value){
   if(!Array.isArray(value)) return defaultExamClasses();
   var seedList=defaultExamClasses();
-  return value.filter(function(c){return c && typeof c.id==='string' && typeof c.name==='string';}).map(function(c){
+  var mapped = value.filter(function(c){return c && typeof c.id==='string' && typeof c.name==='string';}).map(function(c){
     var out={id:c.id,name:c.name,form:typeof c.form==='string'?c.form:'',importedAt:typeof c.importedAt==='string'?c.importedAt:'',
       sheetId:typeof c.sheetId==='string'?sheetRef(c.sheetId):sheetSeed(c.id),sheetTab:typeof c.sheetTab==='string'?c.sheetTab:'',syncedAt:typeof c.syncedAt==='string'&&!isNaN(Date.parse(c.syncedAt))?c.syncedAt:'',
       headers:Array.isArray(c.headers)?c.headers.map(String):[],rows:Array.isArray(c.rows)?c.rows.filter(Array.isArray).map(function(row){return row.map(String);}):[]};
@@ -4735,6 +4735,15 @@ function readExamClasses(value){
     }
     return out;
   });
+  /* إزالة التكرار: نفس الامتحان يظهر مرة واحدة، ونحتفظ بالصف اللي فيه ردود */
+  var seen={}, uniq=[];
+  mapped.forEach(function(c){
+    var key=(c.form ? 'f:'+c.form : 'n:'+c.name).trim();
+    var at=seen[key];
+    if(at === undefined){ seen[key]=uniq.length; uniq.push(c); return; }
+    if(!uniq[at].rows.length && c.rows.length) uniq[at]=c;
+  });
+  return uniq;
 }
 var openExamClass='';
 function examClass(id){return (S.examClasses||[]).find(function(c){return c.id===id;});}
