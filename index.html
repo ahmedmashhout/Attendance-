@@ -495,6 +495,42 @@ html[data-theme=light] .actionbar.rv-bar .lbl b{color:#0f1b2d}
 html[data-theme=light] .actionbar.rv-bar .btn.primary{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-color:transparent}
 .rv-preview{margin-top:10px;font-size:11px;font-weight:700;color:#fcd34d;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.32);border-radius:10px;padding:7px 10px;line-height:1.6}
 html[data-theme=light] .rv-preview{color:#92400e}
+/* الرئيسية: مرتبة وواضحة */
+.hs{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:14px;margin-bottom:7px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);cursor:pointer;min-height:56px}
+.hs:active{transform:translateY(1px)}
+.hs.is-done{opacity:.72}
+.hs-t{width:54px;flex:none;text-align:center;line-height:1.25}
+.hs-t b{display:block;font-size:15px;font-weight:800}
+.hs-t span{font-size:11px;color:var(--mut2)}
+.hs-m{flex:1;min-width:0}
+.hs-n{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-s{font-size:12px;color:var(--mut2);margin-top:1px}
+.hs-chip{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;background:rgba(255,255,255,.07);color:var(--mut)}
+.hs-chip.c-done{background:var(--green-soft);color:var(--green)}
+.hs-chip.c-now{background:var(--blue-soft);color:#8fb8ff}
+.hs-chip.c-missed{background:var(--red-soft);color:var(--red)}
+.hs-more{display:block;width:100%;padding:10px;border-radius:12px;background:transparent;border:1px dashed var(--line2);color:var(--mut);font-weight:700;font-size:13px;margin-bottom:6px}
+.kps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 4px}
+.kp{padding:12px;border-radius:16px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);cursor:pointer;min-height:84px}
+.kp:active{transform:translateY(1px)}
+.kp-l{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut2)}
+.kp-v{font-size:22px;font-weight:800;margin-top:3px;line-height:1.25}
+.kp-s{font-size:11px;color:var(--mut2)}
+.fu{border-radius:16px;padding:4px 14px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);margin-bottom:6px}
+.fu-r{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px}
+.fu-r:first-child{border-top:0}
+.fu-r .t{flex:1}
+.fu-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}
+.fu-ic.amber{background:var(--amber-soft);color:var(--amber)}
+.fu-ic.red{background:var(--red-soft);color:var(--red)}
+.fu-ic.blue{background:var(--blue-soft);color:#8fb8ff}
+.fu-ic.green{background:var(--green-soft);color:var(--green)}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 2px}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border-radius:16px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);color:var(--txt);font-size:12.5px;font-weight:700;min-height:70px}
+.qa button svg{color:var(--blue)}
+.hacc{margin-bottom:8px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card2),var(--card));overflow:hidden}
+.hacc-h{display:flex;align-items:center;gap:8px;width:100%;padding:13px 12px;text-align:right;font-weight:700;font-size:14px;color:var(--txt);min-height:48px}
+.hacc .hs{border-radius:0;margin:0;border:0;border-top:1px solid var(--line);background:transparent}
 </style>
 <style id="theme-light">
 html[data-theme=light]{--bg:#f3f6fb;--bg2:#e9eef7;--card:#fff;--card2:#f7f9fd;--line:rgba(15,30,60,.11);--line2:rgba(15,30,60,.18);--txt:#0f1b2d;--mut:#4a5d7a;--mut2:#5d708c;--blue:#2563eb;--blue-soft:rgba(37,99,235,.10);--green:#047857;--green-soft:rgba(5,150,105,.12);--red:#dc2626;--red-soft:rgba(220,38,38,.10);--amber:#b45309;--amber-soft:rgba(180,83,9,.13);color-scheme:light}
@@ -1826,85 +1862,96 @@ function scheduleHeading(s, action){
   return '<div class="sec schedule-heading"><h3>'+esc(s.label)+'</h3>'+(s.today?'<span class="tag green">النهاردة</span>':'')+(s.today&&action?'<button class="btn sm" data-act="today-section" data-gid="'+esc(s.groups[0].id)+'">حصة النهاردة</button>':'')+'</div>';
 }
 
+var HOME_MORE=false, HOME_SEC='__none__';
+function homeTodayState(g,nm,td){
+  var done=S.sessions.some(function(se){return se.groupId===g.id&&se.date===td;});
+  var gm=groupMinutes(g), st='todo';
+  if(done) st='done'; else if(gm!=null){ if(gm<nm-30) st='missed'; else if(gm<=nm) st='now'; }
+  return {g:g,done:done,st:st,gm:gm};
+}
+function homeWhen(x,nm){
+  if(x.st==='now') return 'شغّالة دلوقتي';
+  if(x.st==='missed') return 'الميعاد فات ولسه ما اتسجّلتش';
+  if(x.gm==null) return 'الحصة الجاية';
+  var d=x.gm-nm; if(d<=0) return 'الحصة الجاية';
+  return 'الحصة الجاية · بعد '+(d<60?count(d,'دقيقة','دقيقتين','دقايق','دقيقة'):(Math.floor(d/60)===1?'ساعة':Math.floor(d/60)===2?'ساعتين':ar(Math.floor(d/60))+' ساعات')+(d%60?' و'+ar(d%60)+' دقيقة':''));
+}
+function homeTimeParts(g){var t=g&&g.time?fmtTime(g.time):'';var p=String(t).split(' ');return {t:p[0]||'—',u:p.slice(1).join(' ')};}
+function homeRow(g,act,chip,extraCls){
+  var gsx=groupStats(g.id), r=gsx.marked?Math.round(gsx.present/gsx.marked*100):null, tp=homeTimeParts(g);
+  return '<div class="hs'+(extraCls||'')+'" role="button" tabindex="0" data-act="'+act+'" data-gid="'+esc(g.id)+'">'
+    +'<div class="hs-t"><b>'+esc(tp.t)+'</b><span>'+esc(tp.u)+'</span></div>'
+    +'<div class="hs-m"><div class="hs-n">'+esc(g.name)+'</div><div class="hs-s">'+(figuresShown()?count(gsx.students,'طالب واحد','طالبين','طلاب','طالب'):'•••• طالب')+(r!==null?' · حضور '+ar(r)+'٪':'')+'</div></div>'
+    +(chip||'')+'</div>';
+}
 function viewHome(){
-  var gs = S.groups.length, sts = S.students.length, rate = overallRate();
-  var todayId = todayDayId();
-  var todayDone = S.sessions.filter(function(s){return s.date===TODAY;}).length;
-  var collected = (S.payments||[]).reduce(function(n,p){return n+(Number(p.amount)||0);},0);
-  var dueAll = [];
-  S.groups.forEach(function(g){ dueStudents(g.id).forEach(function(s){ dueAll.push(s); }); });
-  var dueAmtAll = dueAll.reduce(function(n,s){ return n + priceOf(s); }, 0);
-  var h = '';
+  var gs=S.groups.length, sts=S.students.length, rate=overallRate();
+  var collected=(S.payments||[]).reduce(function(n,p){return n+(Number(p.amount)||0);},0);
+  var dueAll=[]; S.groups.forEach(function(g){ dueStudents(g.id).forEach(function(x){ dueAll.push(x); }); });
+  var dueAmtAll=dueAll.reduce(function(n,x){ return n+priceOf(x); },0);
+  var td=cairoGroupDate(), nm=cairoMinutes(), sections=scheduleSections();
+  var todaySec=sections.filter(function(x){return x.today;})[0], tg=todaySec?todaySec.groups:[];
+  var states=tg.map(function(g){return homeTodayState(g,nm,td);});
+  var nextS=states.filter(function(x){return !x.done&&x.st!=='missed';})[0]||states.filter(function(x){return !x.done;})[0];
+  var h='';
   h += '<div class="top"><div class="brand"><div class="logo">'+ico("book",19)+'</div><div><h1>منصتي التعليمية</h1><div class="sub">'+esc(dayLong(TODAY))+'</div></div></div><div class="spacer"></div><button class="icon-btn" data-act="'+(figuresShown()?'pin-hide':'pin-reveal')+'" aria-label="'+(figuresShown()?'إخفاء الأرقام':'إظهار الأرقام')+'">'+ico(figuresShown()?"eye":"eyeoff",20)+'</button><button class="icon-btn" data-act="toggle-theme" aria-label="تبديل الوضع الفاتح والداكن">'+ico(document.documentElement.getAttribute("data-theme")==="light"?"moon":"sun",20)+'</button><button class="icon-btn" data-act="nav" data-route="backup" aria-label="النسخ الاحتياطي">'+ico("gear",20)+'</button></div>';
-
-  var bannerH = '';
-  if(backupHasData() && daysSince(settings().backupAt) > backupEvery()){
-    bannerH += '<div class="card" style="margin-top:16px;margin-bottom:4px;border-color:var(--line);background:var(--card)">'
-      + '<div style="display:flex;align-items:center;gap:10px">'
-      + '<div style="flex:1;font-size:12.5px;line-height:1.7;color:var(--mut)">'
-      + (settings().backupAt ? ('آخر نسخة احتياطية كانت '+esc(dayShort(settings().backupAt))+' — ممكن تحفظ نسخة جديدة.') : 'لسه معملتش نسخة احتياطية. بياناتك محفوظة على الجهاز ده بس.')
-      + '</div><button class="btn sm" data-act="backup-json">'+ico("down",15)+' نسخة احتياطية</button></div></div>';
-  }
-  h += '<button class="hero" data-act="go-attend">'
-     + '<div class="h-row"><div class="h-ic">'+ico("check",24)+'</div>'
-     + '<div><div class="h-t">حصة النهاردة</div><div class="h-s">اختار المجموعة وعلّم على الغياب بس</div></div>'
-     + '<div class="h-go">'+ico("chev",20)+'</div></div>'
-     + (todayDone ? '<div class="h-note">الحضور اتسجل '+(figuresShown()?count(todayDone,"لمجموعة واحدة","لمجموعتين","لمجموعات","لمجموعة"):'النهارده')+' — تقدر تعدّل في أي وقت</div>' : '')
-     + '</button>';
-
-  var examH = '<button type="button" class="gcard exam-home-link" data-act="nav" data-route="all-exams">'
-     + '<span class="av">'+ico("doc",19)+'</span><span class="g-main"><span class="g-name">الاختبارات</span>'
-     + '<span class="g-meta">ردود الاختبارات لكل صف دراسي</span></span><span class="exam-over-meta">'+ico("chev",18)+'</span></button>';
-  var statsH = '<div class="stats">'
-     + statCard("users","المجموعات", homeFigure(ar(gs)), gs? "" : "ابدأ بإضافة مجموعة")
-     + statCard("users","الطلبة", homeFigure(ar(sts)), "")
-     + statCardRate("check","نسبة الحضور", rate)
-     + statCard("cash","مستحقين للدفع", homeFigure(ar(dueAll.length)), "سعر دورة لكل مستحق: "+(figuresShown()?money(dueAmtAll)+" جنيه":"••••"), "late")
-     + statCard("cash","إجمالي المحصّل", homeFigure(money(collected)), figuresShown()?"جنيه":"")
-     + '</div>';
-
-  h += '<div class="sec"><h2>المجموعات</h2><span class="count">'+homeFigure(ar(gs))+'</span>'
-     + '<button class="link" data-act="add-group">'+ico("plus",16)+' مجموعة</button></div>';
-
-  if(!gs){
-    h += '<div class="card empty"><div class="e-ic">'+ico("users",22)+'</div><b>لسه مفيش مجموعات</b>ابدأ بإضافة مجموعة، وبعدها ضيف طلبتها.</div>';
+  /* البطل: الحصة الجاية */
+  if(nextS){
+    h+='<button class="hero" data-act="go-attend-g" data-gid="'+esc(nextS.g.id)+'"><div class="h-row"><div class="h-ic">'+ico("check",24)+'</div>'
+      +'<div><div class="h-t">'+esc(nextS.g.name)+'</div><div class="h-s">'+homeWhen(nextS,nm)+'</div></div><div class="h-go">'+ico("chev",20)+'</div></div>'
+      +'<div class="h-note">'+esc(homeTimeParts(nextS.g).t+' '+homeTimeParts(nextS.g).u)+' · اضغط وسجّل الحضور</div></button>';
+  }else if(states.length){
+    h+='<button class="hero" data-act="go-attend"><div class="h-row"><div class="h-ic">'+ico("check",24)+'</div><div><div class="h-t">حصص النهاردة اتسجّلت ✓</div><div class="h-s">تقدر تعدّل الحضور في أي وقت</div></div><div class="h-go">'+ico("chev",20)+'</div></div></button>';
   }else{
-    h += scheduleSections().map(function(section){return '<section class="schedule-section">'+scheduleHeading(section,true)+'<div class="glist">' + section.groups.map(function(g){
-      var gsx = groupStats(g.id);
-      var r = gsx.marked ? Math.round(gsx.present/gsx.marked*100) : null;
-      var le = lastExamOf(g.id), les = le ? examStats(le) : null;
-      return '<div class="gcard" role="button" tabindex="0" data-act="open-group" data-gid="'+g.id+'">'
-        + '<div class="av">'+ico("users",19)+'</div>'
-        + '<div class="g-main"><div class="g-name">'+esc(g.name)+'</div>'
-        + '<div class="g-meta"><span>'+(figuresShown()?count(gsx.students,"طالب واحد","طالبين","طلاب","طالب"):"•••• طالب")+'</span>'
-        + (gsx.last ? '<span class="dot"></span><span>آخر حصة '+esc(dayShort(gsx.last.date))+'</span>' : '<span class="dot"></span><span>لسه مفيش حصص</span>')
-        + '</div>'
-        + (les ? '<div style="font-size:10.5px;color:var(--mut2);margin-top:3px">آخر اختبار: '+ar(les.submitted.length)+' من '+(figuresShown()?ar(les.total):"••••")+' دخلوا</div>' : '')
-        + '</div>'
-        + ((r!==null || groupTimeText(g)) ? '<div class="g-side">'
-            + (r!==null ? '<div class="g-score"><div class="mini-bar"><i style="width:'+r+'%"></i></div><span class="pct '+(r<60?"bad":r<80?"low":"")+'">'+ar(r)+'٪</span></div>' : '')
-            + (groupTimeText(g) ? '<div class="g-time'+(todayId && g.day===todayId?' now':'')+'">'+ico("clock",11)+'<span>'+esc(groupTimeText(g))+'</span></div>' : '')
-            + (todayId && g.day===todayId && groupTimeText(g) ? '<span class="tag green">النهاردة</span>' : '')
-            + '</div>' : '')
-        + '<span style="color:var(--mut2)">'+ico("chev",18)+'</span>'
-        + '</div>';
-    }).join("") + '</div></section>';}).join("");
+    h+='<button class="hero" data-act="go-attend"><div class="h-row"><div class="h-ic">'+ico("check",24)+'</div><div><div class="h-t">مفيش حصص النهاردة</div><div class="h-s">لو عندك حصة إضافية سجّلها من هنا</div></div><div class="h-go">'+ico("chev",20)+'</div></div></button>';
   }
-
-  h += examH + statsH + bannerH;
-  if(dueAll.length){
-    h += '<div class="sec"><h2>مستحقين للدفع</h2><span class="count">'+homeFigure(ar(dueAll.length))+'</span></div>';
-    h += '<div class="rows">' + dueAll.slice(0,4).map(function(st){
-      var ci = cycleInfo(st);
-      return '<div class="row"><div class="av">'+esc(st.name.trim().charAt(0)||"?")+'</div>'
-        + '<div class="r-main"><div class="r-name">'+esc(st.name)+'</div>'
-        + '<div class="r-sub"><span>'+esc(gName(st.groupId))+'</span><span class="dot"></span><span>'+cycleText(ci)+'</span><span class="dot"></span><span>'+homeFigure(money(priceOf(st)))+' جنيه</span></div></div>'
-        + '<button class="icon-btn" data-act="wa-due" data-sid="'+st.id+'" aria-label="رسالة" style="color:#7ee0b8">'+ico("wa",17)+'</button></div>';
-    }).join("") + '</div>';
+  /* حصص النهاردة */
+  if(states.length){
+    var pend=states.filter(function(x){return !x.done;}).length;
+    h+='<div class="sec"><h2>حصص النهاردة</h2><span class="count">'+(pend?ar(pend)+' لسه':'خلصت')+'</span></div>';
+    var shown=HOME_MORE?states:states.slice(0,5);
+    h+=shown.map(function(x){
+      var chip=x.done?'<span class="hs-chip c-done">اتسجّل ✓</span>':(x.st==='missed'?'<span class="hs-chip c-missed">فاتت</span>':(x.st==='now'||x===nextS?'<span class="hs-chip c-now">'+(x.st==='now'?'دلوقتي':'الجاية')+'</span>':'<span class="hs-chip">لسه</span>'));
+      return homeRow(x.g,'go-attend-g',chip,x.done?' is-done':'');
+    }).join('');
+    if(states.length>5) h+='<button type="button" class="hs-more" data-act="home-today-more">'+(HOME_MORE?'إخفاء':'عرض الباقي ('+ar(states.length-5)+')')+'</button>';
   }
-  if(S.sessions.length){
-    h += '<div class="sec"><h2>آخر حصة</h2></div>' + recentCard();
+  /* مؤشرات */
+  h+='<div class="kps">'
+    +'<div class="kp" role="button" tabindex="0" data-act="nav" data-route="students"><div class="kp-l">'+ico("users",15)+'الطلبة</div><div class="kp-v">'+homeFigure(ar(sts))+'</div></div>'
+    +'<div class="kp" role="button" tabindex="0" data-act="nav" data-route="reports"><div class="kp-l">'+ico("check",15)+'نسبة الحضور</div><div class="kp-v">'+(rate===null?'—':ar(Math.round(rate*100))+'٪')+'</div></div>'
+    +'<div class="kp" role="button" tabindex="0" data-act="nav" data-route="late"><div class="kp-l">'+ico("cash",15)+'مستحقين للدفع</div><div class="kp-v">'+homeFigure(ar(dueAll.length))+'</div><div class="kp-s">'+(dueAll.length?(figuresShown()?money(dueAmtAll)+' جنيه':'••••'):'مفيش متأخرات')+'</div></div>'
+    +'<div class="kp" role="button" tabindex="0" data-act="nav" data-route="payments"><div class="kp-l">'+ico("cash",15)+'إجمالي المحصّل</div><div class="kp-v">'+homeFigure(money(collected))+'</div><div class="kp-s">'+(figuresShown()?'جنيه':'')+'</div></div>'
+    +'</div>';
+  /* محتاج متابعة */
+  var abs=S.students.filter(function(x){return stuFlags(x).abs>0;}).length;
+  var missed=states.filter(function(x){return x.st==='missed'&&!x.done;});
+  var rows=[];
+  function fu(cls,icn,txt,act,lab,extra){rows.push('<div class="fu-r"><span class="fu-ic '+cls+'">'+ico(icn,17)+'</span><span class="t">'+txt+'</span><button type="button" class="btn sm" data-act="'+act+'" '+(extra||'')+'>'+lab+'</button></div>');}
+  if(missed.length) fu('red','clock',count(missed.length,'حصة فاتت','حصتين فاتوا','حصص فاتت','حصة فاتت')+' من غير تسجيل','go-attend-g','سجّل','data-gid="'+esc(missed[0].g.id)+'"');
+  if(dueAll.length) fu('amber','cash',figuresShown()?count(dueAll.length,'طالب واحد مستحق للدفع','طالبين مستحقين للدفع','طلاب مستحقين للدفع','طالب مستحق للدفع'):'•••• طلاب مستحقين للدفع','nav','اعرض','data-route="late"');
+  if(abs) fu('red','users',figuresShown()?count(abs,'طالب واحد غايب حصتين ورا بعض','طالبين غايبين حصتين ورا بعض','طلاب غايبين حصتين ورا بعض','طالب غايب حصتين ورا بعض'):'•••• طلاب غايبين حصتين ورا بعض','home-abs','اعرض');
+  if(backupHasData() && daysSince(settings().backupAt)>backupEvery()) fu('blue','cloud',settings().backupAt?('آخر نسخة احتياطية '+esc(dayShort(settings().backupAt))):'لسه معملتش نسخة احتياطية','backup-json','نسخة');
+  h+='<div class="sec"><h2>محتاج متابعة</h2></div><div class="fu">'+(rows.length?rows.join(''):'<div class="fu-r"><span class="fu-ic green">'+ico("check",17)+'</span><span class="t">كل حاجة تمام. مفيش متأخرات ولا تنبيهات.</span></div>')+'</div>';
+  /* اختصارات */
+  h+='<div class="qa"><button type="button" data-act="nav" data-route="all-exams">'+ico("doc",20)+'<span>الاختبارات</span></button>'
+    +'<button type="button" data-act="add-student">'+ico("plus",20)+'<span>طالب جديد</span></button>'
+    +'<button type="button" data-act="nav" data-route="late">'+ico("wa",20)+'<span>رسائل المتأخرين</span></button></div>';
+  /* كل المجموعات */
+  h+='<div class="sec"><h2>كل المجموعات</h2><span class="count">'+homeFigure(ar(gs))+'</span><button class="link" data-act="add-group">'+ico("plus",16)+' مجموعة</button></div>';
+  if(!gs){
+    h+='<div class="card empty"><div class="e-ic">'+ico("users",22)+'</div><b>لسه مفيش مجموعات</b>ابدأ بإضافة مجموعة، وبعدها ضيف طلبتها.</div>';
+  }else{
+    h+=sections.map(function(sec){
+      var open=(HOME_SEC===sec.id);
+      return '<div class="hacc"><button type="button" class="hacc-h" data-act="home-sec" data-sec="'+esc(sec.id)+'" aria-expanded="'+open+'">'
+        +'<span style="color:var(--mut2)">'+ico(open?"down":"chev",16)+'</span><span style="flex:1">'+esc(sec.label)+(sec.today?' <span class="tag green">النهاردة</span>':'')+'</span>'
+        +'<span style="font-size:12px;color:var(--mut2);font-weight:600">'+count(sec.groups.length,'مجموعة واحدة','مجموعتين','مجموعات','مجموعة')+'</span></button>'
+        +(open?sec.groups.map(function(g){var tt=groupTimeText(g);return '<div class="hs" role="button" tabindex="0" data-act="open-group" data-gid="'+esc(g.id)+'"><div class="hs-m"><div class="hs-n">'+esc(g.name)+'</div><div class="hs-s">'+(tt?esc(tt)+' · ':'')+(figuresShown()?count(groupStats(g.id).students,'طالب واحد','طالبين','طلاب','طالب'):'•••• طالب')+'</div></div><span style="color:var(--mut2)">'+ico("chev",18)+'</span></div>';}).join(''):'')
+        +'</div>';
+    }).join('');
   }
+  if(S.sessions.length){ h+='<div class="sec"><h2>آخر حصة</h2></div>'+recentCard(); }
   return h;
 }
 function statCard(ic,k,v,sub,act){
@@ -6789,6 +6836,10 @@ document.addEventListener("click", function(e){
       case "rv-stuno": stuNoSheet(el.getAttribute("data-sid")); return;
       case "nav": closeSheet(); if(el.getAttribute("data-route")==="all-exams")openExamClass=""; go(el.getAttribute("data-route")); return;
       case "go-attend": enterToday(); return;
+      case "go-attend-g": enterToday(gid); return;
+      case "home-today-more": HOME_MORE=!HOME_MORE; render(); return;
+      case "home-sec": var hs=el.getAttribute("data-sec")||''; HOME_SEC=(HOME_SEC===hs?'__none__':hs); render(); return;
+      case "home-abs": sub.f='abs'; sub.q=''; route='students'; window.scrollTo(0,0); render(); return;
       case "today-section": enterToday(gid);return;
       case 'today-mark': toggleToday(el,sid);return;
       case 'save-today': saveAttendance(true);return;
