@@ -613,13 +613,14 @@ html[data-theme=light] .seg{background:rgba(15,30,60,.07)}
 /* =======================  البيانات  ======================= */
 var KEY = "mt_platform_v1";
 /* =======================  صفّين بيتضافوا مرة واحدة  =======================
-   بعد ما الصفوف المحفوظة تتقرا وتتنضّف، بنضيف امتحانين جداد — مرة واحدة بس.
+   بعد ما الصفوف المحفوظة تتقرا وتتنضّف، بنضيف الامتحانات الجديدة — مرة واحدة بس.
    البوابة بتتعرف على الامتحان باسم الفورم، فبنضيف بس لو مفيش صف بنفس الفورم.
    العلم بيتسجّل بعد ما الحفظ ينجح، فلو مسح صف بعد كده ميرجعش تاني لوحده. */
-var EXAM_SEED_FLAG = "mt_exam_seed_v1";
+var EXAM_SEED_FLAG = "mt_exam_seed_v2";
 var EXAM_SEED_ADD = [
   {name:'أولى ثانوي — الدرس الأول', form:'اولى ثانوي - الدرس الاول - Information and Media', sheetId:'1kwzvVseGYl4BoROHQIXPOaYqEuQkWxupn7nXEpDmn90'},
-  {name:'رابعة ابتدائي — الدرس الثاني', form:'رابعة ابتدائي - الدرس الثاني - Computer Devices and Their Components', sheetId:'1Jrquob_GJ7hbEYlA1MhHBWnscDtBqtBih4UrANQGKJA'}
+  {name:'رابعة ابتدائي — الدرس الثاني', form:'رابعة ابتدائي - الدرس الثاني - Computer Devices and Their Components', sheetId:'1Jrquob_GJ7hbEYlA1MhHBWnscDtBqtBih4UrANQGKJA'},
+  {name:'خامسة ابتدائي — الدرس الأول', form:'خامسة ابتدائي - الدرس الاول - Accessories Devices of the Computer', sheetId:'1DR8V94uSx7uOtdXZICIeHYtu1HmvdXXkM4S0UBA2fW0'}
 ];
 function examSeedOnce(state){
   try{ if(localStorage.getItem(EXAM_SEED_FLAG)==='1') return state; }catch(e){ return state; }
