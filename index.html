@@ -4774,6 +4774,8 @@ function classColumns(headers){
     return i>=0?i:keys.findIndex(function(h){return partial.some(function(x){return h.indexOf(normName(x))>=0;});});
   }
   return {num:col(['رقم الطالب','كود الطالب','student id','student number','student no','id'],['رقم الطالب','كود الطالب','student id','student number']),
+    /* عمود الفصل — بيتقرا في قائمة الردود بس، ومش بيغيّر معنى num في أي مكان تاني */
+    cls:col(['class','group','class name','الفصل','الصف','المجموعة','اسم الفصل'],['class','الفصل','الصف','المجموعة']),
     name:col(['Student Name','اسم الطالب','الاسم','name','اسم','full name','اسم التلميذ'],['اسم الطالب','اسم التلميذ','student name','full name','الاسم بالكامل','اسمك']),
     score:col(['Score','Grade','Mark','الدرجة','النتيجة','درجة','النقاط'],['score','الدرجة','النتيجة']),
     time:col(['Timestamp','Time','Date','وقت الإرسال','الطابع الزمني','طابع زمني','الوقت','التاريخ','وقت التسجيل'],['timestamp','طابع زمني','الطابع الزمني','وقت الإرسال','وقت التسجيل'])};
@@ -4782,11 +4784,19 @@ function rawResponseValue(v){return v==null||v===''?'غير موجود':esc(v);}
 function classResponses(c){
   if(!c.rows.length)return '<div class="card empty exam-over-list">لسه مفيش ردود للصف ده.</div>';
   var cols=classColumns(c.headers), names=new Set(), nums=new Set();
+  /* مفيش عمود رقم: بناخد عمود الفصل (Class / الفصل / الصف) كمصدر للرقم */
+  var numCol=cols.num, numFromClass=false;
+  if(numCol<0 && cols.cls>=0){ numCol=cols.cls; numFromClass=true; }
   S.students.forEach(function(s){var n=normName(s.name), k=classDigits(s.no); if(n)names.add(n);if(k)nums.add(k);});
   return '<div class="exam-over-list">'+c.rows.map(function(row){
-    var n=normName(row[cols.name]), id=classDigits(row[cols.num]);
+    var n=normName(row[cols.name]), id=numCol>=0?classDigits(row[numCol]):'';
+    if(id && numFromClass){
+      /* قيمة الفصل: رقم طالب بس لو ٢ لـ ٨ أرقام (نفس قاعدة شاشة المراجعة)، وغير كده مطابقة بالاسم */
+      var idT=id.replace(/\s+/g,'');
+      if(rvIsNumStr(idT)) id=idT; else id='';
+    }
     var registered=id?nums.has(id):!!n&&names.has(n);
-    var identity=cols.name>=0 && row[cols.name]!=='' && row[cols.name]!=null ? rawResponseValue(row[cols.name]) : (id?'رقم الطالب: '+esc(row[cols.num]):'الاسم غير موجود');
+    var identity=cols.name>=0 && row[cols.name]!=='' && row[cols.name]!=null ? rawResponseValue(row[cols.name]) : (id?'رقم الطالب: '+esc(row[numCol]):'الاسم غير موجود');
     return '<div class="card raw-response"><div class="exam-over-row"><strong class="exam-over-name raw-cell">'+identity+'</strong>'
       + '<span class="tag '+(registered?'green':'')+'">'+(registered?'مسجل':'مش مسجل')+'</span></div>'
       + '<dl class="raw-response-meta"><div><dt>الدرجة</dt><dd class="raw-cell" dir="auto">'+rawResponseValue(row[cols.score])+'</dd></div>'
