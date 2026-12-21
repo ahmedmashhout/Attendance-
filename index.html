@@ -630,6 +630,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .tt-meta span{white-space:nowrap}
 
 /* الدرجات والمحتوى */
+.mk.over{border-color:var(--red)!important;background:var(--red-soft)!important;color:var(--red)}
+.fb{display:inline-flex;align-items:center;gap:6px}
 .mk.lo{border-color:var(--red)!important;color:var(--red)}
 .mk.mid{border-color:var(--amber)!important;color:var(--amber)}
 .mk.hi{border-color:var(--green)!important;color:var(--green)}
@@ -2647,7 +2649,7 @@ function ttStudentLine(st){
   var ci=cycleInfo(st), att=ci.att||[];
   var last=att.length?att[att.length-1].date:'';
   var m=ttMonthName(last||sub.date||TODAY);
-  return ar(ci.done)+' من '+ar(ci.len)+' حصة'+(m?' · '+m:'');
+  return cycleText(ci)+(m?' · '+m:'');
 }
 function ttPayOf(st){
   var ci=cycleInfo(st), pr=priceOf(st);
@@ -2708,7 +2710,7 @@ function ttRow(st){
   function b(state,cls){return '<button type="button" class="tt-ib '+cls+(m===state?' on':'')+'" data-act="today-set" data-sid="'+esc(st.id)+'" data-state="'+state+'" aria-label="'+nm[state]+'" aria-pressed="'+(m===state)+'">'+ttIc(state)+'</button>';}
   return '<div class="tt-stu'+(m==='absent'?' is-abs':'')+'" data-sid="'+esc(st.id)+'">'
     +'<button type="button" class="tt-pb '+pay.cls+'" data-act="open-pay" data-sid="'+esc(st.id)+'" aria-label="تسجيل دفع '+esc(st.name)+'">'+ico('cash',19)+'</button>'
-    +'<div class="tt-nm"><b>'+esc(st.name)+'</b><div class="tt-meta"><span class="num">#'+esc(String(st.no||''))+'</span><span>'+ar(pay.ci.done)+' من '+ar(pay.ci.len)+'</span><span class="tt-pay '+pay.cls+'">'+pay.label+'</span></div></div>'
+    +'<div class="tt-nm"><b>'+esc(st.name)+'</b><div class="tt-meta"><span class="num">#'+esc(String(st.no||''))+'</span><span>'+cycleText(pay.ci)+'</span><span class="tt-pay '+pay.cls+'">'+pay.label+'</span></div></div>'
     +'<div class="tt-ctl2">'+b('absent','r')+b('late','a')+b('present','g')+'</div></div>';
 }
 function viewToday(){
@@ -3067,7 +3069,7 @@ function viewGrades(){
   }).join("") + '</div>';
   return h;
 }
-function gkCls(v,max){ if(v===''||v==null||isNaN(Number(v))||!(max>0)) return ''; var p=Math.min(Number(v),max)/max*100; return p>=80?'hi':p>=60?'mid':'lo'; }
+function gkCls(v,max){ if(v===''||v==null||isNaN(Number(v))||!(max>0)) return ''; if(Number(v)>max) return 'over'; var p=Number(v)/max*100; return p>=80?'hi':p>=60?'mid':'lo'; }
 function viewGradeEdit(){
   var g = S.grades.find(function(x){ return x.id===sub.gradeId; });
   if(!g){ sub.gradeId=null; return viewGrades(); }
@@ -3087,7 +3089,7 @@ function viewGradeEdit(){
   if(!sts.length) return h + '<div class="card empty">المجموعة دي مفيش فيها طلبة.</div>';
   h += '<div class="rows">' + sts.map(function(s){
     var v = (g.marks&&g.marks[s.id]!=null) ? g.marks[s.id] : "";
-    return '<div class="row"><div class="r-main"><div class="r-name">'+noInline(s)+esc(s.name)+'</div><div class="r-sub"><span class="num">#'+esc(String(s.no||''))+'</span></div></div>'
+    return '<div class="row"><div class="r-main"><div class="r-name">'+noInline(s)+esc(s.name)+'</div></div>'
       + '<input class="mk gk-in '+gkCls(v,g.max)+'" type="number" inputmode="decimal" enterkeyhint="next" min="0" max="'+g.max+'" step="0.5" value="'+esc(v)+'" data-mk="'+s.id+'" aria-label="درجة '+esc(s.name)+'">'
       + '<span style="font-size:11px;color:var(--mut2);min-width:26px">/ '+ar(g.max)+'</span></div>';
   }).join("") + '</div><div class="tt-tail" aria-hidden="true"></div>';
@@ -7476,7 +7478,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 (function(){
   function gradeLive(inp){
     var g=S.grades.find(function(x){return x.id===sub.gradeId;}); if(!g) return;
-    inp.classList.remove('lo','mid','hi'); var c=gkCls(inp.value.trim(),g.max); if(c) inp.classList.add(c);
+    inp.classList.remove('lo','mid','hi','over'); var c=gkCls(inp.value.trim(),g.max); if(c) inp.classList.add(c);
     var ins=document.querySelectorAll('input[data-mk]'), tot=0, n=0;
     Array.prototype.forEach.call(ins,function(i){var t=i.value.trim(); if(t!==''&&!isNaN(Number(t))){tot+=Math.max(0,Math.min(Number(t),g.max));n++;}});
     var avg=n?tot/n:null, set=function(id,v){var e=document.getElementById(id); if(e) e.textContent=v;};
