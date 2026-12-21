@@ -641,6 +641,23 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .ct-pubt b{display:block;font-size:13.5px}
 .ct-pubt span{font-size:11.5px;color:var(--mut2)}
 .ct-pubbar .btn{flex:none;white-space:nowrap}
+
+/* النسخ الاحتياطي: أقسام قابلة للطي */
+.bk-acc{margin-top:10px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card2),var(--card));overflow:hidden}
+.bk-h{display:flex;align-items:center;gap:8px;width:100%;padding:13px 14px;text-align:right;font-weight:700;font-size:14.5px;color:var(--txt);min-height:50px}
+.bk-t{flex:1}
+.bk-c{color:var(--mut2);display:grid;place-items:center}
+.bk-c svg{transition:transform .15s}
+.bk-c.open svg{transform:rotate(-90deg)}
+.bk-b{padding:0 12px 12px}
+.bk-b[hidden]{display:none}
+.bk-b>.card{margin-top:0}
+.bk-acc summary{list-style:none;cursor:pointer}
+.bk-acc summary::-webkit-details-marker{display:none}
+.bk-acc[open]>summary .bk-c svg{transform:rotate(-90deg)}
+.qa button{font-family:inherit}
+.hacc summary{list-style:none;cursor:pointer}
+.hacc summary::-webkit-details-marker{display:none}
 </style>
 <style id="theme-light">
 html[data-theme=light]{--bg:#f3f6fb;--bg2:#e9eef7;--card:#fff;--card2:#f7f9fd;--line:rgba(15,30,60,.11);--line2:rgba(15,30,60,.18);--txt:#0f1b2d;--mut:#4a5d7a;--mut2:#5d708c;--blue:#2563eb;--blue-soft:rgba(37,99,235,.10);--green:#047857;--green-soft:rgba(5,150,105,.12);--red:#dc2626;--red-soft:rgba(220,38,38,.10);--amber:#b45309;--amber-soft:rgba(180,83,9,.13);color-scheme:light}
@@ -2107,7 +2124,7 @@ function viewHome(){
     h+=sections.map(function(sec){
       var open=(HOME_SEC===sec.id);
       return '<div class="hacc"><button type="button" class="hacc-h" data-act="home-sec" data-sec="'+esc(sec.id)+'" aria-expanded="'+open+'">'
-        +'<span style="color:var(--mut2)">'+ico(open?"down":"chev",16)+'</span><span style="flex:1">'+esc(sec.label)+(sec.today?' <span class="tag green">النهاردة</span>':'')+'</span>'
+        +'<span class="bk-c'+(open?' open':'')+'">'+ico("chev",16)+'</span><span style="flex:1">'+esc(sec.label)+(sec.today?' <span class="tag green">النهاردة</span>':'')+'</span>'
         +'<span style="font-size:12px;color:var(--mut2);font-weight:600">'+count(sec.groups.length,'مجموعة واحدة','مجموعتين','مجموعات','مجموعة')+'</span></button>'
         +(open?sec.groups.map(function(g){var tt=groupTimeText(g);return '<div class="hs" role="button" tabindex="0" data-act="open-group" data-gid="'+esc(g.id)+'"><div class="hs-m"><div class="hs-n">'+esc(g.name)+'</div><div class="hs-s">'+(tt?esc(tt)+' · ':'')+(figuresShown()?count(groupStats(g.id).students,'طالب واحد','طالبين','طلاب','طالب'):'•••• طالب')+'</div></div><span style="color:var(--mut2)">'+ico("chev",18)+'</span></div>';}).join(''):'')
         +'</div>';
@@ -3299,6 +3316,23 @@ function viewBackup(){
   h += '<div style="font-size:11.5px;color:var(--mut2);line-height:1.7;margin-top:14px;padding:0 4px">البيانات محفوظة جوه المتصفح على الجهاز ده بس، ومش بتتبعت لأي مكان. لو مسحت بيانات المتصفح أو غيّرت الموبايل، ارجع النسخة من ملف JSON.</div>';
   return h;
 }
+var BK_OPEN = {};
+var viewBackupRaw = viewBackup;
+viewBackup = function(){
+  var html = viewBackupRaw();
+  var parts = html.split('<div class="sec">');
+  if(parts.length<2) return html;
+  var out = parts[0];
+  for(var i=1;i<parts.length;i++){
+    var p = parts[i], m = /^<h2>(.*?)<\/h2>(<span class="count">.*?<\/span>)?<\/div>/.exec(p);
+    if(!m){ out += '<div class="sec">'+p; continue; }
+    var title = m[1], cnt = m[2]||'', body = p.slice(m[0].length), open = !!BK_OPEN[title];
+    out += '<div class="bk-acc"><button type="button" class="bk-h" data-act="bk-toggle" data-k="'+esc(title)+'" aria-expanded="'+open+'">'
+        + '<span class="bk-t">'+title+'</span>'+cnt+'<span class="bk-c'+(open?' open':'')+'">'+ico('chev',16)+'</span></button>'
+        + '<div class="bk-b"'+(open?'':' hidden')+'>'+body+'</div></div>';
+  }
+  return out;
+};
 
 /* =======================  الشيت (نافذة من تحت)  ======================= */
 var sheetOk = null;
@@ -3321,7 +3355,7 @@ function confirmSheet(title, msg, okText, onOk){
   openSheet({title:title, body:'<p style="font-size:13.5px;color:var(--mut);line-height:1.8">'+msg+'</p>', okText:okText||"تأكيد", danger:true, onOk:onOk});
 }
 function groupSheet(g){
-  var body = '<div class="field"><label>اسم المجموعة</label>'
+  var fields = '<div class="field"><label>اسم المجموعة</label>'
     + '<input id="gName" value="'+esc(g?g.name:"")+'" placeholder="مثال: الصف الثالث — سبت وثلاث" maxlength="60"></div>'
     + '<div class="field"><label for="groupSchedule">أيام المجموعة</label><select id="groupSchedule">'
     + [GROUP_DAYS[3]].concat(GROUP_DAYS.slice(0,3)).map(function(d){return '<option value="'+d.id+'"'+(g&&g.schedule===d.id?' selected':'')+'>'+d.label+'</option>';}).join('')+'</select></div>'
@@ -3330,24 +3364,23 @@ function groupSheet(g){
     + '<select id="gDay" aria-label="يوم المجموعة" style="flex:0 0 44%">'+WEEK_DAYS.map(function(d){return '<option value="'+d.id+'"'+(g&&g.day===d.id?' selected':'')+'>'+d.label+'</option>';}).join('')+'</select>'
     + '<input id="gTime" type="time" value="'+(g?esc(g.time||''):'')+'" style="flex:1;min-width:0">'
     + '</div>'
-    + '<div class="hint">يوم وساعة بداية المجموعة — بيظهروا في كارت المجموعة في الرئيسية. سيب الساعة فاضية لو لسه مفيش ميعاد.</div></div>'
+    + '<div class="hint">بيظهر في الرئيسية. سيب الساعة فاضية لو لسه مفيش ميعاد.</div></div>'
+    + '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">'
     + '<div class="field"><label>سعر الدورة (جنيه)</label>'
     + '<input id="gFee" type="number" inputmode="decimal" min="0" value="'+(g&&g.fee!=null?g.fee:"")+'" placeholder="مثال: 600">'
-    + '<div class="hint">المبلغ اللي بيتحصل كل دورة. تقدر تحدد مبلغ مختلف لطالب من شاشته.</div></div>'
-    + '<div class="field"><label>عدد الحصص في الدورة</label>'
+    + '<div class="hint">ممكن يتغيّر لطالب من شاشته.</div></div>'
+    + '<div class="field"><label>حصص الدورة</label>'
     + '<input id="gCycle" type="number" inputmode="numeric" min="1" max="60" value="'+(g&&g.cycle?g.cycle:8)+'">'
-    + '<div class="hint">افتراضي ٨ حصص. لما الطالب يخلصها يظهر «مستحق الدفع».</div></div>';
+    + '<div class="hint">بعدها يظهر «مستحق الدفع».</div></div></div>';
+  var body = fields;
   if(g){
-    body += '<div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">'
-      + '<button class="btn block" data-act="sheet-attend" data-gid="'+g.id+'">'+ico("check",17)+' تسجيل حضور المجموعة</button>'
-      + '<button class="btn block" data-act="sheet-students" data-gid="'+g.id+'">'+ico("users",17)+' طلبة المجموعة</button>'
-      + '<button class="btn block" data-act="nos-open" data-gid="'+g.id+'">'+ico("copy",17)+' أرقام الطلاب</button>'
-      + '<button class="btn block" data-act="print-cards" data-gid="'+g.id+'">'+ico("doc",17)+' كروت أرقام الطلبة (طباعة)</button>'
-      + '<button class="btn block" data-act="exam-page" data-gid="'+g.id+'">'+ico("play",17)+' صفحة اختبار للمجموعة (تنزيل)</button>'
-      + '<button class="btn block" data-act="exams" data-gid="'+g.id+'">'+ico("chart",17)+' الاختبارات</button>'
-      + '<button class="btn block" data-act="plan" data-gid="'+g.id+'">'+ico("book",17)+' خطة المنهج</button>'
-      + '<button class="btn danger block" data-act="del-group" data-gid="'+g.id+'">'+ico("trash",17)+' حذف المجموعة</button>'
-      + '</div>';
+    function tile(act,icn,label){return '<button type="button" data-act="'+act+'" data-gid="'+g.id+'">'+ico(icn,20)+'<span>'+label+'</span></button>';}
+    body = '<div class="qa" style="margin:0 0 12px">'
+      + tile('sheet-attend','check','حضور المجموعة') + tile('sheet-students','users','الطلبة') + tile('nos-open','copy','أرقام الطلاب')
+      + tile('print-cards','doc','كروت الطباعة') + tile('exam-page','play','صفحة اختبار') + tile('exams','chart','الاختبارات')
+      + tile('plan','book','خطة المنهج') + '</div>'
+      + '<details class="bk-acc"><summary class="bk-h"><span class="bk-t">تعديل بيانات المجموعة</span><span class="bk-c">'+ico('chev',16)+'</span></summary><div class="bk-b" style="padding-top:6px">'+fields+'</div></details>'
+      + '<div style="margin-top:12px"><button class="btn danger block" data-act="del-group" data-gid="'+g.id+'">'+ico("trash",17)+' حذف المجموعة</button></div>';
   }
   openSheet({
     title: g ? "المجموعة" : "مجموعة جديدة",
@@ -3380,23 +3413,25 @@ function studentSheet(st, presetGid){
     var sel = (st && st.groupId===g.id) || (!st && presetGid===g.id);
     return '<option value="'+g.id+'"'+(sel?" selected":"")+'>'+esc(g.name)+'</option>';
   }).join("");
+  var hasExtra = !!(st && (priorOf(st) || carryOf(st) || (st.fee!=null && st.fee!=='')));
   var body = '<div class="field"><label>اسم الطالب</label><input id="stName" value="'+esc(st?st.name:"")+'" placeholder="اسم الطالب" maxlength="60"></div>'
-    + '<div class="field"><label>رقم الطالب</label>'
-    + '<input id="stNo" type="tel" inputmode="numeric" dir="ltr" style="text-align:left;font-variant-numeric:tabular-nums" value="'+esc(st&&st.no?String(st.no):String(noPreview()))+'" placeholder="1001">'
-    + '<div class="hint">الطالب بيدخل الرقم ده في صفحة الاختبار، والدرجات بتتطابق بيه. لازم يكون رقم مميز لكل طالب.</div></div>'
     + '<div class="field"><label>المجموعة</label><select id="stGroup">'+opts+'</select></div>'
     + '<div class="field"><label>رقم واتساب ولي الأمر</label>'
     + '<input id="stPhone" type="tel" inputmode="tel" dir="ltr" style="text-align:left" value="'+esc(st&&st.phone?st.phone:"")+'" placeholder="01xxxxxxxxx">'
-    + '<div class="hint">اكتبه ٠١... عادي، والمنصة تحوّله +20 لوحده.</div></div>'
+    + '<div class="hint">اكتبه ٠١... عادي، والمنصة تحوّله +20.</div></div>'
+    + '<div class="field"><label>رقم الطالب</label>'
+    + '<input id="stNo" type="tel" inputmode="numeric" dir="ltr" style="text-align:left;font-variant-numeric:tabular-nums" value="'+esc(st&&st.no?String(st.no):String(noPreview()))+'" placeholder="1001">'
+    + '<div class="hint">بيدخله الطالب في صفحة الاختبار. لازم يكون مميز.</div></div>'
+    + '<details class="bk-acc"'+(hasExtra?' open':'')+'><summary class="bk-h"><span class="bk-t">قبل المنصة وسعر خاص (اختياري)</span><span class="bk-c">'+ico('chev',16)+'</span></summary><div class="bk-b" style="padding-top:6px">'
     + '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">'
     + '<div class="field"><label style="min-height:2.9em" for="stCarryAtt">حصص حضور قبل المنصة</label>'
     + '<input id="stCarryAtt" type="number" inputmode="numeric" min="0" step="1" value="'+(priorOf(st)||"")+'" placeholder="0"></div>'
     + '<div class="field"><label style="min-height:2.9em" for="stCarry">حصص مدفوعة قبل المنصة</label>'
     + '<input id="stCarry" type="number" inputmode="numeric" min="0" step="1" value="'+(carryOf(st)||"")+'" placeholder="0"></div></div>'
-    + '<div class="hint" style="font-size:11.5px;line-height:1.7;color:var(--mut2);margin-bottom:10px">الحضور قبل المنصة بيتضاف للدورة، والحصص المدفوعة قبلها بتتخصم. سيب الخانة فاضية لو العدد صفر.</div>'
-    + '<div class="field"><label>سعر الدورة الخاص (اختياري)</label>'
-    + '<input id="stFee" type="number" inputmode="decimal" min="0" value="'+(st&&st.fee!=null?st.fee:"")+'" placeholder="سيبه فاضي ياخد سعر المجموعة">'
-    + '<div class="hint">لو الطالب ليه سعر مختلف، اكتبه هنا.</div></div>';
+    + '<div class="hint" style="margin-bottom:10px">الحضور قبل المنصة بيتضاف للدورة، والمدفوع بيتخصم. سيب الخانة فاضية لو صفر.</div>'
+    + '<div class="field"><label>سعر الدورة الخاص</label>'
+    + '<input id="stFee" type="number" inputmode="decimal" min="0" value="'+(st&&st.fee!=null?st.fee:"")+'" placeholder="سيبه فاضي ياخد سعر المجموعة"></div>'
+    + '</div></details>';
   if(st){
     body += '<div style="margin-top:4px"><button class="btn danger block" data-act="del-student" data-sid="'+st.id+'">'+ico("trash",17)+' حذف الطالب</button></div>';
   }
@@ -4431,12 +4466,18 @@ function findCol(headers, cands){
 function parseScore(cell, max){
   var t = String(cell||"").trim();
   if(!t) return null;
+  /* «17 / 20 (85%)»: الدرجة هي البسط — النسبة اللي بعدها مش الدرجة */
+  var frac = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(t);
+  if(frac){
+    var fv = Number(String(frac[1]).replace(",", "."));
+    if(isFinite(fv)) return fv;
+  }
   var pct = t.indexOf("%")>=0;
   var nums = t.replace(/[^\d.]/g," ").split(/\s+/).filter(function(x){ return x!=="" && !isNaN(Number(x)); });
   if(!nums.length) return null;
   var v = Number(nums[0]);
   if(isNaN(v)) return null;
-  if(pct) v = v*max/100;
+  if(pct){ if(!(Number(max) > 0)) return null; return v*Number(max)/100; }
   return v;
 }
 function matchStudent(name, pool){
@@ -5344,17 +5385,20 @@ function viewAllExams(){
       + sheetsControls(c) + classResponses(c);
   }
   var total=list.reduce(function(n,x){return n+x.rows.length;},0), withRows=list.filter(function(x){return x.rows.length;}).length;
+  var sorted=list.slice().sort(function(a,b){return (b.rows.length>0?1:0)-(a.rows.length>0?1:0);});
+  function kpt(l,v,ic){return '<div class="kp" style="cursor:default;min-height:0"><div class="kp-l">'+ico(ic,15)+l+'</div><div class="kp-v">'+v+'</div></div>';}
   return '<div class="top"><button class="back-btn" data-act="nav" data-route="home">'+ico('chevR',18)+' الرئيسية</button><div class="spacer"></div>'
     + '<button class="btn sm" data-act="class-edit">'+ico('plus',16)+' إضافة صف</button></div>'
     + '<h1 class="page-title">الاختبارات</h1><div class="page-sub">ردود الاختبارات لكل صف دراسي</div>'
-    + '<div class="stats" id="examBrowseTotals">'+statCard('doc','صفوف فيها ردود',ar(withRows),'')+statCard('check','إجمالي الردود',ar(total),'')+'</div>'+sheetsControls()
-    + '<div class="exam-over-list">'+list.map(function(x){
-      return '<button type="button" class="card exam-over-card" data-act="all-exam-open" data-eid="'+esc(x.id)+'">'
-        + '<div class="exam-over-row"><div class="exam-over-name"><strong>'+esc(x.name)+'</strong><div class="exam-over-meta" dir="auto">'+classForm(x)+'</div></div>'+ico('chev',18)+'</div>'
-        + '<div class="exam-over-row class-count"><span>عدد الردود: '+ar(x.rows.length)+'</span><span class="exam-over-meta">'
-        + (x.syncedAt ? 'آخر تحديث '+esc(gateStamp(x))+' ('+esc(gateAgeText(x))+')' : classImportDate(x))
-        + '</span>'+(gateStale(x)?'<span class="tag" style="color:#fca5a5">قديم</span>':'')+rvBadge(x)+'</div></button>';
-    }).join('')+'</div>';
+    + '<div class="kps" id="examBrowseTotals" style="margin:12px 0 10px">'+kpt('صفوف فيها ردود',ar(withRows),'doc')+kpt('إجمالي الردود',ar(total),'check')+'</div>'
+    + '<details class="hacc" style="margin-bottom:10px"><summary class="hacc-h">'+ico('cloud',16)+'<span style="flex:1">الربط بجوجل شيتس</span><span style="font-size:12px;color:var(--mut2);font-weight:600">تفاصيل</span></summary><div style="padding:0 10px 10px">'+sheetsControls()+'</div></details>'
+    + sorted.map(function(x){
+      var upd=x.syncedAt ? 'آخر تحديث '+gateStamp(x)+' ('+gateAgeText(x)+')' : classImportDate(x);
+      return '<div class="hs" role="button" tabindex="0" data-act="all-exam-open" data-eid="'+esc(x.id)+'">'
+        + '<div class="hs-m"><div class="hs-n">'+esc(x.name)+'</div><div class="hs-s" dir="auto">'+classForm(x)+' · '+esc(upd)+'</div></div>'
+        + (gateStale(x)?'<span class="hs-chip c-missed">قديم</span>':'')+rvBadge(x)
+        + '<span class="hs-chip'+(x.rows.length?' c-done':'')+'">'+ar(x.rows.length)+' رد</span><span style="color:var(--mut2)">'+ico('chev',18)+'</span></div>';
+    }).join('');
 }
 function storeExamClasses(list){
   var next=Object.assign({},S,{examClasses:list});
@@ -5365,6 +5409,8 @@ function storeExamClasses(list){
 function editExamClass(c){
   var body='<div class="field"><label for="examClassName">اسم الصف</label><input id="examClassName" maxlength="70" value="'+esc(c?c.name:'')+'"></div>'
     + '<div class="field"><label for="examClassForm">اسم الفورم (اختياري)</label><input id="examClassForm" dir="auto" maxlength="120" value="'+esc(c?c.form:'')+'"></div>'
+    + '<div class="field"><label for="examClassPick">أو اختار الامتحان من قايمة البوابة</label><select id="examClassPick"><option value="">— تحميل القايمة من البوابة —</option></select>'
+    + '<div class="hint" id="examPickHint">الاسم لازم يطابق اسم الامتحان في البوابة بالحرف. الاختيار من القايمة بيمنع أي فرق في المسافات أو الحروف.</div></div>'
     + '<div class="field"><label for="examSheetRef">رابط جوجل شيت أو معرّفه (اختياري)</label><input id="examSheetRef" dir="ltr" autocomplete="off" value="'+esc(c&&c.sheetId||'')+'"></div>'
     + '<div class="field"><label for="examSheetTab">اسم التبويب بالضبط (اختياري)</label><input id="examSheetTab" dir="auto" maxlength="120" value="'+esc(c&&c.sheetTab||'')+'" placeholder="'+esc(defaultSheetTab(c&&c.sheetId)||'أول تبويب لو سيبته فاضي')+'"></div>'
     + '<p class="pin-copy">استخدم رابط الشيت الخاص العادي. متغيّرش إعداد المشاركة. تقدر تستخدم ملف CSV في أي وقت.</p>';
@@ -5379,6 +5425,7 @@ function editExamClass(c){
     if(!storeExamClasses(list))return false;
     render();toast(c?'تم تعديل الصف':'اتضاف الصف');
   }});
+  setTimeout(function(){ rvPickFill(); }, 80);
 }
 async function importClassResponses(file,id){
   var table;
@@ -5460,6 +5507,13 @@ function rvDetectMax(rows, ci){
   if(vals.length > 1) return {max: 0, mixed: true, found: true, vals: vals};
   return {max: 0, mixed: false, found: false, vals: []};
 }
+/* الدرجة النهائية اللي في نص الدرجة نفسها: «17 / 20 (85%)» → 20 */
+function rvRowMax(cell){
+  var m = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(String(cell == null ? "" : cell));
+  if(!m) return 0;
+  var d = Number(String(m[2]).replace(",", "."));
+  return (d > 0 && isFinite(d)) ? d : 0;
+}
 function rvNameOK(typed, real){
   var a = normName(typed), b = normName(real);
   if(!a || !b) return true;
@@ -5475,14 +5529,8 @@ function rvTimeText(ts){
 function rvScoreOf(cell, max){
   var t = String(cell == null ? "" : cell).trim();
   if(!t) return null;
-  if(t.indexOf("%") >= 0){
-    if(!(Number(max) > 0)) return null;
-    return parseScore(t, Number(max));
-  }
-  var nums = t.replace(/[^\d.]/g, " ").split(/\s+/).filter(function(x){ return x !== "" && isFinite(Number(x)); });
-  if(!nums.length) return null;
-  var v = Number(nums[0]);
-  return isFinite(v) ? v : null;
+  var v = parseScore(t, Number(max) || 0);
+  return (v === null || !isFinite(v)) ? null : v;
 }
 
 function rvData(cid){
@@ -5546,15 +5594,17 @@ function rvData(cid){
     if(!rawNo && clsCol >= 0 && rvIsNumStr(clsRaw)) rawNo = clsRaw.replace(/[^0-9]/g, "");
     var no = rawNo ? String(Number(rawNo)) : "";
     if(!name && !no) return;
-    var sc = rvScoreOf(cols.score >= 0 ? row[cols.score] : "", out.max);
-    if(sc === null) return;
+    var cell = cols.score >= 0 ? row[cols.score] : "";
+    var rowMax = rvRowMax(cell) || out.max;
+    var sc = rvScoreOf(cell, rowMax);
+    if(sc === null){ out.dropped = (out.dropped || 0) + 1; return; }
     var ts = cols.time >= 0 ? String(row[cols.time] == null ? "" : row[cols.time]).trim() : "";
     var base = [no, normName(name), String(sc), ts.slice(0, 40)].join("|");
     seen[base] = (seen[base] || 0) + 1;
     var st = null, how = "";
     if(no && byNoAll[no]){ st = byNoAll[no]; how = "no"; }
     else if(!no && name){ var ex = byName[normName(name)] || []; if(ex.length === 1){ st = ex[0]; how = "name"; } }
-    items.push({i:i, key:base + "#" + seen[base], no:no, name:name, score:sc, ts:ts,
+    items.push({i:i, key:base + "#" + seen[base], no:no, name:name, score:sc, max:(rowMax || 0), ts:ts,
                 st:st, how:how, sid:st ? st.id : "", res:rec.res[base + "#" + seen[base]] || null,
                 cat:"", confirmed:false, attempts:0, attemptNo:0, sibs:[]});
   });
@@ -5619,10 +5669,65 @@ function rvData(cid){
     }
   });
   out.counts.total = items.length;
+  out.missingMax = out.ready.filter(function(it){ return !(Number(it.max) > 0); }).length;
   out.rows = items;
   return out;
 }
 
+/* سطر الدرجة النهائية في شيت النشر */
+function rvMaxLine(d){
+  var maxes = {};
+  ((d && d.ready) || []).concat((d && d.pending) || []).forEach(function(it){ if(Number(it.max) > 0) maxes[it.max] = 1; });
+  var list = Object.keys(maxes);
+  if(list.length === 1) return 'من '+ar(list[0]);
+  if(list.length > 1) return 'كل رد بالدرجة اللي في نصه ('+list.map(function(x){ return ar(x); }).join(' · ')+')';
+  return (Number(d && d.max) > 0) ? ('من '+ar(d.max)) : 'الدرجة النهائية مش محددة';
+}
+/* الدرجة النهائية: بلوك بس لو فيه رد جاهز مفيهوش «/ Y» والدرجة النهائية مش محددة */
+function rvNeedMax(d, cid){
+  var need = ((d && d.ready) || []).filter(function(it){ return it.st && stNoText(it.st) && !(Number(it.max) > 0); });
+  if(!(Number(d && d.max) > 0) && need.length){
+    toast("حدد الدرجة النهائية الأول — "+ar(need.length)+" رد مفيهوش «/ Y» في خانة الدرجة");
+    rvSetupSheet(cid); return true;
+  }
+  return false;
+}
+/* الرد اللي اتحفظ بس الطالب مش متنشر في صفحة ولي الأمر مش بيظهر لولي الأمر */
+function rvRefreshNote(j){
+  var ap = (j && j.applied) ? j.applied.length : 0;
+  var rf = Number(j && j.refreshed);
+  if(!ap || !isFinite(rf) || rf >= ap) return "";
+  return ar(ap - rf)+" نتيجة اتحفظت بس مش ظاهرة لولي الأمر — الطالب مش متنشر في صفحة ولي الأمر (انشر من الإعدادات)";
+}
+/* اختيار «اسم الفورم» من قايمة البوابة بدل الكتابة */
+function rvPickFill(){
+  var sel = document.getElementById('examClassPick');
+  if(!sel) return;
+  var hint = document.getElementById('examPickHint');
+  if(!gateReadKey()){
+    if(hint) hint.textContent = 'محتاج مفتاح القراءة الأول — اقفله من كارت الصف مرة واحدة، وبعدها القايمة هتظهر هنا.';
+    return;
+  }
+  if(hint) hint.textContent = 'بجيب القايمة من البوابة…';
+  gateLoad('', 0).then(function(data){
+    var sel2 = document.getElementById('examClassPick'); if(!sel2) return;
+    var list = (data && data.exams) || [];
+    if(!list.length){ if(hint) hint.textContent = 'البوابة رجّعت قايمة فاضية.'; return; }
+    sel2.innerHTML = '<option value="">— اختار امتحان ('+ar(list.length)+') —</option>' + list.map(function(e){
+      return '<option value="'+esc(e.name)+'">'+esc(e.name)+' — '+ar(Number(e.total)||0)+' رد</option>';
+    }).join('');
+    sel2.onchange = function(){
+      var v = String(sel2.value || '');
+      if(!v) return;
+      var f = document.getElementById('examClassForm');
+      if(f){ f.value = v; try{ f.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){} }
+      if(hint) hint.textContent = 'اتظبط على: '+v;
+    };
+    if(hint) hint.textContent = 'اختار من '+ar(list.length)+' امتحان في البوابة — الاسم هيتكتب بالحرف.';
+  }, function(){
+    if(hint) hint.textContent = 'مش قادر أجيب القايمة — راجع مفتاح القراءة والاتصال.';
+  });
+}
 function rvOpen(cid){
   if(!cid) return;
   rvClass = String(cid);
@@ -5743,7 +5848,7 @@ function rvCard(it, d){
   var noShown = it.st ? stNoText(it.st) : it.no;
   var h = '<div class="rv-row '+cls+'">';
   h += '<div class="rv-row-top"><div class="rv-nm">'+esc(showName)+'</div>'
-     + '<div class="rv-sc">'+ar(it.score)+(d.max > 0 ? ' <span>/ '+ar(d.max)+'</span>' : '')+'</div></div>';
+     + '<div class="rv-sc">'+ar(it.score)+((it.max || d.max) > 0 ? ' <span>/ '+ar(it.max || d.max)+'</span>' : '')+'</div></div>';
   h += '<div class="rv-meta"><span class="tag '+tcls+'">'+tag+'</span>'
      + (noShown ? '<span dir="ltr">رقم '+esc(noShown)+'</span>' : '<span>من غير رقم</span>')
      + (it.ts ? '<span>'+esc(rvTimeText(it.ts))+'</span>' : '')
@@ -5833,11 +5938,11 @@ function rvStageSheet(cid){
   var d = rvData(cid);
   if(!d || !d.ok) return;
   if(!d.group){ toast("اختار المجموعة الأول"); rvSetupSheet(cid); return; }
-  if(!(d.max > 0)){ toast("حدد الدرجة النهائية الأول"); rvSetupSheet(cid); return; }
+  if(rvNeedMax(d, cid)) return;
   var pub = d.ready.filter(function(it){ return it.st && stNoText(it.st); });
   if(!pub.length){ toast("مفيش نتائج جاهزة"); return; }
   var body = '<div class="rv-pubsum">'
-    + '<div>الاختبار: <b>'+esc(d.title)+'</b> · من <b>'+ar(d.max)+'</b></div>'
+    + '<div>الاختبار: <b>'+esc(d.title)+'</b> · <b>'+esc(rvMaxLine(d))+'</b></div>'
     + '<div>المجموعة: <b>'+esc(d.group.name)+'</b></div>'
     + '<div>هيتحفظ في المسودة: <b>'+ar(pub.length)+'</b> نتيجة</div>'
     + '</div>';
@@ -5916,7 +6021,7 @@ function rvRetrySame(cid, d, rows, reqId, expected){
     var j = rvParseJson(r.text);
     if(j && j.ok === true && Array.isArray(j.applied)){
       rvStoreRevs(cid, rows, [], j.applied);
-      rvDone(cid, j.applied.length, j.replayed ? "السيرفر كان مستلمها قبل كده، مفيش كتابة تانية" : "");
+      rvDone(cid, j.applied.length, (j.replayed ? "السيرفر كان مستلمها قبل كده، مفيش كتابة تانية" : "") + (rvRefreshNote(j) ? (j.replayed ? " — " : "") + rvRefreshNote(j) : ""));
       return;
     }
     if(j && j.ok === false){
@@ -5970,7 +6075,7 @@ function rvSend(cid, d, rows){
     var j = rvParseJson(r.text);
     if(j && j.ok === true && Array.isArray(j.applied)){
       rvStoreRevs(cid, rows, [], j.applied);
-      rvDone(cid, j.applied.length);
+      rvDone(cid, j.applied.length, rvRefreshNote(j));
       return;
     }
     if(j && j.ok === false){ rvRec(cid).req = null; saveState(); rvRejectMsg(j); return; }
@@ -6020,7 +6125,7 @@ function rvPublish(cid){
   var d = rvData(cid);
   if(!d || !d.ok){ toast("مفيش ردود أراجعها"); return; }
   if(!d.group){ toast("اختار المجموعة الأول"); rvSetupSheet(cid); return; }
-  if(!(d.max > 0)){ toast("حدد الدرجة النهائية الأول"); rvSetupSheet(cid); return; }
+  if(rvNeedMax(d, cid)) return;
   if(!rvExamId(cid)){ rvMsg = {kind:"err", msg:"الاختبار ده لسه مش متحدد على السيرفر. اختار اختبار موجود من القايمة، أو اعمل واحد جديد — عشان ما يتعملش اختبار مكرر."}; render(); rvExamPicker(cid); return; }
   if(!rvApiUrl() || !rvApiToken()){ toast("ظبط رابط النشر ومفتاح النشر الأول (صفحة النسخ الاحتياطي)"); return; }
   var pub = d.ready.filter(function(it){ return it.st && stNoText(it.st); });
@@ -6038,13 +6143,13 @@ function rvPublish(cid){
     pub.forEach(function(it){
       var no = stNoText(it.st); if(!no) return;
       var rr = byNo[no];
-      rows.push({no: no, score: it.score, max: d.max, rev: rr ? (Number(rr.revision) || 0) : 0});
+      rows.push({no: no, score: it.score, max: (Number(it.max) > 0 ? Number(it.max) : d.max), rev: rr ? (Number(rr.revision) || 0) : 0});
       if(rr) updN++; else newN++;
     });
     var remoteOnly = managed.filter(function(r){ return !rows.some(function(x){ return x.no === String(r.no); }); }).length;
     var legacyN = (list.rows || []).length - managed.length;
     var body = '<div class="rv-pubsum">'
-      + '<div>الاختبار: <b>'+esc(d.title)+'</b> · من <b>'+ar(d.max)+'</b></div>'
+      + '<div>الاختبار: <b>'+esc(d.title)+'</b> · <b>'+esc(rvMaxLine(d))+'</b></div>'
       + '<div>المجموعة: <b>'+esc(d.group.name)+'</b></div>'
       + '<div>هيتنشر: <b>'+ar(rows.length)+'</b> نتيجة · جديدة '+ar(newN)+(updN ? ' · تحديث '+ar(updN) : '')+'</div>'
       + (remoteOnly ? '<div>على السيرفر <b>'+ar(remoteOnly)+'</b> نتيجة للاختبار ده مش في المراجعة دي — مش هتتلمس.</div>' : '')
@@ -6072,7 +6177,7 @@ function viewReview(){
   h += '<div class="top"><button class="back-btn" data-act="rv-back">'+ico("chevR",18)+' '+esc(c.name)+'</button><div class="spacer"></div>'
      + '<button class="icon-btn" data-act="rv-setup" aria-label="إعداد المراجعة">'+ico("edit",17)+'</button></div>';
   h += '<div class="page-title">راجع قبل النشر</div>';
-  h += '<div class="page-sub">'+esc(d.title)+(d.group ? ' · '+esc(d.group.name) : ' · من غير مجموعة')+(d.max > 0 ? ' · من '+ar(d.max) : ' · الدرجة النهائية مش محددة')+'</div>';
+  h += '<div class="page-sub">'+esc(d.title)+(d.group ? ' · '+esc(d.group.name) : ' · من غير مجموعة')+' · '+esc(rvMaxLine(d))+'</div>';
   h += '<div class="rv-preview">نسخة معاينة · النشر بيحفظ الدرجات على سيرفر المنصة بس، ومش بيلمس أي درجة تانية</div>';
 
   if(!d.ok){
@@ -6103,7 +6208,8 @@ function viewReview(){
     var pw = 0; try{ pw = new Date(d.rec.stagedAt); }catch(e){}
     h += '<div class="rv-status ok">مسودة محفوظة: '+ar(Number(d.rec.stagedCount) || 0)+' نتيجة · '+esc(dayLong(isoOf(pw)))+' '+pad2(pw.getHours())+':'+pad2(pw.getMinutes())+'.</div>';
   }
-  if(d.det && d.det.mixed) h += '<div class="rv-note">الدرجات في الردود مكتوبة من أرقام مختلفة ('+esc(d.det.vals.join(" · "))+') — راجع الدرجة النهائية قبل الحفظ.</div>';
+  if(d.det && d.det.mixed) h += '<div class="rv-note">الدرجات في الردود مكتوبة من أرقام مختلفة ('+esc(d.det.vals.join(" · "))+')'+(d.missingMax ? ' و'+ar(d.missingMax)+' رد مفيهوش درجة نهائية في نصه — هيتحسب بالدرجة اللي تحددها.' : ' — كل رد هيتنشر بالدرجة النهائية اللي في نصه.')+'</div>';
+  if(d.dropped) h += '<div class="rv-note">'+ar(d.dropped)+' رد مش مقروء — خانة الدرجة فاضية أو مش رقم.</div>';
   if(rvMsg.msg){
     h += '<div class="rv-status '+(rvMsg.kind === 'ok' ? 'ok' : (rvMsg.kind === 'err' ? 'err' : ''))+'">'+esc(rvMsg.msg)+'</div>';
   }
@@ -7022,6 +7128,12 @@ document.addEventListener("click", function(e){
       case 'ct-open': { var cu=el.getAttribute('data-url'); if(cu) window.open(cu,'_blank','noopener'); return; }
       case 'ct-filter': CTTYPE=el.getAttribute('data-t')||'all'; render(); return;
       case 'ct-pubinfo': sub.ctInfo=!sub.ctInfo; render(); return;
+      case 'bk-toggle': {
+        var bk=el.getAttribute('data-k'), bb=el.nextElementSibling, opening=bb.hasAttribute('hidden');
+        if(opening) bb.removeAttribute('hidden'); else bb.setAttribute('hidden','');
+        BK_OPEN[bk]=opening; el.setAttribute('aria-expanded',String(opening));
+        var cc=el.querySelector('.bk-c'); if(cc) cc.classList.toggle('open',opening); return;
+      }
       case 'ct-grade': CTGRADE=el.getAttribute('data-g')||'all'; render(); return;
       case 'ct-term': CTTERM=el.getAttribute('data-t')||'1'; render(); return;
       case 'ct-cat': CTCAT=el.getAttribute('data-c')||'lessons'; render(); return;
