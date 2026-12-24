@@ -2769,7 +2769,7 @@ function viewToday(){
   if(!sts.length)return h+'<div class="card empty">مفيش طلبة في المجموعة دي.</div>';
   h+='<div class="tt-quick"><button type="button" class="btn sm" data-act="all-present">'+ico('check',15)+' الكل حاضر</button><button type="button" class="btn sm'+(sub.fastOpen?' on':'')+'" data-act="today-fast-toggle">غياب بالأرقام</button></div>';
   if(sub.fastOpen||sub.fast||sub.fastRaw) h+=fastAbsentHtml(sts);
-  var rows=sts.filter(function(st){var m=sub.marks[st.id]||'present';if(!tf)return true;if(tf==='due')return ttPayOf(st).cls==='red';return m===tf;});
+  var rows=sts.filter(function(st){var m=sub.marks[st.id]||'present';if(!tf)return true;if(tf==='due')return ttPayOf(st).cls==='red';return m===tf;}).sort(payOrder);
   h+='<div class="tt-listhead"><b>الطلبة</b><span class="tt-count-pill num">'+ar(rows.length)+(tf?' من '+ar(sts.length):'')+'</span>'+(tf?'<button type="button" class="tt-clear" data-act="today-filter" data-f="'+tf+'">إلغاء الفلتر ✕</button>':'')+'</div>';
   h+='<div class="tt-rows">'+(rows.length?rows.map(ttRow).join(''):'<div class="card empty">مفيش طلبة في الفلتر ده.</div>')+'</div>';
   var waC=absenteesWaCard(); h += waC || '<div class="tt-tail" aria-hidden="true"></div>';
@@ -4195,6 +4195,14 @@ function dueInfoOf(st){
   return {ci:ci, price:price, cycles:cycles, amount:amount, due:!!ci.due};
 }
 function dueAmountOf(st){ var d=dueInfoOf(st); return d.due?d.amount:0; }
+/* ترتيب واحد في المدفوعات وحصة النهاردة: المستحق الأول، وبعديه الأكثر حضورًا (٨ ثم ٧ ثم ٦ …) */
+function payOrder(a,b){
+  var ca=cycleInfo(a), cb=cycleInfo(b);
+  var da=ca.due?1:0, db=cb.due?1:0;
+  if(da!==db) return db-da;
+  if(ca.shown!==cb.shown) return cb.shown-ca.shown;
+  return String(a.name||'').localeCompare(String(b.name||''),'ar');
+}
 function money(n){
   var v = Math.round(Number(n)||0);
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -4332,14 +4340,8 @@ function viewPayments(){
     h += '<div class="card empty">المجموعة دي مفيش فيها طلبة.</div>';
     return h;
   }
-  /* الترتيب: المستحقين الأول، وبعدين الأقرب لقفل الدورة (٧ حصص ثم ٦ ثم ٥ …) */
-  var stsP = sts.slice().sort(function(a,b){
-    var ca=cycleInfo(a), cb=cycleInfo(b);
-    var da=ca.due?1:0, db=cb.due?1:0;
-    if(da!==db) return db-da;
-    if(ca.shown!==cb.shown) return cb.shown-ca.shown;
-    return String(a.name||'').localeCompare(String(b.name||''),'ar');
-  });
+  /* الترتيب: المستحقين الأول، وبعدين الأكثر حضورًا (٨ حصص ثم ٧ ثم ٦ …) */
+  var stsP = sts.slice().sort(payOrder);
   h += '<div class="rows">' + stsP.map(function(st){
     var ci = cycleInfo(st), pr = priceOf(st), di = dueInfoOf(st);
     var pc = Math.min(100, Math.round(ci.shown/ci.len*100));
