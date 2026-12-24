@@ -1320,6 +1320,29 @@ function ctMigrateLessons(){
   if(changed && !ctStore(data)) return;   /* الحفظ فشل → مفيش تعليم، فهيتحاول تاني */
   todo.forEach(function(m){ ctMigMark(m.id); });
 }
+function ctMigrateRecent(){
+  /* الامتحانات اللي اتعملت واترفعت على جيت هوب — بتضاف مرة واحدة بس.
+     لو اللينك موجود مش بيتكرر، ولو اتحذف بعد كده مش بيرجع تاني، ومفيش أي تعديل على اللي عنده. */
+  var MIGS=[
+    {id:'g4-t1-l3-operating-systems', grade:'رابعة ابتدائي', term:'1', lesson:'الوحدة 1 · الدرس 3', title:'اختبار الدرس الثالث — Operating Systems', url:'https://ahmedmashhout.github.io/grade4-tests/unit1-lesson3.html'},
+    {id:'g5-t1-l2-networks', grade:'خامسة ابتدائي', term:'1', lesson:'الدرس الثاني', title:'اختبار الدرس الثاني — Networks and Their Types', url:'https://ahmedmashhout.github.io/grade5-tests/unit1-lesson2.html'},
+    {id:'prep3-t1-l4-functions', grade:'تالتة إعدادي', term:'1', lesson:'الوحدة 1 · الدرس 4', title:'الدوال في بايثون (Functions)', url:'https://ahmedmashhout.github.io/prep3-python-test1/lesson4-functions-parameters.html'},
+    {id:'sec1-t1-u7-logic-circuits', grade:'أولى ثانوي', term:'1', lesson:'الوحدة 7 · الدوائر المنطقية', title:'الدوائر المنطقية (Logic Circuits)', url:'https://ahmedmashhout.github.io/sec1-tests/sec1-unit7-logic-circuits.html'},
+    {id:'prep1-t1-practical-exam', grade:'أولى إعدادي', term:'1', lesson:'', type:'termexam', title:'الاختبار العملي (Practical)', url:'https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html'}
+  ];
+  var todo=MIGS.filter(function(m){ return !ctMigDone(m.id); });
+  if(!todo.length) return;
+  var data=contentData(), changed=false;
+  todo.forEach(function(m){
+    var u=String(m.url).trim().toLowerCase();
+    var exists=data.items.some(function(x){ return String(x.url||'').trim().toLowerCase()===u; });
+    if(exists) return;
+    data.items.push({id:uid('ct'),grade:m.grade,term:m.term,lesson:m.lesson,type:(m.type||'exam'),title:m.title,url:m.url,text:'',students:true,at:Date.now()});
+    changed=true;
+  });
+  if(changed && !ctStore(data)) return;
+  todo.forEach(function(m){ ctMigMark(m.id); });
+}
 function ctCats(){return [
   {id:'books',label:'كتب',icon:'book',cls:'amber',type:'book',add:'إضافة كتاب',empty:'لسه مفيش كتب على الترم ده.'},
   {id:'handouts',label:'ملازم',icon:'doc',cls:'blue',type:'booklet',add:'إضافة ملزمة',empty:'لسه مفيش ملازم على الترم ده.'},
@@ -1708,6 +1731,7 @@ async function ctBuildStudents(){
 contentInit();
 ctMigrate();
 ctMigrateLessons();
+ctMigrateRecent();
 document.addEventListener("input", function(e){
   if(e.target && e.target.id==="ctq"){
     CTQ=e.target.value;
@@ -2669,10 +2693,11 @@ function ttStudentLine(st){
   return cycleText(ci)+(m?' · '+m:'');
 }
 function ttPayOf(st){
-  var ci=cycleInfo(st), pr=priceOf(st);
-  var owed=pr>0?Math.round(pr*Math.min(ci.done,ci.len)/ci.len):0;
+  var ci=cycleInfo(st), pr=priceOf(st), di=dueInfoOf(st);
+  if(ci.due) return {cls:'red',label:di.amount>0?'مستحق '+money(di.amount):'مستحق الدفع',amount:di.amount,ci:ci};
+  if(ci.credit>0) return {cls:'green',label:'مدفوع مقدم '+ar(ci.credit),amount:0,ci:ci};
   if(ci.done<=0) return {cls:'green',label:'مدفوع',amount:0,ci:ci};
-  if(ci.due) return {cls:'red',label:'مستحق '+money(owed),amount:owed,ci:ci};
+  var owed=pr>0?Math.round(pr*(ci.len-ci.done)/ci.len):0;
   return {cls:'amber',label:'متبقي '+money(owed),amount:owed,ci:ci};
 }
 function ttGroupSession(gid){
@@ -2941,7 +2966,7 @@ function parentPublishPayload(){
       group: gName(st.groupId),
       sessionTime: groupTimeText(g) || "",
       teacher: t,
-      sessionsLeft: Math.max(0, Number(ci.len) - Number(ci.done)),
+      sessionsLeft: Math.max(0, Number(ci.len) - Number(ci.shown)),
       note: reportNote(st.id, mk) || ""
     });
   });
@@ -3190,8 +3215,8 @@ function viewReport(sid){
   h += '<div class="sec"><h2>دورة الدفع</h2><span class="count">'+count(ci.len,"حصة","حصتين","حصص","حصة")+'</span></div>';
   h += '<div class="card"><div style="display:flex;align-items:baseline;gap:8px">'
      + '<div style="font-size:22px;font-weight:800">'+cycleText(ci)+'</div>'
-     + '<div style="margin-right:auto">'+(ci.due? '<span class="pill unpaid" style="background:var(--amber-soft);border-color:rgba(251,191,36,.35);color:#fcd34d">مستحق الدفع</span>' : '<span class="pill paid">باقي '+count(ci.len-ci.done,"حصة واحدة","حصتين","حصص","حصة")+'</span>')+'</div></div>'
-     + '<div style="height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden"><i style="display:block;height:100%;border-radius:6px;width:'+Math.min(100,Math.round(ci.done/ci.len*100))+'%;background:'+(ci.due?"#fbbf24":"#34d399")+'"></i></div>'
+     + '<div style="margin-right:auto">'+(ci.due? '<span class="pill unpaid" style="background:var(--amber-soft);border-color:rgba(251,191,36,.35);color:#fcd34d">مستحق الدفع</span>' : (ci.credit>0? '<span class="pill paid">دفع مقدم '+count(ci.credit,"حصة واحدة","حصتين","حصص","حصة")+'</span>' : '<span class="pill paid">باقي '+count(ci.len-ci.done,"حصة واحدة","حصتين","حصص","حصة")+'</span>'))+'</div></div>'
+     + '<div style="height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden"><i style="display:block;height:100%;border-radius:6px;width:'+Math.min(100,Math.round(ci.shown/ci.len*100))+'%;background:'+(ci.due?"#fbbf24":"#34d399")+'"></i></div>'
      + carryLine(ci)
      + '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
      + '<button class="btn sm" data-act="wa-due" data-sid="'+s.id+'">'+ico("wa",15)+' رسالة استحقاق</button>'
@@ -4117,18 +4142,24 @@ function hasLegacy(st){
   return (S.payments||[]).some(function(p){ return p.studentId===st.id && !p.sessions; });
 }
 function cycleInfo(st){
-  if(!st) return {done:0,len:8,due:false,att:[],carry:0,prior:0,legacy:false};
+  if(!st) return {done:0,len:8,due:false,att:[],carry:0,prior:0,legacy:false,paid:0,credit:0,shown:0};
   var att = attendedSessions(st.id);
   var carry = carryOf(st);
   var prior = priorOf(st);
-  var done = Math.max(0, prior + att.length - paidThrough(st.id) - carry);
+  var paid = paidThrough(st.id);
+  /* raw سالب معناها الطالب دفع حصص لسه ما حضرهاش: الدفع المقدم بيتحفظ وما بيتحسبش دورة جديدة */
+  var raw = prior + att.length - paid - carry;
+  var done = Math.max(0, raw);
+  var credit = Math.max(0, -raw);
   var len = cycleLen(st.groupId);
   var lastPayment;
   for(var i=(S.payments||[]).length-1;i>=0;i--){
     var p=S.payments[i]; if(p.studentId===st.id && Number(p.sessions)>0){lastPayment=p;break;}
   }
   var remainder=done>0 && !!(lastPayment && lastPayment.dueRemainder>0);
-  return {done:done,len:len,due:done>=len||remainder,remainder:remainder,att:att,carry:carry,prior:prior,legacy:hasLegacy(st)};
+  /* مع الدفع المقدم العدّاد يفضل على موضعه في الدورة الحالية لحد ما تقفل، وبعدها بس يصفر */
+  var shown = credit>0 ? Math.max(0, Math.min(len, len-credit)) : done;
+  return {done:done,len:len,due:done>=len||remainder,remainder:remainder,att:att,carry:carry,prior:prior,legacy:hasLegacy(st),paid:paid,credit:credit,shown:shown};
 }
 function sessionCount(n){return ar(n)+' '+(n>=3&&n<=10?'حصص':'حصة');}
 function monthsWord(n){return n===1?'شهر':n===2?'شهرين':ar(n)+' '+(n<=10?'شهور':'شهر');}
@@ -4140,6 +4171,7 @@ function sessMonths(n,len){
   return monthsWord(full)+(extra?' و'+sessWord(extra):'')+' ('+sessionCount(n)+')';
 }
 function cycleText(ci){
+  if(ci.credit>0) return ar(ci.shown)+' من '+ar(ci.len)+' حصة';
   if(ci.done>ci.len){
     var full=Math.floor(ci.done/ci.len), extra=ci.done%ci.len;
     return monthsWord(full)+(extra?' و'+sessWord(extra):'');
@@ -4154,6 +4186,15 @@ function settledCycles(p){
 function dueStudents(gid){
   return studentsOf(gid).filter(function(s){ return cycleInfo(s).due; });
 }
+/* المطلوب من الطالب = كل الدورات اللي قفلها × سعر الدورة، مش دورة واحدة */
+function dueInfoOf(st){
+  var ci = cycleInfo(st), price = priceOf(st), len = ci.len || 8;
+  var cycles = Math.floor(ci.done/len);
+  var amount = cycles*price;
+  if(ci.remainder && cycles===0) amount = price;
+  return {ci:ci, price:price, cycles:cycles, amount:amount, due:!!ci.due};
+}
+function dueAmountOf(st){ var d=dueInfoOf(st); return d.due?d.amount:0; }
 function money(n){
   var v = Math.round(Number(n)||0);
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -4270,15 +4311,20 @@ function viewPayments(){
   }).join("") + '</div>';
 
   var sts = studentsOf(sub.gid), due = dueStudents(sub.gid);
-  var dueAmt = due.reduce(function(n,s){ return n + priceOf(s); }, 0);
+  var dueAmt = due.reduce(function(n,s){ return n + dueAmountOf(s); }, 0);
   var len = cycleLen(sub.gid);
   var mo=String(TODAY).slice(0,7), gids={}; sts.forEach(function(x){gids[x.id]=1;});
   var collected=(S.payments||[]).filter(function(p){return gids[p.studentId]&&String(p.date||'').slice(0,7)===mo;}).reduce(function(n,p){return n+(Number(p.amount)||0);},0);
-  function tile(l,v,col){return '<div class="kp" style="min-height:0;cursor:default;padding:9px 6px;text-align:center"><div class="kp-l" style="justify-content:center">'+l+'</div><div style="font-size:16px;font-weight:800;color:'+col+'">'+v+'</div></div>';}
-  h += '<div class="kps" style="grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px">'
+  /* حصيلة النهاردة: كل اللي اتسجل في المدفوعات بتاريخ النهاردة — من كل المجموعات */
+  var todayPays=(S.payments||[]).filter(function(p){ return String(p.date||'').slice(0,10)===TODAY; });
+  var todaySum=todayPays.reduce(function(n,p){ return n+(Number(p.amount)||0); },0);
+  function tile(l,v,col,sub2){return '<div class="kp" style="min-height:0;cursor:default;padding:9px 6px;text-align:center"><div class="kp-l" style="justify-content:center">'+l+'</div><div style="font-size:16px;font-weight:800;color:'+col+'">'+v+'</div>'+(sub2?'<div style="font-size:10px;color:var(--mut2);margin-top:2px">'+sub2+'</div>':'')+'</div>';}
+  h += '<div class="kps" style="grid-template-columns:repeat(2,1fr);gap:6px;margin:0 0 10px">'
      + tile('مستحقين',ar(due.length)+' من '+ar(sts.length),due.length?'#fcd34d':'#7ee0b8')
+     + tile('مطلوب تحصيله',money(dueAmt)+' ج',dueAmt>0?'#fcd34d':'#7ee0b8')
      + tile('المحصّل الشهر ده',money(collected)+' ج','#34d399')
-     + tile('مطلوب تحصيله',money(dueAmt)+' ج',dueAmt>0?'#fcd34d':'#7ee0b8')+'</div>'
+     + tile('حصيلة النهاردة',money(todaySum)+' ج',todaySum>0?'#34d399':'#7ee0b8','كل المجموعات')
+     + '</div>'
      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:12px;color:var(--mut2)">الدورة '+ar(len)+' حصص</span>'
      + '<button class="btn sm" data-act="late">'+ico("cash",15)+' متأخرين — كل المجموعات</button></div>';
 
@@ -4286,17 +4332,29 @@ function viewPayments(){
     h += '<div class="card empty">المجموعة دي مفيش فيها طلبة.</div>';
     return h;
   }
-  var stsP = sts.slice().sort(function(a,b){ return (cycleInfo(b).due?1:0)-(cycleInfo(a).due?1:0) || a.name.localeCompare(b.name,'ar'); });
+  /* الترتيب: المستحقين الأول، وبعدين الأقرب لقفل الدورة (٧ حصص ثم ٦ ثم ٥ …) */
+  var stsP = sts.slice().sort(function(a,b){
+    var ca=cycleInfo(a), cb=cycleInfo(b);
+    var da=ca.due?1:0, db=cb.due?1:0;
+    if(da!==db) return db-da;
+    if(ca.shown!==cb.shown) return cb.shown-ca.shown;
+    return String(a.name||'').localeCompare(String(b.name||''),'ar');
+  });
   h += '<div class="rows">' + stsP.map(function(st){
-    var ci = cycleInfo(st), pr = priceOf(st);
-    var pc = Math.min(100, Math.round(ci.done/ci.len*100));
+    var ci = cycleInfo(st), pr = priceOf(st), di = dueInfoOf(st);
+    var pc = Math.min(100, Math.round(ci.shown/ci.len*100));
+    var moneyTxt = ci.due
+      ? (di.amount>0 ? '<span style="color:#fcd34d;font-weight:700">مستحق '+money(di.amount)+' ج</span>' : '<span style="color:#fcd34d;font-weight:700">مستحق الدفع</span>')
+      : '<span>'+money(pr)+' جنيه للدورة</span>';
+    var creditTxt = ci.credit>0 ? '<span class="dot"></span><span style="color:#34d399;font-weight:700">دفع مقدم '+sessWord(ci.credit)+'</span>' : '';
+    var pill = ci.due ? '<span class="btn primary sm" style="pointer-events:none">تسجيل دفع</span>'
+      : (ci.credit>0 ? '<span class="pill paid">متقدم '+ar(ci.credit)+'</span>' : '<span class="pill paid">باقي '+ar(ci.len-ci.done)+'</span>');
     return '<div class="row tappable" role="button" data-act="open-pay" data-sid="'+st.id+'">'
       + '<div class="r-main"><div class="r-name">'+esc(st.name)+'</div>'
-      + '<div class="r-sub"><span>'+cycleText(ci)+'</span><span class="dot"></span><span>'+money(pr)+' جنيه للدورة</span>'
+      + '<div class="r-sub"><span>'+cycleText(ci)+'</span><span class="dot"></span>'+moneyTxt+creditTxt
       + '</div>'
       + '<div class="mini-bar" style="width:100%;margin-top:6px"><i style="width:'+pc+'%;background:'+(ci.due?"#fbbf24":"#34d399")+'"></i></div></div>'
-      + (ci.due ? '<span class="btn primary sm" style="pointer-events:none">تسجيل دفع</span>'
-                : '<span class="pill paid">'+'باقي '+ar(ci.len-ci.done)+'</span>')
+      + pill
       + '</div>';
   }).join("") + '</div>';
 
@@ -4345,26 +4403,33 @@ function editPaySheet(pid){
 }
 function paySheet(sid){
   var st=studentById(sid); if(!st)return;
-  var ci=cycleInfo(st), pr=priceOf(st);
-  if(!ci.done){toast('مفيش حصص لسه محتاجة دفع');return;}
+  var ci=cycleInfo(st), pr=priceOf(st), di=dueInfoOf(st);
+  if(!ci.done){toast(ci.credit>0?'الطالب ده دافع مقدمًا — مفيش حصص مستحقة عليه':'مفيش حصص لسه محتاجة دفع');return;}
+  /* ممكن يدفع الدورة كلها قبل ما تقفل بحصتين — الدفعة بتتحفظ والدورة الحالية بتكمل لحد آخرها */
+  var early=ci.done<ci.len && ci.done>=ci.len-2;
+  var maxN=early?Math.max(ci.done,ci.len):ci.done;
+  var defN=early?ci.len:Math.min(ci.done,ci.len);
+  var dueLine=ci.due?'<div style="margin-top:4px;color:#fcd34d;font-weight:700">المستحق: '+(di.amount>0?money(di.amount)+' جنيه'+(di.cycles>1?' ('+monthsWord(di.cycles)+')':''):'دورة بدون سعر محدد')+'</div>':'';
   var body='<div style="font-size:12.5px;color:var(--mut);margin-bottom:10px;line-height:1.8">'
-    + esc(st.name)+' · '+esc(gName(st.groupId))+'<br>'+cycleText(ci)+'</div>'
+    + esc(st.name)+' · '+esc(gName(st.groupId))+'<br>'+cycleText(ci)+dueLine+'</div>'
     + carryLine(ci)
     + '<button class="btn sm" data-act="edit-student" data-sid="'+esc(sid)+'" style="margin-bottom:10px">تعديل بداية العد / الرقم</button>'
-    + '<div class="field"><label for="paySessions">عدد الحصص اللي بتقفلها الدفعة</label><input id="paySessions" type="number" inputmode="numeric" min="1" step="1" max="'+ci.done+'" value="'+Math.min(ci.done,ci.len)+'">'
-    + '<div class="hint">أقصى عدد: '+sessMonths(ci.done,ci.len)+'</div></div>'
-    + '<div class="field"><label for="payAmt">المبلغ المحصل</label><input id="payAmt" type="number" inputmode="decimal" min="0" step="any" value="'+(ci.done>=ci.len?pr:'')+'" placeholder="اكتب المبلغ اللي قبضته">'
+    + '<div class="field"><label for="paySessions">عدد الحصص اللي بتقفلها الدفعة</label><input id="paySessions" type="number" inputmode="numeric" min="1" step="1" max="'+maxN+'" value="'+defN+'">'
+    + '<div class="hint">أقصى عدد: '+sessMonths(maxN,ci.len)+(early?' — تقدر تدفع الدورة كاملة قبل ما تقفل بحصتين':'')+'</div></div>'
+    + '<div class="field"><label for="payAmt">المبلغ المحصل</label><input id="payAmt" type="number" inputmode="decimal" min="0" step="any" value="'+(defN>=ci.len?pr:'')+'" placeholder="اكتب المبلغ اللي قبضته">'
     + '<div class="hint">سعر الدورة الواحدة: '+money(pr)+' جنيه</div></div>'
     + '<div class="field"><label for="payDate">تاريخ الدفع</label><input id="payDate" type="date" value="'+TODAY+'"></div>'
     + '<div id="payPreview" class="hint" aria-live="polite"></div>';
   openSheet({title:'تسجيل دفع',body:body,okText:'تسجيل الدفع',onOk:function(){
     var qty=document.getElementById('paySessions'), amount=document.getElementById('payAmt');
     var n=Number(qty.value), amt=Number(amount.value), live=cycleInfo(st);
-    if(!Number.isSafeInteger(n)||n<1||n>live.done){toast('اكتب عدد حصص صحيح من 1 إلى '+ar(live.done));return false;}
+    var liveMax=(live.done<live.len && live.done>=live.len-2)?Math.max(live.done,live.len):live.done;
+    if(!Number.isSafeInteger(n)||n<1||n>liveMax){toast('اكتب عدد حصص صحيح من 1 إلى '+ar(liveMax));return false;}
     if(amount.value===''||!amount.validity.valid||!Number.isFinite(amt)||amt<0){toast('اكتب المبلغ اللي قبضته');return false;}
     var dt=document.getElementById('payDate').value||TODAY;
     var outstandingPrior=Math.max(0,live.done-live.att.length), coveredApp=Math.max(0,n-outstandingPrior);
-    var start=Math.max(0,live.att.length-live.done), first=coveredApp?live.att[start]:null, last=coveredApp?live.att[start+coveredApp-1]:null;
+    var start=Math.max(0,live.att.length-live.done), first=coveredApp?live.att[start]:null;
+    var last=coveredApp?live.att[Math.min(live.att.length-1,start+coveredApp-1)]:null;
     var p={id:uid('p'),studentId:sid,groupId:st.groupId,amount:amt,date:dt,sessions:n,len:live.len,
       dueRemainder:(live.due&&n<live.len)?live.done-n:0,from:first?first.date:'',to:last?last.date:''};
     var payments=(S.payments||[]).concat(p);
@@ -4372,18 +4437,24 @@ function paySheet(sid){
     catch(e){toast('مش قادر أحفظ الدفعة. جرّب تاني بعد ما تفضّي مساحة.');return false;}
     S.payments=payments; pushHist(); render();
     var after=cycleInfo(st);
-    toast('دفع '+sessMonths(n,live.len)+' · '+(after.done?'باقي '+sessMonths(after.done,live.len)+(after.due?' مستحقة':' في الدورة'): 'مفيش حصص مستحقة'));
+    toast('دفع '+sessMonths(n,live.len)+' · '+(after.credit>0?('دفع مقدم '+sessMonths(after.credit,live.len)+' — الدورة بتكمل لحد آخرها'):(after.done?'باقي '+sessMonths(after.done,live.len)+(after.due?' مستحقة':' في الدورة'):'مفيش حصص مستحقة')));
   }});
   var qty=document.getElementById('paySessions'), amount=document.getElementById('payAmt'), manual=false;
   function preview(){
-    var n=Number(qty.value), valid=Number.isSafeInteger(n)&&n>0&&n<=ci.done, left=ci.done-n;
-    document.getElementById('payPreview').textContent=valid?('دفعة '+sessMonths(n,ci.len)+' · ')+(left?'بعد الدفع: باقي '+sessMonths(left,ci.len)+((left>=ci.len||(ci.due&&n<ci.len))?' مستحقة':' في الدورة'):'بعد الدفع: مفيش حصص مستحقة'):'اكتب عدد حصص من 1 إلى '+ar(ci.done);
+    var n=Number(qty.value), valid=Number.isSafeInteger(n)&&n>0&&n<=maxN, left=ci.done-n;
+    var txt=valid?('دفعة '+sessMonths(n,ci.len)+' · '):('اكتب عدد حصص من 1 إلى '+ar(maxN));
+    if(valid){
+      if(left>0) txt+='بعد الدفع: باقي '+sessMonths(left,ci.len)+((left>=ci.len||(ci.due&&n<ci.len))?' مستحقة':' في الدورة');
+      else if(left===0) txt+='بعد الدفع: الدورة دي مقفولة';
+      else txt+='بعد الدفع: دفع مقدم '+sessMonths(-left,ci.len)+' — الدورة الحالية بتكمل لحد آخرها والعدّاد يصفر بعدها';
+    }
+    document.getElementById('payPreview').textContent=txt;
     if(!manual)amount.value=valid&&n===ci.len?pr:'';
   }
   var qManual=false;
   amount.addEventListener('input',function(){
     manual=true; var a=Number(amount.value);
-    if(!qManual&&pr>0&&Number.isFinite(a)&&a>0)qty.value=Math.max(1,Math.min(ci.done,Math.round(a/pr*ci.len)));
+    if(!qManual&&pr>0&&Number.isFinite(a)&&a>0)qty.value=Math.max(1,Math.min(maxN,Math.round(a/pr*ci.len)));
     preview();
   });
   qty.addEventListener('input',function(){qManual=true;preview();});preview();
@@ -4776,14 +4847,14 @@ function viewIncome(){
   });
   S.students.forEach(function(st){
     var ci = cycleInfo(st), pr = priceOf(st);
-    if(ci.due){ dues.push({st:st, ci:ci, pr:pr}); dueAmt += pr; }
+    if(ci.due){ dues.push({st:st, ci:ci, pr:dueAmountOf(st)}); dueAmt += dueAmountOf(st); }
     else if(ci.done>0){ expected += pr; }
   });
 
   h += '<div class="card"><div style="display:flex;align-items:flex-start;gap:10px">'
      + '<div><div style="font-size:11.5px;color:var(--mut2)">اتحصل في '+esc(monthLabel(mk))+'</div>'
      + '<div style="font-size:26px;font-weight:800;letter-spacing:.5px">'+money(collected)+'</div></div>'
-     + '<div style="margin-right:auto;text-align:left"><div style="font-size:11.5px;color:var(--mut2)">سعر دورة لكل مستحق</div>'
+     + '<div style="margin-right:auto;text-align:left"><div style="font-size:11.5px;color:var(--mut2)">مطلوب من المستحقين</div>'
      + '<div style="font-size:18px;font-weight:800;color:'+(dueAmt>0?"#fcd34d":"#7ee0b8")+'">'+money(dueAmt)+'</div></div></div></div>';
 
   h += '<div class="sec"><h2>حسب المجموعة</h2></div>';
@@ -6991,15 +7062,11 @@ function lateSince(st, ci){
   return att.length ? att[att.length-1].date : "";
 }
 function lateInfo(st){
-  var ci = cycleInfo(st);
-  if(!ci.due) return null;
-  var price = priceOf(st), len = ci.len;
-  var cycles = Math.floor(ci.done / len);
-  var amount = cycles * price;
-  if(ci.remainder && cycles === 0) amount = price;
-  var since = lateSince(st, ci);
+  var di = dueInfoOf(st);
+  if(!di.due) return null;
+  var since = lateSince(st, di.ci);
   var days = since ? daysSince(since) : null;
-  return {st:st, ci:ci, cycles:cycles, sessions:ci.done, amount:amount, price:price, since:since, days:days};
+  return {st:st, ci:di.ci, cycles:di.cycles, sessions:di.ci.done, amount:di.amount, price:di.price, since:since, days:days};
 }
 function lateList(){
   var out = [];
