@@ -791,6 +791,23 @@ function groupTimeText(g){
   var d=dayLabel(g.day);
   return (d?d+' ':'')+t;
 }
+/* إيقاف مجموعة مؤقتًا (إجازة): عدّاد الحصص والمستحق بيقفوا مكانهم والبيانات زي ما هي */
+function gPaused(g){ return !!(g && g.paused); }
+function gPausedSince(g){ var d=String((g&&g.pausedAt)||'').slice(0,10); return /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d)?d:''; }
+function setGroupPaused(g,on){
+  if(!g) return;
+  if(on){ g.paused=true; if(!gPausedSince(g)) g.pausedAt=isoOf(new Date()); }
+  else { delete g.paused; delete g.pausedAt; }
+}
+function pausedBadge(g){ return gPaused(g)?' <span class="tag" style="color:var(--amber);border-color:rgba(251,191,36,.35)">موقوفة</span>':''; }
+function pausedBar(g){
+  if(!gPaused(g)) return '';
+  var since=gPausedSince(g);
+  return '<div class="card" style="margin:0 0 10px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.07)">'
+    + '<div style="font-size:12.5px;line-height:1.9;color:#fcd34d;font-weight:700">المجموعة دي موقوفة مؤقتًا'+(since?' من '+esc(dayShort(since)):'')+'</div>'
+    + '<div style="font-size:11.5px;color:var(--mut);line-height:1.9">عدّاد الحصص والمستحق واقفين — مفيش حصص بتتحسب ولا مستحق بيتحرك لحد ما تشغّلها تاني. البيانات زي ما هي.</div>'
+    + '<button type="button" class="btn sm" data-act="resume-group" data-gid="'+esc(g.id)+'" style="margin-top:8px">'+ico('play',15)+' تشغيل المجموعة تاني</button></div>';
+}
 function todayDayId(){
   try{
     var k=cairoGroupDay();
@@ -2069,7 +2086,8 @@ var HOME_MORE=false, HOME_SEC='__none__';
 function homeTodayState(g,nm,td){
   var done=S.sessions.some(function(se){return se.groupId===g.id&&se.date===td;});
   var gm=groupMinutes(g), st='todo';
-  if(done) st='done'; else if(gm!=null){ if(gm<nm-30) st='missed'; else if(gm<=nm) st='now'; }
+  if(gPaused(g)) st='paused';
+  else if(done) st='done'; else if(gm!=null){ if(gm<nm-30) st='missed'; else if(gm<=nm) st='now'; }
   return {g:g,done:done,st:st,gm:gm};
 }
 function homeWhen(x,nm){
@@ -2084,7 +2102,7 @@ function homeRow(g,act,chip,extraCls){
   var gsx=groupStats(g.id), r=gsx.marked?Math.round(gsx.present/gsx.marked*100):null, tp=homeTimeParts(g);
   return '<div class="hs'+(extraCls||'')+'" role="button" tabindex="0" data-act="'+act+'" data-gid="'+esc(g.id)+'">'
     +'<div class="hs-t"><b>'+esc(tp.t)+'</b><span>'+esc(tp.u)+'</span></div>'
-    +'<div class="hs-m"><div class="hs-n">'+esc(g.name)+'</div><div class="hs-s">'+(figuresShown()?count(gsx.students,'طالب واحد','طالبين','طلاب','طالب'):'•••• طالب')+(r!==null?' · حضور '+ar(r)+'٪':'')+'</div></div>'
+    +'<div class="hs-m"><div class="hs-n">'+esc(g.name)+pausedBadge(g)+'</div><div class="hs-s">'+(figuresShown()?count(gsx.students,'طالب واحد','طالبين','طلاب','طالب'):'•••• طالب')+(r!==null?' · حضور '+ar(r)+'٪':'')+'</div></div>'
     +(chip||'')+'</div>';
 }
 function viewHome(){
@@ -2093,7 +2111,7 @@ function viewHome(){
   var dueAll=[]; S.groups.forEach(function(g){ dueStudents(g.id).forEach(function(x){ dueAll.push(x); }); });
   var dueAmtAll=dueAll.reduce(function(n,x){ return n+priceOf(x); },0);
   var td=cairoGroupDate(), nm=cairoMinutes(), sections=scheduleSections();
-  var todaySec=sections.filter(function(x){return x.today;})[0], tg=todaySec?todaySec.groups:[];
+  var todaySec=sections.filter(function(x){return x.today;})[0], tg=todaySec?todaySec.groups.filter(function(g){return !gPaused(g);}):[];
   var states=tg.map(function(g){return homeTodayState(g,nm,td);});
   var nextS=states.filter(function(x){return !x.done&&x.st!=='missed';})[0]||states.filter(function(x){return !x.done;})[0];
   var h='';
@@ -2134,6 +2152,8 @@ function viewHome(){
   if(missed.length) fu('red','clock',count(missed.length,'حصة فاتت','حصتين فاتوا','حصص فاتت','حصة فاتت')+' من غير تسجيل','go-attend-g','سجّل','data-gid="'+esc(missed[0].g.id)+'"');
   if(dueAll.length) fu('amber','cash',figuresShown()?count(dueAll.length,'طالب واحد مستحق للدفع','طالبين مستحقين للدفع','طلاب مستحقين للدفع','طالب مستحق للدفع'):'•••• طلاب مستحقين للدفع','nav','اعرض','data-route="late"');
   if(abs) fu('red','users',figuresShown()?count(abs,'طالب واحد غايب حصتين ورا بعض','طالبين غايبين حصتين ورا بعض','طلاب غايبين حصتين ورا بعض','طالب غايب حصتين ورا بعض'):'•••• طلاب غايبين حصتين ورا بعض','home-abs','اعرض');
+  var pausedG=S.groups.filter(gPaused);
+  if(pausedG.length) fu('blue','clock',count(pausedG.length,'مجموعة واحدة موقوفة','مجموعتين موقوفين','مجموعات موقوفة','مجموعة موقوفة')+' — عدّاد الحصص والمستحق واقفين','nav','اعرض','data-route="backup"');
   if(backupHasData() && daysSince(settings().backupAt)>backupEvery()) fu('blue','cloud',settings().backupAt?('آخر نسخة احتياطية '+esc(dayShort(settings().backupAt))):'لسه معملتش نسخة احتياطية','backup-json','نسخة');
   h+='<div class="sec"><h2>محتاج متابعة</h2></div><div class="fu">'+(rows.length?rows.join(''):'<div class="fu-r"><span class="fu-ic green">'+ico("check",17)+'</span><span class="t">كل حاجة تمام. مفيش متأخرات ولا تنبيهات.</span></div>')+'</div>';
   /* اختصارات */
@@ -2616,8 +2636,8 @@ function viewStudents(){
      + '<button class="icon-btn" data-act="add-student" aria-label="إضافة طالب">'+ico("plus",20)+'</button></div>';
   h += '<div class="search">'+ico("search",18)+'<input id="q" type="search" placeholder="ابحث بالاسم أو رقم الطالب أو المجموعة" value="'+esc(sub.q)+'" autocomplete="off"></div>';
   if(S.students.length){
-    h += '<div class="fbar">'+[['','كل المجموعات',S.students.length]].concat(S.groups.map(function(g){return [g.id,g.name,studentsOf(g.id).length];}).filter(function(x){return x[2]>0;})).map(function(x){
-      return '<button type="button" class="fb'+((sub.sg||'')===x[0]?' on':'')+'" data-act="stu-grp" data-g="'+esc(x[0])+'">'+esc(x[1])+'<b>'+ar(x[2])+'</b></button>';
+    h += '<div class="fbar">'+[['','كل المجموعات',S.students.length]].concat(S.groups.map(function(g){return [g.id,g.name,studentsOf(g.id).length,g];}).filter(function(x){return x[2]>0;})).map(function(x){
+      return '<button type="button" class="fb'+((sub.sg||'')===x[0]?' on':'')+'" data-act="stu-grp" data-g="'+esc(x[0])+'">'+esc(x[1])+pausedBadge(x[3])+'<b>'+ar(x[2])+'</b></button>';
     }).join('')+'</div>';
   }
   if(S.students.length){
@@ -2742,7 +2762,7 @@ function ttChips(){
   if(sub.gid&&!gs.some(function(g){return g.id===sub.gid;})){var cur=S.groups.find(function(g){return g.id===sub.gid;});if(cur)gs.push(cur);}
   var chips=gs.map(function(g){
     var tp=g.time?homeTimeParts(g):null;
-    return '<button type="button" class="tt-chip'+(g.id===sub.gid?' on':'')+'" data-act="today-grp" data-gid="'+esc(g.id)+'">'+esc(g.name)+(tp?' · '+esc(tp.t+' '+tp.u):'')+(ttSaved(g.id)?' ✓':'')+'</button>';
+    return '<button type="button" class="tt-chip'+(g.id===sub.gid?' on':'')+'" data-act="today-grp" data-gid="'+esc(g.id)+'">'+esc(g.name)+pausedBadge(g)+(tp?' · '+esc(tp.t+' '+tp.u):'')+(ttSaved(g.id)?' ✓':'')+'</button>';
   }).join('');
   chips+='<button type="button" class="tt-chip more" data-act="today-more-groups">'+(sub.tgAll?'إخفاء':'مجموعة تانية')+'</button>';
   return '<div class="tt-chips">'+chips+'</div>'+(sub.tgAll?'<div class="tt-gsel" style="margin-bottom:8px"><select id="todayGroup">'+scheduleOptions(sub.gid)+'</select></div>':'');
@@ -2761,7 +2781,9 @@ function viewToday(){
   if(!S.groups.length)return h+'<div class="card empty exam-over-list">ضيف مجموعة وطلبتها الأول.</div><button class="btn primary block" data-act="add-group">إضافة مجموعة</button>';
   ensureAtt();
   var sts=studentsOf(sub.gid), c=ttCounts(sts), gs=ttGroupSession(sub.gid), saved=ttSaved(sub.gid), tf=sub.tf||'';
+  var gSel=S.groups.find(function(x){return x.id===sub.gid;});
   h+='<div style="margin-top:10px">'+ttChips()+'</div>';
+  h+=pausedBar(gSel);
   h+='<div class="tt-sessbar"><b class="num">الحصة '+ar(gs.idx)+' من '+ar(gs.len)+'</b>'+ttDots(gs)+'<span class="tt-left">'+(gs.left?'متبقي '+ar(gs.left):'آخر حصة')+'</span></div>'
     +'<div class="tt-note">'+(saved?'الحضور متسجّل قبل كده. تقدر تعدّله وتحفظ تاني.':'الكل حاضر مبدئيًا. دوس على اللي غاب أو اتأخر.')+'</div>';
   function cnt(f,cls,k,id,v,extra){return '<button type="button" class="tt-cnt '+cls+(tf===f?' sel':'')+'" data-act="today-filter" data-f="'+f+'"><div class="tt-k">'+k+'</div><div class="tt-v num" id="'+id+'">'+v+(extra||'')+'</div></button>';}
@@ -2776,7 +2798,7 @@ function viewToday(){
   var nxt=ttNextGroup();
   return h+'<div class="card tt-savebar"><span class="tt-sum" id="todayTotal" aria-live="polite" data-absent="'+c.absent+'" data-size="'+sts.length+'">'+todayCount(sts,c.absent)+'</span>'
     +(nxt?'<button class="btn sm" data-act="today-grp" data-gid="'+esc(nxt.id)+'">التالية: '+esc(nxt.name)+'</button>':'')
-    +'<button class="btn primary sm" data-act="save-today">'+ico('check',16)+' حفظ الحضور</button></div>';
+    +(gPaused(gSel)?'<button class="btn sm" data-act="resume-group" data-gid="'+esc(sub.gid)+'">'+ico('play',15)+' موقوفة — شغّلها الأول</button>':'<button class="btn primary sm" data-act="save-today">'+ico('check',16)+' حفظ الحضور</button>')+'</div>';
 }
 function toggleToday(el,sid){
   var absent=sub.marks[sid]==='absent';
@@ -2803,12 +2825,14 @@ function viewAttend(){
   }
   ensureAtt();
   var sts = studentsOf(sub.gid);
+  var gSelA = S.groups.find(function(x){return x.id===sub.gid;});
   h += scheduleSections().map(function(section){
     return '<section class="schedule-section">'+scheduleHeading(section,false)+'<div class="chips">'+section.groups.map(function(g){
-      return '<button class="chip'+(g.id===sub.gid?' on':'')+'" data-act="pick-group" data-gid="'+esc(g.id)+'">'+esc(g.name)+'</button>';
+      return '<button class="chip'+(g.id===sub.gid?' on':'')+'" data-act="pick-group" data-gid="'+esc(g.id)+'">'+esc(g.name)+pausedBadge(g)+'</button>';
     }).join('')+'</div></section>';
   }).join('')+'<button class="chip add" data-act="add-group" style="margin-bottom:10px">+ مجموعة</button>';
 
+  h += pausedBar(gSelA);
   h += '<div class="datebar"><input type="date" id="attDate" value="'+sub.date+'">'
      + '<button class="btn sm" data-act="today">اليوم</button></div>';
 
@@ -2868,7 +2892,7 @@ function viewAttend(){
   h += '<div style="margin-top:12px"><button class="btn block" data-act="all-present">'+ico("check",17)+' الكل حاضر</button></div>';
 
   h += '<div class="actionbar"><div class="in"><div class="lbl"><b>'+(mode==="att" ? ('حضر '+ar(c.present+c.late)+' من '+ar(c.total)) : ('واجب: سلّم '+ar(hc.done)+' من '+ar(hc.total)))+'</b>'+esc(dayLong(sub.date))+'</div>'
-     + '<button class="btn primary" data-act="save-att" style="margin-right:auto">حفظ</button></div></div>';
+     + (gPaused(gSelA)? '<button class="btn" data-act="resume-group" data-gid="'+esc(sub.gid)+'" style="margin-right:auto">'+ico('play',15)+' شغّل المجموعة الأول</button>' : '<button class="btn primary" data-act="save-att" style="margin-right:auto">حفظ</button>')+'</div></div>';
   return h;
 }
 
@@ -3080,7 +3104,7 @@ function viewGrades(){
   ensureAtt();
   h += '<div class="fbar"><button type="button" class="fb" data-act="nav" data-route="all-exams">'+ico("chart",14)+' ردود الاختبارات من البوابة</button>'+rvGradesBtn()+'</div>';
   h += '<div class="fbar">' + todayFirstGroups().map(function(g){
-    return '<button type="button" class="fb'+(g.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+g.id+'">'+esc(g.name)+'<b>'+ar(gradesOf(g.id).length)+'</b></button>';
+    return '<button type="button" class="fb'+(g.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+g.id+'">'+esc(g.name)+pausedBadge(g)+'<b>'+ar(gradesOf(g.id).length)+'</b></button>';
   }).join("") + '</div>';
   var list = gradesOf(sub.gid).slice().sort(function(a,b){ return a.date<b.date?1:-1; });
   if(!list.length){
@@ -3261,6 +3285,15 @@ function viewBackup(){
      + '<div class="m"><b>'+ar(S.grades.length)+'</b><span>درس بدرجات</span></div>'
      + '<div class="m"><b>'+(overallRate()===null?"—":ar(Math.round(overallRate()*100))+"٪")+'</b><span>الحضور</span></div></div></div>';
 
+  h += '<div class="sec"><h2>إيقاف المجموعات (إجازة)</h2></div><div class="card">'
+     + '<div style="font-size:12px;color:var(--mut);line-height:1.9">لما توقف مجموعة، عدّاد الحصص والمستحق بيقفوا مكانهم، والرئيسية مش بتطلب تسجيل حضورها. البيانات كلها زي ما هي وبترجع تكمل من نفس النقطة لما تشغّلها.</div>'
+     + '<div class="mini-stats" style="margin:10px 0 0">'
+     + '<div class="m"><b>'+ar(S.groups.filter(gPaused).length)+'</b><span>موقوفة</span></div>'
+     + '<div class="m"><b>'+ar(S.groups.length-S.groups.filter(gPaused).length)+'</b><span>شغّالة</span></div>'
+     + '<div class="m"><b>'+ar(S.groups.length)+'</b><span>الإجمالي</span></div></div>'
+     + '<button class="btn block" data-act="pause-all" style="margin-top:10px"'+(S.groups.length?'':' disabled')+'>'+ico('clock',16)+' إيقاف كل المجموعات</button>'
+     + (S.groups.some(gPaused)? '<button class="btn primary block" data-act="resume-all" style="margin-top:8px">'+ico('play',16)+' تشغيل كل المجموعات</button>':'')+'</div>';
+
   h += '<div class="sec"><h2>كود الدخول والخصوصية</h2></div><div class="card">'
      + '<p class="pin-copy">الأرقام الحساسة في الرئيسية بتفضل مخفية لحد ما تدخل الكود، وبترجع تتخبّى بعد 3 دقايق من غير استخدام أو عند فتح المنصة من جديد.</p>'
      + '<button class="btn block" data-act="pin-settings">'+(pinCfg?'تغيير الكود أو إعداد القفل':'اضبط كود الدخول')+'</button>'
@@ -3404,6 +3437,12 @@ function groupSheet(g){
       + tile('sheet-attend','check','حضور المجموعة') + tile('sheet-students','users','الطلبة') + tile('nos-open','copy','أرقام الطلاب')
       + tile('print-cards','doc','كروت الطباعة') + tile('exam-page','play','صفحة اختبار') + tile('exams','chart','الاختبارات')
       + tile('plan','book','خطة المنهج') + '</div>'
+      + '<div class="card" style="margin:0 0 12px;'+(gPaused(g)?'border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.07)':'')+'">'
+        + '<div style="font-size:12px;color:var(--mut);line-height:1.9">'
+        + (gPaused(g)? 'المجموعة موقوفة مؤقتًا'+(gPausedSince(g)?' من '+esc(dayShort(gPausedSince(g))):'')+' — عدّاد الحصص والمستحق واقفين، والرئيسية مش هتطلب تسجيل حضورها.' : 'لو أوقفت المجموعة (إجازة)، عدّاد الحصص والمستحق بيقفوا مكانهم لحد ما تشغّلها تاني. البيانات كلها زي ما هي.')
+        + '</div>'
+        + '<button type="button" class="btn '+(gPaused(g)?'primary':'')+' block" data-act="'+(gPaused(g)?'resume-group':'pause-group')+'" data-gid="'+g.id+'" style="margin-top:8px">'
+        + (gPaused(g)? ico('play',16)+' تشغيل المجموعة تاني' : ico('clock',16)+' إيقاف المجموعة مؤقتًا')+'</button></div>'
       + '<details class="bk-acc"><summary class="bk-h"><span class="bk-t">تعديل بيانات المجموعة</span><span class="bk-c">'+ico('chev',16)+'</span></summary><div class="bk-b" style="padding-top:6px">'+fields+'</div></details>'
       + '<div style="margin-top:12px"><button class="btn danger block" data-act="del-group" data-gid="'+g.id+'">'+ico("trash",17)+' حذف المجموعة</button></div>';
   }
@@ -4315,7 +4354,7 @@ function viewPayments(){
   ensureAtt();
   h += '<div class="chips">' + todayFirstGroups().map(function(g){
     var dn=dueStudents(g.id).length;
-    return '<button class="chip'+(g.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+g.id+'">'+esc(g.name)+(dn?' <b style="color:var(--amber);margin-right:4px">'+ar(dn)+' مستحق</b>':'')+'</button>';
+    return '<button class="chip'+(g.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+g.id+'">'+esc(g.name)+(dn?' <b style="color:var(--amber);margin-right:4px">'+ar(dn)+' مستحق</b>':'')+pausedBadge(g)+'</button>';
   }).join("") + '</div>';
 
   var sts = studentsOf(sub.gid), due = dueStudents(sub.gid);
@@ -7066,9 +7105,13 @@ function lateSince(st, ci){
 function lateInfo(st){
   var di = dueInfoOf(st);
   if(!di.due) return null;
+  var g = S.groups.find(function(x){ return x.id===st.groupId; });
   var since = lateSince(st, di.ci);
   var days = since ? daysSince(since) : null;
-  return {st:st, ci:di.ci, cycles:di.cycles, sessions:di.ci.done, amount:di.amount, price:di.price, since:since, days:days};
+  var paused = gPaused(g), pAt = gPausedSince(g);
+  /* والمجموعة موقوفة، العدّاد بيقف عند يوم الإيقاف */
+  if(paused && days!==null) days = Math.max(0, days - (pAt?daysSince(pAt):0));
+  return {st:st, ci:di.ci, cycles:di.cycles, sessions:di.ci.done, amount:di.amount, price:di.price, since:since, days:days, paused:paused, pausedAt:pAt};
 }
 function lateList(){
   var out = [];
@@ -7114,7 +7157,7 @@ function viewLate(){
       + '<div class="r-main"><div class="r-name">'+esc(st.name)+'</div>'
       + '<div class="r-sub"><span class="tag">'+esc(gName(st.groupId))+'</span><span>'+sessMonths(x.sessions,x.ci.len)+' مستحقة</span>'
       + '</div>'
-      + '<div class="r-sub" style="display:block">'+esc(daysText(x.days))+(x.since? ' · من '+esc(dayShort(x.since)) : '')+'</div>'
+      + '<div class="r-sub" style="display:block">'+esc(daysText(x.days))+(x.since? ' · من '+esc(dayShort(x.since)) : '')+(x.paused? ' · <span style="color:var(--amber)">موقوفة'+(x.pausedAt?' من '+esc(dayShort(x.pausedAt)):'')+'</span>' : '')+'</div>'
       + (x.price>0? '<div class="r-sub" style="display:block;color:#fcd34d;font-weight:700">المطلوب '+money(x.amount)+' جنيه</div>' : '<div class="r-sub" style="display:block;color:var(--mut2)">مفيش سعر دورة محدد</div>')
       + '</div>'
       + '<div style="display:flex;flex-direction:column;gap:6px">'
@@ -7364,6 +7407,35 @@ document.addEventListener("click", function(e){
         return;
       }
       case "pick-group": sub.gid=gid; sub.key=null; sub.gradeId=null; render(); return;
+      case "pause-group": {
+        var pg=S.groups.find(function(x){return x.id===gid;});
+        if(!pg) return;
+        closeSheet();
+        confirmSheet("إيقاف المجموعة", "عدّاد الحصص والمستحق في «"+esc(pg.name)+"» هيقفوا مكانهم لحد ما تشغّلها تاني. الحضور والمدفوعات والدرجات كلها زي ما هي.", "إيقاف مؤقت", function(){
+          setGroupPaused(pg,true); saveState(); render(); toast("«"+pg.name+"» موقوفة — العدّاد والمستحق واقفين");
+        });
+        return;
+      }
+      case "resume-group": {
+        var rg=S.groups.find(function(x){return x.id===gid;});
+        if(!rg) return;
+        setGroupPaused(rg,false); saveState(); render(); toast("«"+rg.name+"» رجعت شغّالة — العدّاد بيكمل من مكانه");
+        return;
+      }
+      case "pause-all": {
+        closeSheet();
+        confirmSheet("إيقاف كل المجموعات", "كل المجموعات («"+ar(S.groups.length)+"») هتتوقف: عدّاد الحصص والمستحق هيقفوا، والرئيسية مش هتطلب تسجيل حضور. البيانات كلها زي ما هي.", "إيقاف الكل", function(){
+          S.groups.forEach(function(g){ setGroupPaused(g,true); }); saveState(); render(); toast("كل المجموعات موقوفة — عدّاد الحصص والمستحق واقفين");
+        });
+        return;
+      }
+      case "resume-all": {
+        closeSheet();
+        confirmSheet("تشغيل كل المجموعات", "كل المجموعات هترجع شغّالة، والعدّاد بيكمل من نفس النقطة اللي وقف عندها.", "تشغيل الكل", function(){
+          S.groups.forEach(function(g){ setGroupPaused(g,false); }); saveState(); render(); toast("كل المجموعات رجعت شغّالة");
+        });
+        return;
+      }
       case "mark": sub.marks[sid] = el.getAttribute("data-mark");
         var seg = document.querySelector('.seg[data-sid="'+sid+'"]');
         if(seg){ Array.prototype.forEach.call(seg.children, function(b){ b.classList.toggle("on", b.getAttribute("data-mark")===sub.marks[sid]); }); }
