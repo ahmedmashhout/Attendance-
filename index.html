@@ -471,6 +471,15 @@ button.exam-over-card:active{background:#1a2842}
 .rv-btns .btn{flex:1 1 0;min-width:96px;margin:0}
 .rv-tries{margin-top:8px;border-top:1px solid var(--line);padding-top:7px}
 .rv-try{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--mut);padding:3px 0}
+.resp-sc{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:#dbe6f7;flex:none;text-align:left}
+.resp-sc span{font-size:11px;font-weight:600;color:var(--mut2)}
+.rows .row.tap .r-name{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.resp-end{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:none}
+.resp-chev{color:var(--mut2);flex:none;display:flex}
+.resp-tries{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--blue-soft);border:1px solid rgba(59,130,246,.32);color:#9dc0ff;white-space:nowrap}
+.rows .row.tap{width:100%;text-align:right;background:none}
+.rows .row.tap:active{background:rgba(255,255,255,.045)}
+.resp-hint{font-size:11.5px;color:var(--mut2);line-height:1.85;margin:10px 2px 0}
 .rv-try b{font-variant-numeric:tabular-nums;color:var(--txt)}
 .rv-try .tag{margin-right:auto}
 .rv-pubsum{font-size:13px;line-height:2;color:var(--mut)}
@@ -5262,28 +5271,156 @@ function classColumns(headers){
     time:col(['Timestamp','Time','Date','وقت الإرسال','الطابع الزمني','طابع زمني','الوقت','التاريخ','وقت التسجيل'],['timestamp','طابع زمني','الطابع الزمني','وقت الإرسال','وقت التسجيل'])};
 }
 function rawResponseValue(v){return v==null||v===''?'غير موجود':esc(v);}
-function classResponses(c){
-  if(!c.rows.length)return '<div class="card empty exam-over-list">لسه مفيش ردود للصف ده.</div>';
-  var cols=classColumns(c.headers), names=new Set(), nums=new Set();
-  /* مفيش عمود رقم: بناخد عمود الفصل (Class / الفصل / الصف) كمصدر للرقم */
-  var numCol=cols.num, numFromClass=false;
-  if(numCol<0 && cols.cls>=0){ numCol=cols.cls; numFromClass=true; }
-  S.students.forEach(function(s){var n=normName(s.name), k=classDigits(s.no); if(n)names.add(n);if(k)nums.add(k);});
-  return '<div class="exam-over-list">'+c.rows.map(function(row){
-    var n=normName(row[cols.name]), id=numCol>=0?classDigits(row[numCol]):'';
-    if(id && numFromClass){
-      /* قيمة الفصل: رقم طالب بس لو ٢ لـ ٨ أرقام (نفس قاعدة شاشة المراجعة)، وغير كده مطابقة بالاسم */
-      var idT=id.replace(/\s+/g,'');
-      if(rvIsNumStr(idT)) id=idT; else id='';
-    }
-    var registered=id?nums.has(id):!!n&&names.has(n);
-    var identity=cols.name>=0 && row[cols.name]!=='' && row[cols.name]!=null ? rawResponseValue(row[cols.name]) : (id?'رقم الطالب: '+esc(row[numCol]):'الاسم غير موجود');
-    return '<div class="card raw-response"><div class="exam-over-row"><strong class="exam-over-name raw-cell">'+identity+'</strong>'
-      + '<span class="tag '+(registered?'green':'')+'">'+(registered?'مسجل':'مش مسجل')+'</span></div>'
-      + '<dl class="raw-response-meta"><div><dt>الدرجة</dt><dd class="raw-cell" dir="auto">'+rawResponseValue(row[cols.score])+'</dd></div>'
-      + '<div><dt>وقت الرد</dt><dd class="raw-cell" dir="auto">'+rawResponseValue(row[cols.time])+'</dd></div></dl></div>';
-  }).join('')+'</div>';
+/* =======================  ردود الصف: سطر واحد لكل طالب  =======================
+   الردود الخام بتتجمّع بالطالب: اللي دخل أكتر من مرة بيظهر في سطر واحد مكتوب
+   جنبه عدد مرات الدخول، والضغط على السطر بيفتح المحاولات كلها.
+   الاسم اللي بيتعرض هو الاسم المسجّل على المنصة، مش اللي الطالب كتبه في الفورم. */
+function respTimeVal(ts){
+  var s = String(ts == null ? "" : ts);
+  var m = /(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/.exec(s), y, mo, d;
+  if(m){ y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else {
+    m = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(s);
+    if(!m) return 0;
+    d = +m[1]; mo = +m[2]; y = +m[3];
+  }
+  var t = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(s), H = 0, M = 0, S = 0;
+  if(t){ H = +t[1]; M = +t[2]; S = +(t[3] || 0); }
+  if(/م/.test(s) && H < 12) H += 12;
+  if(/ص/.test(s) && H === 12) H = 0;
+  return Date.UTC(y, mo - 1, d, H, M, S);
 }
+function respWhen(ts){
+  var s = String(ts == null ? "" : ts);
+  var m = /(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/.exec(s), d = 0, mo = 0;
+  if(m){ mo = +m[2]; d = +m[3]; }
+  else {
+    m = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(s);
+    if(!m) return s;
+    d = +m[1]; mo = +m[2];
+  }
+  var t = /(\d{1,2}):(\d{2})/.exec(s);
+  var out = pad2(d) + "/" + pad2(mo);
+  if(t) out += " · " + t[1] + ":" + t[2] + (/م/.test(s) ? " م" : /ص/.test(s) ? " ص" : "");
+  return out;
+}
+function respGroups(c){
+  var out = {all:[], matched:[], unknown:[], total:0};
+  if(!c || !(c.rows || []).length) return out;
+  var cols = classColumns(c.headers || []);
+  var numCol = cols.num, fromCls = false;
+  if(numCol < 0 && cols.cls >= 0){ numCol = cols.cls; fromCls = true; }
+  var byNo = Object.create(null), byName = Object.create(null);
+  (S.students || []).forEach(function(st){
+    var n = stNoText(st); if(n) byNo[n] = st;
+    var k = normName(st.name); if(k) (byName[k] = byName[k] || []).push(st);
+  });
+  var map = Object.create(null);
+  (c.rows || []).forEach(function(row){
+    if(!Array.isArray(row)) return;
+    var typed = cols.name >= 0 ? String(row[cols.name] == null ? "" : row[cols.name]).trim() : "";
+    var no = "";
+    if(numCol >= 0){
+      if(fromCls){
+        var t = String(classDigits(row[numCol])).replace(/\s+/g, "");
+        no = rvIsNumStr(t) ? t : "";
+      } else {
+        no = String(classDigits(row[numCol])).replace(/[^0-9]/g, "");
+      }
+    }
+    if(!typed && !no) return;
+    var st = no ? (byNo[no] || null) : null;
+    if(!st && !no && typed){ var cand = byName[normName(typed)] || []; if(cand.length === 1) st = cand[0]; }
+    var cell = cols.score >= 0 ? row[cols.score] : "";
+    var max = rvRowMax(cell);
+    var sc = rvScoreOf(cell, max);
+    var ts = cols.time >= 0 ? String(row[cols.time] == null ? "" : row[cols.time]).trim() : "";
+    var key = st ? "s:" + st.id : (no ? "n:" + no : "t:" + normName(typed));
+    var g = map[key];
+    if(!g){
+      g = map[key] = {key:key, st:st, no:no, typed:"", names:[], attempts:[], best:null, bestMax:0, last:null};
+      out.all.push(g);
+    }
+    if(typed && g.names.indexOf(typed) < 0) g.names.push(typed);
+    if(!g.typed && typed) g.typed = typed;
+    g.attempts.push({typed:typed, score:sc, max:max, ts:ts, tv:respTimeVal(ts)});
+    if(sc != null && (g.best === null || sc > g.best)) g.best = sc;
+    if(!(g.bestMax > 0) && max > 0) g.bestMax = max;
+  });
+  out.all.forEach(function(g){
+    g.attempts.sort(function(a, b){ return b.tv - a.tv; });
+    g.last = g.attempts[0] || null;
+    g.count = g.attempts.length;
+    g.max = (g.last && g.last.max) || g.bestMax || 0;
+    g.name = g.st ? g.st.name : (g.typed || ("رقم " + g.no));
+    g.diff = !!(g.st && g.typed && normName(g.typed) !== normName(g.st.name));
+  });
+  out.all.sort(function(a, b){
+    var ta = a.last ? a.last.tv : 0, tb = b.last ? b.last.tv : 0;
+    return tb - ta;
+  });
+  out.all.forEach(function(g){ (g.st ? out.matched : out.unknown).push(g); });
+  out.total = out.all.reduce(function(n, g){ return n + g.count; }, 0);
+  return out;
+}
+function respTriesChip(n){
+  if(!(n > 1)) return "";
+  return '<span class="resp-tries">' + count(n, 'دخل مرة', 'دخل مرتين', 'دخل ' + ar(n) + ' مرات', 'دخل ' + ar(n) + ' مرة') + '</span>';
+}
+function classResponses(c){
+  var d = respGroups(c);
+  if(!d.all.length) return '<div class="card empty exam-over-list">' + ((c.rows || []).length
+    ? 'الردود محفوظة (' + ar(c.rows.length) + ') بس مفيهاش عمود اسم أو رقم مقروء — راجع أعمدة الردود أو استورد الملف تاني.'
+    : 'لسه مفيش ردود للصف ده.') + '</div>';
+  function row(g){
+    var sc = g.last && g.last.score != null ? g.last.score : null;
+    return '<button type="button" class="row tap" data-act="resp-open" data-eid="' + esc(c.id) + '" data-g="' + esc(g.key) + '">'
+      + '<div class="av">' + esc(String(g.name || "?").trim().charAt(0) || "?") + '</div>'
+      + '<div class="r-main"><div class="r-name">' + esc(g.name) + '</div>'
+      + '<div class="r-sub">'
+      + (g.st ? '<span dir="ltr">رقم ' + esc(stNoText(g.st) || g.no) + '</span>' : '<span class="tag">مش مسجل</span>')
+      + (g.last && g.last.ts ? '<span>' + esc(respWhen(g.last.ts)) + '</span>' : '')
+      + '</div></div>'
+      + '<div class="resp-end"><div class="resp-sc">' + (sc == null ? '—' : ar(sc)) + (g.max > 0 ? ' <span>/ ' + ar(g.max) + '</span>' : '') + '</div>'
+      + respTriesChip(g.count) + '</div>'
+      + '<span class="resp-chev">' + ico('chev', 16) + '</span></button>';
+  }
+  var h = '';
+  if(d.matched.length){
+    h += '<div class="sec"><h2>اللي دخلوا</h2><span class="count">' + ar(d.matched.length) + ' طالب</span></div>'
+      + '<div class="rows">' + d.matched.map(row).join('') + '</div>';
+  }
+  if(d.unknown.length){
+    h += '<div class="sec"><h2>ردود مش مربوطة بطالب</h2><span class="count">' + ar(d.unknown.length) + '</span></div>'
+      + '<div class="rows">' + d.unknown.map(row).join('') + '</div>';
+  }
+  h += '<p class="resp-hint">الاسم اللي بيظهر هو المسجّل على المنصة. دوس على أي سطر تشوف كل محاولاته — الدرجة اللي فوق هي آخر محاولة.</p>';
+  return h;
+}
+/* تفاصيل الطالب: كل محاولاته بدرجاتها ووقتها */
+function respSheet(cid, gkey){
+  var c = examClass(cid);
+  if(!c) return;
+  var g = respGroups(c).all.filter(function(x){ return x.key === gkey; })[0];
+  if(!g) return;
+  var title = g.st ? g.st.name : (g.typed || ("رقم " + g.no));
+  var body = '<div class="rv-pubsum" style="margin-bottom:10px">'
+    + '<div>' + (g.st ? 'مسجّل على المنصة' : '<b>مش مسجّل على المنصة</b>') + (g.no ? ' · رقم <b dir="ltr">' + esc(g.no) + '</b>' : '') + '</div>'
+    + (g.diff ? '<div style="margin-top:5px;font-size:11.5px;color:var(--mut2);line-height:1.8">الاسم اللي اتكتب في الفورم: ' + esc(g.names.join('، ')) + '</div>' : '')
+    + '<div style="margin-top:5px;font-size:11.5px;color:var(--mut2)">' + count(g.count, 'محاولة واحدة', 'محاولتين', 'محاولات', 'محاولة') + '</div>'
+    + '</div>';
+  var list = g.attempts.slice().sort(function(a, b){ return a.tv - b.tv; });
+  body += '<div class="rv-list" style="margin-top:0">' + list.map(function(a, k){
+    var top = g.count > 1 && a.score != null && a.score === g.best;
+    return '<div class="rv-row ok"><div class="rv-row-top"><div class="rv-nm">محاولة ' + ar(k + 1) + '</div>'
+      + '<div class="rv-sc">' + (a.score == null ? '—' : ar(a.score)) + ((a.max || g.max) > 0 ? ' <span>/ ' + ar(a.max || g.max) + '</span>' : '') + '</div></div>'
+      + '<div class="rv-meta">' + (a.ts ? '<span>' + esc(respWhen(a.ts)) + '</span>' : '<span>من غير وقت</span>')
+      + (top ? '<span class="tag green">أعلى درجة</span>' : '') + '</div></div>';
+  }).join('') + '</div>';
+  if(!g.st) body += '<p class="resp-hint">الرقم ده مش في قايمة الطلبة، فمش ممكن تتطابق درجته. راجعه من «راجع قبل النشر».</p>';
+  openSheet({title:title, body:body, okText:'تمام', cancelText:'رجوع'});
+}
+
 /* =======================  ردود الامتحانات من البوابة  ======================= */
 /* نفس المفتاح اللي في الصفحة، وقراءة بس: البوابة هي اللي عارفة نتايج كل امتحان فين. */
 var GATE_LIMIT = 800;
@@ -5324,8 +5461,8 @@ function gateFreshMs(c){
   return t ? (Date.now() - t) : 0;
 }
 function gateAgeText(c){
+  if(!c || !c.syncedAt) return "";
   var ms = gateFreshMs(c);
-  if(!ms) return "";
   var m = Math.round(ms/60000);
   if(m < 1) return "دلوقتي";
   if(m < 60) return "من "+ar(m)+" دقيقة";
@@ -5352,34 +5489,30 @@ function gateWhyText(err){
 }
 function gateStatusHtml(c){
   var st = gateRes[c.id];
-  if(st && st.busy) return '<p class="exam-over-meta" role="status">بيجيب الردود من البوابة…</p>';
-  if(st && st.needkey){
-    var why = '';
-    if(st.error){
-      var lastK = c.syncedAt
-        ? ' اللي تحت من آخر تحديث '+gateStamp(c)+' ('+gateAgeText(c)+').'
-        : ' ومفيش ردود محفوظة قبل كده.';
-      why = '<p class="pin-warning" role="status">'+esc(gateWhyText(st.error))+lastK+'</p>';
-    }
-    return why + gateKeyFormHtml(st.error ? 'المفتاح اللي اتكتب مش مقبول — جرّب المفتاح الصح.' : '');
+  if(st && st.busy) return '<p class="exam-over-meta" role="status">بيجيب الردود من الفورم…</p>';
+  if(!gateExamName(c)) return '<p class="pin-warning" role="status">الصف ده مش مربوط بامتحان. اكتب اسم الفورم من «تعديل الصف» فوق.</p>';
+  if(!gateReadKey()){
+    return (st && st.error ? '<p class="pin-warning" role="status">' + esc(gateWhyText(st.error)) + '</p>' : '')
+      + '<p class="exam-over-meta" style="line-height:1.85">الردود بتنزل من الفورم لوحدها بعد ما تربطها مرة واحدة بمفتاح القراءة.</p>'
+      + gateKeyFormHtml(st && st.error ? 'المفتاح اللي اتكتب مش مقبول — جرّب المفتاح الصح.' : '');
   }
   if(st && st.error){
     var last = c.syncedAt
-      ? ' اللي تحت من آخر تحديث '+gateStamp(c)+' ('+gateAgeText(c)+').'
+      ? ' اللي تحت من آخر تحديث ' + gateStamp(c) + ' (' + gateAgeText(c) + ').'
       : ' ومفيش ردود محفوظة قبل كده.';
-    return '<p class="pin-warning" role="status">'+esc(gateWhyText(st.error))+last+'</p>';
+    return '<p class="pin-warning" role="status">' + esc(gateWhyText(st.error)) + last + '</p>';
   }
   if(c.syncedAt){
-    var old = gateStale(c) ? ' · الردود دي قديمة، اضغط تحديث.' : '';
-    var shown = (c.rows||[]).length;
+    var shown = (c.rows || []).length;
     var tot = (st && st.total) || shown;
-    var cnt = tot > shown ? ar(shown)+' من '+ar(tot)+' رد' : ar(shown)+' رد';
-    return '<p class="exam-over-meta" role="status">آخر تحديث من البوابة: '+esc(gateStamp(c))+' ('+esc(gateAgeText(c))+') · '+cnt+esc(old)+'</p>';
+    var cnt = tot > shown ? ar(shown) + ' من ' + ar(tot) + ' رد' : ar(shown) + ' رد';
+    return '<p class="exam-over-meta" role="status">آخر تحديث من الفورم: ' + esc(gateStamp(c)) + ' (' + esc(gateAgeText(c)) + ') · ' + cnt + ' · بيتحدّث لوحده</p>';
   }
-  return '<p class="exam-over-meta">مفيش ردود محفوظة للصف ده لسه.</p>';
+  return '<p class="exam-over-meta">بيجيب الردود من الفورم دلوقتي…</p>';
 }
 function gateDraw(){
-  if(route !== 'all-exams' || pinLocked()) return;
+  if(pinLocked()) return;
+  if(route !== 'all-exams' && route !== 'review') return;
   render();
 }
 async function gateLoad(exam, limit){
@@ -5439,6 +5572,42 @@ async function gateFetchClass(id, opts){
     gateDraw();
   }
 }
+/* =======================  تحديث تلقائي للردود  =======================
+   شاشة الصف وشاشة المراجعة بيسحبوا الردود من الفورم لوحدهم: أول ما تفتح،
+   وكل ٤٥ ثانية لو الشاشة مفتوحة والردود بقالها أكتر من ٤٠ ثانية.
+   مفيش زرار لازم تدوسه؛ زرار «تحديث دلوقتي» للطوارئ بس. */
+var RESP_TICK_MS = 45000;
+var respTick = 0;
+function respScreenId(){
+  if(pinLocked()) return "";
+  if(route === "review") return rvClass || openExamClass || "";
+  if(route === "all-exams") return openExamClass || "";
+  return "";
+}
+function rvAutoPull(cid){
+  var c = examClass(cid);
+  if(!c || !gateReadKey() || !gateExamName(c)) return;
+  if(gateFreshMs(c) < 20000) return;
+  gateFetchClass(cid, {force:true});
+}
+function respAutoTick(){
+  if(document.hidden) return;
+  var id = respScreenId();
+  if(!id) return;
+  var c = examClass(id);
+  if(!c || !gateReadKey() || !gateExamName(c)) return;
+  var st = gateRes[id];
+  if(st && st.busy) return;
+  if(st && st.error && Date.now() - (gateTried[id] || 0) < 180000) return;  /* بعد خطأ: بلاش نزن كل شوية */
+  if(gateFreshMs(c) < 40000) return;
+  gateFetchClass(id, {force:true});
+}
+function respAutoStart(){
+  if(respTick) return;
+  respTick = setInterval(respAutoTick, RESP_TICK_MS);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(respAutoTick, 900); });
+}
+
 /* فتح الصف = محاولة تحديث واحدة، ولو الصف مش مربوط بامتحان نستخدم مسار جوجل القديم */
 function gateAutoSync(id){
   var c = examClass(id);
@@ -5481,20 +5650,30 @@ function ensureExamAddons(){
 function viewAllExams(){
   var list=S.examClasses||defaultExamClasses(), c=examClass(openExamClass);
   if(c){
-    return '<div class="top"><button class="back-btn" data-act="all-exam-back">'+ico('chevR',18)+' كل الصفوف</button><div class="spacer"></div>'
+    var rg = respGroups(c);
+    var auto = !!gateReadKey() && !!gateExamName(c);
+    var h = '<div class="top"><button class="back-btn" data-act="all-exam-back">'+ico('chevR',18)+' كل الصفوف</button><div class="spacer"></div>'
       + '<button class="icon-btn" data-act="class-edit" data-eid="'+esc(c.id)+'" aria-label="تعديل الصف">'+ico('edit',18)+'</button></div>'
-      + '<h1 class="page-title exam-over-name">'+esc(c.name)+'</h1><div class="page-sub">'+classForm(c)+'</div>'
-      + '<div class="card exam-over-list"><div class="exam-over-row"><strong>عدد الردود: '+ar(c.rows.length)+'</strong><span class="exam-over-meta">'+classImportDate(c)+'</span></div>'
-      + '<button type="button" class="btn primary block" data-act="class-import">'+ico('up',18)+' استيراد ردود من ملف</button>'
-      + '<input type="file" class="hidden" hidden id="classCsv" accept=".csv,text/csv,text/plain"></div>'
-      + '<div class="card exam-over-list"><div class="exam-over-row"><strong>ردود من البوابة</strong>'
-      + '<span class="exam-over-meta" dir="auto">'+esc(gateExamName(c) || 'مش مربوط بامتحان')+'</span></div>'
-      + '<button type="button" class="btn primary block" data-act="gate-sync" data-eid="'+esc(c.id)+'">'+ico('down',17)+' تحديث الردود من البوابة</button>'
+      + '<h1 class="page-title exam-over-name">'+esc(c.name)+'</h1><div class="page-sub">'+classForm(c)+'</div>';
+    h += '<div class="card exam-over-list" style="margin-top:12px"><div class="exam-over-row">'
+      + '<div><div style="font-size:17px;font-weight:800;line-height:1.2">'+ar(c.rows.length)+' رد</div>'
+      + '<div class="exam-over-meta">'+(rg.matched.length ? ar(rg.matched.length)+' طالب' : 'لسه مفيش طلبة')+(rg.unknown.length ? ' · '+ar(rg.unknown.length)+' رد مش مربوط' : '')+'</div></div>'
+      + '<span class="tag '+(auto ? 'green' : '')+'">'+(auto ? 'تلقائي' : 'مش مربوط')+'</span></div>'
       + gateStatusHtml(c)
+      + (gateReadKey() && gateExamName(c) ? '<button type="button" class="btn sm" data-act="gate-sync" data-eid="'+esc(c.id)+'" style="margin-top:8px">'+ico('down',15)+' تحديث دلوقتي</button>' : '')
+      + '</div>';
+    h += rvEntryCard(c);
+    h += classResponses(c);
+    h += '<details class="hacc" style="margin-top:16px"><summary class="hacc-h">'+ico('gear',16)+'<span style="flex:1">خيارات تانية</span><span style="font-size:12px;color:var(--mut2);font-weight:600">استيراد ملف · المفتاح · جوجل شيتس</span></summary><div style="padding:0 10px 10px">'
+      + '<p class="exam-over-meta" style="margin-top:8px">'+classImportDate(c)+'</p>'
+      + '<button type="button" class="btn block" data-act="class-import" style="margin-top:8px">'+ico('up',18)+' استيراد ردود من ملف</button>'
+      + '<input type="file" class="hidden" hidden id="classCsv" accept=".csv,text/csv,text/plain">'
       + (gateReadKey() ? '<button type="button" class="btn block" data-act="gate-key-change" style="margin-top:8px">تغيير مفتاح القراءة</button>' : '')
-      + '</div>'
-      + rvEntryCard(c)
-      + sheetsControls(c) + classResponses(c);
+      + '<div style="margin-top:8px">'+sheetsControls(c)+'</div>'
+      + '</div></details>';
+    /* أول ما الصف يتفتح: سحب واحد تلقائي من الفورم لو المفتاح موجود */
+    setTimeout(function(){ try{ respAutoTick(); }catch(e){} }, 400);
+    return h;
   }
   var total=list.reduce(function(n,x){return n+x.rows.length;},0), withRows=list.filter(function(x){return x.rows.length;}).length;
   var sorted=list.slice().sort(function(a,b){return (b.rows.length>0?1:0)-(a.rows.length>0?1:0);});
@@ -5848,6 +6027,7 @@ function rvOpen(cid){
   rvFilter = (d && d.counts.pending) ? "review" : "all";
   rvShow = 60;
   route = "review"; window.scrollTo(0, 0); render();
+  rvAutoPull(rvClass);
 }
 function rvPendingOf(c){
   try{ var d = rvData(c.id); return d && d.ok ? d.counts.pending : 0; }catch(e){ return 0; }
@@ -5893,8 +6073,9 @@ function rvSetupSheet(cid){
   var rec = rvRec(cid);
   var gs = S.groups || [];
   if(!gs.length){ toast("ضيف مجموعة وطلبتها الأول"); return; }
-  var gid = rec.groupId || "";
-  var body = '<div class="field"><label>المجموعة اللي بتصحح لها</label><select id="rvGroup">'
+  var gid = rec.groupId || rvGuessGroup(d.c);
+  var body = '<p class="pin-copy">اختار المجموعة اللي بتصحح لها. الباقي متظبط — الدرجة النهائية بتتقرا من الردود.</p>'
+    + '<div class="field"><label>المجموعة اللي بتصحح لها</label><select id="rvGroup">'
     + '<option value="">— اختار المجموعة —</option>'
     + gs.map(function(g){ return '<option value="'+esc(g.id)+'"'+(g.id === gid ? ' selected' : '')+'>'+esc(g.name)+' — '+ar(studentsOf(g.id).length)+' طالب</option>'; }).join("")
     + '</select><div class="hint">أرقام الطلبة بتتقارن بقايمة المجموعة دي، ومفيش تخمين.</div></div>';
@@ -5963,7 +6144,7 @@ function rvCard(it, d){
      + '<div class="rv-sc">'+ar(it.score)+((it.max || d.max) > 0 ? ' <span>/ '+ar(it.max || d.max)+'</span>' : '')+'</div></div>';
   h += '<div class="rv-meta"><span class="tag '+tcls+'">'+tag+'</span>'
      + (noShown ? '<span dir="ltr">رقم '+esc(noShown)+'</span>' : '<span>من غير رقم</span>')
-     + (it.ts ? '<span>'+esc(rvTimeText(it.ts))+'</span>' : '')
+     + (it.ts ? '<span>'+esc(respWhen(it.ts))+'</span>' : '')
      + (it.st && it.name && normName(it.name) !== normName(it.st.name) ? '<span>اتكتب: '+esc(it.name)+'</span>' : '')
      + (it.cat === "multi" ? '<span>محاولة '+ar(it.attemptNo)+' من '+ar(it.attempts)+'</span>' : '')
      + (it.cat === "ready" && it.how === "name" ? '<span>اتطابقت بالاسم</span>' : '')
@@ -6004,6 +6185,90 @@ function rvCard(it, d){
   return h;
 }
 
+/* =======================  كارت واحد لكل طالب في المراجعة  =======================
+   نفس فكرة شاشة الردود: صف واحد للطالب، وجواه كل محاولاته. الفلترة والأزرار
+   بتشتغل على المحاولة نفسها زي الأول — مفيش أي تغيير في منطق النشر. */
+function rvKeyOf(it){ return it.sid ? "s:" + it.sid : (it.no ? "n:" + it.no : "t:" + normName(it.name)); }
+function rvGroupsOf(list){
+  var map = Object.create(null), out = [];
+  (list || []).forEach(function(it){
+    var k = rvKeyOf(it);
+    var g = map[k];
+    if(!g){ g = map[k] = {key:k, items:[], i:it.i}; out.push(g); }
+    g.items.push(it);
+    if(it.i < g.i) g.i = it.i;
+  });
+  out.forEach(function(g){
+    g.count = g.items.length;
+    g.first = g.items[0];
+    var withSt = g.items.filter(function(x){ return x.st; })[0];
+    g.st = withSt ? withSt.st : null;
+    g.confirmed = g.items.filter(function(x){ return x.cat === "ready" && x.confirmed; })[0] || null;
+    g.best = null;
+    g.items.forEach(function(x){ if(x.score != null && (g.best === null || x.score > g.best)) g.best = x.score; });
+  });
+  return out;
+}
+function rvGroupCard(g, d){
+  if(g.count === 1) return rvCard(g.first, d);
+  var it = g.confirmed || g.first;
+  var name = g.st ? g.st.name : (it.name || ("رقم " + it.no));
+  var no = g.st ? stNoText(g.st) : it.no;
+  var cats = g.items.map(function(x){ return x.cat; });
+  var cls = "pend", tag = "محتاج اختيار", tcls = "amber";
+  if(g.confirmed){ cls = "ok"; tag = "معتمدة"; tcls = "green"; }
+  else if(cats.every(function(x){ return x === "excluded" || x === "superseded"; })){ cls = "out"; tag = "مستبعدة"; tcls = ""; }
+  else if(cats.indexOf("id") >= 0 || cats.indexOf("other") >= 0){ tag = "رقم مش في القايمة"; }
+  else if(cats.indexOf("name") >= 0){ tag = "الاسم مش في القايمة"; }
+  else if(cats.indexOf("mismatch") >= 0){ tag = "الاسم مش مطابق"; }
+  var sc = g.confirmed ? g.confirmed.score : g.best;
+  var mx = (g.confirmed ? g.confirmed.max : it.max) || d.max;
+  var h = '<div class="rv-row ' + cls + '">';
+  h += '<div class="rv-row-top"><div class="rv-nm">' + esc(name) + '</div>'
+     + '<div class="rv-sc">' + (sc == null ? '—' : ar(sc)) + (mx > 0 ? ' <span>/ ' + ar(mx) + '</span>' : '') + '</div></div>';
+  h += '<div class="rv-meta"><span class="tag ' + tcls + '">' + tag + '</span>'
+     + (no ? '<span dir="ltr">رقم ' + esc(no) + '</span>' : '<span>من غير رقم</span>')
+     + respTriesChip(g.count)
+     + '</div>';
+  h += '<div class="rv-why">' + (g.confirmed
+      ? 'المعتمد: محاولة ' + ar(g.confirmed.attemptNo) + ' — ' + ar(g.confirmed.score) + (mx > 0 ? ' من ' + ar(mx) : '') + '. الباقي مش هيتنشر.'
+      : 'الطالب ده دخل ' + ar(g.count) + ' مرات — اللي فوق أعلى درجة. اختار المحاولة اللي تتحسب، والباقي مش هيتنشر.') + '</div>';
+  h += '<div class="rv-btns"><button class="btn sm primary" data-act="rv-tries" data-g="' + esc(g.key) + '">' + ico('eye', 15) + ' اعرض المحاولات</button></div>';
+  h += '</div>';
+  return h;
+}
+function rvTriesSheet(cid, gkey){
+  var d = rvData(cid);
+  if(!d || !d.ok) return;
+  var g = rvGroupsOf(d.rows).filter(function(x){ return x.key === gkey; })[0];
+  if(!g) return;
+  var name = g.st ? g.st.name : (g.first.name || ("رقم " + g.first.no));
+  var body = '<div class="rv-pubsum" style="margin-bottom:10px">'
+    + '<div>' + esc(d.title) + ' · <b>' + esc(rvMaxLine(d)) + '</b></div>'
+    + '<div>' + count(g.count, 'محاولة واحدة', 'محاولتين', 'محاولات', 'محاولة')
+    + (g.st ? '' : ' · <b>مش مربوط بطالب في القايمة</b>') + '</div></div>';
+  body += '<div class="rv-list" style="margin-top:0">' + g.items.map(function(it, k){
+    var tag = '', btns = '';
+    if(it.cat === 'excluded'){ tag = '<span class="tag">مستبعدة</span>'; btns = '<button class="btn sm" data-act="rv-try-undo" data-key="' + esc(it.key) + '" data-g="' + esc(g.key) + '">رجّعها</button>'; }
+    else if(it.cat === 'superseded'){ tag = '<span class="tag">مش محسوبة</span>'; btns = '<button class="btn sm" data-act="rv-try-confirm" data-key="' + esc(it.key) + '" data-g="' + esc(g.key) + '">اعتمد دي</button>'; }
+    else if(it.cat === 'ready' && it.confirmed){ tag = '<span class="tag green">معتمدة</span>'; btns = '<button class="btn sm" data-act="rv-try-undo" data-key="' + esc(it.key) + '" data-g="' + esc(g.key) + '">تراجع</button>'; }
+    else if(it.sid){ btns = '<button class="btn sm primary" data-act="rv-try-confirm" data-key="' + esc(it.key) + '" data-g="' + esc(g.key) + '">اعتمد المحاولة دي</button>'; }
+    else { btns = '<button class="btn sm primary" data-act="rv-pick" data-key="' + esc(it.key) + '">اختار الطالب</button>'; }
+    var why = it.cat === 'mismatch' ? 'الرقم ده بتاع ' + esc(it.st ? it.st.name : '') + '، بس الاسم اللي اتكتب مش اسمه.'
+      : it.cat === 'other' ? 'الرقم مسجل لـ ' + esc(it.other ? it.other.name : '') + ' في مجموعة تانية.'
+      : it.cat === 'id' ? 'الرقم مش في قايمة الطلبة.'
+      : it.cat === 'name' ? 'الاسم مش في قايمة الطلبة.' : '';
+    return '<div class="rv-row ' + (it.cat === 'excluded' || it.cat === 'superseded' ? 'out' : (it.cat === 'ready' ? 'ok' : 'pend')) + '">'
+      + '<div class="rv-row-top"><div class="rv-nm">محاولة ' + ar(k + 1) + '</div>'
+      + '<div class="rv-sc">' + ar(it.score) + ((it.max || d.max) > 0 ? ' <span>/ ' + ar(it.max || d.max) + '</span>' : '') + '</div></div>'
+      + '<div class="rv-meta">' + tag + (it.ts ? '<span>' + esc(respWhen(it.ts)) + '</span>' : '')
+      + (it.name && it.st && normName(it.name) !== normName(it.st.name) ? '<span>اتكتب: ' + esc(it.name) + '</span>' : '')
+      + '</div>'
+      + (why ? '<div class="rv-why">' + why + '</div>' : '')
+      + '<div class="rv-btns">' + btns + '</div></div>';
+  }).join('') + '</div>';
+  openSheet({title:'محاولات ' + name, body:body, okText:'تمام', cancelText:'رجوع'});
+}
 function rvExamsSet(skipGradeId){
   var noOf = {};
   (S.students || []).forEach(function(st){ var n = stNoText(st); if(n) noOf[st.id] = n; });
@@ -6291,6 +6556,9 @@ function viewReview(){
   h += '<div class="page-title">راجع قبل النشر</div>';
   h += '<div class="page-sub">'+esc(d.title)+(d.group ? ' · '+esc(d.group.name) : ' · من غير مجموعة')+' · '+esc(rvMaxLine(d))+'</div>';
   h += '<div class="rv-preview">نسخة معاينة · النشر بيحفظ الدرجات على سيرفر المنصة بس، ومش بيلمس أي درجة تانية</div>';
+  if(c.syncedAt) h += '<div class="rv-status">آخر تحديث من الفورم: '+esc(gateStamp(c))+' ('+esc(gateAgeText(c))+') · بيتحدّث لوحده</div>';
+  var gst = gateRes[c.id];
+  if(gst && gst.busy) h += '<div class="rv-status">بيجيب أحدث الردود من الفورم…</div>';
 
   if(!d.ok){
     var why = d.why === "noscore" ? "الردود اللي محفوظة للصف ده مفيهاش عمود درجة. راجع أعمدة الردود، أو استورد ملف CSV فيه درجة."
@@ -6304,17 +6572,22 @@ function viewReview(){
     return h;
   }
 
+  var gAll = rvGroupsOf(d.rows);
+  var multiG = gAll.filter(function(g){ return g.count > 1; });
+  var multiKeys = {};
+  multiG.forEach(function(g){ multiKeys[g.key] = 1; });
   h += '<div class="card rv-sum" style="margin-top:14px"><div class="rv-sum-top">'
      + '<div><div class="rv-big">'+ar(d.counts.total)+'</div><div class="rv-lbl">نتيجة في الردود</div></div>'
      + '<div class="rv-pill g">'+ar(d.counts.ready)+' جاهزة للمسودة</div></div>'
      + '<div class="rv-tiles">'
      + '<button type="button" class="rv-tile'+(rvFilter === "id" ? " on" : "")+(d.counts.id ? "" : " zero")+'" data-act="rv-filter" data-f="id"><b>'+ar(d.counts.id)+'</b><span>رقم مش في القايمة</span></button>'
      + '<button type="button" class="rv-tile'+(rvFilter === "name" ? " on" : "")+(d.counts.name ? "" : " zero")+'" data-act="rv-filter" data-f="name"><b>'+ar(d.counts.name)+'</b><span>الاسم مش مطابق</span></button>'
-     + '<button type="button" class="rv-tile'+(rvFilter === "multi" ? " on" : "")+(d.counts.multi ? "" : " zero")+'" data-act="rv-filter" data-f="multi"><b>'+ar(d.counts.multi)+'</b><span>أكتر من محاولة</span></button>'
+     + '<button type="button" class="rv-tile'+(rvFilter === "multi" ? " on" : "")+(multiG.length ? "" : " zero")+'" data-act="rv-filter" data-f="multi"><b>'+ar(multiG.length)+'</b><span>دخلوا أكتر من مرة</span></button>'
      + '</div>'
      + (d.counts.nonum ? '<div class="rv-note">'+ar(d.counts.nonum)+' طالب ملوش رقم في المنصة — مش هيتنشر لحد ما تضيفه.</div>' : '')
      + '</div>';
 
+  if(multiG.length) h += '<div class="rv-status">الطلبة اللي دخلوا أكتر من مرة في سطر واحد — اضغط على السطر تختار المحاولة اللي تتحسب.</div>';
   if(d.skipped) h += '<div class="rv-status">'+ar(d.skipped)+' رد من فصل تاني مش داخل المراجعة — غيّر الفصل من إعداد المراجعة لو محتاجهم.</div>';
   if(d.rec.stagedAt){
     var pw = 0; try{ pw = new Date(d.rec.stagedAt); }catch(e){}
@@ -6339,7 +6612,7 @@ function viewReview(){
     if(rvFilter === "excluded") return it.cat === "excluded" || it.cat === "superseded";
     if(rvFilter === "id") return it.cat === "id" || it.cat === "other" || it.cat === "nonum";
     if(rvFilter === "name") return it.cat === "name" || it.cat === "mismatch";
-    if(rvFilter === "multi") return it.cat === "multi";
+    if(rvFilter === "multi") return multiKeys[rvKeyOf(it)] === 1;
     return true;
   });
   if(rvFilter === "all"){
@@ -6349,12 +6622,13 @@ function viewReview(){
       return k(a) - k(b) || a.i - b.i;
     });
   }
-  var more = list.length > rvShow;
-  if(more) list = list.slice(0, rvShow);
-  if(!list.length){
+  var groups = rvGroupsOf(list);
+  var more = groups.length > rvShow;
+  if(more) groups = groups.slice(0, rvShow);
+  if(!groups.length){
     h += '<div class="card empty">'+(rvFilter === "review" ? "مفيش حاجة محتاجة مراجعة — كل النتائج جاهزة للتسجيل." : "مفيش صفوف في الفلتر ده.")+'</div>';
   }else{
-    h += '<div class="rv-list">'+list.map(function(it){ return rvCard(it, d); }).join("")+'</div>';
+    h += '<div class="rv-list">'+groups.map(function(g){ return rvGroupCard(g, d); }).join("")+'</div>';
   }
   if(more) h += '<button class="btn block" data-act="rv-more" style="margin-top:10px">اعرض ١٠٠ كمان</button>';
   h += '<div style="height:64px"></div>';
@@ -7337,6 +7611,22 @@ document.addEventListener("click", function(e){
       }
       case "rv-exclude": rvSetRes(rvClass, el.getAttribute("data-key"), {act:"exclude"}); return;
       case "rv-undo": rvSetRes(rvClass, el.getAttribute("data-key"), null); return;
+      case "resp-open": respSheet(el.getAttribute("data-eid") || openExamClass, el.getAttribute("data-g")); return;
+      case "rv-tries": rvTriesSheet(rvClass || openExamClass, el.getAttribute("data-g")); return;
+      case "rv-try-confirm": {
+        var cidT = rvClass || openExamClass;
+        var itT = rvRowOf(cidT, el.getAttribute("data-key"));
+        if(!itT || !itT.sid){ toast("اختار الطالب الأول"); return; }
+        rvSetRes(cidT, itT.key, {sid:itT.sid, act:"confirm"});
+        rvTriesSheet(cidT, el.getAttribute("data-g"));
+        return;
+      }
+      case "rv-try-undo": {
+        var cidU = rvClass || openExamClass;
+        rvSetRes(cidU, el.getAttribute("data-key"), null);
+        rvTriesSheet(cidU, el.getAttribute("data-g"));
+        return;
+      }
       case "rv-stage": rvStageSheet(rvClass || openExamClass); return;
       case "rv-publish": rvPublish(rvClass || openExamClass); return;
       case "rv-exam-pick": rvExamPicker(rvClass || openExamClass); return;
@@ -7719,6 +8009,7 @@ document.getElementById("importFile").addEventListener("change", function(e){
 /* =======================  بدء  ======================= */
 ensureExamAddons();
 render();
+try{ respAutoStart(); }catch(e){}
 try{ driveStartup(); }catch(e){}
 document.addEventListener("click", function(){ try{ driveGestureRenew(); }catch(e){} }, true);
 try{ if(backupHasData()) pushHist(); }catch(e){}
