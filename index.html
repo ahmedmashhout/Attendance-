@@ -504,6 +504,34 @@ html[data-theme=light] .actionbar.rv-bar .lbl b{color:#0f1b2d}
 html[data-theme=light] .actionbar.rv-bar .btn.primary{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-color:transparent}
 .rv-preview{margin-top:10px;font-size:11px;font-weight:700;color:#fcd34d;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.32);border-radius:10px;padding:7px 10px;line-height:1.6}
 html[data-theme=light] .rv-preview{color:#92400e}
+.rv-simple{margin-top:12px}
+.rv-3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.rv-3 button{border:1px solid var(--line);border-radius:14px;padding:11px 4px;text-align:center;color:var(--txt);background:rgba(255,255,255,.04);font-family:inherit;cursor:pointer}
+.rv-3 b{display:block;font-size:24px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.rv-3 span{display:block;font-size:10.5px;color:var(--mut2);line-height:1.4;margin-top:2px}
+.rv-3 .g b{color:#34d399}.rv-3 .a b{color:#fbbf24}.rv-3 .n b{color:var(--mut2)}
+.rv-3 button.on{border-color:rgba(59,130,246,.55);background:rgba(59,130,246,.12)}
+.rv-how{font-size:12.5px;line-height:1.85;color:var(--mut);margin:11px 2px 0}
+.rv-pubbig{width:100%;margin-top:11px;padding:16px;font-size:17px;font-weight:800;border-radius:15px}
+.rv-search{width:100%;margin-top:11px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:13px;color:var(--txt);padding:12px 14px;font-size:15px;font-family:inherit;outline:none}
+.rv-sec{display:flex;align-items:center;gap:8px;margin:18px 2px 8px}
+.rv-sec b{font-size:14px;font-weight:800;flex:1}
+.rv-sec .btn{flex:none}
+.rv-compact{display:flex;flex-direction:column;gap:7px}
+.rv-line{display:flex;align-items:center;gap:9px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+.rv-line.pend{border-color:rgba(251,191,36,.3)}
+.rv-line .m{flex:1;min-width:0}
+.rv-line .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-line .sub{font-size:11px;color:var(--mut2);margin-top:1px}
+.rv-line .sc{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.rv-line .sc span{font-size:11px;color:var(--mut2);font-weight:600}
+.rv-line .btn{flex:none;margin:0}
+.rv-old{margin-top:16px;border:1px dashed var(--line2);border-radius:15px;padding:14px;background:rgba(255,255,255,.02)}
+.rv-old b{font-size:14px}
+.rv-old p{font-size:12px;color:var(--mut2);line-height:1.8;margin:5px 0 10px}
+.rv-old .btns{display:flex;gap:8px}.rv-old .btns .btn{flex:1;margin:0}
+html[data-theme=light] .rv-3 button,html[data-theme=light] .rv-line{background:rgba(15,30,60,.035)}
+html[data-theme=light] .rv-search{background:#fff;color:#0f1b2d}
 /* الرئيسية: مرتبة وواضحة */
 .hs{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:14px;margin-bottom:7px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);cursor:pointer;min-height:56px}
 .hs:active{transform:translateY(1px)}
@@ -5841,8 +5869,9 @@ async function importClassResponses(file,id){
    بيبعت نفس البيانات اللي زرار النشر بيبعتها. مفيش صف بيتحذف، ومفيش درجة
    قديمة بتتشال. */
 var rvClass = "";
-var rvFilter = "review";
-var rvShow = 60;
+var rvFilter = "ready";
+var rvShow = 30;
+var rvSearch = "";
 var rvMsg = {kind:"", msg:""};
 
 function rvRec(cid){
@@ -5928,7 +5957,7 @@ function rvScoreOf(cell, max){
 
 function rvData(cid){
   var c = examClass(cid);
-  var out = {c:c, ok:false, why:"", rows:[], ready:[], pending:[], counts:{total:0, ready:0, pending:0, excluded:0, id:0, name:0, multi:0, nonum:0},
+  var out = {c:c, ok:false, why:"", rows:[], ready:[], pending:[], counts:{total:0, ready:0, pending:0, decision:0, nonumResp:0, excluded:0, id:0, name:0, multi:0, nonum:0},
              group:null, groupId:"", title:"", max:0, grade:null, rec:null};
   if(!c) return out;
   var rec = rvRec(cid);
@@ -6026,7 +6055,14 @@ function rvData(cid){
     it.attempts = sibs.length;
     it.attemptNo = sibs.indexOf(it) + 1;
     if(it.confirmed){ it.cat = "ready"; return; }
-    if(sibs.length > 1){ it.cat = "multi"; return; }
+    if(sibs.length > 1){
+      /* أكتر من محاولة: أعلى درجة بتتعتمد لوحدها، والباقي مش بيتنشر.
+         المدرس يقدر يغيّرها من «تغيير المحاولة» لو عايز. */
+      if(sibs.some(function(x){ return x.confirmed; })){ it.cat = "superseded"; return; }
+      var bestTry = sibs.slice().sort(function(a, b){ return (b.score - a.score) || (b.i - a.i); })[0];
+      if(it !== bestTry){ it.cat = "superseded"; return; }
+      it.autoBest = true;
+    }
     /* الربط بالرقم بس: اختلاف الاسم ملحوظة، مش مانع للنشر */
     if(!rvNameOK(it.name, it.st.name)) it.nameWarn = true;
     it.cat = "ready";
@@ -6054,10 +6090,13 @@ function rvData(cid){
     else if(it.cat === "ready"){ out.counts.ready++; out.ready.push(it); }
     else {
       out.counts.pending++; out.pending.push(it);
-      if(it.cat === "id" || it.cat === "other") out.counts.id++;
-      else if(it.cat === "name" || it.cat === "mismatch") out.counts.name++;
-      else if(it.cat === "multi") out.counts.multi++;
-      else if(it.cat === "nonum") out.counts.nonum++;
+      if(it.cat === "name"){ out.counts.name++; out.counts.nonumResp++; }
+      else {
+        out.counts.decision++;
+        if(it.cat === "id" || it.cat === "other") out.counts.id++;
+        else if(it.cat === "multi") out.counts.multi++;
+        else if(it.cat === "nonum") out.counts.nonum++;
+      }
     }
   });
   out.counts.total = items.length;
@@ -6125,13 +6164,13 @@ function rvOpen(cid){
   rvClass = String(cid);
   openExamClass = String(cid);
   var d = rvData(rvClass);
-  rvFilter = (d && d.counts.pending) ? "review" : "all";
-  rvShow = 60;
+  rvFilter = (d && d.counts.decision) ? "review" : "ready";
+  rvShow = 30; rvSearch = "";
   route = "review"; window.scrollTo(0, 0); render();
   rvAutoPull(rvClass);
 }
 function rvPendingOf(c){
-  try{ var d = rvData(c.id); return d && d.ok ? d.counts.pending : 0; }catch(e){ return 0; }
+  try{ var d = rvData(c.id); return d && d.ok ? d.counts.decision : 0; }catch(e){ return 0; }
 }
 function rvRowOf(cid, key){
   var d = rvData(cid);
@@ -6350,12 +6389,14 @@ function rvTriesSheet(cid, gkey){
     + '<div>' + esc(d.title) + ' · <b>' + esc(rvMaxLine(d)) + '</b></div>'
     + '<div>' + count(g.count, 'محاولة واحدة', 'محاولتين', 'محاولات', 'محاولة')
     + (g.st ? '' : ' · <b>مش مربوط بطالب في القايمة</b>') + '</div></div>';
+  body += '<p class="hint" style="margin:0 0 10px">أعلى درجة بتتحسب لوحدها. لو عايز محاولة تانية، دوس «اعتمد دي» عندها.</p>'
   body += '<div class="rv-list" style="margin-top:0">' + g.items.map(function(it, k){
     var tag = '', btns = '';
-    if(it.cat === 'excluded'){ tag = '<span class="tag">مستبعدة</span>'; btns = '<button class="btn sm" data-act="rv-try-undo" data-key="' + esc(it.key) + '" data-g="' + esc(g.key) + '">رجّعها</button>'; }
+    if(it.autoBest && it.cat === 'ready'){ tag = '<span class="tag green">أعلى درجة · بتتحسب</span>'; btns = ''; }
+    else if(it.cat === 'excluded'){ tag = '<span class="tag">مستبعدة</span>'; btns = '<button class="btn sm" data-act="rv-try-undo" data-key="' + esc(it.key) + '" data-g="' + esc(g.key) + '">رجّعها</button>'; }
     else if(it.cat === 'superseded'){ tag = '<span class="tag">مش محسوبة</span>'; btns = '<button class="btn sm" data-act="rv-try-confirm" data-key="' + esc(it.key) + '" data-g="' + esc(g.key) + '">اعتمد دي</button>'; }
     else if(it.cat === 'ready' && it.confirmed){ tag = '<span class="tag green">معتمدة</span>'; btns = '<button class="btn sm" data-act="rv-try-undo" data-key="' + esc(it.key) + '" data-g="' + esc(g.key) + '">تراجع</button>'; }
-    else if(it.sid){ btns = '<button class="btn sm primary" data-act="rv-try-confirm" data-key="' + esc(it.key) + '" data-g="' + esc(g.key) + '">اعتمد المحاولة دي</button>'; }
+    else if(it.sid){ btns = '<button class="btn sm primary" data-act="rv-try-confirm" data-key="' + esc(it.key) + '" data-g="' + esc(g.key) + '">اعتمد دي</button>'; }
     else { btns = '<button class="btn sm primary" data-act="rv-pick" data-key="' + esc(it.key) + '">اختار الطالب</button>'; }
     var why = it.cat === 'mismatch' ? 'الرقم ده بتاع ' + esc(it.st ? it.st.name : '') + '، بس الاسم اللي اتكتب مش اسمه.'
       : it.cat === 'other' ? 'الرقم مسجل لـ ' + esc(it.other ? it.other.name : '') + ' في مجموعة تانية.'
@@ -6426,7 +6467,7 @@ function rvStageSheet(cid){
     + '<div>المجموعة: <b>'+esc(d.group.name)+'</b></div>'
     + '<div>هيتحفظ في المسودة: <b>'+ar(pub.length)+'</b> نتيجة</div>'
     + '</div>';
-  if(d.counts.pending) body += '<div class="rv-warn">'+ar(d.counts.pending)+' نتيجة لسه محتاجة مراجعة — مش هتتحفظ.</div>';
+  if(d.counts.decision) body += '<div class="rv-warn">'+ar(d.counts.decision)+' نتيجة محتاجة قرارك — مش هتتحفظ.</div>';
   body += '<p class="hint" style="font-size:11.5px;color:var(--mut2);line-height:1.85">المسودة بتتحفظ على الجهاز في شاشة المراجعة بس. مش بتتكتب في الدرجات، ومش بتتبعت لصفحة ولي الأمر، ومش بتظهر في اللي زرار النشر القديم بيبعته.</p>';
   openSheet({title:"حفظ المسودة", body:body, okText:"احفظ "+ar(pub.length), onOk:function(){
     return rvStage(cid, pub, d);
@@ -6630,7 +6671,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورمات الامتحانات نفسها)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (مراجعة سهلة: انشر كل الجاهز + أعلى محاولة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -6722,9 +6763,8 @@ function autoPubReadyAll(cid){
     if(d.max > max) max = d.max;
     d.pending.forEach(function(it){
       if(it.cat === "other" && !it.dupNo) return;   /* جاهزة في مجموعتها هي */
+      if(it.cat === "name") return;                  /* رد قديم من غير رقم: متجاهل تلقائيًا */
       pendingKeys[it.key] = it.dupNo ? "رقم مكرر في القايمة"
-        : it.cat === "multi" ? "محاولات متعددة"
-        : it.cat === "name" ? "من غير رقم"
         : it.cat === "nonum" ? "طالب من غير رقم في القايمة"
         : "رقم مش في القايمة";
     });
@@ -6924,12 +6964,70 @@ function rvPublish(cid){
       + (legacyN ? '<div>وفي <b>'+ar(legacyN)+'</b> درجة قديمة من نشر قديم — بتفضل زي ما هي.</div>' : '')
       + (list.warnings.length ? '<div>ملاحظات: <b>'+esc(list.warnings.length)+'</b> تحذير من السيرفر.</div>' : '')
       + '</div>'
-      + (d.counts.pending ? '<div class="rv-warn">'+ar(d.counts.pending)+' نتيجة لسه محتاجة مراجعة — مش هتتنشر.</div>' : '')
+      + (d.counts.decision ? '<div class="rv-warn">'+ar(d.counts.decision)+' نتيجة محتاجة قرارك — مش هتتنشر دلوقتي.</div>' : '')
+      + (d.counts.nonumResp ? '<div class="rv-warn">'+ar(d.counts.nonumResp)+' رد قديم من غير رقم — مش هيتنشر.</div>' : '')
       + '<p class="hint" style="font-size:11.5px;color:var(--mut2);line-height:1.85">النشر بيكتب الصفوف دي بس، والدرجات اللي مش في المراجعة دي مش بتتلمس.</p>';
     openSheet({title:"نشر الدرجات", body:body, okText:"انشر "+ar(rows.length), onOk:function(){ rvSend(cid, d, rows); return true; }});
   }, function(){
     rvMsg = {kind:"err", msg:"مش قادر أوصل للسيرفر — مفيش أي حاجة اتبعتت."}; render();
   });
+}
+
+
+/* تجاهل جماعي: بيتحفظ في S.review فمش بيرجع يظهر تاني */
+function rvIgnoreCat(cid, group){
+  var d = rvData(cid);
+  if(!d || !d.ok) return;
+  var rec = rvRec(cid), n = 0;
+  d.rows.forEach(function(it){
+    var hit = group === "name" ? it.cat === "name"
+            : group === "id" ? (it.cat === "id" || (it.cat === "other" && !it.dupNo))
+            : group === "other" ? (it.cat === "other" && it.dupNo)
+            : group === "nonum" ? it.cat === "nonum" : false;
+    if(hit){ rec.res[it.key] = {act:"exclude"}; n++; }
+  });
+  if(n){ saveState(); render(); toast("اتجاهل " + ar(n) + " رد — مش هيظهروا تاني"); }
+}
+function rvMatchQ(it, q, qn){
+  if(!q) return true;
+  var hay = normName((it.st ? it.st.name : "") + " " + (it.name || ""));
+  if(hay.indexOf(q) >= 0) return true;
+  var no = it.st ? stNoText(it.st) : it.no;
+  return !!(qn && no && String(no).indexOf(qn) >= 0);
+}
+function rvLineReady(it, d){
+  var mx = (Number(it.max) > 0 ? it.max : d.max);
+  return '<div class="rv-line"><div class="m"><div class="nm">' + esc(it.st.name) + '</div>'
+    + '<div class="sub">رقم ' + esc(stNoText(it.st))
+    + (it.attempts > 1 ? ' · أعلى درجة من ' + ar(it.attempts) + ' محاولات' : '')
+    + (it.nameWarn ? ' · الاسم المكتوب مختلف، الرقم صح' : '') + '</div></div>'
+    + '<div class="sc">' + ar(it.score) + (mx > 0 ? ' <span>/ ' + ar(mx) + '</span>' : '') + '</div>'
+    + (it.attempts > 1 ? '<button class="btn sm" data-act="rv-tries" data-g="s:' + esc(it.sid) + '">تغيير المحاولة</button>' : '')
+    + '</div>';
+}
+function rvLineDecision(it, d){
+  var mx = (Number(it.max) > 0 ? it.max : d.max);
+  var nm = it.cat === "nonum" && it.st ? it.st.name : (it.name || ("رقم " + it.no));
+  var why = it.cat === "id" ? "رقم " + it.no + " مش في قايمة الطلبة"
+          : it.dupNo ? "رقم " + it.no + " مكرر بين أكتر من طالب"
+          : it.cat === "other" ? "رقم " + it.no + " بتاع " + (it.other ? it.other.name : "") + " في مجموعة تانية"
+          : "الطالب ملوش رقم في المنصة";
+  var btns = it.cat === "nonum"
+    ? '<button class="btn sm primary" data-act="rv-stuno" data-sid="' + esc(it.sid) + '">ضيف الرقم</button>'
+    : '<button class="btn sm primary" data-act="rv-pick" data-key="' + esc(it.key) + '">اختار الطالب</button>';
+  return '<div class="rv-line pend"><div class="m"><div class="nm">' + esc(nm) + '</div>'
+    + '<div class="sub">' + esc(why) + (it.ts ? ' · ' + esc(respWhen(it.ts)) : '') + '</div></div>'
+    + '<div class="sc">' + ar(it.score) + (mx > 0 ? ' <span>/ ' + ar(mx) + '</span>' : '') + '</div>'
+    + btns
+    + '<button class="btn sm" data-act="rv-exclude" data-key="' + esc(it.key) + '">تجاهل</button></div>';
+}
+function rvLineNoNum(it, d){
+  var mx = (Number(it.max) > 0 ? it.max : d.max);
+  return '<div class="rv-line"><div class="m"><div class="nm">' + esc(it.name || "من غير اسم") + '</div>'
+    + '<div class="sub">من غير رقم طالب' + (it.ts ? ' · ' + esc(respWhen(it.ts)) : '') + '</div></div>'
+    + '<div class="sc">' + ar(it.score) + (mx > 0 ? ' <span>/ ' + ar(mx) + '</span>' : '') + '</div>'
+    + '<button class="btn sm" data-act="rv-pick" data-key="' + esc(it.key) + '">اربطه بطالب</button>'
+    + '<button class="btn sm" data-act="rv-exclude" data-key="' + esc(it.key) + '">تجاهل</button></div>';
 }
 
 function viewReview(){
@@ -6946,15 +7044,14 @@ function viewReview(){
      + '<button class="icon-btn" data-act="rv-setup" aria-label="إعداد المراجعة">'+ico("edit",17)+'</button></div>';
   h += '<div class="page-title">راجع قبل النشر</div>';
   h += '<div class="page-sub">'+esc(d.title)+(d.group ? ' · '+esc(d.group.name) : ' · من غير مجموعة')+' · '+esc(rvMaxLine(d))+'</div>';
-  h += '<div class="rv-preview">النشر التلقائي " + (autoPubOn() ? "شغال: الرقم الصح بيتنشر لوحده، واللي تحت محتاج مراجعة بس" : "واقف: النشر يدوي بزر انشر") + " · النشر بيحفظ الدرجات على سيرفر المنصة بس، ومش بيلمس أي درجة تانية</div>';
-  if(c.syncedAt) h += '<div class="rv-status">آخر تحديث من الفورم: '+esc(gateStamp(c))+' ('+esc(gateAgeText(c))+') · بيتحدّث لوحده</div>';
+  if(c.syncedAt) h += '<div class="rv-status">آخر تحديث من الفورم: '+esc(gateStamp(c))+' ('+esc(gateAgeText(c))+')</div>';
   var gst = gateRes[c.id];
   if(gst && gst.busy) h += '<div class="rv-status">بيجيب أحدث الردود من الفورم…</div>';
 
   if(!d.ok){
     var why = d.why === "noscore" ? "الردود اللي محفوظة للصف ده مفيهاش عمود درجة. راجع أعمدة الردود، أو استورد ملف CSV فيه درجة."
             : d.why === "nocol" ? "الردود مفيهاش عمود رقم الطالب ولا اسمه، فمش ممكن نطابقها بحد."
-            : d.why === "nogroup" ? "مفيش مجموعة في المنصة، أو مفيش مجموعة مختارة. أرقام الطلبة بتتقارن بقايمة المجموعة."
+            : d.why === "nogroup" ? "مفيش مجموعة مختارة. أرقام الطلبة بتتقارن بقايمة المجموعة."
             : "لسه مفيش ردود محفوظة للصف ده.";
     h += '<div class="card empty" style="margin-top:14px"><div class="e-ic">'+ico("doc",22)+'</div><b>مفيش حاجة أراجعها</b>'+why+'</div>'
        + '<div style="margin-top:12px;display:flex;flex-direction:column;gap:9px">'
@@ -6963,72 +7060,95 @@ function viewReview(){
     return h;
   }
 
-  var gAll = rvGroupsOf(d.rows);
-  var multiG = gAll.filter(function(g){ return g.count > 1; });
-  var multiKeys = {};
-  multiG.forEach(function(g){ multiKeys[g.key] = 1; });
-  h += '<div class="card rv-sum" style="margin-top:14px"><div class="rv-sum-top">'
-     + '<div><div class="rv-big">'+ar(d.counts.total)+'</div><div class="rv-lbl">نتيجة في الردود</div></div>'
-     + '<div class="rv-pill g">'+ar(d.counts.ready)+' جاهزة للمسودة</div></div>'
-     + '<div class="rv-tiles">'
-     + '<button type="button" class="rv-tile'+(rvFilter === "id" ? " on" : "")+(d.counts.id ? "" : " zero")+'" data-act="rv-filter" data-f="id"><b>'+ar(d.counts.id)+'</b><span>رقم مش في القايمة</span></button>'
-     + '<button type="button" class="rv-tile'+(rvFilter === "name" ? " on" : "")+(d.counts.name ? "" : " zero")+'" data-act="rv-filter" data-f="name"><b>'+ar(d.counts.name)+'</b><span>من غير رقم</span></button>'
-     + '<button type="button" class="rv-tile'+(rvFilter === "multi" ? " on" : "")+(multiG.length ? "" : " zero")+'" data-act="rv-filter" data-f="multi"><b>'+ar(multiG.length)+'</b><span>دخلوا أكتر من مرة</span></button>'
+  var readyN = d.ready.length, decN = d.counts.decision, oldN = d.counts.nonumResp;
+  var pubCount = d.ready.filter(function(it){ return it.st && stNoText(it.st); }).length;
+
+  /* ملخص بسيط: 3 أرقام بس */
+  h += '<div class="rv-simple"><div class="rv-3">'
+     + '<button type="button" class="g'+(rvFilter === "ready" ? " on" : "")+'" data-act="rv-filter" data-f="ready"><b>'+ar(readyN)+'</b><span>جاهز للنشر</span></button>'
+     + '<button type="button" class="a'+(rvFilter === "review" ? " on" : "")+'" data-act="rv-filter" data-f="review"><b>'+ar(decN)+'</b><span>محتاج قرارك</span></button>'
+     + '<button type="button" class="n'+(rvFilter === "name" ? " on" : "")+'" data-act="rv-filter" data-f="name"><b>'+ar(oldN)+'</b><span>قديم من غير رقم</span></button>'
      + '</div>'
-     + (d.counts.nonum ? '<div class="rv-note">'+ar(d.counts.nonum)+' طالب ملوش رقم في المنصة — مش هيتنشر لحد ما تضيفه.</div>' : '')
+     + '<p class="rv-how">دوس «انشر كل الجاهز» وخلاص. اللي دخل أكتر من مرة بتتحسب <b>أعلى درجة</b> لوحدها، والردود من غير رقم مش هتتنشر.</p>'
+     + '<button class="btn primary rv-pubbig" data-act="rv-publish"'+(pubCount ? '' : ' disabled')+'>انشر كل الجاهز ('+ar(pubCount)+')</button>'
+     + '<input id="rvq" class="rv-search" type="search" placeholder="دوّر بالاسم أو رقم الطالب…" value="'+esc(rvSearch)+'" autocomplete="off">'
      + '</div>';
 
-  if(multiG.length) h += '<div class="rv-status">الطلبة اللي دخلوا أكتر من مرة في سطر واحد — اضغط على السطر تختار المحاولة اللي تتحسب.</div>';
-  if(d.skipped) h += '<div class="rv-status">'+ar(d.skipped)+' رد من فصل تاني مش داخل المراجعة — غيّر الفصل من إعداد المراجعة لو محتاجهم.</div>';
-  if(d.rec.stagedAt){
-    var pw = 0; try{ pw = new Date(d.rec.stagedAt); }catch(e){}
-    h += '<div class="rv-status ok">مسودة محفوظة: '+ar(Number(d.rec.stagedCount) || 0)+' نتيجة · '+esc(dayLong(isoOf(pw)))+' '+pad2(pw.getHours())+':'+pad2(pw.getMinutes())+'.</div>';
-  }
-  if(d.det && d.det.mixed) h += '<div class="rv-note">الدرجات في الردود مكتوبة من أرقام مختلفة ('+esc(d.det.vals.join(" · "))+')'+(d.missingMax ? ' و'+ar(d.missingMax)+' رد مفيهوش درجة نهائية في نصه — هيتحسب بالدرجة اللي تحددها.' : ' — كل رد هيتنشر بالدرجة النهائية اللي في نصه.')+'</div>';
-  if(d.dropped) h += '<div class="rv-note">'+ar(d.dropped)+' رد مش مقروء — خانة الدرجة فاضية أو مش رقم.</div>';
   if(rvMsg.msg){
     h += '<div class="rv-status '+(rvMsg.kind === 'ok' ? 'ok' : (rvMsg.kind === 'err' ? 'err' : ''))+'">'+esc(rvMsg.msg)+'</div>';
   }
+  if(d.skipped) h += '<div class="rv-status">'+ar(d.skipped)+' رد من فصل تاني مش داخل المراجعة.</div>';
+  if(d.dropped) h += '<div class="rv-note">'+ar(d.dropped)+' رد مش مقروء — خانة الدرجة فاضية أو مش رقم.</div>';
 
-  var chips = [["all","الكل"],["review","محتاج مراجعة"],["ready","جاهزة"],["excluded","مستبعدة"]];
+  var chips = [["all","الكل",readyN + decN],["ready","جاهز",readyN],["review","محتاج قرار",decN],["name","من غير رقم",oldN]];
   h += '<div class="chips" style="margin-top:12px">'+chips.map(function(x){
-    var n = x[0] === "review" ? d.counts.pending : x[0] === "ready" ? d.counts.ready : x[0] === "excluded" ? d.counts.excluded : d.counts.total;
-    return '<button class="chip'+(rvFilter === x[0] ? " on" : "")+'" data-act="rv-filter" data-f="'+x[0]+'">'+x[1]+' '+ar(n)+'</button>';
+    return '<button class="chip'+(rvFilter === x[0] ? " on" : "")+'" data-act="rv-filter" data-f="'+x[0]+'">'+x[1]+' '+ar(x[2])+'</button>';
   }).join("")+'</div>';
 
-  var list = d.rows.filter(function(it){
-    if(rvFilter === "all") return true;
-    if(rvFilter === "review") return it.cat !== "ready" && it.cat !== "excluded" && it.cat !== "superseded";
-    if(rvFilter === "ready") return it.cat === "ready";
-    if(rvFilter === "excluded") return it.cat === "excluded" || it.cat === "superseded";
-    if(rvFilter === "id") return it.cat === "id" || it.cat === "other" || it.cat === "nonum";
-    if(rvFilter === "name") return it.cat === "name" || it.cat === "mismatch";
-    if(rvFilter === "multi") return multiKeys[rvKeyOf(it)] === 1;
-    return true;
-  });
-  if(rvFilter === "all"){
-    var order = {pend:0, ok:1, out:2};
-    list = list.slice().sort(function(a, b){
-      function k(x){ return x.cat === "ready" ? 1 : (x.cat === "excluded" || x.cat === "superseded") ? 2 : 0; }
-      return k(a) - k(b) || a.i - b.i;
-    });
-  }
-  var groups = rvGroupsOf(list);
-  var more = groups.length > rvShow;
-  if(more) groups = groups.slice(0, rvShow);
-  if(!groups.length){
-    h += '<div class="card empty">'+(rvFilter === "review" ? "مفيش حاجة محتاجة مراجعة — كل النتائج جاهزة للتسجيل." : "مفيش صفوف في الفلتر ده.")+'</div>';
-  }else{
-    h += '<div class="rv-list">'+groups.map(function(g){ return rvGroupCard(g, d); }).join("")+'</div>';
-  }
-  if(more) h += '<button class="btn block" data-act="rv-more" style="margin-top:10px">اعرض ١٠٠ كمان</button>';
-  h += '<div style="height:64px"></div>';
+  var q = normName(rvSearch), qn = pinDigits(rvSearch).replace(/\D/g, "");
+  var ready = d.ready.filter(function(it){ return rvMatchQ(it, q, qn); })
+    .sort(function(a, b){ return String(a.st.name).localeCompare(String(b.st.name), "ar"); });
+  var dec = d.pending.filter(function(it){ return it.cat !== "name" && rvMatchQ(it, q, qn); });
+  var old = d.pending.filter(function(it){ return it.cat === "name" && rvMatchQ(it, q, qn); });
 
-  var pubCount = d.ready.filter(function(it){ return it.st && stNoText(it.st); }).length;
-  h += '<div class="actionbar rv-bar"><div class="in"><div class="lbl"><b>'+ar(pubCount)+' جاهزة للمسودة</b>'
-     + (d.counts.pending ? ar(d.counts.pending)+' لسه محتاجين مراجعة' : "مفيش حاجة محتاجة مراجعة")
-     + '</div><button class="btn sm" data-act="rv-stage"'+(pubCount ? '' : ' disabled')+'>مسودة</button>'
-     + '<button class="btn primary" data-act="rv-publish"'+(pubCount ? '' : ' disabled')+'>انشر</button></div></div>';
+  var budget = rvShow, shown = 0, totalRows = 0;
+  function take(list){
+    totalRows += list.length;
+    var part = list.slice(0, Math.max(0, budget - shown));
+    shown += part.length;
+    return part;
+  }
+  function secHead(title, n, group){
+    return '<div class="rv-sec"><b>'+title+' ('+ar(n)+')</b>'
+      + (group && n ? '<button class="btn sm" data-act="rv-ignore-all" data-g="'+group+'">تجاهل الكل</button>' : '')
+      + '</div>';
+  }
+
+  if(rvFilter === "all" || rvFilter === "ready"){
+    if(ready.length || rvFilter === "ready"){
+      h += secHead("جاهز للنشر", ready.length, "");
+      h += ready.length
+        ? '<div class="rv-compact">'+take(ready).map(function(it){ return rvLineReady(it, d); }).join("")+'</div>'
+        : '<div class="card empty">مفيش نتائج جاهزة'+(q ? " مطابقة للبحث" : "")+'.</div>';
+    }
+  }
+  if(rvFilter === "all" || rvFilter === "review"){
+    var groups = [
+      ["رقم مش في القايمة", "id", dec.filter(function(it){ return it.cat === "id" || (it.cat === "other" && !it.dupNo); })],
+      ["رقم مكرر بين أكتر من طالب", "other", dec.filter(function(it){ return it.cat === "other" && it.dupNo; })],
+      ["طالب ملوش رقم في المنصة", "nonum", dec.filter(function(it){ return it.cat === "nonum"; })]
+    ];
+    var anyDec = groups.some(function(g){ return g[2].length; });
+    if(anyDec){
+      groups.forEach(function(g){
+        if(!g[2].length) return;
+        h += secHead(g[0], g[2].length, g[1]);
+        h += '<div class="rv-compact">'+take(g[2]).map(function(it){ return rvLineDecision(it, d); }).join("")+'</div>';
+      });
+    }else if(rvFilter === "review"){
+      h += '<div class="card empty" style="margin-top:12px">مفيش حاجة محتاجة قرارك'+(q ? " مطابقة للبحث" : " — كله جاهز")+'.</div>';
+    }
+  }
+  if(rvFilter === "name"){
+    h += secHead("ردود قديمة من غير رقم — مش هتتنشر", old.length, "name");
+    h += old.length
+      ? '<div class="rv-compact">'+take(old).map(function(it){ return rvLineNoNum(it, d); }).join("")+'</div>'
+      : '<div class="card empty">مفيش ردود من غير رقم'+(q ? " مطابقة للبحث" : "")+'.</div>';
+  }else if(oldN){
+    /* الردود من غير رقم متجمعة في كارت واحد، مش ١٠٠ كارت */
+    h += '<div class="rv-old"><b>ردود قديمة من غير رقم ('+ar(oldN)+') — مش هتتنشر</b>'
+       + '<p>دي ردود من فورمات قديمة مفيهاش رقم طالب، والربط بالرقم بس. سيبها زي ما هي، أو تجاهلها كلها مرة واحدة.</p>'
+       + '<div class="btns"><button class="btn" data-act="rv-filter" data-f="name">عرضهم</button>'
+       + '<button class="btn" data-act="rv-ignore-all" data-g="name">تجاهل الكل</button></div></div>';
+  }
+
+  if(totalRows > shown){
+    h += '<button class="btn block" data-act="rv-more" style="margin-top:12px">اعرض ٣٠ كمان ('+ar(totalRows - shown)+' باقي)</button>';
+  }
+  h += '<div style="height:76px"></div>';
+  h += '<div class="actionbar rv-bar"><div class="in"><div class="lbl"><b>'+ar(pubCount)+' جاهز للنشر</b>'
+     + (decN ? ar(decN)+' محتاج قرارك' : "مفيش حاجة محتاجة قرارك")
+     + '</div><button class="btn primary" data-act="rv-publish"'+(pubCount ? '' : ' disabled')+'>انشر كل الجاهز ('+ar(pubCount)+')</button></div></div>';
   return h;
 }
 
@@ -7994,8 +8114,9 @@ document.addEventListener("click", function(e){
       case 'pin-restore': finishPinRecovery(true);return;
       case "rv-open": rvOpen(el.getAttribute("data-eid")); return;
       case "rv-back": { route="all-exams"; window.scrollTo(0,0); render(); if(openExamClass) gateAutoSync(openExamClass); return; }
-      case "rv-filter": rvFilter = el.getAttribute("data-f") || "all"; rvShow = 60; render(); return;
-      case "rv-more": rvShow += 100; render(); return;
+      case "rv-filter": rvFilter = el.getAttribute("data-f") || "all"; rvShow = 30; render(); return;
+      case "rv-more": rvShow += 30; render(); return;
+      case "rv-ignore-all": rvIgnoreCat(rvClass || openExamClass, el.getAttribute("data-g")); return;
       case "rv-setup": rvSetupSheet(rvClass || openExamClass); return;
       case "rv-pick": rvPickSheet(rvClass || openExamClass, el.getAttribute("data-key")); return;
       case "rv-confirm": {
@@ -8362,6 +8483,14 @@ document.addEventListener("click", function(e){
 });
 
 document.addEventListener("input", function(e){
+  if(e.target && e.target.id==="rvq"){
+    rvSearch = e.target.value; rvShow = 30;
+    var pos2 = e.target.selectionStart;
+    render();
+    var el2 = document.getElementById("rvq");
+    if(el2){ el2.focus(); try{ el2.setSelectionRange(pos2,pos2); }catch(err){} }
+    return;
+  }
   if(e.target && e.target.id==="q"){
     sub.q = e.target.value;
     var pos = e.target.selectionStart;
