@@ -6606,6 +6606,22 @@ function autoPubWhen(iso){
   var d = new Date(iso); if(isNaN(d)) return "";
   return dayLong(isoOf(d)) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
 }
+function autoPubDiag(){
+  var rows = (S.examClasses || []);
+  var linked = rows.filter(function(c){ return !!gateExamName(c); });
+  var withResp = linked.filter(function(c){ return (c.rows || []).length; });
+  var last = settings().autoPubLast;
+  var bits = [];
+  bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
+  bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
+  bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
+  if(pinLocked()) bits.push('الإدارة مقفولة بالكود — فك القفل عشان النشر يشتغل');
+  if(last && last.at) bits.push('آخر محاولة نشر: ' + esc(autoPubWhen(last.at)) + ' · ' + esc(last.result || ''));
+  else bits.push('لسه ما اتعملتش محاولة نشر على الجهاز ده — دوس «انشر دلوقتي»');
+  return '<div style="margin-top:10px">' + bits.map(function(b){
+    return '<p class="exam-over-meta" style="margin:4px 0">' + b + '</p>';
+  }).join("") + '</div>';
+}
 function autoPubCard(){
   var on = autoPubOn(), log = autoPubLog();
   var h = '<div class="card exam-over-list" style="margin:0 0 10px"><div class="exam-over-row">'
@@ -6613,8 +6629,10 @@ function autoPubCard(){
     + '<span class="tag ' + (on ? 'green' : 'amber') + '">' + (on ? 'شغال' : 'واقف') + '</span></div>'
     + '<p class="exam-over-meta">النتيجة اللي رقم طالبها صح بتتنشر لولي الأمر لوحدها، والاسم أي حاجة. '
     + 'الرقم الغلط أو الناقص أو المكرر، واللي دخل أكتر من مرة، بيستنوا في المراجعة.</p>'
-    + '<button type="button" class="btn ' + (on ? '' : 'primary') + ' block" data-act="auto-pub-toggle">'
-    + (on ? 'اقفل النشر التلقائي' : 'شغّل النشر التلقائي') + '</button>';
+    + '<button type="button" class="btn primary block" data-act="auto-pub-now">انشر دلوقتي</button>'
+    + '<button type="button" class="btn ' + (on ? '' : 'primary') + ' block" data-act="auto-pub-toggle" style="margin-top:6px">'
+    + (on ? 'اقفل النشر التلقائي' : 'شغّل النشر التلقائي') + '</button>'
+    + autoPubDiag();
   if(log.length){
     h += '<div style="margin-top:10px">' + log.slice(0, 5).map(function(e){
       return '<p class="exam-over-meta" style="margin:4px 0">'
@@ -6710,6 +6728,12 @@ async function autoPublishClass(cid, force){
   var rec = rvRec(cid);
   if(!(c.rows || []).length){
     if(!gateReadKey()) autoPubSkip(cid, gateExamName(c), "النشر التلقائي واقف: مفتاح قراءة الردود مش محفوظ على الجهاز ده");
+    else {
+      var gr = gateRes[cid];
+      autoPubSkip(cid, gateExamName(c), gr && gr.error
+        ? "الردود ما نزلتش من الفورم (" + gr.error + ") — اتأكد إن اسم الفورم في الصف مطابق بالحرف"
+        : "لسه مفيش ردود منزّلة للامتحان ده على الجهاز — دوس «انشر دلوقتي» عشان ينزّلها وينشر");
+    }
     return 0;
   }
   if(!rvApiUrl() || !rvApiToken()){
@@ -6729,8 +6753,10 @@ async function autoPublishClass(cid, force){
   }));
   if(!force && rec.autoPubFp === fp) return 0;         /* نفس النتائج اتفحصت قبل كده */
   var list;
-  try{ list = await rvList(cid); }catch(e){ autoPubFailAt[cid] = Date.now(); return 0; }
-  if(!list.supported){ autoPubFailAt[cid] = Date.now(); return 0; }
+  try{ list = await rvList(cid); }catch(e){ autoPubFailAt[cid] = Date.now();
+    autoPubLogAdd(d.title, 0, d.pending, "النشر فشل: ما قدرناش نوصل للسيرفر — هيتحاول تاني"); return 0; }
+  if(!list.supported){ autoPubFailAt[cid] = Date.now();
+    autoPubLogAdd(d.title, 0, d.pending, "النشر فشل: السيرفر مش بيرد بصيغة مفهومة — هيتحاول تاني"); return 0; }
   var byNo = {};
   rvManaged(list).forEach(function(r){ byNo[String(r.no)] = r; });
   var rows = [];
@@ -6791,16 +6817,36 @@ async function autoPublishClass(cid, force){
   return 0;
 }
 async function autoPublishAll(force){
-  if(autoPubBusy || !autoPubOn() || pinLocked()) return;
+  if(autoPubBusy) return 0;
+  if(!autoPubOn()){ settings().autoPubLast = {at:new Date().toISOString(), result:"النشر التلقائي مقفول"}; saveState(); return 0; }
+  if(pinLocked()){ settings().autoPubLast = {at:new Date().toISOString(), result:"الإدارة مقفولة بالكود"}; saveState(); return 0; }
   autoPubBusy = true;
   var total = 0;
   try{
     var list = (S.examClasses || []).slice();
+    if(!list.length) autoPubLogAdd("", 0, 0, "مفيش صفوف امتحانات على الجهاز ده أصلًا — النشر مش هيلاقي حاجة ينشرها");
     for(var i = 0; i < list.length; i++){
       try{ total += await autoPublishClass(list[i].id, force); }catch(e){}
     }
   }finally{ autoPubBusy = false; }
+  settings().autoPubLast = {at:new Date().toISOString(),
+    result: total > 0 ? ("اتنشرت " + total + " نتيجة") : "ما اتنشرش حاجة جديدة — شوف سبب التخطي في السجل تحت"};
+  saveState();
   if(total > 0) toast("نشر تلقائي: اتنشرت " + ar(total) + " نتيجة لولي الأمر");
+  return total;
+}
+/* زرار «انشر دلوقتي»: ينزّل الردود من الفورمات الأول، وبعدين ينشر الصح فورًا */
+async function autoPubNow(){
+  if(pinLocked()){ toast("فك قفل الإدارة الأول"); return; }
+  if(!autoPubOn()){ settings().autoPublish = true; saveState(); }
+  toast("بينزّل الردود وينشر النتائج الصح…");
+  var list = (S.examClasses || []).filter(function(c){ return !!gateExamName(c); });
+  for(var i = 0; i < list.length; i++){
+    try{ await gateFetchClass(list[i].id, {force:true}); }catch(e){}
+  }
+  var n = await autoPublishAll(true);
+  render();
+  if(!(n > 0)) toast("ما اتنشرش حاجة — شوف السبب في بطاقة النشر التلقائي");
 }
 function autoPubKick(cid){
   setTimeout(function(){
@@ -7943,6 +7989,7 @@ document.addEventListener("click", function(e){
         rvTriesSheet(cidU, el.getAttribute("data-g"));
         return;
       }
+      case "auto-pub-now": autoPubNow(); return;
       case "auto-pub-toggle": { settings().autoPublish = !autoPubOn(); saveState(); render();
         toast(autoPubOn() ? "النشر التلقائي اشتغل" : "النشر التلقائي وقف — النشر يدوي من المراجعة");
         if(autoPubOn()) autoPublishAll(true).then(function(){}); return; }
