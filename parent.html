@@ -220,6 +220,52 @@ body{font-size:17px}
 .not-yet{color:var(--mut)}
 .empty-big{font-size:19px;color:var(--mut);padding:8px 0 2px;line-height:1.9}
 .list-title{font-size:15px;font-weight:800;color:#8fd8ff;margin-top:18px}
+
+/* ===== دمج: جمال التصميم القديم + وضوح التبسيط ===== */
+body{background:
+ radial-gradient(1000px 520px at 85% -10%,rgba(0,199,255,.30),transparent 60%),
+ radial-gradient(820px 460px at 5% 110%,rgba(0,120,255,.22),transparent 60%),
+ radial-gradient(rgba(120,220,255,.13) 1px,transparent 1.4px),
+ linear-gradient(160deg,#04122e 0%,#071a3d 55%,#0a2450 100%);
+ background-size:auto,auto,26px 26px,auto;background-attachment:fixed}
+#app{max-width:720px}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 6px rgba(0,180,255,.14),0 14px 34px rgba(0,140,255,.35)}50%{box-shadow:0 0 0 10px rgba(0,199,255,.20),0 18px 42px rgba(0,160,255,.5)}}
+.logo{animation:glowPulse 3.2s ease-in-out infinite}
+.brand-head h1{background:linear-gradient(90deg,#fff,#bfe9ff 55%,#5ee7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.slogan{text-shadow:0 0 18px rgba(55,220,255,.45)}
+.card{box-shadow:0 18px 40px -22px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08)}
+.login-intro{background:linear-gradient(150deg,rgba(0,170,255,.16),rgba(255,255,255,.05) 55%);border-color:var(--line2)}
+.login-features span{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;padding:11px 6px;background:rgba(0,170,255,.12)}
+.login-features .ic{color:var(--cyan)}
+.hero{border-radius:22px}
+.hero .hn{font-size:clamp(24px,5.5vw,32px)}
+.hero .hs{font-size:15.5px}
+.session-strip{background:linear-gradient(90deg,rgba(0,170,255,.16),rgba(0,199,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.session-strip .value{font-size:18.5px}
+.qcard{position:relative;overflow:hidden;border-radius:22px;padding:24px 22px;background:linear-gradient(155deg,rgba(0,170,255,.13),rgba(255,255,255,.045) 58%);border-color:var(--line2)}
+.qcard::before{content:"";position:absolute;top:0;right:0;left:0;height:4px;background:linear-gradient(90deg,#5ee7ff,#00a6ff)}
+.qcard.att::before{background:linear-gradient(90deg,#6ee7b7,#10b981)}
+.qcard.payq::before{background:linear-gradient(90deg,#fcd34d,#f59e0b)}
+.qcard.exq::before{background:linear-gradient(90deg,#5ee7ff,#0077ff)}
+.qcard:nth-of-type(2){animation-delay:.1s}.qcard:nth-of-type(3){animation-delay:.16s}.qcard:nth-of-type(4){animation-delay:.22s}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.qhead h2{margin:0}
+.qico{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;color:#03203f;background:linear-gradient(145deg,#5ee7ff,#00a6ff);box-shadow:0 10px 22px -8px rgba(0,170,255,.8)}
+.qcard.att .qico{background:linear-gradient(145deg,#6ee7b7,#10b981);box-shadow:0 10px 22px -8px rgba(16,185,129,.8)}
+.qcard.payq .qico{background:linear-gradient(145deg,#fde68a,#f59e0b);box-shadow:0 10px 22px -8px rgba(245,158,11,.8)}
+.big-answer{text-shadow:0 4px 24px rgba(0,170,255,.25)}
+.att-bar{height:28px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.att-bar i{background:linear-gradient(90deg,#6ee7b7,#10b981);box-shadow:0 0 18px rgba(52,211,153,.55);transition:width .8s ease}
+.dotc{box-shadow:0 6px 14px -6px rgba(0,0,0,.7)}
+.dotc.present{box-shadow:0 0 12px rgba(52,211,153,.35)}
+.exam-item{background:rgba(4,18,46,.38);border:1px solid rgba(120,210,255,.18);border-radius:16px;padding:15px 16px;margin-top:10px}
+.exam-item:last-child{border-bottom:1px solid rgba(120,210,255,.18)}
+.exam-bar{height:13px}
+.list-title{display:inline-block;background:rgba(0,170,255,.13);border:1px solid rgba(120,210,255,.3);padding:4px 13px;border-radius:999px;font-size:14.5px}
+.simple-row{padding-inline:4px}
+.btn.primary{box-shadow:0 16px 32px -12px rgba(0,170,255,1)}
+@media(max-width:520px){.qcard{padding:20px 17px}.qico{width:42px;height:42px;border-radius:13px}.hero{gap:12px}.student-no b{font-size:17px}}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.spin{animation:sp .8s linear infinite!important}}
 </style>
 </head>
@@ -243,6 +289,11 @@ body{font-size:17px}
 
     <div class="card login-intro">
       <div class="s">اكتب رقم ابنك، وهتشوف:<br>حضر ولا لا؟ دفع ولا لا؟ جاب كام؟</div>
+      <div class="login-features" aria-hidden="true">
+        <span><span id="featAtt"></span>الحضور</span>
+        <span><span id="featPay"></span>دفع الاشتراك</span>
+        <span><span id="featEx"></span>الامتحانات</span>
+      </div>
 
       <form id="loginForm" autocomplete="off" novalidate>
         <div class="field">
@@ -283,28 +334,38 @@ body{font-size:17px}
       <button class="icon-btn" id="logoutBtn" type="button" aria-label="تسجيل الخروج" title="تسجيل الخروج"></button>
     </div>
 
-    <div class="card top-card">
-      <div class="nm" id="stuName">—</div>
-      <div class="meta" id="stuMeta">—</div>
+    <div class="card hero">
+      <div class="av" id="stuInitial" aria-hidden="true">—</div>
+      <div class="hm">
+        <div class="eyebrow">بيانات الطالب</div>
+        <div class="hn" id="stuName">—</div>
+        <div class="hs"><span id="stuGroup">—</span><span class="dot" id="heroDot"></span><span id="stuTeacher">—</span></div>
+      </div>
+      <div class="student-no"><span>رقم الطالب</span><b id="stuNo">—</b></div>
     </div>
 
-    <div class="card qcard" aria-label="الحضور">
-      <h2>حضر كام حصة؟</h2>
+    <div class="session-strip" id="sessionStrip">
+      <span id="footClock" aria-hidden="true"></span>
+      <div><div class="label">ميعاد الحصة</div><div class="value" id="footTime">—</div></div>
+    </div>
+
+    <div class="card qcard att" aria-label="الحضور">
+      <div class="qhead"><span class="qico" id="icoAtt" aria-hidden="true"></span><h2>حضر كام حصة؟</h2></div>
       <div id="attBody"></div>
     </div>
 
-    <div class="card qcard" aria-label="الدفع">
-      <h2>دفع الاشتراك؟</h2>
+    <div class="card qcard payq" aria-label="الدفع">
+      <div class="qhead"><span class="qico" id="icoPay" aria-hidden="true"></span><h2>دفع الاشتراك؟</h2></div>
       <div id="payBody"></div>
     </div>
 
-    <div class="card qcard" aria-label="الامتحانات">
-      <h2>جاب كام في الامتحانات؟</h2>
+    <div class="card qcard exq" aria-label="الامتحانات">
+      <div class="qhead"><span class="qico" id="icoEx" aria-hidden="true"></span><h2>جاب كام في الامتحانات؟</h2></div>
       <div id="exBody"></div>
     </div>
 
     <div class="card qcard notes" id="noteWrap" hidden aria-label="ملاحظة من المدرس">
-      <h2>ملاحظة من المدرس</h2>
+      <div class="qhead"><span class="qico" id="icoNote" aria-hidden="true"></span><h2>ملاحظة من المدرس</h2></div>
       <div id="noteCard"></div>
     </div>
 
@@ -445,6 +506,14 @@ $("logoutBtn").innerHTML = ico("out",19);
 $("outIcon").innerHTML = ico("out",14);
 $("waIcon").innerHTML = ico("wa",16);
 $("demoBadgeIcon").innerHTML = ico("alert",15);
+$("featAtt").innerHTML = ico("check",16);
+$("featPay").innerHTML = ico("cash",16);
+$("featEx").innerHTML = ico("chart",16);
+$("icoAtt").innerHTML = ico("check",24);
+$("icoPay").innerHTML = ico("cash",24);
+$("icoEx").innerHTML = ico("chart",24);
+$("icoNote").innerHTML = ico("note",24);
+$("footClock").innerHTML = ico("clock",22);
 
 (function(){
   var href = "https://wa.me/" + encodeURIComponent(TEACHER_WA) + "?text=" + encodeURIComponent(WA_TEXT);
@@ -683,14 +752,17 @@ function render(d){
   var ex  = Array.isArray(d.exams) ? d.exams.slice() : [];
   var pay = d.payments || null;
 
-  /* ---------- فوق: الاسم والمجموعة والميعاد في سطر واحد ---------- */
+  /* ---------- فوق: بطاقة الطالب وميعاد الحصة ---------- */
   var nm = String(st.name || "").trim() || "—";
   $("stuName").textContent = nm;
-  var meta = [];
-  if(st.group) meta.push(st.group);
-  if(st.sessionTime) meta.push("ميعاد الحصة: " + st.sessionTime);
-  if(st.no) meta.push("رقم الطالب: " + st.no);
-  $("stuMeta").textContent = meta.join("  •  ");
+  $("stuNo").textContent = st.no || "—";
+  $("stuInitial").textContent = nm === "—" ? "؟" : nm.slice(0,1);
+  $("stuGroup").textContent = st.group || "";
+  $("stuTeacher").textContent = st.teacher || "";
+  $("heroDot").hidden = !(st.group && st.teacher);
+  $("stuGroup").parentNode.hidden = !(st.group || st.teacher);
+  $("footTime").textContent = st.sessionTime || "—";
+  $("sessionStrip").hidden = !st.sessionTime;
 
   /* ---------- 1) حضر كام حصة؟ ---------- */
   var total = Math.round(n0(at.total));
