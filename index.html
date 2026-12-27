@@ -6671,7 +6671,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (مراجعة سهلة: انشر كل الجاهز + أعلى محاولة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (مراجعة سهلة + تثبيت امتحاني أولى إعدادي)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -6720,7 +6720,14 @@ function autoPubSkip(cid, title, reason){
    المدرس يفتح «إعداد المراجعة» ويحفظ الأول عشان النشر يشتغل. */
 function autoPubEnsureExamId(cid){
   var rec = rvRec(cid);
-  if(!rec.examId){
+  var c = examClass(cid);
+  var form = dedupeName(c && c.form);
+  var fixed = {
+    "اولى اعدادي - الاختبار العملي - grade 7 ict practical exam": "ex_prep1_practical",
+    "الأول الإعدادي - الدرس الاول - green technology": "ex_prep1_green"
+  }[form];
+  if(fixed && rec.examId !== fixed){ rec.examId = fixed; saveState(); }
+  else if(!rec.examId){
     rec.examId = "ex_" + String(cid).replace(/[^a-zA-Z0-9]/g, "");
     saveState();
   }
