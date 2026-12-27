@@ -266,6 +266,15 @@ body{background:
 .btn.primary{box-shadow:0 16px 32px -12px rgba(0,170,255,1)}
 @media(max-width:520px){.qcard{padding:20px 17px}.qico{width:42px;height:42px;border-radius:13px}.hero{gap:12px}.student-no b{font-size:17px}}
 
+
+.bar-label{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-size:16px;font-weight:800;color:#d8f3ff}
+.bar-label .v{font-size:15px;color:var(--mut);font-weight:700}
+.abs-bar{height:22px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(248,113,113,.4);overflow:hidden;margin:8px 0 4px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.abs-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#fca5a5,#ef4444);box-shadow:0 0 16px rgba(239,68,68,.5);transition:width .8s ease}
+.abs-bar.zero{border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.10)}
+.abs-bar.zero i{background:linear-gradient(90deg,#6ee7b7,#10b981);box-shadow:none}
+.dotc.upcoming{background:transparent;border-color:rgba(185,212,242,.45);color:rgba(185,212,242,.55);border-style:dashed}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.spin{animation:sp .8s linear infinite!important}}
 </style>
 </head>
@@ -426,7 +435,7 @@ var DEMO = {
 /* معاينة اختيارية (?preview=1): نفس البيانات + الحقلين الاختياريين
    اللي الصفحة مستنياها من الشيت (باقي الحصص + ملاحظة المعلم). */
 var DEMO_PREVIEW = JSON.parse(JSON.stringify(DEMO));
-DEMO_PREVIEW.student.sessionsLeft = 5;
+DEMO_PREVIEW.student.sessionsLeft = 2;
 DEMO_PREVIEW.student.note = "يوسف متحسن بشكل واضح في آخر شهر، وحل الواجبات بقى منتظم. محتاج تركيز أكتر في المسائل الطويلة، والباقي تمام.";
 
 /* ============================================================
@@ -787,20 +796,46 @@ function render(d){
   if(attended <= 0 && (present + late) > 0) attended = present + late;
   if(present <= 0 && attended > 0) present = Math.max(0, attended - late);
 
+  /* إجمالي حصص الدورة: المقام هو الدورة كلها (مثلًا 8)، مش اللي اتسجل لحد دلوقتي.
+     بناخده من حقل صريح لو السيرفر بعته، وإلا من الحضور + الحصص الباقية
+     اللي الإدارة بتنشرها (sessionsLeft = حصص الدورة - اللي حضره في الدورة). */
+  var recorded = total;
+  var courseTotal = 0;
+  var explicitTotal = [st.courseSessions, st.totalSessions, st.cycleLength, st.cycle, at.courseTotal, at.totalSessions];
+  for(var ei=0; ei<explicitTotal.length; ei++){
+    if(hasNum(explicitTotal[ei]) && Number(explicitTotal[ei]) > 0){ courseTotal = Math.round(Number(explicitTotal[ei])); break; }
+  }
+  if(!courseTotal && hasNum(st.sessionsLeft)){
+    courseTotal = attended + Math.max(0, Math.round(Number(st.sessionsLeft)));
+  }
+  var denom = Math.max(recorded, courseTotal);
+  var upcoming = Math.max(0, denom - recorded);
+  function pctOf(n){ return denom > 0 ? Math.max(0, Math.min(100, Math.round(n / denom * 1000) / 10)) : 0; }
+  function remainingText(n){
+    if(n === 1) return "لسه باقي حصة واحدة في الدورة";
+    if(n === 2) return "لسه باقي حصتين في الدورة";
+    if(n >= 3 && n <= 10) return "لسه باقي " + n + " حصص في الدورة";
+    return "لسه باقي " + n + " حصة في الدورة";
+  }
+
   var attHtml = "";
-  if(total > 0){
-    attHtml += '<div class="big-answer">حضر <span class="ok">' + attended + '</span> من ' + total + ' ' + sess(total) + '</div>';
-    var attPct = total > 0 ? Math.max(0, Math.min(100, Math.round(attended / total * 100))) : 0;
-    attHtml += '<div class="att-bar' + (attended >= total ? ' full' : '') + '" role="img" aria-label="حضر ' + attended + ' من ' + total + '"><i style="width:' + attPct + '%"></i></div>';
+  if(denom > 0){
+    attHtml += '<div class="big-answer">حضر <span class="ok">' + attended + '</span> من ' + denom + ' ' + sess(denom) + '</div>';
+    attHtml += '<div class="bar-label"><span>الحضور</span><span class="v">حضر ' + attended + ' من ' + denom + '</span></div>';
+    attHtml += '<div class="att-bar' + (attended >= denom ? ' full' : '') + '" role="img" aria-label="الحضور: حضر ' + attended + ' من ' + denom + '"><i style="width:' + pctOf(attended) + '%"></i></div>';
+    attHtml += '<div class="bar-label"><span>الغياب</span><span class="v">' + (absent > 0 ? absentText(absent) + ' من ' + denom : 'ما غابش ولا حصة ✓') + '</span></div>';
+    attHtml += '<div class="abs-bar' + (absent === 0 ? ' zero' : '') + '" role="img" aria-label="الغياب: ' + absent + ' من ' + denom + '"><i style="width:' + pctOf(absent) + '%"></i></div>';
     var sub = [];
     if(absent > 0) sub.push(absentText(absent));
-    else sub.push("ما غابش ولا مرة ✓");
+    else sub.push("ما غابش ولا حصة ✓");
     if(late > 0) sub.push("وصل متأخر " + timesWord(late));
     if(excused > 0) sub.push("وغاب بعذر " + timesWord(excused));
+    if(upcoming > 0) sub.push(remainingText(upcoming));
+    else if(courseTotal > 0 && recorded >= courseTotal) sub.push("خلّص حصص الدورة");
     attHtml += '<div class="answer-sub">' + esc(sub.join("، ")) + '</div>';
 
-    /* دواير: كل حصة دايرة، أخضر حضر، أصفر متأخر، أزرق بعذر، أحمر غاب */
-    var dots = "", small = total > 40 ? " small" : "";
+    /* دواير: كل حصة في الدورة دايرة — أخضر حضر، أصفر متأخر، أزرق بعذر، أحمر غاب، رمادي لسه جاية */
+    var dots = "", small = denom > 40 ? " small" : "";
     function addDots(n, cls, sym, label){
       for(var j=0;j<n;j++) dots += '<span class="dotc ' + cls + small + '" title="' + label + '" aria-label="' + label + '">' + sym + '</span>';
     }
@@ -808,18 +843,15 @@ function render(d){
     addDots(late, "late", "✓", "حضر متأخر");
     addDots(excused, "excused", "ع", "غاب بعذر");
     addDots(absent, "absent", "✗", "غاب");
-    var shown = present + late + excused + absent;
-    if(shown < total) addDots(total - shown, "excused", "؟", "غير محدد");
-    attHtml += '<div class="dots" role="img" aria-label="حضر ' + attended + ' من ' + total + '">' + dots + '</div>';
-    attHtml += '<div class="dots-legend">كل دايرة = حصة واحدة · <span style="color:#6ee7b7">✓ حضر</span>'
+    addDots(upcoming, "upcoming", "·", "لسه جاية");
+    var shown = present + late + excused + absent + upcoming;
+    if(shown < denom) addDots(denom - shown, "upcoming", "·", "لسه جاية");
+    attHtml += '<div class="dots" role="img" aria-label="حضر ' + attended + ' من ' + denom + '">' + dots + '</div>';
+    attHtml += '<div class="dots-legend">كل دايرة = حصة واحدة في الدورة · <span style="color:#6ee7b7">✓ حضر</span>'
       + (late > 0 ? ' · <span style="color:#fcd34d">✓ متأخر</span>' : '')
       + (excused > 0 ? ' · <span style="color:#8fd8ff">ع بعذر</span>' : '')
-      + (absent > 0 ? ' · <span style="color:#fca5a5">✗ غاب</span>' : '') + '</div>';
-
-    if(hasNum(st.sessionsLeft)){
-      var leftS = Math.max(0, Math.round(Number(st.sessionsLeft)));
-      attHtml += '<div class="answer-sub">' + (leftS === 0 ? "حصص الباقة خلصت." : "لسه باقي له " + leftS + " " + sess(leftS) + " في الباقة.") + '</div>';
-    }
+      + (absent > 0 ? ' · <span style="color:#fca5a5">✗ غاب</span>' : '')
+      + (upcoming > 0 ? ' · <span style="color:#b9d4f2">· لسه جاية</span>' : '') + '</div>';
   }else{
     attHtml += '<div class="empty-big">لسه مفيش حصص مسجلة.</div>';
   }
