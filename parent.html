@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071a3d">
 <meta name="description" content="منصة متابعة ولي الأمر مع مستر أحمد مشحوت — الحضور ونتائج الامتحانات وحالة سداد الاشتراك. افهم، طبّق، ابتكر">
@@ -661,8 +662,14 @@ function busy(on){
 }
 function markBad(el, on){ el.classList.toggle("bad", !!on); }
 
+function normDigits(v){
+  return String(v == null ? "" : v)
+    .replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 0x0660); })
+    .replace(/[\u06F0-\u06F9]/g, function(c){ return String(c.charCodeAt(0) - 0x06F0); })
+    .replace(/[^0-9]/g, "");
+}
 inNo.addEventListener("input", function(){
-  var v = String(inNo.value).replace(/[^0-9]/g,"").slice(0,8);
+  var v = normDigits(inNo.value).slice(0,8);
   if(v !== inNo.value) inNo.value = v;
   if(v) markBad(inNo,false);
   showErr("");
@@ -670,7 +677,7 @@ inNo.addEventListener("input", function(){
 
 $("loginForm").addEventListener("submit", function(ev){
   ev.preventDefault();
-  var no = String(inNo.value).replace(/[^0-9]/g,"");
+  var no = normDigits(inNo.value);
 
   markBad(inNo,false);
   if(!no){ markBad(inNo,true); showErr(MSG.noNo); inNo.focus(); return; }
@@ -863,16 +870,19 @@ function render(d){
     var twiceWeekly = daysFound.length >= 2
       || /sat-tue|sun-wed|mon-thu/i.test(schedText)
       || /مرتين/.test(schedText);
-    var saturdayOnly = daysFound.length === 1 && daysFound[0] === "السبت";
+    /* يوم واحد في الأسبوع (السبت أو غيره) = دورة 4 حصص، ويومين = 8.
+       مهم: sessionsLeft مش بيحدد طول الدورة أبدًا — حضور 2 وباقي 3
+       في مجموعة دورتها 4 كان بيطلع «من 5» وده غلط. */
+    var onceWeekly = daysFound.length === 1;
     if(twiceWeekly) courseTotal = 8;
-    else if(saturdayOnly) courseTotal = 4;
-  }
-  if(!courseTotal && hasNum(st.sessionsLeft) && Number(st.sessionsLeft) > 0){
-    var sumTotal = attended + Math.round(Number(st.sessionsLeft));
-    if(sumTotal >= 1 && sumTotal <= 12) courseTotal = sumTotal;
+    else if(onceWeekly) courseTotal = 4;
   }
   if(!courseTotal) courseTotal = DEFAULT_COURSE_SESSIONS;
-  var denom = Math.max(recorded, courseTotal);
+  /* المقام هو طول الدورة دايمًا، حتى لو الحصص المسجلة عدّت الدورة
+     (شهر وحصة أو دورات فاتت): «حضر 4 من 4» مش «من 5». */
+  var denom = courseTotal;
+  var attendedShown = Math.min(attended, denom);
+  var absentShown = Math.min(absent, denom);
   var upcoming = Math.max(0, denom - recorded);
   function pctOf(n){ return denom > 0 ? Math.max(0, Math.min(100, Math.round(n / denom * 1000) / 10)) : 0; }
   function remainingText(n){
@@ -923,19 +933,20 @@ function render(d){
 
   var attHtml = "";
   if(denom > 0){
-    attHtml += '<div class="big-answer">حضر <span class="ok">' + attended + '</span> من ' + denom + ' ' + sess(denom) + '</div>';
+    attHtml += '<div class="big-answer">حضر <span class="ok">' + attendedShown + '</span> من ' + denom + ' ' + sess(denom) + '</div>';
     if(attRate !== null) attHtml += '<div class="att-pct ' + attRateCls + '">حضور ' + attRate + '%</div>';
-    attHtml += '<div class="bar-label"><span>الحضور</span><span class="v">حضر ' + attended + ' من ' + denom + '</span></div>';
-    attHtml += '<div class="att-bar' + (payDue ? ' due' : '') + (attended >= denom ? ' full' : '') + '" role="img" aria-label="الحضور: حضر ' + attended + ' من ' + denom + '"><i style="width:' + pctOf(attended) + '%"></i></div>';
-    attHtml += '<div class="bar-label"><span>الغياب</span><span class="v">' + (absent > 0 ? absentText(absent) + ' من ' + denom : 'ما غابش ولا حصة ✓') + '</span></div>';
-    attHtml += '<div class="abs-bar' + (absent === 0 ? ' zero' : '') + '" role="img" aria-label="الغياب: ' + absent + ' من ' + denom + '"><i style="width:' + pctOf(absent) + '%"></i></div>';
+    attHtml += '<div class="bar-label"><span>الحضور</span><span class="v">حضر ' + attendedShown + ' من ' + denom + '</span></div>';
+    attHtml += '<div class="att-bar' + (payDue ? ' due' : '') + (attendedShown >= denom ? ' full' : '') + '" role="img" aria-label="الحضور: حضر ' + attendedShown + ' من ' + denom + '"><i style="width:' + pctOf(attendedShown) + '%"></i></div>';
+    attHtml += '<div class="bar-label"><span>الغياب</span><span class="v">' + (absent > 0 ? absentText(absentShown) + ' من ' + denom : 'ما غابش ولا حصة ✓') + '</span></div>';
+    attHtml += '<div class="abs-bar' + (absent === 0 ? ' zero' : '') + '" role="img" aria-label="الغياب: ' + absentShown + ' من ' + denom + '"><i style="width:' + pctOf(absentShown) + '%"></i></div>';
     var sub = [];
     if(absent > 0) sub.push(absentText(absent));
     else sub.push("ما غابش ولا حصة ✓");
     if(late > 0) sub.push("وصل متأخر " + timesWord(late));
     if(excused > 0) sub.push("وغاب بعذر " + timesWord(excused));
     if(upcoming > 0) sub.push(remainingText(upcoming));
-    else if(recorded > 0 && denom === courseTotal && recorded >= courseTotal) sub.push("خلّص حصص الدورة");
+    else if(recorded > courseTotal && cycleDone !== null && cycleDone > cycleLen) sub.push(cycleLabel(cycleDone, cycleLen));
+    else if(recorded > 0 && recorded >= courseTotal) sub.push("خلّص حصص الدورة");
     attHtml += '<div class="answer-sub">' + esc(sub.join("، ")) + '</div>';
 
     /* دواير: كل حصة في الدورة دايرة — أخضر حضر، أصفر متأخر، أزرق بعذر، أحمر غاب، رمادي لسه جاية */
@@ -943,14 +954,16 @@ function render(d){
     function addDots(n, cls, sym, label){
       for(var j=0;j<n;j++) dots += '<span class="dotc ' + cls + small + '" title="' + label + '" aria-label="' + label + '">' + sym + '</span>';
     }
-    addDots(present, "present", "✓", "حضر");
-    addDots(late, "late", "✓", "حضر متأخر");
-    addDots(excused, "excused", "ع", "غاب بعذر");
-    addDots(absent, "absent", "✗", "غاب");
-    addDots(upcoming, "upcoming", "·", "لسه جاية");
-    var shown = present + late + excused + absent + upcoming;
+    var dotBudget = denom;
+    function capDots(n){ var k = Math.max(0, Math.min(n, dotBudget)); dotBudget -= k; return k; }
+    addDots(capDots(present), "present", "✓", "حضر");
+    addDots(capDots(late), "late", "✓", "حضر متأخر");
+    addDots(capDots(excused), "excused", "ع", "غاب بعذر");
+    addDots(capDots(absent), "absent", "✗", "غاب");
+    addDots(capDots(upcoming), "upcoming", "·", "لسه جاية");
+    var shown = denom - dotBudget;
     if(shown < denom) addDots(denom - shown, "upcoming", "·", "لسه جاية");
-    attHtml += '<div class="dots" role="img" aria-label="حضر ' + attended + ' من ' + denom + '">' + dots + '</div>';
+    attHtml += '<div class="dots" role="img" aria-label="حضر ' + attendedShown + ' من ' + denom + '">' + dots + '</div>';
     attHtml += '<div class="dots-legend">كل دايرة = حصة واحدة في الدورة · <span style="color:#6ee7b7">✓ حضر</span>'
       + (late > 0 ? ' · <span style="color:#fcd34d">✓ متأخر</span>' : '')
       + (excused > 0 ? ' · <span style="color:#8fd8ff">ع بعذر</span>' : '')
@@ -996,7 +1009,7 @@ function render(d){
       cycCls = payDue ? " due" : "";
     }else{
       cycPct = tot > 0 ? Math.max(0, Math.min(100, Math.round(paid / tot * 1000) / 10)) : 0;
-      cycText = attended + " من " + denom + " حصة";
+      cycText = attendedShown + " من " + denom + " حصة";
       cycCls = rest > 0 ? " part" : "";
     }
     payHtml += '<div class="cyc-row"><div class="cyc-bar' + cycCls + '" role="img" aria-label="' + esc(cycText) + '"><i style="width:' + cycPct + '%"></i></div>'

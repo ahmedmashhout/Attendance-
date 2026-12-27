@@ -1944,7 +1944,7 @@ async function patVerify(q){
       storePin(Object.assign({},cfg,{tries:stop?0:tries,until:stop?Date.now()+PIN_COOLDOWN:0}));
       pinMsg(stop?'النقش غلط 3 مرات. استنى 30 ثانية وجرّب تاني.':'النقش غلط. جرّب تاني.');return;
     }
-    storePin(Object.assign({},cfg,{tries:0,until:0})); pinOpen=true; patFallback=false; render();
+    storePin(Object.assign({},cfg,{tries:0,until:0})); pinOpen=true; patFallback=false; render(); try{ respBackgroundAll(true); setTimeout(function(){ autoPublishAll(true); }, 2500); }catch(e){}
   }catch(err){pinMsg('مقدرناش نستخدم النقش. اتأكد إن المتصفح سامح بالتخزين على الجهاز.');}
 }
 function patBlock(){
@@ -3018,6 +3018,8 @@ function parentPublishPayload(){
       sessionTime: groupTimeText(g) || "",
       teacher: t,
       sessionsLeft: Math.max(0, Number(ci.len) - Number(ci.shown)),
+      cycleLength: Number(ci.len) || 8,
+      cycleDone: Number(ci.done) || 0,
       note: reportNote(st.id, mk) || ""
     });
   });
@@ -6625,18 +6627,103 @@ function autoPubCard(){
   }
   return h + '</div>';
 }
+
+/* سبب تخطي النشر التلقائي بيتلوّج مرة واحدة لكل سبب، مش بصمت */
+var autoPubSkipSeen = Object.create(null);
+function autoPubSkip(cid, title, reason){
+  var k = cid + "|" + reason;
+  if(autoPubSkipSeen[k]) return;
+  autoPubSkipSeen[k] = 1;
+  autoPubLogAdd(title || "", 0, 0, reason);
+}
+/* النشر التلقائي بيظبط نفسه: اختبار السيرفر بيتنشأ برقم ثابت للصف،
+   والمجموعة بتستنتج من أرقام الطلبة اللي في الردود (الرقم هو الأساس)،
+   والجاهزين بيتجمعوا من كل المجموعات اللي ظهرت في الردود، فمش لازم
+   المدرس يفتح «إعداد المراجعة» ويحفظ الأول عشان النشر يشتغل. */
+function autoPubEnsureExamId(cid){
+  var rec = rvRec(cid);
+  if(!rec.examId){
+    rec.examId = "ex_" + String(cid).replace(/[^a-zA-Z0-9]/g, "");
+    saveState();
+  }
+  return rec.examId;
+}
+function autoPubGroupsOf(c){
+  var cols = classColumns(c.headers || []);
+  var byNo = {}, dup = {};
+  (S.students || []).forEach(function(st){
+    var n = stNoText(st); if(!n) return;
+    n = String(Number(n));
+    if(byNo[n] && byNo[n].id !== st.id) dup[n] = 1;
+    byNo[n] = st;
+  });
+  var gids = [], seenG = {};
+  (c.rows || []).forEach(function(row){
+    if(!Array.isArray(row)) return;
+    var raw = cols.num >= 0 ? String(row[cols.num] == null ? "" : row[cols.num]).replace(/[^0-9]/g, "") : "";
+    if(!raw && cols.cls >= 0){
+      var cv = String(row[cols.cls] == null ? "" : row[cols.cls]).trim();
+      if(rvIsNumStr(cv)) raw = cv.replace(/[^0-9]/g, "");
+    }
+    if(!raw) return;
+    var no = String(Number(raw));
+    if(dup[no]) return;
+    var st = byNo[no];
+    if(st && st.groupId && !seenG[st.groupId]){ seenG[st.groupId] = 1; gids.push(st.groupId); }
+  });
+  return gids;
+}
+function autoPubReadyAll(cid){
+  var c = examClass(cid), rec = rvRec(cid);
+  var gids = autoPubGroupsOf(c);
+  if(rec.groupId && gids.indexOf(rec.groupId) < 0) gids.unshift(rec.groupId);
+  if(!gids.length && rec.groupId) gids = [rec.groupId];
+  var ready = [], seenKey = {}, pendingKeys = {}, title = "", grade = null, max = 0;
+  var keepGroup = rec.groupId;
+  gids.forEach(function(gid){
+    rec.groupId = gid;
+    var d = rvData(cid);
+    if(!d || !d.ok) return;
+    if(!title) title = d.title;
+    if(!grade) grade = d.grade;
+    if(d.max > max) max = d.max;
+    d.pending.forEach(function(it){
+      if(it.cat === "other" && !it.dupNo) return;   /* جاهزة في مجموعتها هي */
+      pendingKeys[it.key] = 1;
+    });
+    d.ready.forEach(function(it){
+      if(!it.st || !stNoText(it.st) || !(Number(it.max) > 0)) return;
+      var k = stNoText(it.st) + "|" + it.score + "|" + it.max;
+      if(seenKey[k]) return;
+      seenKey[k] = 1;
+      ready.push(it);
+    });
+  });
+  /* المجموعة المحفوظة: اللي اختارها المدرس، أو الوحيدة المستنتجة */
+  rec.groupId = keepGroup || (gids.length === 1 ? gids[0] : keepGroup);
+  return {ready:ready, pending:Object.keys(pendingKeys).length, title:title || rvTitleOf(c, rec), grade:grade, max:max, groups:gids};
+}
 async function autoPublishClass(cid, force){
   if(!autoPubOn() || pinLocked()) return 0;
   var c = examClass(cid);
   if(!c || !gateExamName(c)) return 0;                 /* صف مش مربوط بفورم */
   var rec = rvRec(cid);
-  if(!rec.groupId || !rvExamId(cid)) return 0;         /* لسه مش متظبط: مجموعة/اختبار سيرفر */
-  if(!rvApiUrl() || !rvApiToken()) return 0;
+  if(!(c.rows || []).length){
+    if(!gateReadKey()) autoPubSkip(cid, gateExamName(c), "النشر التلقائي واقف: مفتاح قراءة الردود مش محفوظ على الجهاز ده");
+    return 0;
+  }
+  if(!rvApiUrl() || !rvApiToken()){
+    autoPubSkip(cid, gateExamName(c), "النشر التلقائي واقف: رابط النشر أو مفتاحه مش متظبط في الإعدادات");
+    return 0;
+  }
   if(!force && autoPubFailAt[cid] && Date.now() - autoPubFailAt[cid] < 5 * 60000) return 0;
-  var d = rvData(cid);
-  if(!d || !d.ok || !d.group) return 0;
-  var ready = d.ready.filter(function(it){ return it.st && stNoText(it.st) && Number(it.max) > 0; });
-  if(!ready.length) return 0;
+  autoPubEnsureExamId(cid);
+  var d = autoPubReadyAll(cid);
+  var ready = d.ready;
+  if(!ready.length){
+    if(d.pending > 0) autoPubSkip(cid, d.title, "مفيش نتيجة جاهزة للنشر التلقائي — " + d.pending + " في المراجعة (رقم غلط/مكرر/محاولات متعددة)");
+    return 0;
+  }
   var fp = rvExamId(cid) + "|" + rvFingerprint(ready.map(function(it){
     return {no:stNoText(it.st), score:it.score, max:it.max};
   }));
@@ -6670,9 +6757,13 @@ async function autoPublishClass(cid, force){
   }
   if(j && j.ok === true && Array.isArray(j.applied)){
     rvStoreRevs(cid, rows, rvManaged(list), j.applied);
-    rec.autoPubFp = fp; rec.autoPubAt = new Date().toISOString();
+    /* لو التحديث لصفحة ولي الأمر ما غطاش كل اللي اتطبق، ما نعلّمش
+       البصمة «خلصت» عشان المحاولة الجاية تعيد النشر بدل ما تقف للأبد */
+    var rfN = Number(j.refreshed);
+    if(!isFinite(rfN) || rfN >= j.applied.length) rec.autoPubFp = fp;
+    rec.autoPubAt = new Date().toISOString();
     rec.publishedAt = rec.autoPubAt; rec.publishedCount = j.applied.length;
-    autoPubLogAdd(d.title, j.applied.length, d.counts.pending, rvRefreshNote(j));
+    autoPubLogAdd(d.title, j.applied.length, d.pending, rvRefreshNote(j));
     if(route === 'all-exams' || route === 'review' || route === 'home') render();
     return j.applied.length;
   }
@@ -6688,7 +6779,7 @@ async function autoPublishClass(cid, force){
       if(allThere){
         rec.autoPubFp = fp; rec.autoPubAt = new Date().toISOString();
         rec.publishedAt = rec.autoPubAt; rec.publishedCount = rows.length;
-        autoPubLogAdd(d.title, rows.length, d.counts.pending, "");
+        autoPubLogAdd(d.title, rows.length, d.pending, "");
         if(route === 'all-exams' || route === 'review' || route === 'home') render();
         return rows.length;
       }
@@ -6696,7 +6787,7 @@ async function autoPublishClass(cid, force){
   }catch(e){}
   if(j && j.ok === false){ rec.req = null; saveState(); }
   autoPubFailAt[cid] = Date.now();
-  autoPubLogAdd(d.title, 0, d.counts.pending, "النشر التلقائي فشل — هيتحاول تاني بعد شوية");
+  autoPubLogAdd(d.title, 0, d.pending, "النشر التلقائي فشل — هيتحاول تاني بعد شوية");
   return 0;
 }
 async function autoPublishAll(force){
