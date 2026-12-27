@@ -770,11 +770,23 @@ var KEY = "mt_platform_v1";
    بعد ما الصفوف المحفوظة تتقرا وتتنضّف، بنضيف الامتحانات الجديدة — مرة واحدة بس.
    البوابة بتتعرف على الامتحان باسم الفورم، فبنضيف بس لو مفيش صف بنفس الفورم.
    العلم بيتسجّل بعد ما الحفظ ينجح، فلو مسح صف بعد كده ميرجعش تاني لوحده. */
-var EXAM_SEED_FLAG = "mt_exam_seed_v2";
+var EXAM_SEED_FLAG = "mt_exam_seed_v3";
+/* صف لكل فورم امتحان لوحده (فيه أرقام طلبة)، مش الفورمات القديمة المشتركة
+   بين امتحانات كتير ومن غير أرقام — دي النشر التلقائي بيعدّيها. */
 var EXAM_SEED_ADD = [
-  {name:'أولى ثانوي — الدرس الأول', form:'اولى ثانوي - الدرس الاول - Information and Media', sheetId:'1kwzvVseGYl4BoROHQIXPOaYqEuQkWxupn7nXEpDmn90'},
-  {name:'رابعة ابتدائي — الدرس الثاني', form:'رابعة ابتدائي - الدرس الثاني - Computer Devices and Their Components', sheetId:'1Jrquob_GJ7hbEYlA1MhHBWnscDtBqtBih4UrANQGKJA'},
-  {name:'خامسة ابتدائي — الدرس الأول', form:'خامسة ابتدائي - الدرس الاول - Accessories Devices of the Computer', sheetId:'1DR8V94uSx7uOtdXZICIeHYtu1HmvdXXkM4S0UBA2fW0'}
+  {name:'رابعة ابتدائي — أجهزة الكمبيوتر ومكوناتها', form:'رابعة ابتدائي - الدرس الثاني - Computer Devices and Their Components', sheetId:''},
+  {name:'رابعة ابتدائي — أنظمة التشغيل', form:'رابعة ابتدائي - الدرس الثالث - Operating Systems', sheetId:''},
+  {name:'خامسة ابتدائي — الأجهزة الملحقة بالكمبيوتر', form:'خامسة ابتدائي - الدرس الاول - Accessories Devices of the Computer', sheetId:''},
+  {name:'خامسة ابتدائي — الشبكات وأنواعها', form:'خامسة ابتدائي - الدرس الثاني - Networks and Their Types', sheetId:''},
+  {name:'سادسة ابتدائي — أدوات البحث الرقمي', form:'Ict6 Tests - Lesson 4 (Digital Search Tools)', sheetId:''},
+  {name:'أولى إعدادي — التكنولوجيا الخضراء', form:'الأول الإعدادي - الدرس الاول - Green Technology', sheetId:''},
+  {name:'أولى إعدادي — الاختبار العملي', form:'اولى اعدادي - الاختبار العملي - Grade 7 ICT Practical Exam', sheetId:''},
+  {name:'تانية إعدادي — الأنظمة الذكية', form:'الثاني الإعدادي - الدرس الاول - Intelligent Systems and Their Impact on Climate Change', sheetId:''},
+  {name:'تانية إعدادي — الاختبار العملي', form:'الثاني الإعدادي - الاختبار العملي - Grade 8 ICT Practical Exam', sheetId:''},
+  {name:'تالتة إعدادي — النصوص والقوائم في بايثون', form:'Ict3 Prep', sheetId:''},
+  {name:'تالتة إعدادي — الدوال ذات المعاملات في بايثون', form:'الثالث الإعدادي - الدرس الرابع - Functions with Parameters in Python', sheetId:''},
+  {name:'أولى ثانوي — المعلومات والوسائط', form:'اولى ثانوي - الدرس الاول - Information and Media', sheetId:''},
+  {name:'أولى ثانوي — الدوائر المنطقية', form:'اولى ثانوي - الوحدة السابعة - Logic Circuits', sheetId:''}
 ];
 function examSeedOnce(state){
   try{ if(localStorage.getItem(EXAM_SEED_FLAG)==='1') return state; }catch(e){ return state; }
@@ -2242,7 +2254,7 @@ function stuFlags(s){
    الاختبارات، وفي تقرير ولي الأمر. مفيش رقم تاني. */
 function stNoText(st){
   if(!st || st.no==null) return "";
-  return String(st.no).replace(/[^0-9]/g,"");
+  return pinDigits(st.no).replace(/[^0-9]/g,"");
 }
 function noInline(st){
   var n = stNoText(st);
@@ -4605,7 +4617,7 @@ function findCol(headers, cands){
   return -1;
 }
 function parseScore(cell, max){
-  var t = String(cell||"").trim();
+  var t = pinDigits(cell||"").trim();
   if(!t) return null;
   /* «17 / 20 (85%)»: الدرجة هي البسط — النسبة اللي بعدها مش الدرجة */
   var frac = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(t);
@@ -5867,14 +5879,19 @@ function rvMaxOf(rec, grade, det){
 }
 /* عمود «Class» في ردود سادسة بيخلط قيمتين: علامة فصل زي «6/4»، ورقم طالب.
    الرقم في العمود ده رقم طالب، مش اسم فصل. */
-function rvIsNumStr(v){ var t = String(v == null ? "" : v).replace(/\s+/g, ""); return /^\d{2,8}$/.test(t); }
+function rvNumParse(v){
+  var t = pinDigits(v == null ? "" : v).replace(/\s+/g, "");
+  var m = /^(\d{1,8})(?:\.0+)?$/.exec(t);
+  return m ? String(Number(m[1])) : "";
+}
+function rvIsNumStr(v){ var t = pinDigits(v == null ? "" : v).replace(/\s+/g, ""); return /^\d{2,8}$/.test(t); }
 function rvClassOfRow(v){ var t = String(v == null ? "" : v).trim(); return rvIsNumStr(t) ? "" : t; }
 /* الدرجة النهائية من شكل الدرجة نفسه («27 / 25») — بنستخدمها لو كل الردود متطابقة */
 function rvDetectMax(rows, ci){
   var vals = [];
   (rows || []).forEach(function(r){
     if(!Array.isArray(r)) return;
-    var m = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(String(r[ci] == null ? "" : r[ci]));
+    var m = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(pinDigits(r[ci] == null ? "" : r[ci]));
     if(!m) return;
     var d = Number(String(m[2]).replace(",", "."));
     if(d > 0 && vals.indexOf(d) < 0) vals.push(d);
@@ -5885,7 +5902,7 @@ function rvDetectMax(rows, ci){
 }
 /* الدرجة النهائية اللي في نص الدرجة نفسها: «17 / 20 (85%)» → 20 */
 function rvRowMax(cell){
-  var m = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(String(cell == null ? "" : cell));
+  var m = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(pinDigits(cell == null ? "" : cell));
   if(!m) return 0;
   var d = Number(String(m[2]).replace(",", "."));
   return (d > 0 && isFinite(d)) ? d : 0;
@@ -5964,9 +5981,8 @@ function rvData(cid){
     var clsVal = rvClassOfRow(clsRaw);
     if(clsCol >= 0 && out.clsFilter && clsVal && clsVal !== out.clsFilter){ out.skipped++; return; }
     var name = cols.name >= 0 ? String(row[cols.name] == null ? "" : row[cols.name]).trim() : "";
-    var rawNo = cols.num >= 0 ? String(row[cols.num] == null ? "" : row[cols.num]).replace(/[^0-9]/g, "") : "";
-    if(!rawNo && clsCol >= 0 && rvIsNumStr(clsRaw)) rawNo = clsRaw.replace(/[^0-9]/g, "");
-    var no = rawNo ? String(Number(rawNo)) : "";
+    var no = cols.num >= 0 ? rvNumParse(row[cols.num]) : "";
+    if(!no && clsCol >= 0) no = rvNumParse(clsRaw);
     if(!name && !no) return;
     var cell = cols.score >= 0 ? row[cols.score] : "";
     var rowMax = rvRowMax(cell) || out.max;
@@ -6600,6 +6616,8 @@ function autoPubLogAdd(title, count, pending, note){
   st.autoPubLog.unshift({at:new Date().toISOString(), title:String(title||""), count:Number(count)||0,
                          pending:Number(pending)||0, note:String(note||"")});
   st.autoPubLog = st.autoPubLog.slice(0, 30);
+  st.autoPubLast = {at:new Date().toISOString(),
+    result: Number(count) > 0 ? ("اتنشرت " + count + " نتيجة") : (String(note||"") || "ما اتنشرش حاجة جديدة")};
   saveState();
 }
 function autoPubWhen(iso){
@@ -6612,6 +6630,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
+  bits.push('نسخة الإدارة: 28/12 (فورمات الامتحانات نفسها)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -6678,13 +6697,9 @@ function autoPubGroupsOf(c){
   var gids = [], seenG = {};
   (c.rows || []).forEach(function(row){
     if(!Array.isArray(row)) return;
-    var raw = cols.num >= 0 ? String(row[cols.num] == null ? "" : row[cols.num]).replace(/[^0-9]/g, "") : "";
-    if(!raw && cols.cls >= 0){
-      var cv = String(row[cols.cls] == null ? "" : row[cols.cls]).trim();
-      if(rvIsNumStr(cv)) raw = cv.replace(/[^0-9]/g, "");
-    }
-    if(!raw) return;
-    var no = String(Number(raw));
+    var no = cols.num >= 0 ? rvNumParse(row[cols.num]) : "";
+    if(!no && cols.cls >= 0) no = rvNumParse(row[cols.cls]);
+    if(!no) return;
     if(dup[no]) return;
     var st = byNo[no];
     if(st && st.groupId && !seenG[st.groupId]){ seenG[st.groupId] = 1; gids.push(st.groupId); }
@@ -6696,7 +6711,7 @@ function autoPubReadyAll(cid){
   var gids = autoPubGroupsOf(c);
   if(rec.groupId && gids.indexOf(rec.groupId) < 0) gids.unshift(rec.groupId);
   if(!gids.length && rec.groupId) gids = [rec.groupId];
-  var ready = [], seenKey = {}, pendingKeys = {}, title = "", grade = null, max = 0;
+  var ready = [], seenKey = {}, pendingKeys = {}, title = "", grade = null, max = 0, noMaxKeys = {};
   var keepGroup = rec.groupId;
   gids.forEach(function(gid){
     rec.groupId = gid;
@@ -6707,9 +6722,14 @@ function autoPubReadyAll(cid){
     if(d.max > max) max = d.max;
     d.pending.forEach(function(it){
       if(it.cat === "other" && !it.dupNo) return;   /* جاهزة في مجموعتها هي */
-      pendingKeys[it.key] = 1;
+      pendingKeys[it.key] = it.dupNo ? "رقم مكرر في القايمة"
+        : it.cat === "multi" ? "محاولات متعددة"
+        : it.cat === "name" ? "من غير رقم"
+        : it.cat === "nonum" ? "طالب من غير رقم في القايمة"
+        : "رقم مش في القايمة";
     });
     d.ready.forEach(function(it){
+      if(it.st && stNoText(it.st) && !(Number(it.max) > 0)){ noMaxKeys[it.key] = 1; return; }
       if(!it.st || !stNoText(it.st) || !(Number(it.max) > 0)) return;
       var k = stNoText(it.st) + "|" + it.score + "|" + it.max;
       if(seenKey[k]) return;
@@ -6719,12 +6739,24 @@ function autoPubReadyAll(cid){
   });
   /* المجموعة المحفوظة: اللي اختارها المدرس، أو الوحيدة المستنتجة */
   rec.groupId = keepGroup || (gids.length === 1 ? gids[0] : keepGroup);
-  return {ready:ready, pending:Object.keys(pendingKeys).length, title:title || rvTitleOf(c, rec), grade:grade, max:max, groups:gids};
+  var reasonCounts = {};
+  Object.keys(pendingKeys).forEach(function(k){ var r = pendingKeys[k]; reasonCounts[r] = (reasonCounts[r] || 0) + 1; });
+  var noMaxN = Object.keys(noMaxKeys).length;
+  if(noMaxN) reasonCounts["جاهزة بس الدرجة النهائية مش محددة"] = noMaxN;
+  var reasons = Object.keys(reasonCounts).map(function(r){ return r + ": " + reasonCounts[r]; }).join(" · ");
+  return {ready:ready, pending:Object.keys(pendingKeys).length + noMaxN, reasons:reasons,
+          title:title || rvTitleOf(c, rec), grade:grade, max:max, groups:gids};
 }
+var AUTOPUB_LEGACY_FORMS = {"ict4 tess":1,"ict4 tests":1,"ict5 tests":1,"ict6 tests":1,
+  "ict2 prep":1,"ict1 sec":1,"ict2 sec":1,"general":1};
 async function autoPublishClass(cid, force){
   if(!autoPubOn() || pinLocked()) return 0;
   var c = examClass(cid);
   if(!c || !gateExamName(c)) return 0;                 /* صف مش مربوط بفورم */
+  if(AUTOPUB_LEGACY_FORMS[dedupeName(gateExamName(c))]){
+    autoPubSkip(cid, gateExamName(c), "فورم قديم مشترك لامتحانات كتير ومن غير أرقام طلبة — النشر التلقائي بيشتغل من صفوف فورمات الامتحانات نفسها");
+    return 0;
+  }
   var rec = rvRec(cid);
   if(!(c.rows || []).length){
     if(!gateReadKey()) autoPubSkip(cid, gateExamName(c), "النشر التلقائي واقف: مفتاح قراءة الردود مش محفوظ على الجهاز ده");
@@ -6745,7 +6777,7 @@ async function autoPublishClass(cid, force){
   var d = autoPubReadyAll(cid);
   var ready = d.ready;
   if(!ready.length){
-    if(d.pending > 0) autoPubSkip(cid, d.title, "مفيش نتيجة جاهزة للنشر التلقائي — " + d.pending + " في المراجعة (رقم غلط/مكرر/محاولات متعددة)");
+    if(d.pending > 0) autoPubSkip(cid, d.title, "مفيش نتيجة جاهزة للنشر التلقائي — في المراجعة: " + (d.reasons || d.pending));
     return 0;
   }
   var fp = rvExamId(cid) + "|" + rvFingerprint(ready.map(function(it){
