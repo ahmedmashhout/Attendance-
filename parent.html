@@ -318,6 +318,51 @@ body{background:linear-gradient(180deg,#0a1222 0%,#0d1628 55%,#0a1222 100%);back
 .near-badge{display:inline-block;margin-top:14px;border:1.5px solid rgba(251,191,36,.65);color:#fcd34d;border-radius:999px;padding:4px 18px;font-size:15px;font-weight:800;background:transparent}
 .login-intro{background:#16233c}
 .logo{animation:none;box-shadow:0 0 0 6px rgba(0,180,255,.10)}
+
+/* ===== تصميم الصورة + هوية MA ===== */
+body{background:radial-gradient(900px 480px at 85% -10%,rgba(0,199,255,.28),transparent 60%),radial-gradient(rgba(120,220,255,.10) 1px,transparent 1.4px),linear-gradient(165deg,#04122e,#071a3d 55%,#0a2450);background-size:auto,26px 26px,auto;background-attachment:fixed}
+#app{max-width:640px}
+.top{padding-bottom:14px}
+.top .page-title{font-size:23px}
+.top .teacher{font-size:14.5px;color:#b9d4f2}
+.top .brand{font-size:12.5px;color:#7fd4ff}
+.logo.small{width:58px;height:58px;font-size:21px;background:radial-gradient(circle at 32% 28%,#19d3ff,#0077ff 58%,#003a8c);border:2px solid rgba(120,220,255,.8)}
+.hero{border-radius:20px;background:linear-gradient(150deg,rgba(0,170,255,.14),#16233c 60%);border-color:rgba(120,210,255,.35)}
+.hero .av{border-radius:50%;background:#1e2c47;color:#dbe7f5}
+.status-card{margin-top:14px;border-radius:20px;padding:20px;border:1px solid;display:flex;gap:14px;align-items:flex-start;animation:rise .5s .08s ease both}
+.status-card .st-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;font-weight:800;flex:none}
+.status-card h2{font-size:22px;font-weight:800;line-height:1.5}
+.status-card p{font-size:16px;line-height:1.9;margin-top:3px;color:#dbe7f5}
+.status-card.ok{background:rgba(16,185,129,.13);border-color:rgba(52,211,153,.5)}
+.status-card.ok h2{color:#6ee7b7}.status-card.ok .st-ico{background:#10b981;color:#fff}
+.status-card.warn{background:rgba(251,191,36,.11);border-color:rgba(251,191,36,.5)}
+.status-card.warn h2{color:#fcd34d}.status-card.warn .st-ico{background:#f59e0b;color:#fff}
+.status-card.bad{background:rgba(248,113,113,.11);border-color:rgba(248,113,113,.5)}
+.status-card.bad h2{color:#fca5a5}.status-card.bad .st-ico{background:#ef4444;color:#fff}
+.next-card{margin-top:14px;border-radius:20px;padding:18px 20px;background:#16233c;border:1px solid rgba(130,160,210,.18);display:flex;align-items:center;gap:14px}
+.next-card .n-ico{color:#37dcff;flex:none}
+.next-card .n-label{font-size:14px;color:#8fd8ff;font-weight:700}
+.next-card .n-value{font-size:20px;font-weight:800;color:#fff;line-height:1.6}
+.next-card .n-in{margin-inline-start:auto;color:#9db4d4;font-size:15px;font-weight:700;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:#16233c;border:1px solid rgba(130,160,210,.18);border-radius:18px;padding:16px 8px;text-align:center;min-width:0}
+.stat .s-label{font-size:14px;color:#9db4d4;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
+.stat .s-value{font-size:clamp(21px,6vw,29px);font-weight:800;line-height:1.35;margin-top:5px;color:#fff;overflow-wrap:anywhere}
+.stat .s-value.green{color:#34d399}.stat .s-value.amber{color:#fbbf24}.stat .s-value.red{color:#f87171}.stat .s-value.cyan{color:#38bdf8}
+.stat .s-sub{font-size:13px;color:#9db4d4;margin-top:2px;line-height:1.7}
+details.fold{margin-top:14px;background:#16233c;border:1px solid rgba(130,160,210,.18);border-radius:20px;overflow:hidden}
+details.fold>summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;align-items:center;gap:10px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold .f-title{font-size:20px;font-weight:800;color:#fff}
+details.fold .f-sub{font-size:14.5px;color:#9db4d4;margin-top:2px}
+details.fold .f-chev{margin-inline-start:auto;color:#8fd8ff;font-size:20px;transition:transform .2s;flex:none}
+details.fold[open ] .f-chev{transform:rotate(-90deg)}
+details.fold .f-body{padding:0 20px 20px}
+details.fold .qcard{margin-top:0;padding:0;background:transparent;border:0;border-radius:0}
+.wa-big{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:16px;padding:17px;border-radius:18px;background:linear-gradient(145deg,#22c55e,#16a34a);color:#fff;font-size:19px;font-weight:800;text-decoration:none;box-shadow:0 14px 30px -14px rgba(34,197,94,.9)}
+.last-upd{text-align:center;color:#8fb6dd;font-size:13.5px;margin-top:14px}
+.brand-foot{text-align:center;margin-top:10px;color:#7fd4ff;font-size:13px;line-height:1.9}
+.brand-foot .slogan{font-size:15px}
 </style>
 </head>
 <body>
@@ -377,9 +422,9 @@ body{background:linear-gradient(180deg,#0a1222 0%,#0d1628 55%,#0a1222 100%);back
     <div class="top">
       <div class="logo small" aria-hidden="true" id="logoStu">MA</div>
       <div style="min-width:0">
-        <div class="page-title">منصة متابعة ولي الأمر</div>
+        <div class="page-title">متابعة ولي الأمر</div>
+        <div class="teacher">مستر أحمد مشحوت</div>
         <div class="brand">Mr Ahmed Mashhout Ict &amp; programming</div>
-        <div class="teacher">مستر أحمد مشحوت · افهم، طبّق، ابتكر</div>
       </div>
       <div class="spacer"></div>
       <button class="icon-btn" id="logoutBtn" type="button" aria-label="تسجيل الخروج" title="تسجيل الخروج"></button>
@@ -395,35 +440,49 @@ body{background:linear-gradient(180deg,#0a1222 0%,#0d1628 55%,#0a1222 100%);back
       <div class="student-no"><span>رقم الطالب</span><b id="stuNo">—</b></div>
     </div>
 
-    <div class="session-strip" id="sessionStrip">
-      <span id="footClock" aria-hidden="true"></span>
-      <div><div class="label">ميعاد الحصة</div><div class="value" id="footTime">—</div></div>
+    <div class="status-card ok" id="statusCard" aria-label="ملخص الحالة">
+      <div class="st-ico" id="statusIco" aria-hidden="true">✓</div>
+      <div><h2 id="statusTitle">—</h2><p id="statusText">—</p></div>
     </div>
 
-    <div class="card qcard att" aria-label="الحضور">
-      <div class="qhead"><span class="qico" id="icoAtt" aria-hidden="true"></span><h2>حضر كام حصة؟</h2></div>
-      <div id="attBody"></div>
+    <div class="next-card" id="sessionStrip">
+      <span class="n-ico" id="footClock" aria-hidden="true"></span>
+      <div><div class="n-label">الحصة الجاية</div><div class="n-value" id="footTime">—</div></div>
+      <div class="n-in" id="nextIn"></div>
     </div>
 
-    <div class="card qcard payq" aria-label="الدفع">
-      <div class="qhead"><span class="qico" id="icoPay" aria-hidden="true"></span><h2>دفع الاشتراك؟</h2></div>
-      <div id="payBody"></div>
+    <div class="stats" aria-label="ملخص سريع">
+      <div class="stat"><div class="s-label"><span id="statAttIco"></span>الحضور</div><div class="s-value green" id="statAtt">—</div><div class="s-sub" id="statAttSub"></div></div>
+      <div class="stat"><div class="s-label"><span id="statPayIco"></span>الاشتراك</div><div class="s-value green" id="statPay">—</div><div class="s-sub" id="statPaySub"></div></div>
+      <div class="stat"><div class="s-label"><span id="statExIco"></span>الامتحانات</div><div class="s-value amber" id="statEx">—</div><div class="s-sub" id="statExSub"></div></div>
     </div>
 
-    <div class="card qcard exq" aria-label="الامتحانات">
-      <div class="qhead"><span class="qico" id="icoEx" aria-hidden="true"></span><h2>جاب كام في الامتحانات؟</h2></div>
-      <div id="exBody"></div>
-    </div>
+    <details class="fold" open aria-label="تفاصيل الحضور">
+      <summary><div><div class="f-title">تفاصيل الحضور</div><div class="f-sub" id="attFoldSub"></div></div><span class="f-chev" aria-hidden="true">‹</span></summary>
+      <div class="f-body"><div class="card qcard att"><div id="attBody"></div></div></div>
+    </details>
+
+    <details class="fold" aria-label="الاشتراك">
+      <summary><div><div class="f-title">الاشتراك</div><div class="f-sub" id="payFoldSub"></div></div><span class="f-chev" aria-hidden="true">‹</span></summary>
+      <div class="f-body"><div class="card qcard payq"><div id="payBody"></div></div></div>
+    </details>
+
+    <details class="fold" open aria-label="الامتحانات">
+      <summary><div><div class="f-title">الامتحانات</div><div class="f-sub" id="exFoldSub"></div></div><span class="f-chev" aria-hidden="true">‹</span></summary>
+      <div class="f-body"><div class="card qcard exq"><div id="exBody"></div></div></div>
+    </details>
 
     <div class="card qcard notes" id="noteWrap" hidden aria-label="ملاحظة من المدرس">
       <div class="qhead"><span class="qico" id="icoNote" aria-hidden="true"></span><h2>ملاحظة من المدرس</h2></div>
       <div id="noteCard"></div>
     </div>
 
+    <a class="wa-big" id="waLink2" href="#" target="_blank" rel="noopener"><span id="waIcon2" aria-hidden="true"></span><span>كلّم المدرس على واتساب</span></a>
+    <div class="last-upd" id="lastUpd"></div>
     <div class="foot-wrap">
       <div class="sample" id="sampleLine">بيانات تجريبية للعرض فقط</div>
       <button type="button" class="out-link" id="logoutBtn2"><span id="outIcon" aria-hidden="true"></span><span>تسجيل الخروج من الجهاز</span></button>
-      <div class="foot"><span>Mr Ahmed Mashhout Ict &amp; programming · افهم، طبّق، ابتكر</span></div>
+      <div class="brand-foot"><div>Mr Ahmed Mashhout Ict &amp; programming</div><div class="slogan">ICT والبرمجة: افهم، طبّق، ابتكر</div></div>
     </div>
   </section>
 </div>
@@ -560,9 +619,10 @@ $("demoBadgeIcon").innerHTML = ico("alert",15);
 $("featAtt").innerHTML = ico("check",16);
 $("featPay").innerHTML = ico("cash",16);
 $("featEx").innerHTML = ico("chart",16);
-$("icoAtt").innerHTML = ico("check",24);
-$("icoPay").innerHTML = ico("cash",24);
-$("icoEx").innerHTML = ico("chart",24);
+$("statAttIco").innerHTML = ico("check",15);
+$("statPayIco").innerHTML = ico("cash",15);
+$("statExIco").innerHTML = ico("chart",15);
+$("waIcon2").innerHTML = ico("wa",20);
 $("icoNote").innerHTML = ico("note",24);
 $("footClock").innerHTML = ico("clock",22);
 
@@ -571,6 +631,8 @@ $("footClock").innerHTML = ico("clock",22);
   var a = $("waLink");
   a.href = href;
   a.setAttribute("aria-label","كلّم المدرس على واتساب");
+  var a2 = $("waLink2");
+  if(a2){ a2.href = href; a2.setAttribute("aria-label","كلّم المدرس على واتساب"); }
 })();
 
 /* نسخة تجريبية / معاينة */
@@ -1110,6 +1172,7 @@ function render(d){
     return "";
   }
   var grade = gradeOf(st.group || "");
+  var notYetCount = null, catalogTotal = null;
   if(grade && CATALOG[grade]){
     var enteredKeys = entered.map(function(g){ return normTitle(g.title); });
     function titleMatches(catalogTitle){
@@ -1122,6 +1185,7 @@ function render(d){
     /* لو دخل امتحانات بس ولا عنوان طابق القائمة، يبقى الأسماء مختلفة ومش هنخمّن */
     if(!entered.length || matchedAny){
       var notYet = CATALOG[grade].filter(function(t){ return !titleMatches(t); });
+      notYetCount = notYet.length; catalogTotal = CATALOG[grade].length;
       exHtml += '<div class="list-title">امتحانات لسه مدخلهاش</div>';
       if(notYet.length){
         exHtml += notYet.map(function(t){
@@ -1134,6 +1198,83 @@ function render(d){
     }
   }
   $("exBody").innerHTML = exHtml;
+
+
+  /* ---------- ملخص الحالة + بطاقات سريعة + الحصة الجاية ---------- */
+  var firstName = nm.split(" ")[0] || nm;
+  var issues = [], goods = [];
+  if(absent > 0) issues.push(absentText(absent));
+  else if(recorded > 0) goods.push("حضر كل الحصص اللي فاتت");
+  if(payDue && payRest > 0) issues.push("الاشتراك مستحق للدفع" + (cycleDone !== null && cycleDone > cycleLen ? " (" + cycleLabel(cycleDone, cycleLen) + ")" : ""));
+  else if(payRest > 0) issues.push("لسه باقي " + money(payRest) + " جنيه من الاشتراك");
+  else if(pay && n0(pay.total) > 0) goods.push("الاشتراك مدفوع");
+  var missingExams = (notYetCount !== null) ? notYetCount : (entered.length ? 0 : null);
+  if(missingExams !== null && missingExams > 0)
+    issues.push(entered.length ? ("لسه ما دخلش " + examWord(missingExams)) : ("لسه ما دخلش أي امتحان (" + examWord(missingExams) + " لسه)"));
+  else if(entered.length) goods.push("دخل " + examWord(entered.length));
+  var sc2 = $("statusCard");
+  if(!issues.length){
+    sc2.className = "status-card ok"; $("statusIco").textContent = "✓";
+    $("statusTitle").textContent = firstName + " ماشي تمام";
+    $("statusText").textContent = (goods.join("، ") || "مفيش حاجة ناقصة") + "، ومفيش امتحانات ناقصة.";
+  }else{
+    var severe = (payDue && payRest > 0) || absent >= 2;
+    sc2.className = "status-card " + (severe ? "bad" : "warn");
+    $("statusIco").textContent = "!";
+    $("statusTitle").textContent = firstName + " — فيه حاجة محتاجة متابعة";
+    $("statusText").textContent = issues.join("، ") + (goods.length ? ". " + goods.join("، ") + "." : ".");
+  }
+  /* بطاقات سريعة */
+  $("statAtt").textContent = attendedShown + " من " + denom;
+  $("statAtt").className = "s-value " + (attRate === null ? "cyan" : attRate < 60 ? "red" : attRate < 80 ? "amber" : "green");
+  $("statAttSub").textContent = attRate === null ? "لسه مفيش حصص" : ("حضر " + attended + " من " + recorded + " حصة فاتت (" + attRate + "%)");
+  if(pay && n0(pay.total) > 0){
+    if(payRest === 0){ $("statPay").textContent = "مدفوع"; $("statPay").className = "s-value green"; }
+    else if(payDue){ $("statPay").textContent = "مستحق"; $("statPay").className = "s-value red"; }
+    else { $("statPay").textContent = "باقي " + money(payRest); $("statPay").className = "s-value amber"; }
+    $("statPaySub").textContent = money(n0(pay.paid)) + " من " + money(n0(pay.total)) + " ج";
+  }else{ $("statPay").textContent = "—"; $("statPay").className = "s-value cyan"; $("statPaySub").textContent = "لسه مفيش دفع مسجل"; }
+  if(catalogTotal !== null){
+    $("statEx").textContent = entered.length + " من " + catalogTotal;
+    $("statExSub").textContent = notYetCount > 0 ? (examWord(notYetCount) + " لسه ما اتدخلش") : "دخل كل الامتحانات ✓";
+  }else{
+    $("statEx").textContent = entered.length ? examWord(entered.length) : "لسه";
+    $("statExSub").textContent = entered.length ? "دخلهم" : "لسه ما دخلش";
+  }
+  $("statEx").className = "s-value " + (missingExams > 0 ? "amber" : "green");
+  $("attFoldSub").textContent = "حضر " + attendedShown + " من " + denom + " في الدورة" + (upcoming > 0 ? " · " + remainingText(upcoming) : "");
+  $("payFoldSub").textContent = (pay && n0(pay.total) > 0) ? (payRest === 0 ? "مدفوع كامل ✓" : "باقي " + money(payRest) + " جنيه" + (payDue ? " · مستحق للدفع" : "")) : "لسه مفيش دفع مسجل";
+  $("exFoldSub").textContent = catalogTotal !== null
+    ? (notYetCount > 0 ? (examWord(notYetCount) + " لسه ما اتدخلش") : "دخل كل امتحانات صفه ✓")
+    : (entered.length ? ("دخل " + examWord(entered.length)) : "لسه مدخلش أي امتحان");
+  /* الحصة الجاية: أقرب يوم جاي من ميعاد المجموعة */
+  (function(){
+    var txt = String(st.sessionTime || "");
+    var dayMap = {"السبت":6,"الأحد":0,"الاحد":0,"الاثنين":1,"الإثنين":1,"الثلاثاء":2,"الأربعاء":3,"الاربعاء":3,"الخميس":4,"الجمعة":5};
+    var days = [];
+    Object.keys(dayMap).forEach(function(k){ if(txt.indexOf(k) >= 0 && days.indexOf(dayMap[k]) < 0) days.push(dayMap[k]); });
+    var tm = txt.match(/(\d{1,2})(?::(\d{2}))?\s*(ص|م|صباحًا|مساءً)?/);
+    if(!days.length){ $("footTime").textContent = txt || "—"; $("nextIn").textContent = ""; return; }
+    var hh = tm ? parseInt(tm[1],10) : 12, mm = tm && tm[2] ? parseInt(tm[2],10) : 0;
+    if(tm && (tm[3] === "م" || tm[3] === "مساءً") && hh < 12) hh += 12;
+    if(tm && (tm[3] === "ص" || tm[3] === "صباحًا") && hh === 12) hh = 0;
+    var now = new Date(), best = null;
+    for(var add=0; add<14; add++){
+      var cand = new Date(now.getFullYear(), now.getMonth(), now.getDate()+add, hh, mm, 0, 0);
+      if(days.indexOf(cand.getDay()) >= 0 && cand.getTime() > now.getTime()){ best = cand; break; }
+    }
+    if(!best){ $("footTime").textContent = txt; return; }
+    var diffDays = Math.round((new Date(best.getFullYear(),best.getMonth(),best.getDate()) - new Date(now.getFullYear(),now.getMonth(),now.getDate())) / 86400000);
+    var dateTxt;
+    try{ dateTxt = new Intl.DateTimeFormat("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long"}).format(best); }
+    catch(e){ dateTxt = best.getDate() + "/" + (best.getMonth()+1); }
+    var timeTxt = tm ? tm[0].trim() : "";
+    $("footTime").textContent = dateTxt + (timeTxt ? " · " + timeTxt : "");
+    $("nextIn").textContent = diffDays === 0 ? "النهارده" : diffDays === 1 ? "بكرة" : ("بعد " + diffDays + " أيام");
+  })();
+  try{
+    $("lastUpd").textContent = "آخر تحديث: " + new Intl.DateTimeFormat("ar-EG-u-nu-latn",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}).format(new Date());
+  }catch(e){ $("lastUpd").textContent = ""; }
 
   /* ---------- ملاحظة من المدرس ---------- */
   var note = String(st.note != null ? st.note : (d.note != null ? d.note : "")).trim();
