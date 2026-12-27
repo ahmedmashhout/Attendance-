@@ -1,63 +1,429 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المحتوى والامتحانات · أ/ أحمد مشهوت</title>
-<meta name="theme-color" content="#080d17">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080d17;color:#e9effb;font-family:Cairo,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-size:15px;line-height:1.55;background-image:radial-gradient(900px 420px at 50% -8%,#14243f 0,rgba(8,13,23,0) 70%)}a{color:inherit;text-decoration:none}.wrap{max-width:520px;margin:0 auto;padding:0 16px 40px}.hero{padding:26px 0 4px}.brand{font-size:12px;font-weight:600;color:#6b7f9d}.hero h1{margin:4px 0 0;font-size:23px;font-weight:800}.sub{margin:5px 0 0;font-size:13px;color:#8ba0c0}.list{display:flex;flex-direction:column;gap:10px;margin-top:18px}.gcard{display:flex;align-items:center;gap:10px;padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,.075);background:linear-gradient(180deg,#16233a,#111c30)}.gcard:active{background:#1a2842}.gname{flex:1;min-width:0;font-size:15px;font-weight:700}.gmeta{font-size:11.5px;color:#6b7f9d}.chev{color:#6b7f9d;flex:none}.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(8,13,23,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.075)}.back{flex:none;padding:7px 12px;border-radius:999px;background:#16233a;border:1px solid rgba(255,255,255,.13);font-size:12.5px;font-weight:700;color:#cfe0f7}.bt{min-width:0}.bn{font-size:15px;font-weight:700}.bs{font-size:11px;color:#6b7f9d;margin-top:-2px}.term{margin:20px 2px 9px;font-size:12.5px;font-weight:700;color:#a9bcd9}.lesson{margin-bottom:10px;padding:13px;border-radius:15px;border:1px solid rgba(255,255,255,.075);background:linear-gradient(180deg,#16233a,#111c30)}.ln{margin-bottom:10px;font-size:14px;font-weight:700;overflow-wrap:anywhere}.acts{display:flex;flex-direction:column;gap:8px}.act{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;font-size:13px;font-weight:600}.act.go{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}.act.soft{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#e9effb}.at{flex:1;min-width:0;overflow-wrap:anywhere}.al{flex:none;font-size:10.5px;font-weight:700;opacity:.85;border:1px solid currentColor;border-radius:999px;padding:1px 8px}.foot{margin-top:26px;text-align:center;font-size:11.5px;color:#6b7f9d}.empty{padding:22px 16px;border-radius:15px;border:1px dashed rgba(255,255,255,.13);text-align:center;color:#6b7f9d;font-size:13px}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة الامتحانات التفاعلية | Mr Ahmed Mashhout Ict &amp; programming</title>
+<meta name="description" content="منصة الامتحانات التفاعلية في ICT والبرمجة مع مستر أحمد مشحوت للمراحل الابتدائية والإعدادية والثانوية — افهم، طبّق، ابتكر">
+<meta name="theme-color" content="#071a3d">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+    background:radial-gradient(1000px 500px at 85% -10%,rgba(0,199,255,.25),transparent 60%),
+               radial-gradient(800px 450px at 5% 110%,rgba(0,120,255,.20),transparent 60%),
+               linear-gradient(160deg,#04122e 0%,#071a3d 55%,#0a2450 100%);
+    background-attachment:fixed;
+    color:#eef6ff;min-height:100vh;padding:28px 16px 44px;
+  }
+  .wrap{max-width:820px;margin:0 auto}
+  header{text-align:center;padding:18px 10px 8px;animation:rise .5s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .logo{
+    width:92px;height:92px;margin:0 auto 14px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:34px;font-weight:800;letter-spacing:1px;color:#fff;
+    background:radial-gradient(circle at 32% 28%,#19d3ff,#0077ff 58%,#003a8c);
+    border:3px solid rgba(120,220,255,.75);
+    box-shadow:0 0 0 6px rgba(0,180,255,.14),0 14px 34px rgba(0,140,255,.35);
+  }
+  .brand{font-size:21px;font-weight:700;color:#bfe9ff;direction:ltr}
+  .teacher{font-size:17px;font-weight:700;color:#d8f3ff;margin-top:4px}
+  h1{font-size:clamp(30px,7vw,46px);line-height:1.35;margin:10px 0 6px;color:#fff}
+  .slogan{font-size:19px;font-weight:700;color:#37dcff}
+  .sub{color:#b9d4f2;margin-top:8px;font-size:16px;line-height:1.8}
+  .tools{
+    position:sticky;top:10px;z-index:10;margin-top:24px;padding:14px;
+    background:rgba(6,22,48,.88);border:1px solid rgba(120,210,255,.35);
+    border-radius:20px;backdrop-filter:blur(10px);
+    box-shadow:0 16px 36px rgba(0,0,0,.35);animation:rise .5s .08s ease both;
+  }
+  .search{
+    width:100%;padding:14px 16px;border-radius:14px;font-size:17px;font-family:inherit;
+    color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(120,210,255,.45);outline:none;
+  }
+  .search::placeholder{color:#9fc4e8}
+  .search:focus{border-color:#37dcff;box-shadow:0 0 0 3px rgba(0,199,255,.25)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{
+    font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;
+    color:#d8f3ff;background:rgba(255,255,255,.06);
+    border:1px solid rgba(120,210,255,.4);border-radius:999px;padding:9px 14px;
+    transition:all .15s ease;
+  }
+  .chip span{color:#37dcff;font-size:13px}
+  .chip:hover{border-color:#37dcff;transform:translateY(-1px)}
+  .chip.active{background:linear-gradient(145deg,#5ee7ff,#00a6ff);color:#03203f;border-color:transparent}
+  .chip.active span{color:#03203f}
+  .result{margin-top:12px;color:#b9d4f2;font-size:14.5px}
+  .grade{margin-top:32px;animation:rise .5s ease both}
+  .grade h2{
+    font-size:22px;color:#fff;margin-bottom:14px;padding-inline-start:12px;
+    border-inline-start:5px solid #00c7ff;line-height:1.5;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .grade h2 .count{font-size:13.5px;color:#03203f;background:linear-gradient(145deg,#5ee7ff,#00a6ff);padding:3px 11px;border-radius:999px;font-weight:800}
+  .cards{display:grid;gap:14px}
+  a.card{
+    display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
+    background:rgba(255,255,255,.06);border:1px solid rgba(120,210,255,.35);
+    border-radius:18px;padding:18px 16px;backdrop-filter:blur(6px);
+    transition:transform .15s ease,border-color .15s ease,background .15s ease;
+  }
+  a.card:hover,a.card:focus-visible{
+    transform:translateY(-2px);border-color:#37dcff;background:rgba(0,170,255,.12);outline:none;
+  }
+  .num{
+    flex:0 0 auto;width:52px;height:52px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:800;color:#03203f;
+    background:linear-gradient(145deg,#5ee7ff,#00a6ff);
+    box-shadow:0 8px 20px rgba(0,170,255,.35);
+  }
+  .card .txt{flex:1;min-width:0;display:block}
+  .card .lesson{display:block;font-size:14px;color:#8fd8ff;font-weight:700}
+  .card .name{display:block;font-size:19px;font-weight:800;color:#fff;line-height:1.5;margin-top:2px}
+  .card .name .en{direction:ltr;unicode-bidi:embed;color:#d8f3ff;font-size:16.5px}
+  .go{
+    flex:0 0 auto;font-size:15px;font-weight:800;color:#03203f;
+    background:linear-gradient(145deg,#5ee7ff,#00a6ff);
+    padding:10px 16px;border-radius:999px;white-space:nowrap;
+  }
+  .empty{
+    display:none;margin-top:30px;text-align:center;color:#b9d4f2;font-size:17px;line-height:1.9;
+    background:rgba(255,255,255,.05);border:1px dashed rgba(120,210,255,.4);
+    border-radius:16px;padding:26px 16px;
+  }
+  .note{
+    margin-top:34px;text-align:center;color:#b9d4f2;font-size:15.5px;line-height:1.9;
+    background:rgba(255,255,255,.05);border:1px dashed rgba(120,210,255,.4);
+    border-radius:16px;padding:16px;
+  }
+  .parent{
+    display:block;margin-top:16px;text-align:center;text-decoration:none;
+    color:#d8f3ff;font-weight:700;font-size:16px;
+    background:rgba(0,170,255,.10);border:1px solid rgba(120,210,255,.45);
+    border-radius:16px;padding:16px;transition:all .15s ease;
+  }
+  .parent:hover{border-color:#37dcff;background:rgba(0,170,255,.18)}
+  .parent small{display:block;color:#b9d4f2;font-weight:400;font-size:14px;margin-top:3px}
+  footer{text-align:center;margin-top:28px;color:#8fb6dd;font-size:14px;line-height:1.9}
+  footer .brand{font-size:15px}
+  .hidden{display:none !important}
+  @media (max-width:520px){
+    .go{padding:9px 12px;font-size:14px}
+    .num{width:46px;height:46px;font-size:18px}
+    .card .name{font-size:17.5px}
+    .brand{font-size:18px}
+    .tools{top:6px;padding:12px}
+  }
+</style>
 </head>
 <body>
-<div id="sa"></div>
-<script type="application/json" id="sd">{"grades":[{"id":"g0","name":"رابعة ابتدائي","terms":{"1":[{"name":"الوحدة 1 · الدرس 1","items":[{"t":"exam","label":"اختبار","title":"أدوات الاستكشاف العلمي","url":"https://ahmedmashhout.github.io/grade4-tests/"}]},{"name":"الوحدة 2 · الدرس 3","items":[{"t":"exam","label":"اختبار","title":"عمليات البحث على الإنترنت","url":"https://ahmedmashhout.github.io/grade4-tests/lesson3.html"}]},{"name":"الوحدة 1 · الدرس 3","items":[{"t":"exam","label":"اختبار","title":"اختبار الدرس الثالث — Operating Systems","url":"https://ahmedmashhout.github.io/grade4-tests/unit1-lesson3.html","text":""}]}]}},{"id":"g1","name":"خامسة ابتدائي","terms":{"1":[{"name":"الدرس 5","items":[{"t":"exam","label":"اختبار","title":"الملفات الرقمية","url":"https://ahmedmashhout.github.io/grade5-tests/grade5-lesson5.html"}]},{"name":"الدرس 6","items":[{"t":"exam","label":"اختبار","title":"مشاركة المعلومات و Excel","url":"https://ahmedmashhout.github.io/grade5-tests/"}]},{"name":"الدرس الثاني","items":[{"t":"exam","label":"اختبار","title":"اختبار الدرس الثاني — Networks and Their Types","url":"https://ahmedmashhout.github.io/grade5-tests/unit1-lesson2.html","text":""}]}]}},{"id":"g2","name":"سادسة ابتدائي","terms":{"1":[{"name":"الوحدة 2 · الدرس 2","items":[{"t":"exam","label":"اختبار","title":"حماية بياناتي الرقمية","url":"https://ahmedmashhout.github.io/grade6-tests/grade6-unit2-lesson2.html"}]},{"name":"","items":[{"t":"exam","label":"اختبار","title":"أنا مصمم ويب (HTML)","url":"https://ahmedmashhout.github.io/grade6-tests/"}]}]}},{"id":"g3","name":"أولى إعدادي","terms":{"1":[{"name":"مصادر الترم","items":[{"t":"termexam","label":"امتحان عام","title":"الاختبار العملي (Practical)","url":"https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html","text":""}]},{"name":"الدرس 9","items":[{"t":"exam","label":"اختبار","title":"Microsoft Access: النماذج والاستعلامات","url":"https://ahmedmashhout.github.io/prep1-tests/prep1-access-exam.html"}]},{"name":"","items":[{"t":"exam","label":"اختبار","title":"تصميم قواعد البيانات (Access)","url":"https://ahmedmashhout.github.io/prep1-tests/"}]}]}},{"id":"g4","name":"تانية إعدادي","terms":{"1":[{"name":"","items":[{"t":"exam","label":"اختبار","title":"تنسيق صفحة الويب (CSS)","url":"https://ahmedmashhout.github.io/ict-tests/css_test.html"},{"t":"exam","label":"اختبار","title":"مشروعي الرقمي لمدرستي","url":"https://ahmedmashhout.github.io/ict-tests/school_project_test.html"}]}]}},{"id":"g5","name":"تالتة إعدادي","terms":{"1":[{"name":"الوحدة 1 · الدرس 3","items":[{"t":"exam","label":"اختبار","title":"Strings and Lists in Python","url":"https://ahmedmashhout.github.io/prep3-python-test1/prep3-strings-lists.html"}]},{"name":"","items":[{"t":"exam","label":"اختبار","title":"خوارزميات الذكاء الاصطناعي","url":"https://ahmedmashhout.github.io/prep3-python-test1/ai_algorithms_test.html"},{"t":"exam","label":"اختبار","title":"التفكير الحاسوبي وبرمجة Python","url":"https://ahmedmashhout.github.io/prep3-python-test1/"}]},{"name":"الوحدة 1 · الدرس 4","items":[{"t":"exam","label":"اختبار","title":"الدوال في بايثون (Functions)","url":"https://ahmedmashhout.github.io/prep3-python-test1/lesson4-functions-parameters.html","text":""}]}]}},{"id":"g6","name":"أولى ثانوي","terms":{"1":[{"name":"الوحدة 7 · الدوائر المنطقية","items":[{"t":"exam","label":"اختبار","title":"الدوائر المنطقية (Logic Circuits)","url":"https://ahmedmashhout.github.io/sec1-tests/sec1-unit7-logic-circuits.html","text":""}]}]}}]}</script>
-<script>(function ctStudentRuntime(){
-  var D=JSON.parse(document.getElementById("sd").textContent||"{}");
-  var G=D.grades||[];
-  var app=document.getElementById("sa");
-  var MAP={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
-  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return MAP[c]; }); }
-  function cnt(n,a,b,c,d){ if(n===1) return a; if(n===2) return b; if(n>=3&&n<=10) return n+" "+c; return n+" "+d; }
-  function idx(){
-    var h='<div class="wrap"><div class="hero"><div class="brand">منصة أ. أحمد مشهوت</div><h1>المحتوى والامتحانات</h1><p class="sub">اختار صفك.</p></div>';
-    h+='<div class="list">';
-    if(!G.length) h+='<div class="empty">مفيش محتوى متنزل لسه.</div>';
-    G.forEach(function(g,i){
-      var n=0;
-      for(var k in g.terms){ if(g.terms[k]) g.terms[k].forEach(function(L){ n+=L.items.length; }); }
-      h+='<a class="gcard" href="#/g'+i+'"><span class="gname">'+esc(g.name)+'</span>'
-        +'<span class="gmeta">'+cnt(n,"رابط واحد","رابطان","روابط","رابط")+'</span><span class="chev">‹</span></a>';
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">MA</div>
+    <div class="brand">Mr Ahmed Mashhout Ict &amp; programming</div>
+    <div class="teacher">مستر أحمد مشحوت</div>
+    <h1>منصة الامتحانات التفاعلية</h1>
+    <div class="slogan">ICT والبرمجة: افهم، طبّق، ابتكر</div>
+    <p class="sub">اختار صفك أو دوّر على درسك، وابدأ الامتحان وطبّق بإيدك.<br>اكتب اسمك ورقمك في المنصة داخل الامتحان عشان نتيجتك تتسجل.</p>
+  </header>
+
+  <div class="tools">
+    <input class="search" id="search" type="search" placeholder="🔍 دوّر باسم الدرس… مثال: بايثون أو Python" aria-label="البحث عن امتحان">
+    <div class="chips" id="chips"><button class="chip active" data-filter="all" type="button">الكل <span>25</span></button><button class="chip" data-filter="g4" type="button">رابعة ابتدائي <span>4</span></button><button class="chip" data-filter="g5" type="button">خامسة ابتدائي <span>4</span></button><button class="chip" data-filter="g6" type="button">سادسة ابتدائي <span>3</span></button><button class="chip" data-filter="p1" type="button">أولى إعدادي <span>4</span></button><button class="chip" data-filter="p2" type="button">تانية إعدادي <span>4</span></button><button class="chip" data-filter="p3" type="button">تالتة إعدادي <span>4</span></button><button class="chip" data-filter="s1" type="button">أولى ثانوي <span>2</span></button></div>
+    <p class="result" id="result">ظاهر دلوقتي: 25 امتحان</p>
+  </div>
+
+  <section class="grade" data-grade="g4" aria-label="الصف الرابع الابتدائي">
+    <h2>الصف الرابع الابتدائي <span class="count">4 امتحانات</span></h2>
+    <div class="cards">
+      <a class="card" data-grade="g4" data-search="الصف الرابع الابتدائي رابعة ابتدائي الوحدة الأولى · الدرس الثاني أجهزة الكمبيوتر ومكوناتها computer devices and their components" href="https://ahmedmashhout.github.io/grade4-tests/grade4-unit1-lesson2.html">
+        <span class="num">1</span>
+        <span class="txt">
+          <span class="lesson">الوحدة الأولى · الدرس الثاني</span>
+          <span class="name">أجهزة الكمبيوتر ومكوناتها <span class="en">Computer Devices and Their Components</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="g4" data-search="الصف الرابع الابتدائي رابعة ابتدائي امتحان تفاعلي أدوات الاستكشاف العلمي tools of scientific exploration" href="https://ahmedmashhout.github.io/grade4-tests/index.html">
+        <span class="num">2</span>
+        <span class="txt">
+          <span class="lesson">امتحان تفاعلي</span>
+          <span class="name">أدوات الاستكشاف العلمي <span class="en">Tools of Scientific Exploration</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="g4" data-search="الصف الرابع الابتدائي رابعة ابتدائي امتحان تفاعلي عمليات البحث على الإنترنت internet search processes" href="https://ahmedmashhout.github.io/grade4-tests/lesson3.html">
+        <span class="num">3</span>
+        <span class="txt">
+          <span class="lesson">امتحان تفاعلي</span>
+          <span class="name">عمليات البحث على الإنترنت <span class="en">Internet Search Processes</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="g4" data-search="الصف الرابع الابتدائي رابعة ابتدائي الوحدة الأولى · الدرس الثالث أنظمة التشغيل operating systems" href="https://ahmedmashhout.github.io/grade4-tests/unit1-lesson3.html">
+        <span class="num">4</span>
+        <span class="txt">
+          <span class="lesson">الوحدة الأولى · الدرس الثالث</span>
+          <span class="name">أنظمة التشغيل <span class="en">Operating Systems</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+    </div>
+  </section>
+  <section class="grade" data-grade="g5" aria-label="الصف الخامس الابتدائي">
+    <h2>الصف الخامس الابتدائي <span class="count">4 امتحانات</span></h2>
+    <div class="cards">
+      <a class="card" data-grade="g5" data-search="الصف الخامس الابتدائي خامسة ابتدائي الوحدة الأولى · الدرس الأول الأجهزة الملحقة بالكمبيوتر accessories devices of the computer" href="https://ahmedmashhout.github.io/grade5-tests/grade5-unit1-lesson1.html">
+        <span class="num">1</span>
+        <span class="txt">
+          <span class="lesson">الوحدة الأولى · الدرس الأول</span>
+          <span class="name">الأجهزة الملحقة بالكمبيوتر <span class="en">Accessories Devices of the Computer</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="g5" data-search="الصف الخامس الابتدائي خامسة ابتدائي الوحدة الأولى · الدرس الثاني الشبكات وأنواعها networks and their types" href="https://ahmedmashhout.github.io/grade5-tests/unit1-lesson2.html">
+        <span class="num">2</span>
+        <span class="txt">
+          <span class="lesson">الوحدة الأولى · الدرس الثاني</span>
+          <span class="name">الشبكات وأنواعها <span class="en">Networks and Their Types</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="g5" data-search="الصف الخامس الابتدائي خامسة ابتدائي الدرس الخامس الملفات الرقمية digital files" href="https://ahmedmashhout.github.io/grade5-tests/grade5-lesson5.html">
+        <span class="num">3</span>
+        <span class="txt">
+          <span class="lesson">الدرس الخامس</span>
+          <span class="name">الملفات الرقمية <span class="en">Digital Files</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="g5" data-search="الصف الخامس الابتدائي خامسة ابتدائي الدرس السادس مشاركة المعلومات وبرنامج إكسل information sharing &amp; ms excel" href="https://ahmedmashhout.github.io/grade5-tests/index.html">
+        <span class="num">4</span>
+        <span class="txt">
+          <span class="lesson">الدرس السادس</span>
+          <span class="name">مشاركة المعلومات وبرنامج إكسل <span class="en">Information Sharing &amp; MS Excel</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+    </div>
+  </section>
+  <section class="grade" data-grade="g6" aria-label="الصف السادس الابتدائي">
+    <h2>الصف السادس الابتدائي <span class="count">3 امتحانات</span></h2>
+    <div class="cards">
+      <a class="card" data-grade="g6" data-search="الصف السادس الابتدائي سادسة ابتدائي الوحدة الأولى · الدرس الثاني تكنولوجيا المستقبل future technology" href="https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson2.html">
+        <span class="num">1</span>
+        <span class="txt">
+          <span class="lesson">الوحدة الأولى · الدرس الثاني</span>
+          <span class="name">تكنولوجيا المستقبل <span class="en">Future Technology</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="g6" data-search="الصف السادس الابتدائي سادسة ابتدائي الوحدة الأولى · الدرس الرابع أدوات البحث الرقمي digital search tools" href="https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson4.html">
+        <span class="num">2</span>
+        <span class="txt">
+          <span class="lesson">الوحدة الأولى · الدرس الرابع</span>
+          <span class="name">أدوات البحث الرقمي <span class="en">Digital Search Tools</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="g6" data-search="الصف السادس الابتدائي سادسة ابتدائي الوحدة الثانية · الدرس الثاني حماية بياناتي الرقمية protecting my digital data" href="https://ahmedmashhout.github.io/grade6-tests/grade6-unit2-lesson2.html">
+        <span class="num">3</span>
+        <span class="txt">
+          <span class="lesson">الوحدة الثانية · الدرس الثاني</span>
+          <span class="name">حماية بياناتي الرقمية <span class="en">Protecting My Digital Data</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+    </div>
+  </section>
+  <section class="grade" data-grade="p1" aria-label="الصف الأول الإعدادي">
+    <h2>الصف الأول الإعدادي <span class="count">4 امتحانات</span></h2>
+    <div class="cards">
+      <a class="card" data-grade="p1" data-search="الصف الأول الإعدادي أولى إعدادي الدرس الأول التكنولوجيا الخضراء green technology" href="https://ahmedmashhout.github.io/prep1-tests/lesson1-green-technology.html">
+        <span class="num">1</span>
+        <span class="txt">
+          <span class="lesson">الدرس الأول</span>
+          <span class="name">التكنولوجيا الخضراء <span class="en">Green Technology</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="p1" data-search="الصف الأول الإعدادي أولى إعدادي مايكروسوفت أكسس النماذج والاستعلامات microsoft access: forms &amp; queries" href="https://ahmedmashhout.github.io/prep1-tests/prep1-access-exam.html">
+        <span class="num">2</span>
+        <span class="txt">
+          <span class="lesson">مايكروسوفت أكسس</span>
+          <span class="name">النماذج والاستعلامات <span class="en">Microsoft Access: Forms &amp; Queries</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="p1" data-search="الصف الأول الإعدادي أولى إعدادي اختبار عملي الاختبار العملي practical exam" href="https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html">
+        <span class="num">3</span>
+        <span class="txt">
+          <span class="lesson">اختبار عملي</span>
+          <span class="name">الاختبار العملي <span class="en">Practical Exam</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="p1" data-search="الصف الأول الإعدادي أولى إعدادي مايكروسوفت أكسس تصميم قواعد البيانات database design (microsoft access)" href="https://ahmedmashhout.github.io/prep1-tests/index.html">
+        <span class="num">4</span>
+        <span class="txt">
+          <span class="lesson">مايكروسوفت أكسس</span>
+          <span class="name">تصميم قواعد البيانات <span class="en">Database Design (Microsoft Access)</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+    </div>
+  </section>
+  <section class="grade" data-grade="p2" aria-label="الصف الثاني الإعدادي">
+    <h2>الصف الثاني الإعدادي <span class="count">4 امتحانات</span></h2>
+    <div class="cards">
+      <a class="card" data-grade="p2" data-search="الصف الثاني الإعدادي تانية إعدادي الوحدة الأولى · الدرس الأول الأنظمة الذكية intelligent systems" href="https://ahmedmashhout.github.io/ict-tests/prep2-unit1-lesson1.html">
+        <span class="num">1</span>
+        <span class="txt">
+          <span class="lesson">الوحدة الأولى · الدرس الأول</span>
+          <span class="name">الأنظمة الذكية <span class="en">Intelligent Systems</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="p2" data-search="الصف الثاني الإعدادي تانية إعدادي اختبار عملي الاختبار العملي وترتيب الكود practical exam &amp; code ordering" href="https://ahmedmashhout.github.io/ict-tests/prep2-practical-exam.html">
+        <span class="num">2</span>
+        <span class="txt">
+          <span class="lesson">اختبار عملي</span>
+          <span class="name">الاختبار العملي وترتيب الكود <span class="en">Practical Exam &amp; Code Ordering</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="p2" data-search="الصف الثاني الإعدادي تانية إعدادي تصميم الويب تنسيق صفحات الويب web page format: css test" href="https://ahmedmashhout.github.io/ict-tests/css_test.html">
+        <span class="num">3</span>
+        <span class="txt">
+          <span class="lesson">تصميم الويب</span>
+          <span class="name">تنسيق صفحات الويب <span class="en">Web Page Format: CSS Test</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="p2" data-search="الصف الثاني الإعدادي تانية إعدادي مشروع رقمي مشروعي الرقمي لمدرستي my digital project for my school" href="https://ahmedmashhout.github.io/ict-tests/school_project_test.html">
+        <span class="num">4</span>
+        <span class="txt">
+          <span class="lesson">مشروع رقمي</span>
+          <span class="name">مشروعي الرقمي لمدرستي <span class="en">My Digital Project for My School</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+    </div>
+  </section>
+  <section class="grade" data-grade="p3" aria-label="الصف الثالث الإعدادي">
+    <h2>الصف الثالث الإعدادي <span class="count">4 امتحانات</span></h2>
+    <div class="cards">
+      <a class="card" data-grade="p3" data-search="الصف الثالث الإعدادي تالتة إعدادي الدرس الثالث النصوص والقوائم في بايثون strings and lists in python" href="https://ahmedmashhout.github.io/prep3-python-test1/prep3-strings-lists.html">
+        <span class="num">1</span>
+        <span class="txt">
+          <span class="lesson">الدرس الثالث</span>
+          <span class="name">النصوص والقوائم في بايثون <span class="en">Strings and Lists in Python</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="p3" data-search="الصف الثالث الإعدادي تالتة إعدادي الدرس الرابع الدوال ذات المعاملات في بايثون functions with parameters in python" href="https://ahmedmashhout.github.io/prep3-python-test1/lesson4-functions-parameters.html">
+        <span class="num">2</span>
+        <span class="txt">
+          <span class="lesson">الدرس الرابع</span>
+          <span class="name">الدوال ذات المعاملات في بايثون <span class="en">Functions with Parameters in Python</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="p3" data-search="الصف الثالث الإعدادي تالتة إعدادي ذكاء اصطناعي خوارزميات الذكاء الاصطناعي artificial intelligence algorithms" href="https://ahmedmashhout.github.io/prep3-python-test1/ai_algorithms_test.html">
+        <span class="num">3</span>
+        <span class="txt">
+          <span class="lesson">ذكاء اصطناعي</span>
+          <span class="name">خوارزميات الذكاء الاصطناعي <span class="en">Artificial Intelligence Algorithms</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="p3" data-search="الصف الثالث الإعدادي تالتة إعدادي برمجة التفكير الحاسوبي وبايثون computational thinking and python" href="https://ahmedmashhout.github.io/prep3-python-test1/index.html">
+        <span class="num">4</span>
+        <span class="txt">
+          <span class="lesson">برمجة</span>
+          <span class="name">التفكير الحاسوبي وبايثون <span class="en">Computational Thinking and Python</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+    </div>
+  </section>
+  <section class="grade" data-grade="s1" aria-label="الصف الأول الثانوي">
+    <h2>الصف الأول الثانوي <span class="count">امتحانان</span></h2>
+    <div class="cards">
+      <a class="card" data-grade="s1" data-search="الصف الأول الثانوي أولى ثانوي الوحدة الأولى · الدرس الأول المعلومات والوسائط information and media" href="https://ahmedmashhout.github.io/sec1-tests/sec1-unit1-lesson1.html">
+        <span class="num">1</span>
+        <span class="txt">
+          <span class="lesson">الوحدة الأولى · الدرس الأول</span>
+          <span class="name">المعلومات والوسائط <span class="en">Information and Media</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+      <a class="card" data-grade="s1" data-search="الصف الأول الثانوي أولى ثانوي الوحدة السابعة الدوائر المنطقية logic circuits" href="https://ahmedmashhout.github.io/sec1-tests/sec1-unit7-logic-circuits.html">
+        <span class="num">2</span>
+        <span class="txt">
+          <span class="lesson">الوحدة السابعة</span>
+          <span class="name">الدوائر المنطقية <span class="en">Logic Circuits</span></span>
+        </span>
+        <span class="go">ابدأ الامتحان</span>
+      </a>
+    </div>
+  </section>
+  <p class="empty" id="empty">مفيش امتحان مطابق لبحثك.<br>جرّب كلمة تانية أو اختار «الكل».</p>
+
+  <p class="note">💡 قبل ما تبدأ: جهّز اسمك ورقمك في المنصة، وحل بهدوء وطبّق بإيدك.<br>الـ ICT مش حفظ… الـ ICT تطبيق!</p>
+
+  <a class="parent" href="parent.html">منصة متابعة ولي الأمر
+    <small>تابع حضور ابنك وحالة سداد الاشتراك ونتائج الامتحانات</small>
+  </a>
+
+  <footer>
+    <div class="brand">Mr Ahmed Mashhout Ict &amp; programming</div>
+    <div>مستر أحمد مشحوت · افهم، طبّق، ابتكر</div>
+    <div>ابتدائي – إعدادي – ثانوي · عام ولغات · مدينة أشمون</div>
+  </footer>
+</div>
+<script>
+(function(){
+  var chips=[].slice.call(document.querySelectorAll('.chip'));
+  var cards=[].slice.call(document.querySelectorAll('a.card'));
+  var sections=[].slice.call(document.querySelectorAll('section.grade'));
+  var search=document.getElementById('search');
+  var result=document.getElementById('result');
+  var empty=document.getElementById('empty');
+  var active='all';
+  function norm(s){return (s||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
+  function apply(){
+    var q=norm(search.value);
+    var shown=0;
+    cards.forEach(function(card){
+      var okGrade=(active==='all'||card.getAttribute('data-grade')===active);
+      var okSearch=(!q||norm(card.getAttribute('data-search')).indexOf(q)>-1);
+      var show=okGrade&&okSearch;
+      card.classList.toggle('hidden',!show);
+      if(show)shown++;
     });
-    h+='</div><p class="foot">أ/ أحمد مشهوت</p></div>';
-    return h;
-  }
-  function gradePage(i){
-    var g=G[i]; if(!g) return idx();
-    var h='<div class="bar"><a class="back" href="#/">الصفوف</a><div class="bt"><div class="bn">'+esc(g.name)+'</div>'
-      +'<div class="bs">منصة أ. أحمد مشهوت</div></div></div><div class="wrap">';
-    ["1","2"].forEach(function(t){
-      var ls=g.terms[t]; if(!ls||!ls.length) return;
-      h+='<div class="term">'+(t==="1"?"الترم الأول":"الترم الثاني")+'</div>';
-      ls.forEach(function(L){
-        h+='<div class="lesson"><div class="ln">'+esc(L.name||"دروس عامة")+'</div><div class="acts">';
-        L.items.forEach(function(it){
-          h+='<a class="act '+(it.t==="exam"?"go":"soft")+'" href="'+esc(it.url)+'" target="_blank" rel="noopener">'
-            +'<span class="at">'+esc(it.title||it.label)+'</span><span class="al">'+esc(it.label)+'</span></a>';
-        });
-        h+='</div></div>';
-      });
+    sections.forEach(function(sec){
+      var any=sec.querySelectorAll('a.card:not(.hidden)').length>0;
+      sec.classList.toggle('hidden',!any);
     });
-    h+='<p class="foot">أ/ أحمد مشهوت</p></div>';
-    return h;
+    result.textContent='ظاهر دلوقتي: '+shown+' امتحان';
+    empty.style.display=shown?'none':'block';
   }
-  function route(){
-    var m=(location.hash||"").match(/^#\/g(\d+)/);
-    app.innerHTML = m ? gradePage(Number(m[1])) : idx();
-    window.scrollTo(0,0);
-  }
-  window.addEventListener("hashchange",route);
-  route();
-})();</script>
+  chips.forEach(function(chip){
+    chip.addEventListener('click',function(){
+      chips.forEach(function(c){c.classList.remove('active');});
+      chip.classList.add('active');
+      active=chip.getAttribute('data-filter');
+      apply();
+    });
+  });
+  search.addEventListener('input',apply);
+  apply();
+})();
+</script>
 </body>
 </html>
