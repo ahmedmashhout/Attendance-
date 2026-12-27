@@ -5594,6 +5594,7 @@ async function gateFetchClass(id, opts){
     });
     if(!storeExamClasses(next)) throw new Error('storage');
     gateNote(examClass(id) || c, {ok:true, at:stamp.toISOString(), total:total, shown:rows.length});
+    autoPubKick(id);
   }catch(err){
     if(epoch !== gateEpoch) return;
     var msg = String((err && err.message) || 'fail');
@@ -5687,9 +5688,10 @@ function respAutoTick(){
 }
 function respAutoStart(){
   if(respTick) return;
-  respTick = setInterval(function(){ respAutoTick(); respBackgroundAll(); }, RESP_TICK_MS);
+  respTick = setInterval(function(){ respAutoTick(); respBackgroundAll(); autoPublishAll(); }, RESP_TICK_MS);
   setTimeout(function(){ respBackgroundAll(true); }, 3000);
-  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ setTimeout(respAutoTick, 900); setTimeout(respBackgroundAll, 1500); } });
+  setTimeout(function(){ autoPublishAll(); }, 6500);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ setTimeout(respAutoTick, 900); setTimeout(respBackgroundAll, 1500); setTimeout(function(){ autoPublishAll(); }, 3500); } });
 }
 
 /* فتح الصف = محاولة تحديث واحدة، ولو الصف مش مربوط بامتحان نستخدم مسار جوجل القديم */
@@ -5761,6 +5763,7 @@ function viewAllExams(){
     + '<button class="btn sm" data-act="class-edit">'+ico('plus',16)+' إضافة صف</button></div>'
     + '<h1 class="page-title">الاختبارات</h1><div class="page-sub">ردود الاختبارات لكل صف دراسي</div>'
     + '<div class="kps" id="examBrowseTotals" style="margin:12px 0 10px">'+kpt('صفوف فيها ردود',ar(withRows),'doc')+kpt('إجمالي الردود',ar(total),'check')+'</div>'
+    + autoPubCard()
     + '<div class="resp-line '+(gateReadKey()?'ok':'warn')+'" style="margin:0 0 10px;border-radius:14px"><span class="resp-dot"></span><span class="resp-lt">'+(gateReadKey()?'متصل بالبوابة · الردود بتنزل لوحدها':'مش متصل بالبوابة · اربط مرة واحدة والردود تنزل لوحدها')+'</span>'+(gateReadKey()?'':'<button type="button" class="btn primary sm" data-act="gate-key-open">ربط تلقائي</button>')+'</div>'
     + '<details class="hacc" style="margin-bottom:10px"><summary class="hacc-h">'+ico('cloud',16)+'<span style="flex:1">الربط بجوجل شيتس</span><span style="font-size:12px;color:var(--mut2);font-weight:600">تفاصيل</span></summary><div style="padding:0 10px 10px">'+sheetsControls()+'</div></details>'
     + sorted.map(function(x){
@@ -5809,7 +5812,7 @@ async function importClassResponses(file,id){
   function commit(){
     var next=S.examClasses.map(function(x){return x.id===id?Object.assign({},x,{headers:headers,rows:rows,importedAt:isoOf(new Date())}):x;});
     if(!storeExamClasses(next))return false;
-    render();toast('تم الاستيراد. عدد الردود: '+ar(rows.length));return true;
+    render();toast('تم الاستيراد. عدد الردود: '+ar(rows.length));autoPubKick(id);return true;
   }
   if(c.rows.length){
     confirmSheet('استيراد ردود الصف','الملف فيه '+ar(rows.length)+' رد. هيستبدل '+ar(c.rows.length)+' رد محفوظ لنفس الصف. استخدم ملف الردود الكامل من الفورم.','استبدال الردود',commit);
@@ -6121,7 +6124,7 @@ function rvSetRes(cid, key, res){
   var rec = rvRec(cid);
   if(!res) delete rec.res[key];
   else rec.res[key] = res;
-  saveState(); render();
+  saveState(); render(); autoPubKick(cid);
 }
 function rvPickSheet(cid, key){
   var d = rvData(cid);
@@ -6199,7 +6202,7 @@ function rvSetupSheet(cid){
       if(!(mx > 0) || mx > 500){ toast("اكتب درجة نهائية صحيحة"); return false; }
       rec.gradeId = ""; rec.title = t; rec.max = mx;
     }
-    saveState(); render(); toast("اتحفظ إعداد المراجعة");
+    saveState(); render(); toast("اتحفظ إعداد المراجعة"); autoPubKick(cid);
   }});
   var gEl = document.getElementById("rvGroup");
   if(gEl) gEl.onchange = function(){ rec.groupId = gEl.value; rvSetupSheet(cid); };
@@ -6580,6 +6583,143 @@ function rvExamPicker(cid){
     rvMsg = {kind:"err", msg:"مش قادر أجيب اختبارات السيرفر. مفيش أي حاجة اتغيرت."}; render();
   });
 }
+
+/* =======================  نشر تلقائي للنتائج الصح  =======================
+   الرقم الصح + أي اسم = تتنشر لوحدها. الرقم الغلط/الناقص/المكرر،
+   والمحاولات المتعددة من غير اختيار، بتفضل في المراجعة ومش بتتنشر.
+   بيشتغل بس للصفوف المتظبطة (فورم + مجموعة + اختبار على السيرفر)،
+   وبيقارن باللي على السيرفر قبل الإرسال فمفيش نشر مكرر عند إعادة الفتح. */
+var autoPubBusy = false, autoPubFailAt = Object.create(null);
+function autoPubOn(){ return settings().autoPublish !== false; }
+function autoPubLog(){ var l = settings().autoPubLog; return Array.isArray(l) ? l : []; }
+function autoPubLogAdd(title, count, pending, note){
+  var st = settings();
+  if(!Array.isArray(st.autoPubLog)) st.autoPubLog = [];
+  st.autoPubLog.unshift({at:new Date().toISOString(), title:String(title||""), count:Number(count)||0,
+                         pending:Number(pending)||0, note:String(note||"")});
+  st.autoPubLog = st.autoPubLog.slice(0, 30);
+  saveState();
+}
+function autoPubWhen(iso){
+  var d = new Date(iso); if(isNaN(d)) return "";
+  return dayLong(isoOf(d)) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+function autoPubCard(){
+  var on = autoPubOn(), log = autoPubLog();
+  var h = '<div class="card exam-over-list" style="margin:0 0 10px"><div class="exam-over-row">'
+    + '<strong>نشر تلقائي للنتائج الصح</strong>'
+    + '<span class="tag ' + (on ? 'green' : 'amber') + '">' + (on ? 'شغال' : 'واقف') + '</span></div>'
+    + '<p class="exam-over-meta">النتيجة اللي رقم طالبها صح بتتنشر لولي الأمر لوحدها، والاسم أي حاجة. '
+    + 'الرقم الغلط أو الناقص أو المكرر، واللي دخل أكتر من مرة، بيستنوا في المراجعة.</p>'
+    + '<button type="button" class="btn ' + (on ? '' : 'primary') + ' block" data-act="auto-pub-toggle">'
+    + (on ? 'اقفل النشر التلقائي' : 'شغّل النشر التلقائي') + '</button>';
+  if(log.length){
+    h += '<div style="margin-top:10px">' + log.slice(0, 5).map(function(e){
+      return '<p class="exam-over-meta" style="margin:4px 0">'
+        + (e.count ? 'اتنشرت <b>' + ar(e.count) + '</b> نتيجة' : 'مفيش نشر')
+        + (e.title ? ' · ' + esc(e.title) : '')
+        + (e.pending ? ' · ' + ar(e.pending) + ' في المراجعة' : '')
+        + (e.note ? ' · ' + esc(e.note) : '')
+        + ' · ' + esc(autoPubWhen(e.at)) + '</p>';
+    }).join("") + '</div>';
+  }
+  return h + '</div>';
+}
+async function autoPublishClass(cid, force){
+  if(!autoPubOn() || pinLocked()) return 0;
+  var c = examClass(cid);
+  if(!c || !gateExamName(c)) return 0;                 /* صف مش مربوط بفورم */
+  var rec = rvRec(cid);
+  if(!rec.groupId || !rvExamId(cid)) return 0;         /* لسه مش متظبط: مجموعة/اختبار سيرفر */
+  if(!rvApiUrl() || !rvApiToken()) return 0;
+  if(!force && autoPubFailAt[cid] && Date.now() - autoPubFailAt[cid] < 5 * 60000) return 0;
+  var d = rvData(cid);
+  if(!d || !d.ok || !d.group) return 0;
+  var ready = d.ready.filter(function(it){ return it.st && stNoText(it.st) && Number(it.max) > 0; });
+  if(!ready.length) return 0;
+  var fp = rvExamId(cid) + "|" + rvFingerprint(ready.map(function(it){
+    return {no:stNoText(it.st), score:it.score, max:it.max};
+  }));
+  if(!force && rec.autoPubFp === fp) return 0;         /* نفس النتائج اتفحصت قبل كده */
+  var list;
+  try{ list = await rvList(cid); }catch(e){ autoPubFailAt[cid] = Date.now(); return 0; }
+  if(!list.supported){ autoPubFailAt[cid] = Date.now(); return 0; }
+  var byNo = {};
+  rvManaged(list).forEach(function(r){ byNo[String(r.no)] = r; });
+  var rows = [];
+  ready.forEach(function(it){
+    var no = stNoText(it.st), rr = byNo[no];
+    var mx = Number(it.max) > 0 ? Number(it.max) : d.max;
+    if(rr && Number(rr.score) === Number(it.score) && Number(rr.max) === Number(mx)) return; /* منشورة أصلًا */
+    rows.push({no:no, score:it.score, max:mx, rev: rr ? (Number(rr.revision) || 0) : 0});
+  });
+  if(!rows.length){
+    rec.autoPubFp = fp; rec.autoPubAt = new Date().toISOString(); saveState();
+    return 0;
+  }
+  var reqId = rvReqId(cid, rvFingerprint(rows));
+  var body = {action:"grades.upsert", token:rvApiToken(), requestId:reqId, examId:rvExamId(cid),
+              title:d.title, date:(d.grade && d.grade.date) ? d.grade.date : TODAY, results:rows};
+  var j = null;
+  for(var attempt = 0; attempt < 2 && !(j && j.ok === true); attempt++){
+    try{
+      var r = await rvPost(body);
+      j = rvParseJson(r.text);
+    }catch(e){ j = null; }
+    if(j && j.ok === false) break;
+  }
+  if(j && j.ok === true && Array.isArray(j.applied)){
+    rvStoreRevs(cid, rows, rvManaged(list), j.applied);
+    rec.autoPubFp = fp; rec.autoPubAt = new Date().toISOString();
+    rec.publishedAt = rec.autoPubAt; rec.publishedCount = j.applied.length;
+    autoPubLogAdd(d.title, j.applied.length, d.counts.pending, rvRefreshNote(j));
+    if(route === 'all-exams' || route === 'review' || route === 'home') render();
+    return j.applied.length;
+  }
+  /* الرد مش واضح: نتأكد من السيرفر قبل ما نسجل فشل أو نعيد */
+  try{
+    var chk = await rvList(cid);
+    if(chk.supported){
+      var now = {};
+      rvManaged(chk).forEach(function(x){ now[String(x.no)] = x; });
+      var allThere = rows.every(function(x){
+        return now[x.no] && Number(now[x.no].score) === Number(x.score) && Number(now[x.no].max) === Number(x.max);
+      });
+      if(allThere){
+        rec.autoPubFp = fp; rec.autoPubAt = new Date().toISOString();
+        rec.publishedAt = rec.autoPubAt; rec.publishedCount = rows.length;
+        autoPubLogAdd(d.title, rows.length, d.counts.pending, "");
+        if(route === 'all-exams' || route === 'review' || route === 'home') render();
+        return rows.length;
+      }
+    }
+  }catch(e){}
+  if(j && j.ok === false){ rec.req = null; saveState(); }
+  autoPubFailAt[cid] = Date.now();
+  autoPubLogAdd(d.title, 0, d.counts.pending, "النشر التلقائي فشل — هيتحاول تاني بعد شوية");
+  return 0;
+}
+async function autoPublishAll(force){
+  if(autoPubBusy || !autoPubOn() || pinLocked()) return;
+  autoPubBusy = true;
+  var total = 0;
+  try{
+    var list = (S.examClasses || []).slice();
+    for(var i = 0; i < list.length; i++){
+      try{ total += await autoPublishClass(list[i].id, force); }catch(e){}
+    }
+  }finally{ autoPubBusy = false; }
+  if(total > 0) toast("نشر تلقائي: اتنشرت " + ar(total) + " نتيجة لولي الأمر");
+}
+function autoPubKick(cid){
+  setTimeout(function(){
+    if(cid){ autoPublishClass(cid).then(function(n){
+      if(n > 0) toast("نشر تلقائي: اتنشرت " + ar(n) + " نتيجة لولي الأمر");
+    }); }
+    else autoPublishAll();
+  }, 600);
+}
+
 function rvPublish(cid){
   var d = rvData(cid);
   if(!d || !d.ok){ toast("مفيش ردود أراجعها"); return; }
@@ -6637,7 +6777,7 @@ function viewReview(){
      + '<button class="icon-btn" data-act="rv-setup" aria-label="إعداد المراجعة">'+ico("edit",17)+'</button></div>';
   h += '<div class="page-title">راجع قبل النشر</div>';
   h += '<div class="page-sub">'+esc(d.title)+(d.group ? ' · '+esc(d.group.name) : ' · من غير مجموعة')+' · '+esc(rvMaxLine(d))+'</div>';
-  h += '<div class="rv-preview">نسخة معاينة · النشر بيحفظ الدرجات على سيرفر المنصة بس، ومش بيلمس أي درجة تانية</div>';
+  h += '<div class="rv-preview">النشر التلقائي " + (autoPubOn() ? "شغال: الرقم الصح بيتنشر لوحده، واللي تحت محتاج مراجعة بس" : "واقف: النشر يدوي بزر انشر") + " · النشر بيحفظ الدرجات على سيرفر المنصة بس، ومش بيلمس أي درجة تانية</div>';
   if(c.syncedAt) h += '<div class="rv-status">آخر تحديث من الفورم: '+esc(gateStamp(c))+' ('+esc(gateAgeText(c))+') · بيتحدّث لوحده</div>';
   var gst = gateRes[c.id];
   if(gst && gst.busy) h += '<div class="rv-status">بيجيب أحدث الردود من الفورم…</div>';
@@ -6732,7 +6872,7 @@ function rvEntryCard(c){
   return '<div class="card exam-over-list"><div class="exam-over-row"><strong>راجع قبل النشر</strong>'
     + '<span class="exam-over-meta">'+ar(n)+' رد'+(pend ? ' · '+ar(pend)+' محتاج مراجعة' : '')+'</span></div>'
     + '<button type="button" class="btn primary block" data-act="rv-open" data-eid="'+esc(c.id)+'">'+ico("check",17)+' افتح المراجعة</button>'
-    + '<p class="exam-over-meta">النتائج مش بتوصل لولي الأمر غير لما تعتمدها هنا.</p></div>';
+    + '<p class="exam-over-meta">" + (autoPubOn() ? "النتائج الصح بتتنشر لولي الأمر لوحدها — افتح المراجعة للمشاكل بس." : "النشر التلقائي واقف — النتائج مش بتوصل لولي الأمر غير لما تعتمدها هنا.") + "</p></div>';
 }
 function rvBadge(c){
   var p = rvPendingOf(c);
@@ -7712,6 +7852,9 @@ document.addEventListener("click", function(e){
         rvTriesSheet(cidU, el.getAttribute("data-g"));
         return;
       }
+      case "auto-pub-toggle": { settings().autoPublish = !autoPubOn(); saveState(); render();
+        toast(autoPubOn() ? "النشر التلقائي اشتغل" : "النشر التلقائي وقف — النشر يدوي من المراجعة");
+        if(autoPubOn()) autoPublishAll(true).then(function(){}); return; }
       case "rv-stage": rvStageSheet(rvClass || openExamClass); return;
       case "rv-publish": rvPublish(rvClass || openExamClass); return;
       case "rv-exam-pick": rvExamPicker(rvClass || openExamClass); return;
