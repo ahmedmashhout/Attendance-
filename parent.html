@@ -837,21 +837,39 @@ function render(d){
   if(attended <= 0 && (present + late) > 0) attended = present + late;
   if(present <= 0 && attended > 0) present = Math.max(0, attended - late);
 
-  /* إجمالي حصص الدورة: المقام هو الدورة كلها (8 حصص)، مش اللي اتسجل لحد دلوقتي.
-     الترتيب: حقل صريح من السيرفر، وإلا الحضور + الحصص الباقية اللي الإدارة
-     بتنشرها (sessionsLeft)، وإلا طول الدورة الافتراضي في الإدارة وهو 8
-     (cycleLen في صفحة الإدارة بيرجع 8 لو المجموعة مالهاش طول دورة خاص).
-     مهم: sessionsLeft ممكن يوصل صفر أو ما يوصلش أصلًا لو البيانات المنشورة
-     قديمة، وساعتها من غير الاحتياطي ده المقام بيقع لعدد المسجل (3 من 3). */
+  /* إجمالي حصص الدورة بيختلف من مجموعة لمجموعة: في الإدارة كل مجموعة ليها
+     g.cycle خاص بيها (cycleLen بيرجع 8 لو مش متظبط)، ومجموعات السبت مرة
+     واحدة في الأسبوع دورتها 4 حصص، والمجموعات مرتين في الأسبوع دورتها 8.
+     المشكلة: بيانات النشر لصفحة ولي الأمر مش فيها طول الدورة صراحة، فيها
+     اسم المجموعة وميعادها (يوم واحد + ساعة) وsessionsLeft بس.
+     فالترتيب: حقل صريح لو السيرفر بعته، وإلا نستنتج من اسم المجموعة/ميعادها
+     (سبت لوحده من غير يوم تاني = مرة أسبوعيًا = 4، ويومين = 8)، وإلا
+     الحضور + الحصص الباقية لو الناتج طول دورة معقول، وإلا 8.
+     مهم: sessionsLeft ممكن يوصل صفر أو ما يوصلش، فمن غير استنتاج السبت
+     مجموعة دورتها 4 كانت بتتحسب على 8 وده غلط. */
   var DEFAULT_COURSE_SESSIONS = 8;
   var recorded = total;
   var courseTotal = 0;
-  var explicitTotal = [st.courseSessions, st.totalSessions, st.cycleLength, st.cycle, at.courseTotal, at.totalSessions];
+  var explicitTotal = [st.courseSessions, st.totalSessions, st.cycleLength, st.cycle,
+                       st.groupCycle, at.courseTotal, at.totalSessions, at.cycleLength];
   for(var ei=0; ei<explicitTotal.length; ei++){
     if(hasNum(explicitTotal[ei]) && Number(explicitTotal[ei]) > 0){ courseTotal = Math.round(Number(explicitTotal[ei])); break; }
   }
+  if(!courseTotal){
+    var schedText = [st.group, st.sessionTime, st.schedule, st.day, st.days]
+      .filter(Boolean).join(" ").replace(/[إأآ]/g, "ا");
+    var dayNames = ["السبت","الاحد","الاثنين","الثلاثاء","الاربعاء","الخميس","الجمعة"];
+    var daysFound = dayNames.filter(function(dn){ return schedText.indexOf(dn) >= 0; });
+    var twiceWeekly = daysFound.length >= 2
+      || /sat-tue|sun-wed|mon-thu/i.test(schedText)
+      || /مرتين/.test(schedText);
+    var saturdayOnly = daysFound.length === 1 && daysFound[0] === "السبت";
+    if(twiceWeekly) courseTotal = 8;
+    else if(saturdayOnly) courseTotal = 4;
+  }
   if(!courseTotal && hasNum(st.sessionsLeft) && Number(st.sessionsLeft) > 0){
-    courseTotal = attended + Math.round(Number(st.sessionsLeft));
+    var sumTotal = attended + Math.round(Number(st.sessionsLeft));
+    if(sumTotal >= 1 && sumTotal <= 12) courseTotal = sumTotal;
   }
   if(!courseTotal) courseTotal = DEFAULT_COURSE_SESSIONS;
   var denom = Math.max(recorded, courseTotal);
@@ -883,7 +901,10 @@ function render(d){
     var sl = Math.round(Number(st.sessionsLeft));
     if(sl < 0) cycleDone = cycleLen - sl;
     else if(sl > 0) cycleDone = Math.max(0, cycleLen - sl);
-    else if(pay && n0(pay.total) > n0(pay.paid)) cycleDone = cycleLen; /* خلّص الدورة ولسه ما دفعش */
+    else if(pay && n0(pay.total) > n0(pay.paid)){
+      /* خلّص الدورة ولسه ما دفعش؛ ولو حضر بعدها حصص زيادة تبقى «شهر وحصة» */
+      cycleDone = attended > cycleLen ? cycleLen + ((attended - cycleLen - 1) % cycleLen) + 1 : cycleLen;
+    }
   }
   var payRest = (pay && n0(pay.total) > 0) ? Math.max(0, n0(pay.total) - n0(pay.paid)) : 0;
   var payDue = (cycleDone !== null && cycleDone >= cycleLen)
