@@ -5829,7 +5829,7 @@ async function importClassResponses(file,id){
 /* =======================  راجع قبل النشر  =======================
    شاشة مراجعة نتائج الاختبار قبل ما تروح لصفحة ولي الأمر.
    الردود الخام اللي جاية من البوابة (أو من ملف CSV) بتتحوّل لصفوف، وكل صف
-   ليه حالة: جاهز، أو محتاج مراجعة (رقم مش في القايمة، الاسم مش مطابق،
+   ليه حالة: جاهز (الربط بالرقم، واختلاف الاسم ملحوظة بس)، أو محتاج مراجعة (رقم مش في القايمة،
    أكتر من محاولة). النشر بيكتب الصفوف الجاهزة بس جوه درجات المنصة، وبعدها
    بيبعت نفس البيانات اللي زرار النشر بيبعتها. مفيش صف بيتحذف، ومفيش درجة
    قديمة بتتشال. */
@@ -5955,8 +5955,8 @@ function rvData(cid){
   if(cols.num < 0 && cols.name < 0 && !(clsCol >= 0)){ out.why = "nocol"; return out; }
   out.ok = true;
 
-  var byNoAll = {};
-  (S.students || []).forEach(function(st){ var n = stNoText(st); if(n) byNoAll[n] = st; });
+  var byNoAll = {}, byNoDup = {};
+  (S.students || []).forEach(function(st){ var n = stNoText(st); if(!n) return; if(byNoAll[n] && byNoAll[n].id !== st.id) byNoDup[n] = 1; byNoAll[n] = st; });
   var roster = groupId ? studentsOf(groupId) : [];
   var inRoster = {};
   roster.forEach(function(st){ inRoster[st.id] = 1; });
@@ -6011,13 +6011,15 @@ function rvData(cid){
       return;
     }
     if(it.st && !inRoster[it.st.id] && it.how !== "picked"){ it.cat = "other"; it.other = it.st; return; }
+    if(it.no && byNoDup[it.no] && it.how === "no" && !it.confirmed){ it.cat = "other"; it.other = it.st; it.dupNo = true; return; }
     var sibs = bySid[it.sid] || [it];
     it.sibs = sibs;
     it.attempts = sibs.length;
     it.attemptNo = sibs.indexOf(it) + 1;
     if(it.confirmed){ it.cat = "ready"; return; }
     if(sibs.length > 1){ it.cat = "multi"; return; }
-    if(!rvNameOK(it.name, it.st.name)){ it.cat = "mismatch"; return; }
+    /* الربط بالرقم بس: اختلاف الاسم ملحوظة، مش مانع للنشر */
+    if(!rvNameOK(it.name, it.st.name)) it.nameWarn = true;
     it.cat = "ready";
   });
 
@@ -6242,6 +6244,7 @@ function rvCard(it, d){
   if(it.cat === "mismatch") h += '<div class="rv-why">الرقم ده بتاع <b>'+esc(it.st.name)+'</b>، بس الاسم اللي اتكتب في الرد مش اسمه.</div>';
   if(it.cat === "other") h += '<div class="rv-why">الرقم <b dir="ltr">'+esc(it.no)+'</b> مسجل لـ <b>'+esc(it.other.name)+'</b> في '+esc(gName(it.other.groupId))+' — مش في '+esc(d.group ? d.group.name : "المجموعة المختارة")+'.</div>';
   if(it.cat === "multi") h += '<div class="rv-why">الطالب <b>'+esc(it.st.name)+'</b> له '+ar(it.attempts)+' ردود في الاختبار ده. اعتمد محاولة واحدة بس، والباقي مش هيتنشر.</div>';
+  if(it.cat === "ready" && it.nameWarn) h += '<div class="rv-why">ملحوظة: الاسم اللي اتكتب في الرد مختلف، بس الرقم صح فالنتيجة جاهزة للنشر.</div>';
   if(it.cat === "ready" && it.confirmed) h += '<div class="rv-why">اتأكدت إن النتيجة دي لـ <b>'+esc(it.st.name)+'</b>.</div>';
   if(it.cat === "nonum") h += '<div class="rv-why">النتيجة لـ <b>'+esc(it.st.name)+'</b> بس الطالب ملوش رقم في المنصة، ورقم الطالب هو اللي بيوصل لولي الأمر.</div>';
   if(it.cat === "multi" && it.sibs.length > 1){
