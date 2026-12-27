@@ -752,7 +752,7 @@ function load(no, auto, quiet){
       if(j.error === "throttled"){ showErr(MSG.throttled); return; }
       showErr(MSG.generic); return;
     }
-    if(!j.student || !j.student.name){ if(!auto && !quiet) showErr(MSG.badCode); return; }
+    if(!j.student || typeof j.student !== "object"){ if(!auto && !quiet) showErr(MSG.badCode); return; } /* الرقم هو الرابط — الاسم مش شرط */
     if(stale()) return;
 
     showErr("");

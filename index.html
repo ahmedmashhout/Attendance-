@@ -4619,18 +4619,6 @@ function parseScore(cell, max){
   if(pct){ if(!(Number(max) > 0)) return null; return v*Number(max)/100; }
   return v;
 }
-function matchStudent(name, pool){
-  var n = normName(name);
-  if(!n) return null;
-  var exact = pool.filter(function(s){ return normName(s.name)===n; });
-  if(exact.length===1) return exact[0];
-  var starts = pool.filter(function(s){ var p=normName(s.name); return p.indexOf(n)===0 || n.indexOf(p)===0; });
-  if(starts.length===1) return starts[0];
-  var best=null, bd=99, d;
-  pool.forEach(function(s){ d = lev(n, normName(s.name)); if(d<bd){ bd=d; best=s; } });
-  if(best && bd<=2) return best;
-  return null;
-}
 function openImportSheet(){
   ensureAtt();
   imp = {auto:[], review:[], title:"", max:20, gid:sub.gid, text:"", pool:[], grade:null};
@@ -4641,7 +4629,7 @@ function openImportSheet(){
     + todayFirstGroups().map(function(g){ return '<option value="'+g.id+'"'+(g.id===sub.gid?" selected":"")+'>'+esc(g.name)+'</option>'; }).join("")
     + '</select></div></div>'
     + '<div class="field"><label>ملف CSV من جوجل فورم</label><input id="impFile" type="file" accept=".csv,text/csv,text/plain"></div>'
-    + '<div style="font-size:11px;color:var(--mut2);line-height:1.9">من Google Sheets: File ← Download ← Comma-separated values. لازم يكون فيه عمود للدرجة، وعمود لرقم الطالب أو لاسم الطالب. لو الرقم موجود بيتطابق بيه الأول، والاسم بيبقى احتياطي.</div>';
+    + '<div style="font-size:11px;color:var(--mut2);line-height:1.9">من Google Sheets: File ← Download ← Comma-separated values. لازم يكون فيه عمود للدرجة وعمود لرقم الطالب. الربط بالرقم بس — الاسم اللي في الملف أي حاجة ومش بيمنع التسجيل. الصف اللي من غير رقم، أو برقم غلط أو مكرر، بيروح للمراجعة.</div>';
   openSheet({title:"استيراد درجات", body:body, okText:"اقرأ الملف", onOk:function(){
     var t = document.getElementById("impTitle").value.trim();
     var mx = Number(document.getElementById("impMax").value)||20;
@@ -4661,6 +4649,8 @@ function impReason(r){
   if(r.reason==="replace") return "عنده درجة بالفعل في الاختبار ده";
   if(r.reason==="dup-file") return "نفس الطالب متكرر في الملف ده";
   if(r.reason==="id-notfound") return "الرقم مش موجود في المجموعة";
+  if(r.reason==="nonum") return "من غير رقم طالب — الربط بالرقم بس";
+  if(r.reason==="dupno") return "الرقم مكرر بين أكتر من طالب";
   if(r.reason==="ambiguous") return "أكتر من طالب بنفس الاسم";
   return "الاسم مش مطابق بالظبط";
 }
@@ -4681,12 +4671,12 @@ function impPreview(){
   var pool = studentsOf(imp.gid);
   var grade = S.grades.find(function(x){ return x.groupId===imp.gid && normName(x.title)===normName(imp.title); });
   imp.pool = pool; imp.grade = grade;
-  var byNorm = {}, byNo = {};
+  var byNorm = {}, byNo = {}, byNoDup = {};
   pool.forEach(function(st){
     var k = normName(st.name);
     if(!byNorm[k]) byNorm[k] = [];
     byNorm[k].push(st);
-    if(st.no) byNo[String(st.no)] = st;
+    if(st.no){ var nk = String(Number(st.no)); if(byNo[nk] && byNo[nk].id !== st.id) byNoDup[nk] = 1; byNo[nk] = st; }
   });
   var auto=[], review=[], claimed={}, i, r, name, sc, key, exact, near, item, st, prevTs, hasMark, noKey, stByNo;
   for(i=1;i<rows.length;i++){
@@ -4704,11 +4694,11 @@ function impPreview(){
     near = pool.filter(function(x){ return exact.indexOf(x)<0 && !!key && (lev(key, normName(x.name))<=2 || normName(x.name).indexOf(key)===0 || key.indexOf(normName(x.name))===0); });
     item = {name: name || ("رقم "+noKey), score:sc, ts: ct>=0 ? String(r[ct]||"").trim() : "", sid:"", reason:"", near:near, exact:exact, by:""};
     stByNo = noKey ? (byNo[noKey]||null) : null;
-    if(noKey && !stByNo){ item.reason = "id-notfound"; review.push(item); continue; }
-    if(stByNo){ st = stByNo; item.by = "no"; }
-    else if(exact.length===1){ st = exact[0]; item.by = "name"; }
-    else if(exact.length>1){ item.reason = "ambiguous"; review.push(item); continue; }
-    else { item.reason = "near"; review.push(item); continue; }
+    /* الربط برقم الطالب بس: الاسم أي حاجة، ومن غير رقم يروح للمراجعة */
+    if(!noKey){ item.reason = "nonum"; review.push(item); continue; }
+    if(byNoDup[noKey]){ item.reason = "dupno"; review.push(item); continue; }
+    if(!stByNo){ item.reason = "id-notfound"; review.push(item); continue; }
+    st = stByNo; item.by = "no";
     prevTs = grade && grade.stamps ? grade.stamps[st.id] : "";
     hasMark = !!(grade && grade.marks && grade.marks[st.id]!=null);
     if(claimed[st.id]!==undefined){
@@ -4728,7 +4718,6 @@ function impPreview(){
     + '<span class="p" style="background:var(--green-soft);color:#6ee7b7;margin-right:auto">هيتسجل '+ar(auto.length)+'</span></div>'
     + '<div style="display:flex;gap:6px;flex-wrap:wrap">'
     + '<span class="p" style="background:var(--green-soft);color:#6ee7b7">بالرقم '+ar(imp.byNoN)+'</span>'
-    + '<span class="p" style="background:var(--green-soft);color:#6ee7b7">بالاسم '+ar(imp.byNameN)+'</span>'
     + (review.length? '<span class="p" style="background:var(--amber-soft);color:#fcd34d">محتاج مراجعة '+ar(review.length)+'</span>' : '<span class="p" style="background:var(--green-soft);color:#6ee7b7">مفيش حاجة محتاجة مراجعة</span>')
     + '</div></div>';
   if(review.length){
@@ -4781,7 +4770,6 @@ function impPreview(){
     document.getElementById("sheetBody").innerHTML =
       '<div style="font-size:13.5px;line-height:2.1">'
       + '<div><b style="color:#6ee7b7">'+ar(imp.byNoN||0)+'</b> درجة اتطابقت بالرقم</div>'
-      + '<div><b style="color:#6ee7b7">'+ar(imp.byNameN||0)+'</b> درجة اتطابقت بالاسم</div>'
       + (confirmed? '<div><b style="color:#6ee7b7">'+ar(confirmed)+'</b> درجة أكدتها من المراجعة</div>' : '')
       + (replaced? '<div><b style="color:#fcd34d">'+ar(replaced)+'</b> درجة قديمة اتستبدلت</div>' : '')
       + (dup? '<div><b>'+ar(dup)+'</b> صف مكرر اتخطى</div>' : '')
@@ -5329,10 +5317,11 @@ function respGroups(c){
   var cols = classColumns(c.headers || []);
   var numCol = cols.num, fromCls = false;
   if(numCol < 0 && cols.cls >= 0){ numCol = cols.cls; fromCls = true; }
-  var byNo = Object.create(null), byName = Object.create(null);
+  var byNo = Object.create(null), byNoDup = Object.create(null);
   (S.students || []).forEach(function(st){
-    var n = stNoText(st); if(n) byNo[n] = st;
-    var k = normName(st.name); if(k) (byName[k] = byName[k] || []).push(st);
+    var n = stNoText(st); if(!n) return; n = String(Number(n));
+    if(byNo[n] && byNo[n].id !== st.id) byNoDup[n] = 1;
+    byNo[n] = st;
   });
   var map = Object.create(null);
   (c.rows || []).forEach(function(row){
@@ -5347,9 +5336,10 @@ function respGroups(c){
         no = String(classDigits(row[numCol])).replace(/[^0-9]/g, "");
       }
     }
+    if(no) no = String(Number(no));
     if(!typed && !no) return;
-    var st = no ? (byNo[no] || null) : null;
-    if(!st && !no && typed){ var cand = byName[normName(typed)] || []; if(cand.length === 1) st = cand[0]; }
+    /* الربط بالرقم بس: من غير رقم، أو برقم مكرر، يفضل مش مربوط للمراجعة */
+    var st = (no && !byNoDup[no]) ? (byNo[no] || null) : null;
     var cell = cols.score >= 0 ? row[cols.score] : "";
     var max = rvRowMax(cell);
     var sc = rvScoreOf(cell, max);
@@ -5956,12 +5946,10 @@ function rvData(cid){
   out.ok = true;
 
   var byNoAll = {}, byNoDup = {};
-  (S.students || []).forEach(function(st){ var n = stNoText(st); if(!n) return; if(byNoAll[n] && byNoAll[n].id !== st.id) byNoDup[n] = 1; byNoAll[n] = st; });
+  (S.students || []).forEach(function(st){ var n = stNoText(st); if(!n) return; n = String(Number(n)); if(byNoAll[n] && byNoAll[n].id !== st.id) byNoDup[n] = 1; byNoAll[n] = st; });
   var roster = groupId ? studentsOf(groupId) : [];
   var inRoster = {};
   roster.forEach(function(st){ inRoster[st.id] = 1; });
-  var byName = {};
-  roster.forEach(function(st){ var k = normName(st.name); if(!k) return; (byName[k] = byName[k] || []).push(st); });
 
   var seen = {}, items = [];
   out.skipped = 0;
@@ -5983,8 +5971,8 @@ function rvData(cid){
     var base = [no, normName(name), String(sc), ts.slice(0, 40)].join("|");
     seen[base] = (seen[base] || 0) + 1;
     var st = null, how = "";
+    /* الربط برقم الطالب بس — الاسم مش بيوصّل نتيجة لطالب */
     if(no && byNoAll[no]){ st = byNoAll[no]; how = "no"; }
-    else if(!no && name){ var ex = byName[normName(name)] || []; if(ex.length === 1){ st = ex[0]; how = "name"; } }
     items.push({i:i, key:base + "#" + seen[base], no:no, name:name, score:sc, max:(rowMax || 0), ts:ts,
                 st:st, how:how, sid:st ? st.id : "", res:rec.res[base + "#" + seen[base]] || null,
                 cat:"", confirmed:false, attempts:0, attemptNo:0, sibs:[]});
@@ -6222,8 +6210,8 @@ function rvCard(it, d){
   if(it.cat === "excluded"){ tag = "مستبعدة"; tcls = ""; cls = "out"; }
   else if(it.cat === "superseded"){ tag = "محاولة تانية"; tcls = ""; cls = "out"; }
   else if(it.cat === "id"){ tag = "رقم مش في القايمة"; tcls = "amber"; cls = "pend"; }
-  else if(it.cat === "other"){ tag = "رقم لمجموعة تانية"; tcls = "amber"; cls = "pend"; }
-  else if(it.cat === "name"){ tag = "الاسم مش في القايمة"; tcls = "amber"; cls = "pend"; }
+  else if(it.cat === "other"){ tag = it.dupNo ? "الرقم مكرر" : "رقم لمجموعة تانية"; tcls = "amber"; cls = "pend"; }
+  else if(it.cat === "name"){ tag = "من غير رقم"; tcls = "amber"; cls = "pend"; }
   else if(it.cat === "mismatch"){ tag = "الاسم مش مطابق"; tcls = "amber"; cls = "pend"; }
   else if(it.cat === "multi"){ tag = "أكتر من محاولة"; tcls = "amber"; cls = "pend"; }
   else if(it.cat === "nonum"){ tag = "الطالب ملوش رقم"; tcls = "amber"; cls = "pend"; }
@@ -6239,10 +6227,11 @@ function rvCard(it, d){
      + (it.ts ? '<span>'+esc(respWhen(it.ts))+'</span>' : '')
      + (it.st && it.name && normName(it.name) !== normName(it.st.name) ? '<span>اتكتب: '+esc(it.name)+'</span>' : '')
      + (it.cat === "multi" ? '<span>محاولة '+ar(it.attemptNo)+' من '+ar(it.attempts)+'</span>' : '')
-     + (it.cat === "ready" && it.how === "name" ? '<span>اتطابقت بالاسم</span>' : '')
      + '</div>';
   if(it.cat === "mismatch") h += '<div class="rv-why">الرقم ده بتاع <b>'+esc(it.st.name)+'</b>، بس الاسم اللي اتكتب في الرد مش اسمه.</div>';
-  if(it.cat === "other") h += '<div class="rv-why">الرقم <b dir="ltr">'+esc(it.no)+'</b> مسجل لـ <b>'+esc(it.other.name)+'</b> في '+esc(gName(it.other.groupId))+' — مش في '+esc(d.group ? d.group.name : "المجموعة المختارة")+'.</div>';
+  if(it.cat === "name") h += '<div class="rv-why">الرد ده من غير رقم طالب، والربط بالرقم بس — اختار الطالب بنفسك أو استبعده.</div>';
+  if(it.cat === "other" && it.dupNo) h += '<div class="rv-why">الرقم <b dir="ltr">'+esc(it.no)+'</b> مكرر بين أكتر من طالب — راجع أرقام الطلبة، أو اختار الطالب بنفسك.</div>';
+  else if(it.cat === "other") h += '<div class="rv-why">الرقم <b dir="ltr">'+esc(it.no)+'</b> مسجل لـ <b>'+esc(it.other.name)+'</b> في '+esc(gName(it.other.groupId))+' — مش في '+esc(d.group ? d.group.name : "المجموعة المختارة")+'.</div>';
   if(it.cat === "multi") h += '<div class="rv-why">الطالب <b>'+esc(it.st.name)+'</b> له '+ar(it.attempts)+' ردود في الاختبار ده. اعتمد محاولة واحدة بس، والباقي مش هيتنشر.</div>';
   if(it.cat === "ready" && it.nameWarn) h += '<div class="rv-why">ملحوظة: الاسم اللي اتكتب في الرد مختلف، بس الرقم صح فالنتيجة جاهزة للنشر.</div>';
   if(it.cat === "ready" && it.confirmed) h += '<div class="rv-why">اتأكدت إن النتيجة دي لـ <b>'+esc(it.st.name)+'</b>.</div>';
@@ -6312,7 +6301,7 @@ function rvGroupCard(g, d){
   if(g.confirmed){ cls = "ok"; tag = "معتمدة"; tcls = "green"; }
   else if(cats.every(function(x){ return x === "excluded" || x === "superseded"; })){ cls = "out"; tag = "مستبعدة"; tcls = ""; }
   else if(cats.indexOf("id") >= 0 || cats.indexOf("other") >= 0){ tag = "رقم مش في القايمة"; }
-  else if(cats.indexOf("name") >= 0){ tag = "الاسم مش في القايمة"; }
+  else if(cats.indexOf("name") >= 0){ tag = "من غير رقم"; }
   else if(cats.indexOf("mismatch") >= 0){ tag = "الاسم مش مطابق"; }
   var sc = g.confirmed ? g.confirmed.score : g.best;
   var mx = (g.confirmed ? g.confirmed.max : it.max) || d.max;
@@ -6350,7 +6339,7 @@ function rvTriesSheet(cid, gkey){
     var why = it.cat === 'mismatch' ? 'الرقم ده بتاع ' + esc(it.st ? it.st.name : '') + '، بس الاسم اللي اتكتب مش اسمه.'
       : it.cat === 'other' ? 'الرقم مسجل لـ ' + esc(it.other ? it.other.name : '') + ' في مجموعة تانية.'
       : it.cat === 'id' ? 'الرقم مش في قايمة الطلبة.'
-      : it.cat === 'name' ? 'الاسم مش في قايمة الطلبة.' : '';
+      : it.cat === 'name' ? 'الرد من غير رقم طالب، والربط بالرقم بس.' : '';
     return '<div class="rv-row ' + (it.cat === 'excluded' || it.cat === 'superseded' ? 'out' : (it.cat === 'ready' ? 'ok' : 'pend')) + '">'
       + '<div class="rv-row-top"><div class="rv-nm">محاولة ' + ar(k + 1) + '</div>'
       + '<div class="rv-sc">' + ar(it.score) + ((it.max || d.max) > 0 ? ' <span>/ ' + ar(it.max || d.max) + '</span>' : '') + '</div></div>'
@@ -6674,7 +6663,7 @@ function viewReview(){
      + '<div class="rv-pill g">'+ar(d.counts.ready)+' جاهزة للمسودة</div></div>'
      + '<div class="rv-tiles">'
      + '<button type="button" class="rv-tile'+(rvFilter === "id" ? " on" : "")+(d.counts.id ? "" : " zero")+'" data-act="rv-filter" data-f="id"><b>'+ar(d.counts.id)+'</b><span>رقم مش في القايمة</span></button>'
-     + '<button type="button" class="rv-tile'+(rvFilter === "name" ? " on" : "")+(d.counts.name ? "" : " zero")+'" data-act="rv-filter" data-f="name"><b>'+ar(d.counts.name)+'</b><span>الاسم مش مطابق</span></button>'
+     + '<button type="button" class="rv-tile'+(rvFilter === "name" ? " on" : "")+(d.counts.name ? "" : " zero")+'" data-act="rv-filter" data-f="name"><b>'+ar(d.counts.name)+'</b><span>من غير رقم</span></button>'
      + '<button type="button" class="rv-tile'+(rvFilter === "multi" ? " on" : "")+(multiG.length ? "" : " zero")+'" data-act="rv-filter" data-f="multi"><b>'+ar(multiG.length)+'</b><span>دخلوا أكتر من مرة</span></button>'
      + '</div>'
      + (d.counts.nonum ? '<div class="rv-note">'+ar(d.counts.nonum)+' طالب ملوش رقم في المنصة — مش هيتنشر لحد ما تضيفه.</div>' : '')
@@ -7141,8 +7130,9 @@ function parseAbsent(raw, pool){
   var res = {hits:[], unknown:[], dup:0};
   function addNumber(tok){
     var n = Number(String(tok).replace(/^0+(?=\d)/,""));
-    var st = pool.filter(function(s){ return Number(s.no)===n; })[0];
-    if(st){ push(st); return true; }
+    var hits = pool.filter(function(s){ return Number(s.no)===n; });
+    if(hits.length > 1) return "dup";
+    if(hits.length === 1){ push(hits[0]); return true; }
     return false;
   }
   function push(st){
@@ -7156,13 +7146,13 @@ function parseAbsent(raw, pool){
     return false;
   }
   absentInputSegments(raw).forEach(function(seg){
-    if(/^[0-9]+$/.test(seg)){ if(!addNumber(seg)) res.unknown.push({text:seg, why:"مفيش طالب بالرقم ده"}); return; }
+    if(/^[0-9]+$/.test(seg)){ var rn = addNumber(seg); if(rn === "dup") res.unknown.push({text:seg, why:"الرقم مكرر بين أكتر من طالب"}); else if(!rn) res.unknown.push({text:seg, why:"مفيش طالب بالرقم ده"}); return; }
     if(addName(seg)) return;
     // اسم مركّب من كلمتين اتبعتوا من غير فاصلة: جرّب كل كلمة لوحدها
     var words = seg.split(/\s+/).filter(Boolean);
     if(words.length>1){
       words.forEach(function(w){
-        if(/^[0-9]+$/.test(w)){ if(!addNumber(w)) res.unknown.push({text:w, why:"مفيش طالب بالرقم ده"}); return; }
+        if(/^[0-9]+$/.test(w)){ var rw = addNumber(w); if(rw === "dup") res.unknown.push({text:w, why:"الرقم مكرر بين أكتر من طالب"}); else if(!rw) res.unknown.push({text:w, why:"مفيش طالب بالرقم ده"}); return; }
         if(!addName(w)) res.unknown.push({text:w, why:"مفيش طالب بالاسم ده"});
       });
       return;
@@ -7322,10 +7312,12 @@ function stuBuildItems(){
     var no = noRaw.replace(/[^\d]/g,"").replace(/^0+(?=\d)/,"");
     var it = {name:name, phone:phone, no:no, state:"new", why:""};
     if(phone && (phone.length<8 || phone.length>15)){ it.phone=""; it.why="رقم غريب اتساب"; badPhone++; }
-    if(haveName[normName(name)]){ it.state="dup"; it.why="الطالب موجود في المجموعة"; }
-    else if(no && haveNo[String(Number(no))]){ it.state="dup"; it.why="الرقم مستخدم لطالب تاني"; }
-    else if(seenName[normName(name)]){ it.state="dup"; it.why="مكرر جوه الشيت"; }
+    /* الرقم هو الهوية: نفس الاسم برقم مختلف طالب تاني، والاسم لوحده
+       بيمنع بس لما مفيش رقم يفرّق بينهم */
+    if(no && haveNo[String(Number(no))]){ it.state="dup"; it.why="الرقم مستخدم لطالب تاني"; }
     else if(no && seenNo[String(Number(no))]){ it.state="dup"; it.why="نفس الرقم مكرر جوه الشيت"; }
+    else if(!no && haveName[normName(name)]){ it.state="dup"; it.why="الطالب موجود في المجموعة"; }
+    else if(!no && seenName[normName(name)]){ it.state="dup"; it.why="مكرر جوه الشيت"; }
     if(it.state==="new"){ seenName[normName(name)] = 1; if(no) seenNo[String(Number(no))] = 1; }
     items.push(it);
   });
