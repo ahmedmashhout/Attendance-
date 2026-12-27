@@ -174,6 +174,44 @@ button{cursor:pointer;border:0;background:none}h1,h2,h3,p{margin:0}a{color:var(-
  .student-no{padding:8px 10px}.student-no b{font-size:16px}.kpi{padding:13px}.kpi .kv{font-size:26px}
  .top .brand{display:none}.top .page-title{font-size:20px}
 }
+
+/* ===== تبسيط: 3 أسئلة بس ===== */
+body{font-size:17px}
+#app{max-width:640px}
+.brand-head h1{font-size:clamp(28px,7vw,38px)}
+.login-intro .s{font-size:19px;line-height:2;color:#eef6ff;font-weight:700}
+.field input{font-size:26px;padding:18px 16px}
+.btn{font-size:20px;padding:18px}
+.top-card{padding:20px 22px;text-align:center;animation:rise .5s .05s ease both}
+.top-card .nm{font-size:30px;font-weight:800;color:#fff;line-height:1.4;overflow-wrap:anywhere}
+.top-card .meta{font-size:16.5px;color:var(--mut);margin-top:6px;line-height:1.9}
+.qcard{margin-top:18px;padding:22px;animation:rise .5s .08s ease both}
+.qcard h2{font-size:23px;font-weight:800;color:#fff;margin-bottom:10px}
+.big-answer{font-size:clamp(30px,8vw,40px);font-weight:800;line-height:1.45;color:#fff}
+.big-answer .ok{color:#6ee7b7}.big-answer .bad{color:#fca5a5}
+.answer-sub{font-size:18px;color:var(--mut);margin-top:6px;line-height:1.9}
+.att-bar{height:26px;border-radius:999px;background:rgba(248,113,113,.28);border:1px solid rgba(248,113,113,.45);overflow:hidden;margin:14px 0 4px;position:relative}
+.att-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#34d399,#10b981);min-width:0}
+.att-bar.full{background:rgba(52,211,153,.2);border-color:rgba(52,211,153,.5)}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.dotc{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:800;border:2px solid}
+.dotc.small{width:24px;height:24px;font-size:12px;border-width:1.5px}
+.dotc.present{background:rgba(52,211,153,.18);border-color:#34d399;color:#6ee7b7}
+.dotc.late{background:rgba(251,191,36,.16);border-color:#fbbf24;color:#fcd34d}
+.dotc.absent{background:rgba(248,113,113,.14);border-color:#f87171;color:#fca5a5}
+.dotc.excused{background:rgba(0,170,255,.14);border-color:#37dcff;color:#8fd8ff}
+.dots-legend{font-size:14px;color:var(--mut2);margin-top:10px;line-height:1.9}
+.simple-list{margin-top:14px;border-top:1px solid rgba(120,210,255,.2)}
+.simple-row{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid rgba(120,210,255,.14);font-size:17px}
+.simple-row:last-child{border-bottom:0}
+.simple-row .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.simple-row .st{font-weight:800;white-space:nowrap}
+.simple-row .st.green{color:#6ee7b7}.simple-row .st.amber{color:#fcd34d}
+.simple-row .st.red{color:#fca5a5}.simple-row .st.blue{color:#8fd8ff}.simple-row .st.gray{color:var(--mut)}
+.simple-row .score{font-size:21px;font-weight:800;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.simple-row .when{display:block;font-size:13.5px;color:var(--mut2);margin-top:2px}
+.empty-big{font-size:19px;color:var(--mut);padding:8px 0 2px;line-height:1.9}
+.list-title{font-size:15px;font-weight:800;color:#8fd8ff;margin-top:18px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.spin{animation:sp .8s linear infinite!important}}
 </style>
 </head>
@@ -192,13 +230,11 @@ button{cursor:pointer;border:0;background:none}h1,h2,h3,p{margin:0}a{color:var(-
       <div class="teacher">مستر أحمد مشحوت</div>
       <h1>منصة متابعة ولي الأمر</h1>
       <div class="slogan">ICT والبرمجة: افهم، طبّق، ابتكر</div>
-      <p class="sub">تابع حضور ابنك ونتائج امتحاناته وحالة سداد الاشتراك في مكان واحد.</p>
+      <p class="sub">هنا هتعرف ابنك حضر ولا لا، دفع ولا لا، وجاب كام.</p>
     </header>
 
     <div class="card login-intro">
-      <div class="t">دخول ولي الأمر</div>
-      <div class="s">اكتب رقم الطالب اللي بيدخل بيه الامتحان، وهتظهر لك بيانات المتابعة على طول.</div>
-      <div class="login-features" aria-hidden="true"><span>الحضور</span><span>نتائج الامتحانات</span><span>سداد الاشتراك</span></div>
+      <div class="s">اكتب رقم ابنك، وهتشوف:<br>حضر ولا لا؟ دفع ولا لا؟ جاب كام؟</div>
 
       <form id="loginForm" autocomplete="off" novalidate>
         <div class="field">
@@ -210,13 +246,13 @@ button{cursor:pointer;border:0;background:none}h1,h2,h3,p{margin:0}a{color:var(-
         <button type="button" class="remember" id="rememberBtn" role="switch" aria-checked="true" aria-labelledby="remTitle remSub">
           <span class="txt">
             <span class="t" id="remTitle">تذكرني على الجهاز</span>
-            <span class="s" id="remSub">شغّال: بعد أول دخول، الصفحة بتفتح لوحدها على الموبايل ده من غير ما تكتب الرقم تاني. الرقم بيتخزن في المتصفح على الجهاز ده بس. لو مش عايزه يتخزن، اقفل الزرار وهيتشال على طول.</span>
+            <span class="s" id="remSub">عشان الصفحة تفتح لوحدها المرة الجاية من غير ما تكتب الرقم تاني.</span>
           </span>
           <span class="sw on" id="remSw" aria-hidden="true"></span>
         </button>
 
         <div class="err" id="loginErr" role="alert" aria-live="polite"></div>
-        <div style="margin-top:16px"><button class="btn primary" id="loginBtn" type="submit">دخول وعرض المتابعة</button></div>
+        <div style="margin-top:16px"><button class="btn primary" id="loginBtn" type="submit">شوف متابعة ابني</button></div>
       </form>
 
       <a class="wa-link" id="waLink" href="#" target="_blank" rel="noopener">
@@ -239,44 +275,29 @@ button{cursor:pointer;border:0;background:none}h1,h2,h3,p{margin:0}a{color:var(-
       <button class="icon-btn" id="logoutBtn" type="button" aria-label="تسجيل الخروج" title="تسجيل الخروج"></button>
     </div>
 
-    <div class="card hero">
-      <div class="av" id="stuInitial" aria-hidden="true">—</div>
-      <div class="hm">
-        <div class="eyebrow">بيانات الطالب</div>
-        <div class="hn" id="stuName">—</div>
-        <div class="hs"><span id="stuGroup">—</span><span class="dot" id="heroDot"></span><span id="stuTeacher">—</span></div>
-      </div>
-      <div class="student-no"><span>رقم الطالب</span><b id="stuNo">—</b></div>
+    <div class="card top-card">
+      <div class="nm" id="stuName">—</div>
+      <div class="meta" id="stuMeta">—</div>
     </div>
 
-    <div class="session-strip">
-      <span id="footClock" aria-hidden="true"></span>
-      <div><div class="label">ميعاد المجموعة</div><div class="value" id="footTime">—</div></div>
+    <div class="card qcard" aria-label="الحضور">
+      <h2>حضر كام حصة؟</h2>
+      <div id="attBody"></div>
     </div>
 
-    <div class="sec"><h2>ملخص المتابعة</h2></div>
-    <div class="kpis" id="kpis"></div>
+    <div class="card qcard" aria-label="الدفع">
+      <h2>دفع الاشتراك؟</h2>
+      <div id="payBody"></div>
+    </div>
 
-    <div class="dashboard-grid">
-      <div id="payWrap" class="wide" hidden>
-        <div class="sec"><h2>حالة سداد الاشتراك</h2></div>
-        <div class="card pay" id="payCard"></div>
-      </div>
+    <div class="card qcard" aria-label="الامتحانات">
+      <h2>جاب كام في الامتحانات؟</h2>
+      <div id="exBody"></div>
+    </div>
 
-      <div>
-        <div class="sec"><h2>الحضور وآخر الحصص</h2><span class="count" id="sesCount">0</span></div>
-        <div class="rows" id="sesRows"></div>
-      </div>
-
-      <div>
-        <div class="sec"><h2>نتائج الامتحانات</h2><span class="count" id="exCount">0</span></div>
-        <div class="rows" id="exRows"></div>
-      </div>
-
-      <div id="noteWrap" class="wide" hidden>
-        <div class="sec"><h2>ملاحظات المعلم</h2></div>
-        <div class="card notes" id="noteCard"></div>
-      </div>
+    <div class="card qcard notes" id="noteWrap" hidden aria-label="ملاحظة من المدرس">
+      <h2>ملاحظة من المدرس</h2>
+      <div id="noteCard"></div>
     </div>
 
     <div class="foot-wrap">
@@ -415,7 +436,6 @@ var rememberBtn = $("rememberBtn"), remSw = $("remSw");
 $("logoutBtn").innerHTML = ico("out",19);
 $("outIcon").innerHTML = ico("out",14);
 $("waIcon").innerHTML = ico("wa",16);
-$("footClock").innerHTML = ico("clock",14);
 $("demoBadgeIcon").innerHTML = ico("alert",15);
 
 (function(){
@@ -508,7 +528,7 @@ function showErr(msg){
 }
 function busy(on){
   loginBtn.disabled = on;
-  loginBtn.textContent = on ? "بنجيب بيانات المتابعة…" : "دخول وعرض المتابعة";
+  loginBtn.textContent = on ? "بنجيب البيانات…" : "شوف متابعة ابني";
   var ov = $("loadOverlay");
   if(ov) ov.hidden = !on;
 }
@@ -624,12 +644,26 @@ function load(no, auto, quiet){
 /* ============================================================
    8) رسم شاشة الطالب
    ============================================================ */
-function kpi(o){
-  return '<div class="kpi '+(o.cls||"")+'">'
-    + '<div class="kl"><span>' + esc(o.label) + '</span></div>'
-    + '<div class="kv">' + o.value + '</div>'
-    + '<div class="kc">' + esc(o.caption) + '</div>'
-    + '</div>';
+function timesWord(n){
+  if(n === 1) return "مرة واحدة";
+  if(n === 2) return "مرتين";
+  if(n >= 3 && n <= 10) return n + " مرات";
+  return n + " مرة";
+}
+function absentText(n){
+  if(n === 1) return "غاب حصة واحدة";
+  if(n === 2) return "غاب حصتين";
+  if(n >= 3 && n <= 10) return "غاب " + n + " حصص";
+  return "غاب " + n + " حصة";
+}
+function dayShort(ds){
+  var s = String(ds==null?"":ds);
+  var d = new Date(s.length===10 ? s+"T12:00:00" : s);
+  if(isNaN(d.getTime())) return s;
+  try{
+    var wd = new Intl.DateTimeFormat("ar-EG-u-nu-latn",{weekday:"long"}).format(d);
+    return wd + " " + d.getDate() + "/" + (d.getMonth()+1);
+  }catch(e){ return s; }
 }
 
 var lastRendered = "";
@@ -637,176 +671,148 @@ function render(d){
   lastRendered = JSON.stringify(d);
   var st = d.student || {};
   var at = d.attendance || {};
-  var ses = Array.isArray(d.sessions) ? d.sessions : [];
-  var ex  = Array.isArray(d.exams) ? d.exams : [];
+  var ses = Array.isArray(d.sessions) ? d.sessions.slice() : [];
+  var ex  = Array.isArray(d.exams) ? d.exams.slice() : [];
   var pay = d.payments || null;
 
-  /* ---------- بيانات الطالب ---------- */
+  /* ---------- فوق: الاسم والمجموعة والميعاد في سطر واحد ---------- */
   var nm = String(st.name || "").trim() || "—";
   $("stuName").textContent = nm;
-  $("stuNo").textContent = st.no || "—";
-  $("stuInitial").textContent = nm === "—" ? "؟" : nm.slice(0,1);
-  $("stuGroup").textContent = st.group || "";
-  $("stuTeacher").textContent = st.teacher || "";
-  var hasSub = !!(st.group || st.teacher);
-  $("stuGroup").parentNode.hidden = !hasSub;
+  var meta = [];
+  if(st.group) meta.push(st.group);
+  if(st.sessionTime) meta.push("ميعاد الحصة: " + st.sessionTime);
+  if(st.no) meta.push("رقم الطالب: " + st.no);
+  $("stuMeta").textContent = meta.join("  •  ");
 
-  var total = n0(at.total);
-  var attended = n0(at.attended);
+  /* ---------- 1) حضر كام حصة؟ ---------- */
+  var total = Math.round(n0(at.total));
+  var attended = Math.round(n0(at.attended));
+  var present = Math.round(n0(at.present));
+  var late = Math.round(n0(at.late));
+  var absent = Math.round(n0(at.absent));
+  var excused = Math.round(n0(at.excused));
 
-  /* ---------- الأربعة أرقام ---------- */
-  var tiles = [];
+  /* لو أرقام الحضور مش جاية، بنحسبها من قائمة الحصص نفسها */
+  if(total <= 0 && ses.length){
+    total = ses.length; present = 0; late = 0; absent = 0; excused = 0;
+    for(var i=0;i<ses.length;i++){
+      var m0 = String((ses[i] && ses[i].status) || "").toLowerCase();
+      if(m0 === "present") present++;
+      else if(m0 === "late") late++;
+      else if(m0 === "absent") absent++;
+      else if(m0 === "excused") excused++;
+    }
+    attended = present + late;
+  }
+  if(attended <= 0 && (present + late) > 0) attended = present + late;
+  if(present <= 0 && attended > 0) present = Math.max(0, attended - late);
 
-  /* 1) الحضور */
+  var attHtml = "";
   if(total > 0){
-    var pct = clampPct(at.pct);
-    tiles.push(kpi({
-      icon:"check", label:"نسبة الحضور",
-      cls: pct >= 80 ? "g" : (pct >= 60 ? "a" : "r"),
-      value: esc(String(pct)) + '<small>٪</small>',
-      caption: "حضر " + attended + " من " + total + " " + sess(total)
-    }));
-  }else{
-    tiles.push(kpi({
-      icon:"check", label:"نسبة الحضور", cls:"",
-      value: "—",
-      caption: "مفيش حصص مسجلة لسه"
-    }));
-  }
+    attHtml += '<div class="big-answer">حضر <span class="ok">' + attended + '</span> من ' + total + ' ' + sess(total) + '</div>';
+    var attPct = total > 0 ? Math.max(0, Math.min(100, Math.round(attended / total * 100))) : 0;
+    attHtml += '<div class="att-bar' + (attended >= total ? ' full' : '') + '" role="img" aria-label="حضر ' + attended + ' من ' + total + '"><i style="width:' + attPct + '%"></i></div>';
+    var sub = [];
+    if(absent > 0) sub.push(absentText(absent));
+    else sub.push("ما غابش ولا مرة ✓");
+    if(late > 0) sub.push("وصل متأخر " + timesWord(late));
+    if(excused > 0) sub.push("وغاب بعذر " + timesWord(excused));
+    attHtml += '<div class="answer-sub">' + esc(sub.join("، ")) + '</div>';
 
-  /* 2) متوسط الدرجات — متوسط نسبة كل اختبار (الدرجة ÷ النهاية) */
-  var pcts = [];
-  for(var i=0;i<ex.length;i++){
-    var mx = n0(ex[i] && ex[i].max);
-    if(mx > 0) pcts.push(n0(ex[i] && ex[i].score) / mx * 100);
-  }
-  var avg = pcts.length ? Math.round(pcts.reduce(function(a,b){ return a+b; },0) / pcts.length) : null;
-  tiles.push(kpi({
-    icon:"chart", label:"متوسط الدرجات", cls: avg===null ? "" : "b",
-    value: avg===null ? "—" : (esc(String(avg)) + '<small>٪</small>'),
-    caption: avg===null ? "مفيش نتائج اختبارات لسه"
-                      : "متوسط نسب " + pcts.length + (pcts.length===1 ? " اختبار" : (pcts.length<=10 ? " اختبارات" : " اختبار"))
-  }));
+    /* دواير: كل حصة دايرة، أخضر حضر، أصفر متأخر، أزرق بعذر، أحمر غاب */
+    var dots = "", small = total > 40 ? " small" : "";
+    function addDots(n, cls, sym, label){
+      for(var j=0;j<n;j++) dots += '<span class="dotc ' + cls + small + '" title="' + label + '" aria-label="' + label + '">' + sym + '</span>';
+    }
+    addDots(present, "present", "✓", "حضر");
+    addDots(late, "late", "✓", "حضر متأخر");
+    addDots(excused, "excused", "ع", "غاب بعذر");
+    addDots(absent, "absent", "✗", "غاب");
+    var shown = present + late + excused + absent;
+    if(shown < total) addDots(total - shown, "excused", "؟", "غير محدد");
+    attHtml += '<div class="dots" role="img" aria-label="حضر ' + attended + ' من ' + total + '">' + dots + '</div>';
+    attHtml += '<div class="dots-legend">كل دايرة = حصة واحدة · <span style="color:#6ee7b7">✓ حضر</span>'
+      + (late > 0 ? ' · <span style="color:#fcd34d">✓ متأخر</span>' : '')
+      + (excused > 0 ? ' · <span style="color:#8fd8ff">ع بعذر</span>' : '')
+      + (absent > 0 ? ' · <span style="color:#fca5a5">✗ غاب</span>' : '') + '</div>';
 
-  /* 3) باقي الحصص لو الشيت بعتها، وإلا الحصص اللي حضرها */
-  if(hasNum(st.sessionsLeft)){
-    var left = Math.max(0, Math.round(Number(st.sessionsLeft)));
-    tiles.push(kpi({
-      icon:"ticket", label:"باقي حصص", cls: left<=2 ? "a" : "",
-      value: esc(String(left)),
-      caption: left===0 ? "الباقة خلصت" : "لسه في الباقة"
-    }));
-  }else if(total > 0){
-    var absN = n0(at.absent);
-    tiles.push(kpi({
-      icon:"ticket", label:"غياب",
-      cls: absN === 0 ? "g" : (absN <= 2 ? "a" : "r"),
-      value: esc(String(absN)),
-      caption: "من " + total + " " + sess(total)
-    }));
-  }else{
-    tiles.push(kpi({
-      icon:"ticket", label:"غياب", cls:"",
-      value: "—", caption: "لسه مفيش حصص"
-    }));
-  }
-
-  /* 4) المدفوعات */
-  if(pay && (n0(pay.total) > 0 || pay.label)){
-    var pTotal = n0(pay.total), pPaid = n0(pay.paid);
-    var pLeft = Math.max(0, pTotal - pPaid);
-    if(pTotal > 0){
-      tiles.push(kpi({
-        icon:"cash", label: pLeft === 0 ? "الحساب" : "الباقي عليه",
-        cls: pLeft === 0 ? "g" : "r",
-        value: pLeft === 0 ? "خلص" : (esc(money(pLeft)) + '<small>ج.م</small>'),
-        caption: pLeft === 0 ? "مدفوع بالكامل" : "من " + money(pTotal) + " جنيه"
-      }));
-    }else{
-      tiles.push(kpi({
-        icon:"cash", label:"المدفوعات", cls:"",
-        value: esc(String(pay.label || "—")), caption:"لسه من غير مبلغ"
-      }));
+    if(hasNum(st.sessionsLeft)){
+      var leftS = Math.max(0, Math.round(Number(st.sessionsLeft)));
+      attHtml += '<div class="answer-sub">' + (leftS === 0 ? "حصص الباقة خلصت." : "لسه باقي له " + leftS + " " + sess(leftS) + " في الباقة.") + '</div>';
     }
   }else{
-    tiles.push(kpi({
-      icon:"cash", label:"المدفوعات", cls:"",
-      value:"—", caption:"لسه مفيش مدفوعات مسجلة"
-    }));
+    attHtml += '<div class="empty-big">لسه مفيش حصص مسجلة.</div>';
   }
 
-  $("kpis").innerHTML = tiles.join("");
+  if(ses.length){
+    var ST2 = {
+      present:{l:"حضر ✓", c:"green"},
+      late:{l:"حضر متأخر", c:"amber"},
+      absent:{l:"غاب ✗", c:"red"},
+      excused:{l:"غاب بعذر", c:"blue"}
+    };
+    attHtml += '<div class="list-title">آخر الحصص</div><div class="simple-list">'
+      + ses.map(function(s2){
+          var mm = String((s2 && s2.status) || "").toLowerCase();
+          var stt = ST2[mm] || {l:"غير محدد", c:"gray"};
+          return '<div class="simple-row"><span class="grow">' + esc(dayShort(s2 && s2.date)) + '</span>'
+            + '<span class="st ' + stt.c + '">' + esc(stt.l) + '</span></div>';
+        }).join("")
+      + '</div>';
+  }
+  $("attBody").innerHTML = attHtml;
 
-  /* ---------- المدفوعات بالتفصيل ---------- */
-  if(pay && (n0(pay.total) > 0 || pay.label)){
+  /* ---------- 2) دفع الاشتراك؟ ---------- */
+  var payHtml = "";
+  if(pay && n0(pay.total) > 0){
     var tot = n0(pay.total), paid = n0(pay.paid), rest = Math.max(0, tot - paid);
-    var pp = tot > 0 ? clampPct(paid / tot * 100) : 0;
-    $("payWrap").hidden = false;
-    var pillTxt = pay.label || (rest === 0 ? "مدفوع" : "عليه باقي");
-    $("payCard").innerHTML =
-        '<div class="pay-top">'
-      +   '<div class="t">' + (tot > 0 ? "دفع " + money(paid) + " من " + money(tot) + " جنيه" : esc(pay.label || "المدفوعات")) + '</div>'
-      +   '<span class="pill ' + (rest === 0 ? "paid" : "due") + '">' + esc(pillTxt) + '</span>'
-      + '</div>'
-      + (tot > 0 ? '<div class="bar"><i style="width:' + pp + '%"></i></div>' : "")
-      + '<div class="nums">'
-      +   '<div class="n"><span>المدفوع</span><b>' + money(paid) + '<small>جنيه</small></b></div>'
-      +   '<div class="n"><span>الباقي</span><b style="color:' + (rest === 0 ? "#6ee7b7" : "#fca5a5") + '">'
-      +     (rest === 0 ? "خلص" : money(rest) + '<small>جنيه</small>') + '</b></div>'
-      + '</div>'
-      + '<div class="pay-foot">'
-      +   (pay.due ? '<span>' + esc(pay.due) + '</span>' : '')
-      +   (pay.due && tot > 0 ? '<span class="dot"></span>' : '')
-      +   (tot > 0 ? '<span>دفع ' + pp + '٪ من إجمالي الدورة</span>' : '')
-      + '</div>';
+    if(rest === 0){
+      payHtml += '<div class="big-answer"><span class="ok">دفع كامل ✓</span></div>';
+    }else{
+      payHtml += '<div class="big-answer">لسه باقي <span class="bad">' + money(rest) + ' جنيه</span></div>';
+    }
+    payHtml += '<div class="answer-sub">دفع ' + money(paid) + ' من ' + money(tot) + ' جنيه'
+      + (pay.label ? ' · ' + esc(pay.label) : '')
+      + (pay.due ? '<br>' + esc(pay.due) : '') + '</div>';
+  }else if(pay && pay.label){
+    payHtml += '<div class="big-answer">' + esc(pay.label) + '</div>';
+    if(pay.due) payHtml += '<div class="answer-sub">' + esc(pay.due) + '</div>';
   }else{
-    $("payWrap").hidden = true;
+    payHtml += '<div class="empty-big">لسه مفيش دفع مسجل.</div>';
   }
+  $("payBody").innerHTML = payHtml;
 
-  /* ---------- آخر الحصص بالألوان ---------- */
-  $("sesCount").textContent = ses.length ? (ses.length + (total ? " من " + total : "")) : "0";
-  $("sesRows").innerHTML = ses.length ? ses.map(function(s){
-    var m = String((s && s.status) || "").toLowerCase();
-    var stt = ST[m] || {l:"غير محدد", c:"gray"};
-    return '<div class="row">'
-      + '<div class="r-main"><div class="r-name">' + esc(dayLong(s && s.date)) + '</div></div>'
-      + '<span class="chip ' + stt.c + '"><i></i>' + esc(stt.l) + '</span>'
-      + '</div>';
-  }).join("") : '<div class="empty">مفيش حصص مسجلة لحد دلوقتي</div>';
+  /* ---------- 3) جاب كام في الامتحانات؟ (الأحدث الأول) ---------- */
+  ex.sort(function(a,b){
+    var da = new Date(String((a && a.date) || "")), db = new Date(String((b && b.date) || ""));
+    if(isNaN(da.getTime()) || isNaN(db.getTime())) return 0;
+    return db - da;
+  });
+  $("exBody").innerHTML = ex.length
+    ? '<div class="simple-list" style="border-top:0;margin-top:0">'
+      + ex.map(function(e){
+          var sc = n0(e && e.score), mxx = n0(e && e.max) || 30;
+          return '<div class="simple-row"><span class="grow">' + esc((e && e.title) || "امتحان")
+            + (e && e.date ? '<span class="when">' + esc(dayShort(e.date)) + '</span>' : '')
+            + '</span><span class="score">' + sc + ' من ' + mxx + '</span></div>';
+        }).join("")
+      + '</div>'
+    : '<div class="empty-big">لسه مفيش نتائج امتحانات.</div>';
 
-  /* ---------- نتائج الاختبارات ---------- */
-  $("exCount").textContent = ex.length;
-  $("exRows").innerHTML = ex.length ? ex.map(function(e){
-    var sc = n0(e && e.score), mxx = n0(e && e.max) || 30;
-    var one = mxx > 0 ? Math.round(sc / mxx * 100) : 0;
-    return '<div class="row">'
-      + '<div class="r-main"><div class="r-name">' + esc((e && e.title) || "اختبار") + '</div>'
-      + '<div class="r-sub"><span>' + esc(dayLong(e && e.date)) + '</span><span class="dot"></span><span>' + one + '٪</span></div></div>'
-      + '<div class="sc"><b>' + sc + '</b><span>من ' + mxx + '</span></div>'
-      + '</div>';
-  }).join("") : '<div class="empty">مفيش نتائج اختبارات لحد دلوقتي</div>';
-
-  /* ---------- ملاحظات المعلم ---------- */
+  /* ---------- ملاحظة من المدرس ---------- */
   var note = String(st.note != null ? st.note : (d.note != null ? d.note : "")).trim();
   if(note){
     $("noteWrap").hidden = false;
-    $("noteCard").innerHTML = '<div class="q">' + esc(note) + '</div>'
-      + '<div class="who">' + ico("note",13) + '<b>' + esc(st.teacher || "المعلم") + '</b></div>';
+    $("noteCard").innerHTML = '<div class="q" style="font-size:18px;line-height:2">' + esc(note) + '</div>';
   }else{
     $("noteWrap").hidden = true;
   }
-
-  /* ---------- التذييل ---------- */
-  $("footTime").textContent = st.sessionTime || "لسه مش متحدد";
 
   $("loginView").hidden = true;
   $("stuView").hidden = false;
   window.scrollTo(0,0);
 }
 
-/* ============================================================
-   9) الخروج
-   ============================================================ */
 function showStudentScreen(on){
   if(on){ $("loginView").hidden = true; $("stuView").hidden = false; }
   else { $("stuView").hidden = true; $("loginView").hidden = false; }
