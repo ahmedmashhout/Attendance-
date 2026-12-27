@@ -210,6 +210,14 @@ body{font-size:17px}
 .simple-row .st.red{color:#fca5a5}.simple-row .st.blue{color:#8fd8ff}.simple-row .st.gray{color:var(--mut)}
 .simple-row .score{font-size:21px;font-weight:800;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
 .simple-row .when{display:block;font-size:13.5px;color:var(--mut2);margin-top:2px}
+.exam-bar{height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0 2px}
+.exam-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#5ee7ff,#00a6ff)}
+.exam-item{padding:14px 2px;border-bottom:1px solid rgba(120,210,255,.14)}
+.exam-item:last-child{border-bottom:0}
+.exam-item .t{font-size:18px;font-weight:800;color:#fff;overflow-wrap:anywhere}
+.exam-item .d{font-size:16px;color:var(--mut);margin-top:3px;line-height:1.9}
+.exam-item .d b{color:#8fd8ff}
+.not-yet{color:var(--mut)}
 .empty-big{font-size:19px;color:var(--mut);padding:8px 0 2px;line-height:1.9}
 .list-title{font-size:15px;font-weight:800;color:#8fd8ff;margin-top:18px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.spin{animation:sp .8s linear infinite!important}}
@@ -782,22 +790,109 @@ function render(d){
   }
   $("payBody").innerHTML = payHtml;
 
-  /* ---------- 3) جاب كام في الامتحانات؟ (الأحدث الأول) ---------- */
-  ex.sort(function(a,b){
-    var da = new Date(String((a && a.date) || "")), db = new Date(String((b && b.date) || ""));
-    if(isNaN(da.getTime()) || isNaN(db.getTime())) return 0;
-    return db - da;
+  /* ---------- 3) جاب كام في الامتحانات؟ ---------- */
+  /* بنجمع كل محاولات نفس الامتحان (نفس العنوان): دخل كام مرة + أعلى درجة */
+  function normTitle(t){
+    return String(t || "").toLowerCase()
+      .replace(/[\u064B-\u0652\u0640]/g, "")
+      .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+      .replace(/[^a-z0-9\u0600-\u06FF]+/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function examWord(n){
+    if(n === 1) return "امتحان واحد";
+    if(n === 2) return "امتحانين";
+    if(n >= 3 && n <= 10) return n + " امتحانات";
+    return n + " امتحان";
+  }
+
+  var byExam = {}, examOrder = [];
+  ex.forEach(function(e){
+    var title = String((e && e.title) || "امتحان").trim() || "امتحان";
+    var key = normTitle(title) || title;
+    var sc = n0(e && e.score), mxx = n0(e && e.max) || 30;
+    var when = String((e && e.date) || "");
+    if(!byExam[key]){
+      byExam[key] = {title:title, tries:0, best:sc, bestMax:mxx, bestRatio:(mxx>0?sc/mxx:0), last:when};
+      examOrder.push(key);
+    }
+    var g = byExam[key];
+    g.tries++;
+    var ratio = mxx > 0 ? sc / mxx : 0;
+    if(ratio > g.bestRatio || (ratio === g.bestRatio && sc > g.best)){
+      g.best = sc; g.bestMax = mxx; g.bestRatio = ratio;
+    }
+    if(when > g.last) g.last = when;
   });
-  $("exBody").innerHTML = ex.length
-    ? '<div class="simple-list" style="border-top:0;margin-top:0">'
-      + ex.map(function(e){
-          var sc = n0(e && e.score), mxx = n0(e && e.max) || 30;
-          return '<div class="simple-row"><span class="grow">' + esc((e && e.title) || "امتحان")
-            + (e && e.date ? '<span class="when">' + esc(dayShort(e.date)) + '</span>' : '')
-            + '</span><span class="score">' + sc + ' من ' + mxx + '</span></div>';
-        }).join("")
-      + '</div>'
-    : '<div class="empty-big">لسه مفيش نتائج امتحانات.</div>';
+  var entered = examOrder.map(function(k){ return byExam[k]; })
+    .sort(function(a,b){ return String(b.last).localeCompare(String(a.last)); });
+  var totalTries = ex.length;
+
+  var exHtml = "";
+  if(entered.length){
+    exHtml += '<div class="big-answer">دخل <span class="ok">' + examWord(entered.length) + '</span></div>';
+    if(totalTries > entered.length)
+      exHtml += '<div class="answer-sub">وحلّهم ' + totalTries + ' ' + (totalTries<=10 ? "مرات" : "مرة") + '، يعني أعاد بعضهم عشان يتحسن.</div>';
+    exHtml += '<div class="list-title">امتحانات دخلها</div>';
+    exHtml += entered.map(function(g){
+      var pctW = Math.max(0, Math.min(100, Math.round(g.bestRatio * 100)));
+      return '<div class="exam-item"><div class="t">' + esc(g.title) + '</div>'
+        + '<div class="d">دخله <b>' + (g.tries === 1 ? "مرة واحدة" : timesWord(g.tries)) + '</b>'
+        + ' · أعلى درجة: <b>' + g.best + ' من ' + g.bestMax + '</b></div>'
+        + '<div class="exam-bar" role="img" aria-label="أعلى درجة ' + g.best + ' من ' + g.bestMax + '"><i style="width:' + pctW + '%"></i></div></div>';
+    }).join("");
+  }else{
+    exHtml += '<div class="empty-big">لسه مدخلش أي امتحان.</div>';
+  }
+
+  /* امتحانات لسه مدخلهاش: من قائمة امتحانات صفه في صفحة الطالب.
+     بنعرضها بس لو الصف معروف من اسم المجموعة، والعناوين بتتطابق،
+     عشان ما نقولش «لسه مدخلش» على امتحان دخله باسم مختلف. */
+  var CATALOG = {
+    g4:["أجهزة الكمبيوتر ومكوناتها","أدوات الاستكشاف العلمي","عمليات البحث على الإنترنت","أنظمة التشغيل"],
+    g5:["الأجهزة الملحقة بالكمبيوتر","الشبكات وأنواعها","الملفات الرقمية","مشاركة المعلومات وبرنامج إكسل"],
+    g6:["تكنولوجيا المستقبل","أدوات البحث الرقمي","حماية بياناتي الرقمية"],
+    p1:["التكنولوجيا الخضراء","النماذج والاستعلامات","الاختبار العملي","تصميم قواعد البيانات"],
+    p2:["الأنظمة الذكية","الاختبار العملي وترتيب الكود","تنسيق صفحات الويب","مشروعي الرقمي لمدرستي"],
+    p3:["النصوص والقوائم في بايثون","الدوال ذات المعاملات في بايثون","خوارزميات الذكاء الاصطناعي","التفكير الحاسوبي وبايثون"],
+    s1:["المعلومات والوسائط","الدوائر المنطقية"]
+  };
+  function gradeOf(group){
+    var g = normTitle(group);
+    if(/اولي ثانوي|الصف الاول الثانوي|sec ?1/.test(g)) return "s1";
+    if(/تالته اعدادي|الثالث الاعدادي|prep ?3/.test(g)) return "p3";
+    if(/تانيه اعدادي|الثاني الاعدادي|prep ?2/.test(g)) return "p2";
+    if(/اولي اعدادي|الاول الاعدادي|prep ?1/.test(g)) return "p1";
+    if(/سادسه|السادس|grade ?6|(^| )6( |$)/.test(g)) return "g6";
+    if(/خامسه|الخامس|grade ?5|(^| )5( |$)/.test(g)) return "g5";
+    if(/رابعه|الرابع|grade ?4|(^| )4( |$)/.test(g)) return "g4";
+    return "";
+  }
+  var grade = gradeOf(st.group || "");
+  if(grade && CATALOG[grade]){
+    var enteredKeys = entered.map(function(g){ return normTitle(g.title); });
+    function titleMatches(catalogTitle){
+      var c = normTitle(catalogTitle);
+      return enteredKeys.some(function(k){
+        return k === c || (k.length >= 6 && c.indexOf(k) >= 0) || (c.length >= 6 && k.indexOf(c) >= 0);
+      });
+    }
+    var matchedAny = CATALOG[grade].some(titleMatches);
+    /* لو دخل امتحانات بس ولا عنوان طابق القائمة، يبقى الأسماء مختلفة ومش هنخمّن */
+    if(!entered.length || matchedAny){
+      var notYet = CATALOG[grade].filter(function(t){ return !titleMatches(t); });
+      exHtml += '<div class="list-title">امتحانات لسه مدخلهاش</div>';
+      if(notYet.length){
+        exHtml += notYet.map(function(t){
+          return '<div class="simple-row"><span class="grow not-yet">' + esc(t) + '</span>'
+            + '<span class="st gray">لسه مدخلوش</span></div>';
+        }).join("");
+      }else{
+        exHtml += '<div class="answer-sub">دخل كل امتحانات صفه ✓</div>';
+      }
+    }
+  }
+  $("exBody").innerHTML = exHtml;
 
   /* ---------- ملاحظة من المدرس ---------- */
   var note = String(st.note != null ? st.note : (d.note != null ? d.note : "")).trim();
