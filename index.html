@@ -562,7 +562,7 @@ html[data-theme=light] .rv-search{background:#fff;color:#0f1b2d}
 .fu-ic.red{background:var(--red-soft);color:var(--red)}
 .fu-ic.blue{background:var(--blue-soft);color:#8fb8ff}
 .fu-ic.green{background:var(--green-soft);color:var(--green)}
-.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 2px}
+.qa{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 2px}
 .qa button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border-radius:16px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);color:var(--txt);font-size:12.5px;font-weight:700;min-height:70px}
 .qa button svg{color:var(--blue)}
 .hacc{margin-bottom:8px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card2),var(--card));overflow:hidden}
@@ -2049,6 +2049,7 @@ function render(){
     route==="exams" ? viewExams() :
     route==="all-exams" ? viewAllExams() :
     route==="review" ? viewReview() :
+    route==="latest-responses" ? viewLatestResponses() :
     route==="parent" ? viewParentReport() :
     route==="backup" ? viewBackup() :
     route==="saved" ? viewSaved() :
@@ -2407,6 +2408,7 @@ function viewHome(){
   h+='<div class="sec"><h2>محتاج متابعة</h2></div><div class="fu">'+(rows.length?rows.join(''):'<div class="fu-r"><span class="fu-ic green">'+ico("check",17)+'</span><span class="t">كل حاجة تمام. مفيش متأخرات ولا تنبيهات.</span></div>')+'</div>';
   /* اختصارات */
   h+='<div class="qa"><button type="button" data-act="nav" data-route="all-exams">'+ico("doc",20)+'<span>الاختبارات</span>'+(function(){var n=respNewTotal();return n?'<b class="qa-badge">'+ar(n)+'</b>':'';})()+'</button>'
+    +'<button type="button" data-act="nav" data-route="latest-responses">'+ico("clock",20)+'<span>آخر الردود</span>'+(function(){var n=respNewTotal();return n?'<b class="qa-badge">'+ar(n)+'</b>':'';})()+'</button>'
     +'<button type="button" data-act="add-student">'+ico("plus",20)+'<span>طالب جديد</span></button>'
     +'<button type="button" data-act="nav" data-route="late">'+ico("wa",20)+'<span>رسائل المتأخرين</span></button></div>';
   /* كل المجموعات */
@@ -5968,7 +5970,7 @@ function gateStatusHtml(c){
 }
 function gateDraw(){
   if(pinLocked()) return;
-  if(route !== 'all-exams' && route !== 'review') return;
+  if(route !== 'all-exams' && route !== 'review' && route !== 'latest-responses') return;
   render();
 }
 async function gateLoad(exam, limit){
@@ -6097,7 +6099,7 @@ function respBackgroundAll(force){
       var rs = gateRes[due[i].id]; if(rs && rs.needkey) break;
     }
     respBgBusy = false;
-    if(route === 'home') render();
+    if(route === 'home' || route === 'latest-responses') render();
   })();
 }
 function respAutoTick(){
@@ -6189,6 +6191,7 @@ function viewAllExams(){
     + '<button class="btn sm" data-act="class-edit">'+ico('plus',16)+' إضافة صف</button></div>'
     + '<h1 class="page-title">الاختبارات</h1><div class="page-sub">ردود الاختبارات لكل صف دراسي</div>'
     + '<div class="kps" id="examBrowseTotals" style="margin:12px 0 10px">'+kpt('صفوف فيها ردود',ar(withRows),'doc')+kpt('إجمالي الردود',ar(total),'check')+'</div>'
+    + '<button type="button" class="btn primary block" data-act="nav" data-route="latest-responses" style="margin:0 0 10px">'+ico('clock',18)+' آخر الردود — مين سلّم وحالته إيه؟</button>'
     + autoPubCard()
     + '<div class="resp-line '+(gateReadKey()?'ok':'warn')+'" style="margin:0 0 10px;border-radius:14px"><span class="resp-dot"></span><span class="resp-lt">'+(gateReadKey()?'متصل بالبوابة · الردود بتنزل لوحدها':'مش متصل بالبوابة · اربط مرة واحدة والردود تنزل لوحدها')+'</span>'+(gateReadKey()?'':'<button type="button" class="btn primary sm" data-act="gate-key-open">ربط تلقائي</button>')+'</div>'
     + '<details class="hacc" style="margin-bottom:10px"><summary class="hacc-h">'+ico('cloud',16)+'<span style="flex:1">الربط بجوجل شيتس</span><span style="font-size:12px;color:var(--mut2);font-weight:600">تفاصيل</span></summary><div style="padding:0 10px 10px">'+sheetsControls()+'</div></details>'
@@ -7066,7 +7069,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -7288,7 +7291,7 @@ async function autoPublishClass(cid, force){
     rec.autoPubAt = new Date().toISOString();
     rec.publishedAt = rec.autoPubAt; rec.publishedCount = j.applied.length;
     autoPubLogAdd(d.title, j.applied.length, d.pending, rvRefreshNote(j));
-    if(route === 'all-exams' || route === 'review' || route === 'home') render();
+    if(route === 'all-exams' || route === 'review' || route === 'home' || route === 'latest-responses') render();
     return j.applied.length;
   }
   /* الرد مش واضح: نتأكد من السيرفر قبل ما نسجل فشل أو نعيد */
@@ -7304,7 +7307,7 @@ async function autoPublishClass(cid, force){
         rec.autoPubFp = fp; rec.autoPubAt = new Date().toISOString();
         rec.publishedAt = rec.autoPubAt; rec.publishedCount = rows.length;
         autoPubLogAdd(d.title, rows.length, d.pending, "");
-        if(route === 'all-exams' || route === 'review' || route === 'home') render();
+        if(route === 'all-exams' || route === 'review' || route === 'home' || route === 'latest-responses') render();
         return rows.length;
       }
     }
@@ -7354,6 +7357,256 @@ function autoPubKick(cid){
     else autoPublishAll();
   }, 600);
 }
+
+/* =======================  شاشة آخر الردود  =======================
+   كل رد وصل من أي امتحان في مكان واحد، الأحدث فوق، وحالته واضحة:
+   اتنشر لولي الأمر / مستني النشر / رقم غلط أو مكرر محتاج قرار / رد قديم.
+   الربط برقم الطالب بس زي باقي المنصة، وحالة «اتنشر» بتتأكد من السيرفر
+   نفسه (grades.list) مش تخمين. مفيش أي بيانات بتتنشر من الشاشة دي،
+   وزرار النشر هو نفسه «انشر دلوقتي» الموجود. */
+var lrF = {g:"", exam:"", status:"all", q:""};
+var lrShow = 60;
+var lrPub = Object.create(null);   /* cid -> {at, byNo:{no:{score,max}}, err} */
+var lrPubBusy = false, lrBusy = false;
+
+function lrCollect(){
+  var byNo = {}, dup = {};
+  (S.students || []).forEach(function(st){
+    var n = stNoText(st); if(!n) return;
+    n = String(Number(n));
+    if(byNo[n] && byNo[n].id !== st.id) dup[n] = 1;
+    byNo[n] = st;
+  });
+  var items = [], excluded = 0;
+  (S.examClasses || []).forEach(function(c){
+    if(!(c.rows || []).length) return;
+    var cols = classColumns(c.headers || []);
+    if(cols.score < 0) return;
+    var keys = (c.headers || []).map(normName), clsCol = -1;
+    ["class","group","class name","الفصل","المجموعة","الصف","اسم الفصل"].forEach(function(w){
+      if(clsCol >= 0) return;
+      var k = normName(w), i = keys.findIndex(function(h){ return h === k || h.indexOf(k) === 0; });
+      if(i >= 0) clsCol = i;
+    });
+    var rec = ((S.review || {})[c.id] || {}), res = rec.res || {};
+    var legacy = !!AUTOPUB_LEGACY_FORMS[dedupeName(c.form)];
+    var seen = {};
+    (c.rows || []).forEach(function(row, i){
+      if(!Array.isArray(row)) return;
+      var name = cols.name >= 0 ? String(row[cols.name] == null ? "" : row[cols.name]).trim() : "";
+      var no = cols.num >= 0 ? rvNumParse(row[cols.num]) : "";
+      if(!no && clsCol >= 0) no = rvNumParse(row[clsCol]);
+      if(!name && !no) return;
+      var cell = row[cols.score];
+      var max = rvRowMax(cell);
+      var sc = rvScoreOf(cell, max);
+      if(sc === null) return;
+      var ts = cols.time >= 0 ? String(row[cols.time] == null ? "" : row[cols.time]).trim() : "";
+      var base = [no, normName(name), String(sc), ts.slice(0, 40)].join("|");
+      seen[base] = (seen[base] || 0) + 1;
+      var r = res[base + "#" + seen[base]] || null;
+      if(r && r.act === "exclude"){ excluded++; return; }
+      var st = (no && byNo[no]) ? byNo[no] : null, picked = false, confirmed = false;
+      if(r && r.sid){ var s2 = studentById(r.sid); if(s2){ st = s2; picked = true; } }
+      if(r && (r.act === "confirm" || r.act === "pick")) confirmed = true;
+      items.push({cid:c.id, grade:c.name, exam:rvTitleOf(c, rec), form:c.form || "", legacy:legacy,
+        i:i, name:name, no:no, score:sc, max:max, ts:ts, tv:respTimeVal(ts),
+        st:st, sid:st ? st.id : "", dup:!!(no && dup[no] && !picked), confirmed:confirmed,
+        status:"", why:"", attempts:1, best:sc, isBest:true});
+    });
+  });
+  /* المحاولات المتعددة لنفس الطالب في نفس الامتحان: الأعلى هي اللي بتتنشر */
+  var bySid = {};
+  items.forEach(function(it){ if(it.sid) (bySid[it.cid + "|" + it.sid] = bySid[it.cid + "|" + it.sid] || []).push(it); });
+  Object.keys(bySid).forEach(function(k){
+    var list = bySid[k];
+    var chosen = list.filter(function(x){ return x.confirmed; });
+    var best = (chosen.length === 1 ? chosen[0]
+      : list.slice().sort(function(a, b){ return (b.score - a.score) || (b.i - a.i); })[0]);
+    list.forEach(function(it){
+      it.attempts = list.length;
+      it.best = best.score;
+      it.bestMax = best.max;
+      it.isBest = (it === best);
+    });
+  });
+  items.forEach(function(it){
+    if(!it.no && !it.st){ it.status = "old"; it.why = "رد قديم من غير رقم طالب"; return; }
+    if(it.dup && !it.confirmed){ it.status = "decision"; it.why = "الرقم مكرر بين أكتر من طالب"; return; }
+    if(it.no && !it.st){ it.status = "decision"; it.why = "الرقم مش في قايمة الطلبة"; return; }
+    if(it.st && !stNoText(it.st)){ it.status = "decision"; it.why = "الطالب ملوش رقم في المنصة"; return; }
+    if(it.legacy){ it.status = "old"; it.why = "فورم قديم مشترك (مؤرشف) — النشر بيتم من صف الفورم الجديد"; return; }
+    var cache = lrPub[it.cid];
+    var srv = cache && cache.byNo ? cache.byNo[stNoText(it.st)] : null;
+    if(srv && Number(srv.score) === Number(it.best) && (!(Number(it.bestMax) > 0) || !(Number(srv.max) > 0) || Number(srv.max) === Number(it.bestMax))){
+      it.status = "published";
+    } else {
+      it.status = "waiting";
+      if(!rvApiUrl() || !rvApiToken()) it.why = "رابط النشر مش متظبط";
+      else if(cache && cache.err) it.why = "مش قادر يتأكد من السيرفر دلوقتي";
+      else if(!cache) it.why = "بيتأكد من حالة النشر…";
+    }
+  });
+  items.sort(function(a, b){ return (b.tv - a.tv) || (b.i - a.i); });
+  return {items:items, excluded:excluded};
+}
+/* تأكيد حالة النشر من السيرفر لكل امتحان فيه ردود مربوطة */
+async function lrCheckPublished(force){
+  if(lrPubBusy || pinLocked()) return;
+  if(!rvApiUrl() || !rvApiToken()) return;
+  var now = Date.now(), todo = [];
+  (S.examClasses || []).forEach(function(c){
+    if(!(c.rows || []).length || !gateExamName(c)) return;
+    if(AUTOPUB_LEGACY_FORMS[dedupeName(c.form)]) return;
+    var cache = lrPub[c.id];
+    if(!force && cache && now - cache.at < 60000) return;
+    todo.push(c.id);
+  });
+  if(!todo.length) return;
+  lrPubBusy = true;
+  try{
+    for(var i = 0; i < todo.length; i++){
+      var cid = todo[i];
+      try{
+        autoPubEnsureExamId(cid);
+        var list = await rvList(cid);
+        if(list.supported){
+          var byNo = {};
+          rvManaged(list).forEach(function(r){ byNo[String(r.no)] = {score:Number(r.score), max:Number(r.max)}; });
+          lrPub[cid] = {at:Date.now(), byNo:byNo, err:""};
+        } else {
+          lrPub[cid] = {at:Date.now(), byNo:null, err:"badreply"};
+        }
+      }catch(e){
+        lrPub[cid] = {at:Date.now(), byNo:null, err:"offline"};
+      }
+    }
+  }finally{ lrPubBusy = false; }
+  if(route === "latest-responses" && !pinLocked()) render();
+}
+async function lrPublish(){
+  if(lrBusy) return;
+  lrBusy = true;
+  try{
+    await autoPubNow();
+    lrPub = Object.create(null);
+    await lrCheckPublished(true);
+  }finally{ lrBusy = false; }
+  if(route === "latest-responses") render();
+}
+async function lrRefresh(){
+  if(lrBusy || pinLocked()) return;
+  lrBusy = true;
+  toast("بينزّل آخر الردود من الفورمات…");
+  try{
+    var list = (S.examClasses || []).filter(function(c){ return !!gateExamName(c); });
+    for(var i = 0; i < list.length; i++){
+      try{ await gateFetchClass(list[i].id, {force:true}); }catch(e){}
+    }
+    lrPub = Object.create(null);
+    await lrCheckPublished(true);
+  }finally{ lrBusy = false; }
+  if(route === "latest-responses") render();
+}
+function lrBadge(it){
+  if(it.status === "published") return '<span class="tag green">اتنشر لولي الأمر ✓</span>';
+  if(it.status === "waiting") return '<span class="tag amber">مستني النشر</span>';
+  if(it.status === "decision") return '<span class="tag red">رقم غلط أو مكرر — محتاج قرار</span>';
+  return '<span class="tag">رد قديم</span>';
+}
+function viewLatestResponses(){
+  var d = lrCollect(), all = d.items;
+  setTimeout(function(){ try{ lrCheckPublished(false); }catch(e){} }, 300);
+  var todayKey = isoOf(new Date());
+  var cnt = {today:0, published:0, waiting:0, decision:0, old:0};
+  all.forEach(function(it){
+    cnt[it.status]++;
+    if(it.tv && new Date(it.tv).toISOString().slice(0, 10) === todayKey) cnt.today++;
+  });
+  var q = normName(lrF.q), qn = pinDigits(lrF.q).replace(/\D/g, "");
+  var list = all.filter(function(it){
+    if(lrF.status !== "all" && it.status !== lrF.status) return false;
+    if(lrF.exam && it.cid !== lrF.exam) return false;
+    if(lrF.g === "__none" && it.st && it.st.groupId) return false;
+    if(lrF.g && lrF.g !== "__none" && !(it.st && it.st.groupId === lrF.g)) return false;
+    if(q){
+      var hay = normName((it.st ? it.st.name : "") + " " + it.name + " " + it.exam);
+      var no = it.st ? stNoText(it.st) : it.no;
+      if(hay.indexOf(q) < 0 && !(qn && no && String(no).indexOf(qn) >= 0)) return false;
+    }
+    return true;
+  });
+  function tile(l, v, col){ return '<div class="resp-t"><div class="resp-tl">' + l + '</div><div class="resp-tv"' + (col ? ' style="color:' + col + '"' : '') + '>' + v + '</div></div>'; }
+  var h = '<div class="top"><button class="back-btn" data-act="nav" data-route="home">' + ico('chevR',18) + ' الرئيسية</button><div class="spacer"></div></div>'
+    + '<h1 class="page-title">آخر الردود</h1><div class="page-sub">كل رد وصل من أي امتحان، وحالته وصلت لفين</div>'
+    + '<div class="card" style="margin:12px 0 10px;padding:12px 14px"><p class="exam-over-meta" style="margin:0;line-height:1.9">'
+    + 'الرحلة: الطالب يسلّم الامتحان ← الرد يوصل هنا ← تدوس «انشر دلوقتي» ← النتيجة تظهر لولي الأمر. '
+    + 'الاسكرين شوت اللي بيبعتها الطالب في الجروب إثبات بس، النتيجة بتوصل من زرار التسليم نفسه. '
+    + 'دوس على أي رد يفتح مراجعة امتحانه.</p></div>'
+    + '<div class="card resp-card" style="margin:0 0 10px"><div class="resp-tiles">'
+    + tile('ردود النهاردة', ar(cnt.today)) + tile('اتنشرت لولي الأمر', ar(cnt.published), 'var(--green)')
+    + tile('مستنية النشر', ar(cnt.waiting), cnt.waiting ? 'var(--amber)' : '')
+    + tile('محتاجة قرار', ar(cnt.decision), cnt.decision ? '#f87171' : '')
+    + '</div>'
+    + (cnt.old ? '<p class="exam-over-meta" style="margin:8px 0 0">وفي ' + ar(cnt.old) + ' رد قديم (من غير رقم أو من فورم قديم مؤرشف) — دول مش بيتنشروا.</p>' : '')
+    + (d.excluded ? '<p class="exam-over-meta" style="margin:4px 0 0">و' + ar(d.excluded) + ' رد انت تجاهلته قبل كده — مش ظاهرين هنا.</p>' : '')
+    + '</div>'
+    + '<button type="button" class="btn primary block" data-act="lr-publish"' + (lrBusy ? ' disabled' : '') + '>' + (lrBusy ? 'شغال…' : 'انشر دلوقتي') + '</button>'
+    + '<button type="button" class="btn block" data-act="lr-refresh" style="margin-top:6px"' + (lrBusy ? ' disabled' : '') + '>تحديث الردود من الفورمات</button>';
+  if(!gateReadKey()){
+    h += '<p class="pin-warning" role="status" style="margin-top:10px">مفتاح قراءة الردود مش محفوظ على الجهاز ده — الردود الجديدة مش هتنزل. اربطه من صفحة «الاختبارات» مرة واحدة.</p>';
+  }
+  var examOpts = (S.examClasses || []).filter(function(c){ return (c.rows || []).length; });
+  h += '<div class="search" style="margin-top:12px">' + ico('search',18)
+    + '<input id="lrq" type="search" placeholder="ابحث بالاسم أو رقم الطالب" value="' + esc(lrF.q) + '" autocomplete="off"></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px">'
+    + '<div class="field" style="margin:0"><label for="lrGroup">المجموعة</label><select id="lrGroup">'
+    + '<option value="">كل المجموعات</option>'
+    + (S.groups || []).map(function(g){ return '<option value="' + esc(g.id) + '"' + (lrF.g === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('')
+    + '<option value="__none"' + (lrF.g === "__none" ? ' selected' : '') + '>بدون مجموعة / مش مربوط</option>'
+    + '</select></div>'
+    + '<div class="field" style="margin:0"><label for="lrExam">الامتحان</label><select id="lrExam">'
+    + '<option value="">كل الامتحانات</option>'
+    + examOpts.map(function(c){ return '<option value="' + esc(c.id) + '"' + (lrF.exam === c.id ? ' selected' : '') + '>' + esc(c.name) + ' — ' + esc(c.form || "") + '</option>'; }).join('')
+    + '</select></div></div>';
+  var flts = [['all','الكل',all.length],['published','اتنشرت',cnt.published],['waiting','مستنية النشر',cnt.waiting],
+              ['decision','محتاجة قرار',cnt.decision],['old','قديمة',cnt.old]];
+  h += '<div class="fbar">' + flts.map(function(x){
+    return '<button type="button" class="fb' + (lrF.status === x[0] ? ' on' : '') + '" data-act="lr-status" data-f="' + x[0] + '">' + x[1] + '<b>' + ar(x[2]) + '</b></button>';
+  }).join('') + '</div>';
+  if(!all.length){
+    h += '<div class="card empty">لسه مفيش ردود منزّلة على الجهاز ده. دوس «انشر دلوقتي» عشان ينزّل الردود من الفورمات وينشر الصح منها.</div>';
+    return h;
+  }
+  function row(it){
+    var nm = (it.st && !it.dup) ? it.st.name : (it.name || ("رقم " + it.no));
+    var sub = [];
+    sub.push(it.dup ? 'الرقم مكرر بين أكتر من طالب' : it.st ? esc(gName(it.st.groupId)) : 'مش مربوط بطالب');
+    if(it.st && stNoText(it.st)) sub.push('رقم <span dir="ltr">' + esc(stNoText(it.st)) + '</span>');
+    else if(it.no) sub.push('رقم مكتوب <span dir="ltr">' + esc(it.no) + '</span>');
+    sub.push(esc(it.grade) + ' · ' + esc(it.exam));
+    sub.push(it.ts ? esc(respWhen(it.ts)) : 'الوقت مش متاح في الرد');
+    if(it.st && !it.dup && it.name && normName(it.name) !== normName(it.st.name)) sub.push('الاسم المكتوب: ' + esc(it.name));
+    if(it.attempts > 1) sub.push(it.isBest ? 'أعلى درجة من ' + ar(it.attempts) + ' محاولات' : 'محاولة من ' + ar(it.attempts) + ' — الأعلى ' + ar(it.best));
+    if(it.why) sub.push(esc(it.why));
+    return '<button type="button" class="row tap" data-act="lr-row" data-eid="' + esc(it.cid) + '">'
+      + '<div class="av">' + esc(String(nm || "?").trim().charAt(0) || "?") + '</div>'
+      + '<div class="r-main"><div class="r-name">' + esc(nm) + ' ' + lrBadge(it) + '</div>'
+      + '<div class="r-sub" style="flex-wrap:wrap">' + sub.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div></div>'
+      + '<div class="resp-end"><div class="resp-sc">' + ar(it.score) + (it.max > 0 ? ' <span>/ ' + ar(it.max) + '</span>' : '') + '</div></div>'
+      + '<span class="resp-chev">' + ico('chev',16) + '</span></button>';
+  }
+  var shown = list.slice(0, lrShow);
+  h += '<div class="sec"><h2>الردود</h2><span class="count">' + ar(list.length) + ' رد · الأحدث فوق</span></div>'
+    + '<div class="rows">' + (shown.length ? shown.map(row).join('') : '<div class="card empty">مفيش ردود مطابقة للفلتر ده.</div>') + '</div>';
+  if(list.length > shown.length){
+    h += '<button type="button" class="btn block" data-act="lr-more" style="margin-top:10px">اعرض أكتر (' + ar(list.length - shown.length) + ' باقي)</button>';
+  }
+  h += '<p class="resp-hint">الترتيب بالأحدث حسب وقت التسليم المكتوب في الرد نفسه، والرد اللي من غير وقت بيظهر تحت. '
+    + 'حالة «اتنشر لولي الأمر» متأكدة من السيرفر، ولو النت مقطوع هتظهر «مستني النشر» لحد ما يتأكد.</p>';
+  return h;
+}
+
 
 function rvPublish(cid){
   var d = rvData(cid);
@@ -8589,6 +8842,11 @@ document.addEventListener("click", function(e){
         return;
       }
       case "auto-pub-now": autoPubNow(); return;
+      case "lr-publish": lrPublish(); return;
+      case "lr-refresh": lrRefresh(); return;
+      case "lr-status": lrF.status = el.getAttribute("data-f") || "all"; lrShow = 60; render(); return;
+      case "lr-more": lrShow += 60; render(); return;
+      case "lr-row": rvOpen(el.getAttribute("data-eid")); return;
       case "auto-pub-toggle": { settings().autoPublish = !autoPubOn(); saveState(); render();
         toast(autoPubOn() ? "النشر التلقائي اشتغل" : "النشر التلقائي وقف — النشر يدوي من المراجعة");
         if(autoPubOn()) autoPublishAll(true).then(function(){}); return; }
@@ -8945,6 +9203,14 @@ document.addEventListener("input", function(e){
     if(el3){ el3.focus(); try{ el3.setSelectionRange(pos3,pos3); }catch(err){} }
     return;
   }
+  if(e.target && e.target.id==="lrq"){
+    lrF.q = e.target.value; lrShow = 60;
+    var posL = e.target.selectionStart;
+    render();
+    var elL = document.getElementById("lrq");
+    if(elL){ elL.focus(); try{ elL.setSelectionRange(posL,posL); }catch(err){} }
+    return;
+  }
   if(e.target && e.target.id==="q"){
     sub.q = e.target.value;
     var pos = e.target.selectionStart;
@@ -8956,6 +9222,8 @@ document.addEventListener("input", function(e){
 document.addEventListener("change", function(e){
   if(e.target.id==='driveOn'){ driveToggle(!!e.target.checked); return; }
   if(e.target.id==='todayGroup'){sub.gid=e.target.value;sub.key=null;render();return;}
+  if(e.target.id==='lrGroup'){lrF.g=e.target.value;lrShow=60;render();return;}
+  if(e.target.id==='lrExam'){lrF.exam=e.target.value;lrShow=60;render();return;}
   if(e.target.id==='classCsv'){
     var file=e.target.files && e.target.files[0];
     if(file)importClassResponses(file,openExamClass);
