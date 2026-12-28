@@ -820,6 +820,7 @@ var EXAM_SEED_ADD = [
   {name:'خامسة ابتدائي — الملفات الرقمية', form:'خامسة ابتدائي - الملفات الرقمية - Digital Files', sheetId:''},
   {name:'خامسة ابتدائي — مشاركة المعلومات وبرنامج إكسل', form:'خامسة ابتدائي - مشاركة المعلومات وبرنامج إكسل - Information Sharing and MS Excel', sheetId:''},
   {name:'سادسة ابتدائي — تكنولوجيا المستقبل', form:'سادسة ابتدائي - تكنولوجيا المستقبل - Future Technology', sheetId:''},
+  {name:'سادسة ابتدائي — كيف تعمل أنظمة التشغيل', form:'سادسة ابتدائي - كيف تعمل أنظمة التشغيل', sheetId:''},
   {name:'سادسة ابتدائي — حماية بياناتي الرقمية', form:'سادسة ابتدائي - حماية بياناتي الرقمية - Protecting My Digital Data', sheetId:''},
   {name:'أولى إعدادي — النماذج والاستعلامات', form:'أولى إعدادي - النماذج والاستعلامات - Microsoft Access Forms and Queries', sheetId:''},
   {name:'أولى إعدادي — تصميم قواعد البيانات', form:'أولى إعدادي - تصميم قواعد البيانات - Database Design (Microsoft Access)', sheetId:''},
@@ -6712,7 +6713,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -6783,6 +6784,7 @@ function autoPubEnsureExamId(cid){
     "خامسة ابتدائي - مشاركة المعلومات وبرنامج إكسل - information sharing and ms excel": "ex_g5_excel",
     "سادسة ابتدائي - تكنولوجيا المستقبل - future technology": "ex_g6_future",
     "سادسة ابتدائي - حماية بياناتي الرقمية - protecting my digital data": "ex_g6_protect",
+    "سادسة ابتدائي - كيف تعمل أنظمة التشغيل": "ex_g6_os",
     "أولى إعدادي - النماذج والاستعلامات - microsoft access forms and queries": "ex_p1_access",
     "أولى إعدادي - تصميم قواعد البيانات - database design (microsoft access)": "ex_p1_database",
     "تانية إعدادي - تنسيق صفحات الويب - web page format css": "ex_p2_css",
