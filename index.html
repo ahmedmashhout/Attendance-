@@ -2039,6 +2039,7 @@ function render(){
     route==="attend" ? viewAttend() :
     route==="today-att" ? viewToday() :
     route==="students" ? viewStudents() :
+    route==="parent-codes" ? viewParentCodes() :
     route==="grades" ? viewGrades() :
     route==="payments" ? viewPayments() :
     route==="reports" ? viewReports() :
@@ -2866,6 +2867,138 @@ function stuNumbersSheet(preset){
   if(sel) sel.onchange = function(){ nosPick = this.value || ""; stuNumbersSheet(nosPick); };
 }
 
+
+/* ======================= أكواد أولياء الأمور (خطوة التأمين الأولى) =======================
+   توليد فقط: الأكواد محفوظة على جهاز المدرس في مفتاح منفصل، ومش بتترفع ولا بتتنشر،
+   والدخول بالكود لسه مش مفعّل في صفحة ولي الأمر (فترة توزيع/سماح). */
+var PC_KEY = KEY + '_parent_codes';
+function pcLoad(){
+  try{ var d=JSON.parse(localStorage.getItem(PC_KEY)||'{}');
+    return (d && typeof d==='object' && !Array.isArray(d)) ? d : {}; }
+  catch(e){ return {}; }
+}
+function pcStore(d){
+  try{ localStorage.setItem(PC_KEY, JSON.stringify(d)); return true; }
+  catch(e){ toast('مش قادر أحفظ الأكواد على الجهاز — المساحة ممكن تكون مليانة'); return false; }
+}
+function parentCodeOf(sid){
+  var rec = pcLoad()[sid];
+  var c = rec && typeof rec==='object' ? String(rec.code||'') : String(rec||'');
+  return /^[0-9]{6}$/.test(c) ? c : '';
+}
+function pcEasy(c){
+  if(/^(\d)\1{5}$/.test(c)) return true;                    /* 000000 / 111111 */
+  if(c==='123456' || c==='654321' || c==='012345' || c==='543210') return true;
+  var asc=true, desc=true;
+  for(var i=1;i<6;i++){ var d=+c[i]-+c[i-1]; if(d!==1) asc=false; if(d!==-1) desc=false; }
+  if(asc||desc) return true;                                 /* تسلسل كامل */
+  for(var p=1;p<=3;p++){                                     /* نمط مكرر 121212 / 123123 */
+    var pat=c.slice(0,p), ok=true;
+    for(var j=0;j<6;j++) if(c[j]!==pat[j%p]){ ok=false; break; }
+    if(ok) return true;
+  }
+  if(/^(\d\d)\1\1$/.test(c)) return true;
+  return false;
+}
+function pcRandomCode(used){
+  var buf = new Uint32Array(1);
+  for(var tries=0; tries<1000; tries++){
+    var c='';
+    while(c.length<6){
+      if(window.crypto && crypto.getRandomValues){
+        crypto.getRandomValues(buf);
+        var v = buf[0];
+        if(v >= 4294967290) continue; /* رفض عشان التوزيع يبقى متساوي */
+        c += String(v % 10);
+      }else{
+        c += String(Math.floor(Math.random()*10));
+      }
+    }
+    if(!pcEasy(c) && !used[c]) return c;
+  }
+  return '';
+}
+function pcGenerateMissing(){
+  var codes = pcLoad(), used = {};
+  Object.keys(codes).forEach(function(k){
+    var rec=codes[k], c=rec&&typeof rec==='object'?String(rec.code||''):String(rec||'');
+    if(/^[0-9]{6}$/.test(c)) used[c]=1;
+  });
+  var added=0;
+  S.students.forEach(function(st){
+    if(parentCodeOf(st.id)) return;
+    var c = pcRandomCode(used);
+    if(!c) return;
+    used[c]=1;
+    codes[st.id] = {code:c, at:new Date().toISOString()};
+    added++;
+  });
+  if(added && !pcStore(codes)) return 0;
+  return added;
+}
+function pcMessage(st){
+  return 'السلام عليكم 🌷\n'
+    + 'كود ولي الأمر الخاص بـ ' + st.name + '\n'
+    + 'رقم الطالب: ' + (stNoText(st)||'—') + '\n'
+    + 'الكود السري: ' + parentCodeOf(st.id) + '\n'
+    + 'احتفظ بالكود ده لنفسك وما تشاركهوش مع حد، لأنه هيتطلب قريبًا للدخول على منصة متابعة ولي الأمر.\n'
+    + 'رابط المنصة: https://ahmedmashhout.github.io/Attendance-/parent.html\n'
+    + 'مستر أحمد مشحوت — افهم، طبّق، ابتكر';
+}
+function pcAllText(){
+  var lines=['أكواد أولياء الأمور — قائمة خاصة، ما تشاركهاش علنًا',''];
+  S.students.slice().sort(function(a,b){ return a.name.localeCompare(b.name,'ar'); }).forEach(function(st){
+    lines.push(st.name+' — رقم الطالب '+(stNoText(st)||'—')+' — '+gName(st.groupId)+' — الكود: '+(parentCodeOf(st.id)||'لسه ما اتولدش'));
+  });
+  return lines.join('\n');
+}
+function pcCopy(text, msg){
+  function done(){ toast(msg); }
+  function fail(){ toast('النسخ ما اشتغلش — انسخ يدوي'); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ ctLegacyCopy(text)?done():fail(); });
+  }else{ ctLegacyCopy(text)?done():fail(); }
+}
+function pcDownload(){
+  var blob=new Blob(['\ufeff'+pcAllText()],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='parent-codes-private.txt';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+  toast('نزلت القائمة الخاصة — احفظها في مكان آمن');
+}
+function viewParentCodes(){
+  var have=S.students.filter(function(st){ return !!parentCodeOf(st.id); }).length;
+  var miss=S.students.length-have;
+  var h='<div class="top"><button class="back-btn" data-act="nav" data-route="students">'+ico('chevR',18)+' الطلبة</button></div>';
+  h+='<div class="page-title">🔐 أكواد أولياء الأمور</div>'
+    +'<div class="page-sub">خطوة التأمين الأولى — توليد وتوزيع بس، الدخول بالكود لسه مش مفعّل</div>';
+  h+='<div class="card" style="margin:10px 0;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.07)">'
+    +'<div style="font-size:13px;line-height:1.9;font-weight:700">⚠️ القائمة دي خاصة جدًا: ما تنشرهاش في جروب ولا على الصفحة، وابعت لكل ولي أمر كوده على الخاص بس.</div>'
+    +'<div style="font-size:12px;color:var(--mut);line-height:1.9">الأكواد محفوظة على جهازك بس ومش بتترفع لأي مكان. ولي الأمر لسه بيدخل برقم الطالب زي ما هو لحد ما نفعّل الكود بعد التوزيع.</div></div>';
+  h+='<div class="card" style="margin:0 0 10px"><div style="font-weight:800">عندك أكواد لـ '+ar(have)+' من '+ar(S.students.length)+' طالب'
+    +(miss?' — ناقص '+ar(miss):' — الكل جاهز ✓')+'</div>'
+    +(miss?'<button type="button" class="btn primary block" data-act="pc-generate" style="margin-top:8px">توليد أكواد أولياء الأمور ('+ar(miss)+' ناقص)</button>':'')
+    +'<button type="button" class="btn block" data-act="pc-copy-all" style="margin-top:8px">'+ico('copy',15)+' نسخ القائمة كلها</button>'
+    +'<button type="button" class="btn block" data-act="pc-download" style="margin-top:8px">'+ico('doc',15)+' تنزيل القائمة ملف نصي</button></div>';
+  if(!S.students.length) return h+'<div class="card empty">مفيش طلبة لسه.</div>';
+  var list=S.students.slice().sort(function(a,b){ return gName(a.groupId).localeCompare(gName(b.groupId),'ar') || a.name.localeCompare(b.name,'ar'); });
+  h+='<div class="rows">'+list.map(function(st){
+    var c=parentCodeOf(st.id);
+    return '<div class="row"><div class="av">'+esc(st.name.trim().charAt(0)||'?')+'</div>'
+      +'<div class="r-main"><div class="r-name">'+esc(st.name)+'</div>'
+      +'<div class="r-sub">#'+esc(stNoText(st)||'—')+' · '+esc(gName(st.groupId))+' · الكود: '
+      +(c?'<b dir="ltr" style="font-variant-numeric:tabular-nums;letter-spacing:2px">'+esc(c)+'</b>':'<span style="color:#fca5a5">لسه ما اتولدش</span>')
+      +'</div></div>'
+      +(c?'<button type="button" class="btn sm" data-act="pc-copy-one" data-sid="'+esc(st.id)+'">'+ico('copy',13)+' نسخ الرسالة</button>'
+          +'<button type="button" class="btn sm" data-act="pc-regen" data-sid="'+esc(st.id)+'">تغيير الكود</button>'
+        :'<button type="button" class="btn sm primary" data-act="pc-generate">توليد</button>')
+      +'</div>';
+  }).join('')+'</div>';
+  return h;
+}
+
 function viewStudents(){
   var q = sub.q.trim().toLowerCase();
   var list = S.students.slice();
@@ -2901,6 +3034,13 @@ function viewStudents(){
           : '<span class="stno-note">'+ico("check",14)+' كل الطلبة عندهم رقم — الأرقام بتتولد لوحدها من 1001</span>')
       + '<button type="button" class="btn sm" data-act="nos-open" style="margin-inline-start:auto">'+ico("copy",15)+' أرقام الطلاب</button>'
       + '</div>';
+  }
+  if(S.students.length){
+    var pcHave = S.students.filter(function(st){ return !!parentCodeOf(st.id); }).length;
+    h += '<div class="card" style="margin:0 0 10px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.06)">'
+      + '<div style="font-weight:800;margin-bottom:4px">🔐 توليد أكواد أولياء الأمور</div>'
+      + '<div style="font-size:12px;color:var(--mut);line-height:1.9">خطوة التأمين الأولى: كود سري 6 أرقام لكل ولي أمر. الأكواد محفوظة على جهازك بس، ولسه الدخول بالكود مش مفعّل — وزّعها على الخاص الأول. عندك أكواد لـ '+ar(pcHave)+' من '+ar(S.students.length)+' طالب.</div>'
+      + '<button type="button" class="btn primary block" data-act="pc-open" style="margin-top:8px">فتح أكواد أولياء الأمور</button></div>';
   }
   if(!S.students.length){
     h += '<div class="card empty"><div class="e-ic">'+ico("users",22)+'</div><b>لسه مفيش طلبة</b>ضيف الطلبة وحدد مجموعة كل واحد.</div>'
@@ -6880,7 +7020,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -8310,6 +8450,20 @@ document.addEventListener("click", function(e){
       case 'stu-copy-no': copyStudentNo(el.getAttribute('data-sid'), el); return;
       case 'stu-no-sheet': stuNoSheet(el.getAttribute('data-sid')); return;
       case 'stu-fill-nos': stuFillNos(); return;
+      case 'pc-open': go('parent-codes'); return;
+      case 'pc-generate': { var pcN=pcGenerateMissing(); render(); toast(pcN?('اتولد '+ar(pcN)+' كود جديد ✓'):'كل الطلبة عندهم أكواد أصلًا'); return; }
+      case 'pc-copy-one': { var pcSt=studentById(sid); if(pcSt&&parentCodeOf(pcSt.id)) pcCopy(pcMessage(pcSt),'اتنسخت رسالة '+pcSt.name+' ✓ ابعتها على الخاص'); return; }
+      case 'pc-copy-all': pcCopy(pcAllText(),'اتنسخت القائمة الخاصة ✓ ما تشاركهاش علنًا'); return;
+      case 'pc-download': pcDownload(); return;
+      case 'pc-regen': { var pcSt2=studentById(sid); if(!pcSt2) return;
+        confirmSheet('تغيير الكود','هتغيّر كود ولي أمر «'+esc(pcSt2.name)+'» والكود القديم هيقف. لازم تبعت الكود الجديد لولي الأمر على الخاص.','تغيير الكود',function(){
+          var codes=pcLoad(), used={};
+          Object.keys(codes).forEach(function(k){ if(k===pcSt2.id) return; var r=codes[k],cc=r&&typeof r==='object'?String(r.code||''):String(r||''); if(/^[0-9]{6}$/.test(cc)) used[cc]=1; });
+          var nc=pcRandomCode(used); if(!nc){ toast('مش قادر أولد كود جديد'); return false; }
+          codes[pcSt2.id]={code:nc,at:new Date().toISOString()};
+          if(!pcStore(codes)) return false;
+          render(); toast('اتغير كود '+pcSt2.name+' — ابعته على الخاص'); return true;
+        }); return; }
       case 'nos-open': stuNumbersSheet(el.getAttribute('data-gid')||""); return;
       case 'nos-renumber': stuNoRenumberNow(); return;
       case 'nos-copy-pick': (function(){
