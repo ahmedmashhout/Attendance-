@@ -5937,7 +5937,7 @@ function gateStale(c){ var ms = gateFreshMs(c); return !!ms && ms > 60*60*1000; 
 function gateWhyText(err){
   if(err === 'noexam') return 'الصف ده مش مربوط بامتحان في البوابة. اكتب اسم الامتحان بالحرف في خانة «اسم الفورم» من تعديل الصف.';
   if(err === 'unauthorized') return 'البوابة رفضت المفتاح.';
-  if(err === 'unknown_exam') return 'البوابة مش لاقية امتحان بالاسم ده. راجع «اسم الفورم» في تعديل الصف.';
+  if(err === 'unknown_exam') return 'البوابة لسه مش مسجلة الامتحان ده عندها — محتاجة تحديث كود البوابة مرة واحدة.';
   if(err === 'noscore') return 'الردود رجعت من غير عمود درجة.';
   if(err === 'noheaders') return 'الردود رجعت من غير عناوين أعمدة.';
   if(err === 'storage') return 'مقدرناش نحفظ الردود على الجهاز.';
@@ -7092,7 +7092,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -7587,10 +7587,19 @@ function viewLatestResponses(){
     return st && st.error && !st.needkey;
   });
   if(gateErrs.length){
+    var byWhy = {};
+    gateErrs.forEach(function(c){
+      var e = gateRes[c.id].error;
+      (byWhy[e] = byWhy[e] || []).push(c.name);
+    });
     h += '<div class="card" style="margin-top:10px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.07)">'
       + '<div style="font-size:12.5px;line-height:1.9;color:#fcd34d;font-weight:700">في ' + ar(gateErrs.length) + ' امتحان ردوده ما نزلتش:</div>'
-      + gateErrs.map(function(c){
-          return '<p class="exam-over-meta" style="margin:4px 0">' + esc(c.name) + ' — ' + esc(gateWhyText(gateRes[c.id].error)) + '</p>';
+      + Object.keys(byWhy).map(function(e){
+          var names = byWhy[e];
+          var why = e === 'unknown_exam'
+            ? 'البوابة لسه مش مسجلة الامتحانات دي عندها — محتاجة تحديث كود البوابة مرة واحدة، مش تعديل اسم الفورم.'
+            : gateWhyText(e);
+          return '<p class="exam-over-meta" style="margin:4px 0"><b>' + ar(names.length) + ' امتحان:</b> ' + esc(why) + '<br>' + esc(names.join('، ')) + '</p>';
         }).join('')
       + '</div>';
   }
