@@ -4703,7 +4703,7 @@ function impReason(r){
   if(r.reason==="dup") return "مكرر — نفس الطالب ونفس التوقيت";
   if(r.reason==="replace") return "عنده درجة بالفعل في الاختبار ده";
   if(r.reason==="dup-file") return "نفس الطالب متكرر في الملف ده";
-  if(r.reason==="id-notfound") return "الرقم مش موجود في المجموعة";
+  if(r.reason==="id-notfound") return "الرقم مش موجود في قايمة الطلبة";
   if(r.reason==="nonum") return "من غير رقم طالب — الربط بالرقم بس";
   if(r.reason==="dupno") return "الرقم مكرر بين أكتر من طالب";
   if(r.reason==="ambiguous") return "أكتر من طالب بنفس الاسم";
@@ -4731,8 +4731,14 @@ function impPreview(){
     var k = normName(st.name);
     if(!byNorm[k]) byNorm[k] = [];
     byNorm[k].push(st);
+  });
+  /* الرقم الفريد بيتلاقى في أي مجموعة، مش مجموعة الاستيراد بس */
+  (S.students || []).forEach(function(st){
     if(st.no){ var nk = String(Number(st.no)); if(byNo[nk] && byNo[nk].id !== st.id) byNoDup[nk] = 1; byNo[nk] = st; }
   });
+  function impGradeOf(st){
+    return S.grades.find(function(x){ return x.groupId===st.groupId && normName(x.title)===normName(imp.title); }) || null;
+  }
   var auto=[], review=[], claimed={}, i, r, name, sc, key, exact, near, item, st, prevTs, hasMark, noKey, stByNo;
   for(i=1;i<rows.length;i++){
     r = rows[i];
@@ -4754,8 +4760,9 @@ function impPreview(){
     if(byNoDup[noKey]){ item.reason = "dupno"; review.push(item); continue; }
     if(!stByNo){ item.reason = "id-notfound"; review.push(item); continue; }
     st = stByNo; item.by = "no";
-    prevTs = grade && grade.stamps ? grade.stamps[st.id] : "";
-    hasMark = !!(grade && grade.marks && grade.marks[st.id]!=null);
+    var stGrade = impGradeOf(st);
+    prevTs = stGrade && stGrade.stamps ? stGrade.stamps[st.id] : "";
+    hasMark = !!(stGrade && stGrade.marks && stGrade.marks[st.id]!=null);
     if(claimed[st.id]!==undefined){
       item.reason = (claimed[st.id]===item.ts) ? "dup" : "dup-file";
       item.sid = st.id; review.push(item);
@@ -4781,29 +4788,38 @@ function impPreview(){
       var cands = u.exact.concat(u.near);
       var seen = {};
       cands = cands.filter(function(x){ if(seen[x.id]) return false; seen[x.id]=1; return true; });
-      var rest = pool.filter(function(x){ return cands.indexOf(x)<0; });
+      var rest = (S.students || []).filter(function(x){ return cands.indexOf(x)<0; });
       function opt(x){
-        var has = imp.grade && imp.grade.marks && imp.grade.marks[x.id]!=null;
-        var who = x.phone ? esc(x.phone) : ('طالب '+(pool.indexOf(x)+1));
+        var xg = impGradeOf(x);
+        var has = xg && xg.marks && xg.marks[x.id]!=null;
+        var who = esc(gName(x.groupId)) + (x.no ? ' — رقم '+esc(String(x.no)) : '');
         return '<option value="'+x.id+'">'+esc(x.name)+' — '+who+(has? ' — عنده '+esc(String(imp.grade.marks[x.id])) : '')+'</option>';
       }
       return '<div class="field"><label>'+esc(u.name)+' — '+esc(String(u.score))+'</label>'
         + '<div style="font-size:11px;color:#fcd34d;margin-bottom:6px">'+impReason(u)+'</div>'
         + '<select data-imp-pick="'+k+'"><option value="">تجاهل</option>'
         + (cands.length? '<optgroup label="الأقرب">'+cands.map(opt).join("")+'</optgroup>' : '')
-        + '<optgroup label="كل طلبة المجموعة">'+rest.map(opt).join("")+'</optgroup>'
+        + '<optgroup label="كل الطلبة">'+rest.map(opt).join("")+'</optgroup>'
         + '</select></div>';
     }).join("");
   }
   openSheet({title:"مراجعة الاستيراد", body:body, okText:"استيراد", onOk:function(){
     var grade = imp.grade;
-    if(!grade){ grade = {id:uid("gr"), groupId:imp.gid, title:imp.title, max:imp.max, date:TODAY, marks:{}, stamps:{}}; S.grades.push(grade); imp.grade = grade; }
-    if(!grade.stamps) grade.stamps = {};
+    function gradeFor(sid){
+      var st = studentById(sid);
+      var gid = st ? st.groupId : imp.gid;
+      var g = S.grades.find(function(x){ return x.groupId===gid && normName(x.title)===normName(imp.title); });
+      if(!g){ g = {id:uid("gr"), groupId:gid, title:imp.title, max:imp.max, date:TODAY, marks:{}, stamps:{}}; S.grades.push(g); }
+      if(!g.stamps) g.stamps = {};
+      if(gid === imp.gid) imp.grade = g;
+      return g;
+    }
     var added=0, confirmed=0, replaced=0, dup=0, skipped=0, skippedNames=[];
     imp.auto.forEach(function(r){
       if(!r.sid) return;
-      grade.marks[r.sid] = Math.min(imp.max, Math.max(0, r.score));
-      grade.stamps[r.sid] = r.ts || TODAY;
+      var g = gradeFor(r.sid);
+      g.marks[r.sid] = Math.min(imp.max, Math.max(0, r.score));
+      g.stamps[r.sid] = r.ts || TODAY;
       added++;
     });
     var sels = document.querySelectorAll("[data-imp-pick]");
@@ -4815,9 +4831,10 @@ function impPreview(){
         else { skipped++; skippedNames.push(row.name); }
         return;
       }
-      var had = grade.marks[sid]!=null;
-      grade.marks[sid] = Math.min(imp.max, Math.max(0, row.score));
-      grade.stamps[sid] = row.ts || TODAY;
+      var g2 = gradeFor(sid);
+      var had = g2.marks[sid]!=null;
+      g2.marks[sid] = Math.min(imp.max, Math.max(0, row.score));
+      g2.stamps[sid] = row.ts || TODAY;
       if(had) replaced++; else confirmed++;
     });
     saveState(); render();
@@ -6011,9 +6028,6 @@ function rvData(cid){
 
   var byNoAll = {}, byNoDup = {};
   (S.students || []).forEach(function(st){ var n = stNoText(st); if(!n) return; n = String(Number(n)); if(byNoAll[n] && byNoAll[n].id !== st.id) byNoDup[n] = 1; byNoAll[n] = st; });
-  var roster = groupId ? studentsOf(groupId) : [];
-  var inRoster = {};
-  roster.forEach(function(st){ inRoster[st.id] = 1; });
 
   var seen = {}, items = [];
   out.skipped = 0;
@@ -6046,7 +6060,7 @@ function rvData(cid){
     var r = it.res;
     if(!r) return;
     if(r.act === "exclude"){ it.cat = "excluded"; return; }
-    if(r.sid && inRoster[r.sid]){ var s2 = studentById(r.sid); if(s2){ it.st = s2; it.sid = s2.id; it.how = "picked"; } }
+    if(r.sid){ var s2 = studentById(r.sid); if(s2){ it.st = s2; it.sid = s2.id; it.how = "picked"; } }
     if(r.act === "confirm" || r.act === "pick") it.confirmed = true;
   });
 
@@ -6056,12 +6070,13 @@ function rvData(cid){
   items.forEach(function(it){
     if(it.cat === "excluded") return;
     if(!it.sid){
-      if(it.no && byNoAll[it.no]){ it.cat = "other"; it.other = byNoAll[it.no]; }
-      else if(it.no){ it.cat = "id"; }
+      /* «رقم مش في القايمة» للرقم المجهول فعلًا بس */
+      if(it.no){ it.cat = "id"; }
       else { it.cat = "name"; }
       return;
     }
-    if(it.st && !inRoster[it.st.id] && it.how !== "picked"){ it.cat = "other"; it.other = it.st; return; }
+    /* الرقم الفريد الصح بينشر لصاحبه مهما كانت مجموعته أو صفه */
+    if(it.st && it.st.groupId !== groupId) it.otherGroup = true;
     if(it.no && byNoDup[it.no] && it.how === "no" && !it.confirmed){ it.cat = "other"; it.other = it.st; it.dupNo = true; return; }
     var sibs = bySid[it.sid] || [it];
     it.sibs = sibs;
@@ -6201,8 +6216,8 @@ function rvPickSheet(cid, key){
   if(!d || !d.group){ toast("اختار المجموعة الأول"); return; }
   var it = d.rows.filter(function(x){ return x.key === key; })[0];
   if(!it) return;
-  var roster = studentsOf(d.groupId);
-  if(!roster.length){ toast("المجموعة دي مفيش فيها طلبة"); return; }
+  var roster = (S.students || []).slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name), "ar"); });
+  if(!roster.length){ toast("مفيش طلبة في المنصة"); return; }
   var body = '<div class="rv-pubsum" style="margin-bottom:10px">'
     + '<div>اللي اتكتب في الرد: <b>'+esc(it.name || ("رقم " + it.no))+'</b>'+(it.no ? ' · <span dir="ltr">رقم '+esc(it.no)+'</span>' : '')+'</div>'
     + '<div>الدرجة: <b>'+ar(it.score)+'</b>'+(d.max > 0 ? ' من '+ar(d.max) : '')+(it.ts ? ' · '+esc(rvTimeText(it.ts)) : '')+'</div></div>'
@@ -6210,9 +6225,9 @@ function rvPickSheet(cid, key){
     + '<option value="">— اختار الطالب —</option>'
     + roster.map(function(st){
         var same = normName(st.name) === normName(it.name);
-        return '<option value="'+esc(st.id)+'"'+(same ? ' selected' : '')+'>'+esc(st.name)+' — '+(stNoText(st) ? 'رقم '+esc(stNoText(st)) : 'من غير رقم')+'</option>';
+        return '<option value="'+esc(st.id)+'"'+(same ? ' selected' : '')+'>'+esc(st.name)+' — '+esc(gName(st.groupId))+' — '+(stNoText(st) ? 'رقم '+esc(stNoText(st)) : 'من غير رقم')+'</option>';
       }).join("")
-    + '</select><div class="hint">القايمة دي طلبة '+esc(d.group.name)+' بس. لو الطالب في مجموعة تانية، غيّر المجموعة من إعداد المراجعة.</div></div>';
+    + '</select><div class="hint">القايمة دي كل الطلبة، والرقم الصح الفريد بيتنشر لصاحبه في أي مجموعة.</div></div>';
   openSheet({title:"اختار الطالب", body:body, okText:"تأكيد", onOk:function(){
     var v = document.getElementById("rvPick").value;
     if(!v){ toast("اختار الطالب الأول"); return false; }
@@ -6231,7 +6246,7 @@ function rvSetupSheet(cid){
     + '<div class="field"><label>المجموعة اللي بتصحح لها</label><select id="rvGroup">'
     + '<option value="">— اختار المجموعة —</option>'
     + gs.map(function(g){ return '<option value="'+esc(g.id)+'"'+(g.id === gid ? ' selected' : '')+'>'+esc(g.name)+' — '+ar(studentsOf(g.id).length)+' طالب</option>'; }).join("")
-    + '</select><div class="hint">أرقام الطلبة بتتقارن بقايمة المجموعة دي، ومفيش تخمين.</div></div>';
+    + '</select><div class="hint">المجموعة دي لاسم الاختبار بس. رقم الطالب بيتقارن بكل الطلبة، والرقم الصح الفريد بيتنشر لصاحبه في أي مجموعة.</div></div>';
   if(gid){
     var mine = (S.grades || []).filter(function(g){ return g.groupId === gid; });
     body += '<div class="field"><label>ده اختبار جديد ولا موجود؟</label><select id="rvGrade">'
@@ -6283,7 +6298,7 @@ function rvCard(it, d){
   if(it.cat === "excluded"){ tag = "مستبعدة"; tcls = ""; cls = "out"; }
   else if(it.cat === "superseded"){ tag = "محاولة تانية"; tcls = ""; cls = "out"; }
   else if(it.cat === "id"){ tag = "رقم مش في القايمة"; tcls = "amber"; cls = "pend"; }
-  else if(it.cat === "other"){ tag = it.dupNo ? "الرقم مكرر" : "رقم لمجموعة تانية"; tcls = "amber"; cls = "pend"; }
+  else if(it.cat === "other"){ tag = "الرقم مكرر"; tcls = "amber"; cls = "pend"; }
   else if(it.cat === "name"){ tag = "من غير رقم"; tcls = "amber"; cls = "pend"; }
   else if(it.cat === "mismatch"){ tag = "الاسم مش مطابق"; tcls = "amber"; cls = "pend"; }
   else if(it.cat === "multi"){ tag = "أكتر من محاولة"; tcls = "amber"; cls = "pend"; }
@@ -6678,16 +6693,40 @@ function autoPubWhen(iso){
   var d = new Date(iso); if(isNaN(d)) return "";
   return dayLong(isoOf(d)) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
 }
+/* فحص أرقام الطلبة المكررة في كل المجموعات — الرقم المكرر بيوقف النشر */
+function dupStudentNos(){
+  var byNo = {}, order = [];
+  (S.students || []).forEach(function(st){
+    var n = stNoText(st); if(!n) return;
+    n = String(Number(pinDigits(n).replace(/\D/g, "")));
+    if(!n || n === "NaN") return;
+    if(!byNo[n]){ byNo[n] = []; order.push(n); }
+    byNo[n].push(st);
+  });
+  return order.filter(function(n){ return byNo[n].length > 1; })
+    .map(function(n){ return {no:n, students:byNo[n]}; });
+}
 function autoPubDiag(){
   var rows = (S.examClasses || []);
   var linked = rows.filter(function(c){ return !!gateExamName(c); });
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
+  var dups = dupStudentNos();
+  var noNum = (S.students || []).filter(function(st){ return !stNoText(st); }).length;
+  bits.push('فحص أرقام الطلبة: ' + ar((S.students || []).length) + ' طالب · '
+    + (dups.length
+        ? '<b style="color:#fca5a5">في ' + ar(dups.length) + ' رقم مكرر — نتائج الأرقام دي واقفة في المراجعة لحد ما تتصلح</b>'
+        : 'مفيش رقم مكرر ✓')
+    + (noNum ? ' · ' + ar(noNum) + ' طالب من غير رقم' : ''));
+  dups.forEach(function(d){
+    bits.push('⚠️ رقم <span dir="ltr">' + esc(d.no) + '</span> مكرر بين: '
+      + d.students.map(function(st){ return esc(st.name) + ' (' + esc(gName(st.groupId)) + ')'; }).join(' · '));
+  });
   if(pinLocked()) bits.push('الإدارة مقفولة بالكود — فك القفل عشان النشر يشتغل');
   if(last && last.at) bits.push('آخر محاولة نشر: ' + esc(autoPubWhen(last.at)) + ' · ' + esc(last.result || ''));
   else bits.push('لسه ما اتعملتش محاولة نشر على الجهاز ده — دوس «انشر دلوقتي»');
@@ -6701,7 +6740,7 @@ function autoPubCard(){
     + '<strong>نشر تلقائي للنتائج الصح</strong>'
     + '<span class="tag ' + (on ? 'green' : 'amber') + '">' + (on ? 'شغال' : 'واقف') + '</span></div>'
     + '<p class="exam-over-meta">النتيجة اللي رقم طالبها صح بتتنشر لولي الأمر لوحدها، والاسم أي حاجة. '
-    + 'الرقم الغلط أو الناقص أو المكرر، واللي دخل أكتر من مرة، بيستنوا في المراجعة.</p>'
+    + 'الرقم الصح الفريد بينشر لصاحبه في أي مجموعة، واللي دخل أكتر من مرة بتتحسب أعلى درجة. الرقم الغلط أو الناقص أو المكرر بس اللي بيستنى في المراجعة.</p>'
     + '<button type="button" class="btn primary block" data-act="auto-pub-now">انشر دلوقتي</button>'
     + '<button type="button" class="btn ' + (on ? '' : 'primary') + ' block" data-act="auto-pub-toggle" style="margin-top:6px">'
     + (on ? 'اقفل النشر التلقائي' : 'شغّل النشر التلقائي') + '</button>'
@@ -6795,7 +6834,6 @@ function autoPubReadyAll(cid){
     if(!grade) grade = d.grade;
     if(d.max > max) max = d.max;
     d.pending.forEach(function(it){
-      if(it.cat === "other" && !it.dupNo) return;   /* جاهزة في مجموعتها هي */
       if(it.cat === "name") return;                  /* رد قديم من غير رقم: متجاهل تلقائيًا */
       pendingKeys[it.key] = it.dupNo ? "رقم مكرر في القايمة"
         : it.cat === "nonum" ? "طالب من غير رقم في القايمة"
@@ -7014,7 +7052,7 @@ function rvIgnoreCat(cid, group){
   var rec = rvRec(cid), n = 0;
   d.rows.forEach(function(it){
     var hit = group === "name" ? it.cat === "name"
-            : group === "id" ? (it.cat === "id" || (it.cat === "other" && !it.dupNo))
+            : group === "id" ? it.cat === "id"
             : group === "other" ? (it.cat === "other" && it.dupNo)
             : group === "nonum" ? it.cat === "nonum" : false;
     if(hit){ rec.res[it.key] = {act:"exclude"}; n++; }
@@ -7033,7 +7071,8 @@ function rvLineReady(it, d){
   return '<div class="rv-line"><div class="m"><div class="nm">' + esc(it.st.name) + '</div>'
     + '<div class="sub">رقم ' + esc(stNoText(it.st))
     + (it.attempts > 1 ? ' · أعلى درجة من ' + ar(it.attempts) + ' محاولات' : '')
-    + (it.nameWarn ? ' · الاسم المكتوب مختلف، الرقم صح' : '') + '</div></div>'
+    + (it.nameWarn ? ' · الاسم المكتوب مختلف، الرقم صح' : '')
+    + (it.otherGroup ? ' · في '+esc(gName(it.st.groupId))+'، الرقم صح فهيتنشر له' : '') + '</div></div>'
     + '<div class="sc">' + ar(it.score) + (mx > 0 ? ' <span>/ ' + ar(mx) + '</span>' : '') + '</div>'
     + (it.attempts > 1 ? '<button class="btn sm" data-act="rv-tries" data-g="s:' + esc(it.sid) + '">تغيير المحاولة</button>' : '')
     + '</div>';
@@ -7084,7 +7123,7 @@ function viewReview(){
   if(!d.ok){
     var why = d.why === "noscore" ? "الردود اللي محفوظة للصف ده مفيهاش عمود درجة. راجع أعمدة الردود، أو استورد ملف CSV فيه درجة."
             : d.why === "nocol" ? "الردود مفيهاش عمود رقم الطالب ولا اسمه، فمش ممكن نطابقها بحد."
-            : d.why === "nogroup" ? "مفيش مجموعة مختارة. أرقام الطلبة بتتقارن بقايمة المجموعة."
+            : d.why === "nogroup" ? "مفيش مجموعة مختارة للاختبار ده."
             : "لسه مفيش ردود محفوظة للصف ده.";
     h += '<div class="card empty" style="margin-top:14px"><div class="e-ic">'+ico("doc",22)+'</div><b>مفيش حاجة أراجعها</b>'+why+'</div>'
        + '<div style="margin-top:12px;display:flex;flex-direction:column;gap:9px">'
@@ -7147,7 +7186,7 @@ function viewReview(){
   }
   if(rvFilter === "all" || rvFilter === "review"){
     var groups = [
-      ["رقم مش في القايمة", "id", dec.filter(function(it){ return it.cat === "id" || (it.cat === "other" && !it.dupNo); })],
+      ["رقم مش في القايمة", "id", dec.filter(function(it){ return it.cat === "id"; })],
       ["رقم مكرر بين أكتر من طالب", "other", dec.filter(function(it){ return it.cat === "other" && it.dupNo; })],
       ["طالب ملوش رقم في المنصة", "nonum", dec.filter(function(it){ return it.cat === "nonum"; })]
     ];
