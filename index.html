@@ -2918,6 +2918,7 @@ function pcRandomCode(used){
   }
   return '';
 }
+var pcGroupFilter='', pcSearch='', pcSort='name';
 function pcGenerateMissing(){
   var codes = pcLoad(), used = {};
   Object.keys(codes).forEach(function(k){
@@ -2945,10 +2946,34 @@ function pcMessage(st){
     + 'رابط المنصة: https://ahmedmashhout.github.io/Attendance-/parent.html\n'
     + 'مستر أحمد مشحوت — افهم، طبّق، ابتكر';
 }
+function pcGroupKey(st){ return (st.groupId && S.groups.some(function(g){return g.id===st.groupId;})) ? st.groupId : ''; }
+function pcGroups(){
+  var out=S.groups.map(function(g){ return {id:g.id,name:g.name,students:S.students.filter(function(st){return pcGroupKey(st)===g.id;})}; }).filter(function(g){return g.students.length;});
+  var none=S.students.filter(function(st){return !pcGroupKey(st);});
+  if(none.length) out.push({id:'__none',name:'بدون مجموعة',students:none});
+  out.forEach(function(g){ g.have=g.students.filter(function(st){return !!parentCodeOf(st.id);}).length; });
+  return out;
+}
+function pcSortList(list){
+  return list.slice().sort(function(a,b){
+    if(pcSort==='no'){ var d=(parseInt(stNoText(a),10)||0)-(parseInt(stNoText(b),10)||0); if(d) return d; }
+    return a.name.localeCompare(b.name,'ar');
+  });
+}
+function pcLine(st){ return st.name+' — رقم الطالب '+(stNoText(st)||'—')+' — الكود: '+(parentCodeOf(st.id)||'لسه ما اتولدش'); }
+function pcGroupText(g){
+  var lines=['أكواد أولياء الأمور — '+g.name+' ('+g.have+' من '+g.students.length+') — قائمة خاصة، ما تشاركهاش علنًا',''];
+  pcSortList(g.students).forEach(function(st){ lines.push(pcLine(st)); });
+  return lines.join('\n');
+}
+function pcGroupMessages(g){
+  return pcSortList(g.students).filter(function(st){return !!parentCodeOf(st.id);}).map(pcMessage).join('\n\n——————\n\n');
+}
 function pcAllText(){
-  var lines=['أكواد أولياء الأمور — قائمة خاصة، ما تشاركهاش علنًا',''];
-  S.students.slice().sort(function(a,b){ return a.name.localeCompare(b.name,'ar'); }).forEach(function(st){
-    lines.push(st.name+' — رقم الطالب '+(stNoText(st)||'—')+' — '+gName(st.groupId)+' — الكود: '+(parentCodeOf(st.id)||'لسه ما اتولدش'));
+  var lines=['أكواد أولياء الأمور — قائمة خاصة، ما تشاركهاش علنًا'];
+  pcGroups().forEach(function(g){
+    lines.push('','=== '+g.name+' ('+g.have+' من '+g.students.length+') ===');
+    pcSortList(g.students).forEach(function(st){ lines.push(pcLine(st)); });
   });
   return lines.join('\n');
 }
@@ -2959,11 +2984,12 @@ function pcCopy(text, msg){
     navigator.clipboard.writeText(text).then(done, function(){ ctLegacyCopy(text)?done():fail(); });
   }else{ ctLegacyCopy(text)?done():fail(); }
 }
-function pcDownload(){
-  var blob=new Blob(['\ufeff'+pcAllText()],{type:'text/plain;charset=utf-8'});
+function pcDownload(gid){
+  var g=gid?pcGroups().filter(function(x){return x.id===gid;})[0]:null;
+  var blob=new Blob(['\ufeff'+(g?pcGroupText(g):pcAllText())],{type:'text/plain;charset=utf-8'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='parent-codes-private.txt';
+  a.download=g?('parent-codes-'+g.name.replace(/[^\w\u0600-\u06FF]+/g,'-')+'.txt'):'parent-codes-private.txt';
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
   toast('نزلت القائمة الخاصة — احفظها في مكان آمن');
@@ -2983,19 +3009,39 @@ function viewParentCodes(){
     +'<button type="button" class="btn block" data-act="pc-copy-all" style="margin-top:8px">'+ico('copy',15)+' نسخ القائمة كلها</button>'
     +'<button type="button" class="btn block" data-act="pc-download" style="margin-top:8px">'+ico('doc',15)+' تنزيل القائمة ملف نصي</button></div>';
   if(!S.students.length) return h+'<div class="card empty">مفيش طلبة لسه.</div>';
-  var list=S.students.slice().sort(function(a,b){ return gName(a.groupId).localeCompare(gName(b.groupId),'ar') || a.name.localeCompare(b.name,'ar'); });
-  h+='<div class="rows">'+list.map(function(st){
+  var groups=pcGroups();
+  if(pcGroupFilter && !groups.some(function(g){return g.id===pcGroupFilter;})) pcGroupFilter='';
+  h+='<div class="search">'+ico('search',18)+'<input id="pcq" type="search" placeholder="ابحث بالاسم أو رقم الطالب" value="'+esc(pcSearch)+'" autocomplete="off"></div>';
+  h+='<div class="fbar"><button type="button" class="fb'+(!pcGroupFilter?' on':'')+'" data-act="pc-grp" data-g="">كل المجموعات<b>'+ar(have)+'/'+ar(S.students.length)+'</b></button>'
+    +groups.map(function(g){ return '<button type="button" class="fb'+(pcGroupFilter===g.id?' on':'')+'" data-act="pc-grp" data-g="'+esc(g.id)+'">'+esc(g.name)+'<b>'+ar(g.have)+'/'+ar(g.students.length)+'</b></button>'; }).join('')
+    +'<button type="button" class="fb" data-act="pc-sort" style="margin-inline-start:auto">ترتيب: '+(pcSort==='no'?'رقم الطالب':'الاسم')+'</button></div>';
+  var q=pcSearch.trim().toLowerCase();
+  function match(st){ return !q || st.name.toLowerCase().indexOf(q)>=0 || String(stNoText(st)||'').indexOf(q)>=0; }
+  function row(st){
     var c=parentCodeOf(st.id);
     return '<div class="row"><div class="av">'+esc(st.name.trim().charAt(0)||'?')+'</div>'
       +'<div class="r-main"><div class="r-name">'+esc(st.name)+'</div>'
-      +'<div class="r-sub">#'+esc(stNoText(st)||'—')+' · '+esc(gName(st.groupId))+' · الكود: '
+      +'<div class="r-sub">#'+esc(stNoText(st)||'—')+' · الكود: '
       +(c?'<b dir="ltr" style="font-variant-numeric:tabular-nums;letter-spacing:2px">'+esc(c)+'</b>':'<span style="color:#fca5a5">لسه ما اتولدش</span>')
       +'</div></div>'
       +(c?'<button type="button" class="btn sm" data-act="pc-copy-one" data-sid="'+esc(st.id)+'">'+ico('copy',13)+' نسخ الرسالة</button>'
           +'<button type="button" class="btn sm" data-act="pc-regen" data-sid="'+esc(st.id)+'">تغيير الكود</button>'
         :'<button type="button" class="btn sm primary" data-act="pc-generate">توليد</button>')
       +'</div>';
-  }).join('')+'</div>';
+  }
+  var shown=0;
+  groups.filter(function(g){ return !pcGroupFilter || g.id===pcGroupFilter; }).forEach(function(g){
+    var sts=pcSortList(g.students.filter(match));
+    if(!sts.length) return;
+    shown+=sts.length;
+    h+='<div class="card" style="margin:12px 0 8px"><div style="font-weight:800;font-size:15px">'+esc(g.name)+' <span style="color:var(--mut);font-size:12px">أكواد '+ar(g.have)+' من '+ar(g.students.length)+' طالب</span></div>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'
+      +'<button type="button" class="btn sm" data-act="pc-copy-group" data-g="'+esc(g.id)+'">'+ico('copy',13)+' نسخ قائمة المجموعة</button>'
+      +'<button type="button" class="btn sm" data-act="pc-copy-msgs" data-g="'+esc(g.id)+'">'+ico('copy',13)+' نسخ رسائل المجموعة</button>'
+      +'<button type="button" class="btn sm" data-act="pc-download-group" data-g="'+esc(g.id)+'">'+ico('doc',13)+' تنزيل المجموعة</button></div></div>';
+    h+='<div class="rows">'+sts.map(row).join('')+'</div>';
+  });
+  if(!shown) h+='<div class="card empty">مفيش نتايج للبحث عن «'+esc(pcSearch)+'».</div>';
   return h;
 }
 
@@ -7020,7 +7066,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -8455,6 +8501,11 @@ document.addEventListener("click", function(e){
       case 'pc-copy-one': { var pcSt=studentById(sid); if(pcSt&&parentCodeOf(pcSt.id)) pcCopy(pcMessage(pcSt),'اتنسخت رسالة '+pcSt.name+' ✓ ابعتها على الخاص'); return; }
       case 'pc-copy-all': pcCopy(pcAllText(),'اتنسخت القائمة الخاصة ✓ ما تشاركهاش علنًا'); return;
       case 'pc-download': pcDownload(); return;
+      case 'pc-grp': pcGroupFilter=el.getAttribute('data-g')||''; render(); return;
+      case 'pc-sort': pcSort=(pcSort==='no'?'name':'no'); render(); return;
+      case 'pc-copy-group': { var pcG=pcGroups().filter(function(x){return x.id===el.getAttribute('data-g');})[0]; if(pcG) pcCopy(pcGroupText(pcG),'اتنسخت قائمة '+pcG.name+' ✓ ما تشاركهاش علنًا'); return; }
+      case 'pc-copy-msgs': { var pcG2=pcGroups().filter(function(x){return x.id===el.getAttribute('data-g');})[0]; if(pcG2){ var pcM=pcGroupMessages(pcG2); if(pcM) pcCopy(pcM,'اتنسخت رسائل '+pcG2.name+' ✓ ابعت كل واحدة لولي أمرها على الخاص'); else toast('لسه مفيش أكواد في المجموعة دي'); } return; }
+      case 'pc-download-group': pcDownload(el.getAttribute('data-g')); return;
       case 'pc-regen': { var pcSt2=studentById(sid); if(!pcSt2) return;
         confirmSheet('تغيير الكود','هتغيّر كود ولي أمر «'+esc(pcSt2.name)+'» والكود القديم هيقف. لازم تبعت الكود الجديد لولي الأمر على الخاص.','تغيير الكود',function(){
           var codes=pcLoad(), used={};
@@ -8884,6 +8935,14 @@ document.addEventListener("input", function(e){
     render();
     var el2 = document.getElementById("rvq");
     if(el2){ el2.focus(); try{ el2.setSelectionRange(pos2,pos2); }catch(err){} }
+    return;
+  }
+  if(e.target && e.target.id==="pcq"){
+    pcSearch = e.target.value;
+    var pos3 = e.target.selectionStart;
+    render();
+    var el3 = document.getElementById("pcq");
+    if(el3){ el3.focus(); try{ el3.setSelectionRange(pos3,pos3); }catch(err){} }
     return;
   }
   if(e.target && e.target.id==="q"){
