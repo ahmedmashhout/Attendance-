@@ -1163,6 +1163,67 @@ function contentInit(){
   try{ if(localStorage.getItem(CT_KEY)!=null) return; }catch(e){ return; }
   ctStore({items:CT_SEED.map(function(x){ return Object.assign({},x); }), lessons:[]});
 }
+/* ct-sort-start */
+/* ---------- ترتيب الدروس: ترم ← وحدة ← درس (عرض بس، البيانات ما بتتغيرش) ----------
+   بيقرأ الأرقام من اسم الدرس نفسه: «الوحدة 1. الدرس 5» / «الوحدة 2 · الدرس 2» /
+   Unit 1 Lesson 5 / الدرس الأول / أرقام عربية ١٢٣. اللي من غير رقم بييجي بعد
+   المرقّم وبيحتفظ بترتيبه الأصلي، و«من غير درس» آخر حاجة خالص. */
+var CT_ORDINALS={'الاول':1,'الثاني':2,'الثالث':3,'الرابع':4,'الخامس':5,'السادس':6,'السابع':7,'الثامن':8,'التاسع':9,'العاشر':10,'الحادي عشر':11,'الثاني عشر':12,
+  'first':1,'second':2,'third':3,'fourth':4,'fifth':5,'sixth':6,'seventh':7,'eighth':8,'ninth':9,'tenth':10,'eleventh':11,'twelfth':12};
+var CT_ORD_RE='الحادي عشر|الثاني عشر|الاول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth';
+function ctNormText(t){
+  return String(t||'')
+    .replace(/[٠-٩]/g,function(c){ return String(c.charCodeAt(0)-0x660); })
+    .replace(/[۰-۹]/g,function(c){ return String(c.charCodeAt(0)-0x6F0); })
+    .replace(/[ً-ٰٟـ]/g,'')
+    .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .toLowerCase();
+}
+function ctNumVal(v){
+  if(v==null) return null;
+  if(/^\d+$/.test(v)) return parseInt(v,10);
+  var n=CT_ORDINALS[v];
+  return (typeof n==='number')?n:null;
+}
+function ctLessonKey(name){
+  var t=ctNormText(name), unit=null, lesson=null, term=null, m;
+  m=t.match(new RegExp('(?:الوحده|وحده|\\bunit\\b|\\bu(?=\\d))\\s*[-.:·]?\\s*(\\d+|'+CT_ORD_RE+')'));
+  if(m) unit=ctNumVal(m[1]);
+  m=t.match(new RegExp('(?:الدرس|درس|\\blesson\\b|\\bl(?=\\d))\\s*[-.:·]?\\s*(\\d+|'+CT_ORD_RE+')'));
+  if(m) lesson=ctNumVal(m[1]);
+  if(lesson==null){ m=t.match(/^\s*(\d+)\s*[-.)]/); if(m) lesson=parseInt(m[1],10); }
+  m=t.match(new RegExp('(?:الترم|\\bterm\\b)\\s*[-.:·]?\\s*(\\d+|'+CT_ORD_RE+')'));
+  if(m) term=ctNumVal(m[1]);
+  return {term:term, unit:(unit==null?(lesson==null?null:1):unit), lesson:lesson,
+          numbered:(unit!=null||lesson!=null), empty:!String(name||'').trim()};
+}
+function ctTermNum(x){
+  if(x && typeof x==='object' && x.term!=null && String(x.term)!==''){
+    var n=parseInt(ctNormText(x.term),10);
+    if(!isNaN(n)) return n===0?99:n;   /* من غير ترم آخر حاجة */
+  }
+  return null;
+}
+function ctLessonCompare(a,b){
+  var an=(a&&typeof a==='object')?(a.name||''):a;
+  var bn=(b&&typeof b==='object')?(b.name||''):b;
+  var ta=ctTermNum(a), tb=ctTermNum(b);
+  if(ta!=null&&tb!=null&&ta!==tb) return ta-tb;
+  var ka=ctLessonKey(an), kb=ctLessonKey(bn);
+  if(ka.empty!==kb.empty) return ka.empty?1:-1;
+  if(ka.numbered!==kb.numbered) return ka.numbered?-1:1;
+  if(ka.numbered&&kb.numbered){
+    if(ka.unit!==kb.unit) return (ka.unit==null?999:ka.unit)-(kb.unit==null?999:kb.unit);
+    if(ka.lesson!==kb.lesson) return (ka.lesson==null?999:ka.lesson)-(kb.lesson==null?999:kb.lesson);
+  }
+  return 0;   /* التعادل: الترتيب الأصلي بيتحفظ */
+}
+function ctSortLessons(list){
+  return (list||[]).map(function(x,i){ return {x:x,i:i}; })
+    .sort(function(p,q){ return ctLessonCompare(p.x,q.x)||(p.i-q.i); })
+    .map(function(p){ return p.x; });
+}
+/* ct-sort-end */
 function ctLessonNames(grade,term){
   var seen={}, out=[];
   contentData().items.forEach(function(x){
@@ -1176,8 +1237,7 @@ function ctLessonNames(grade,term){
     if(String(L.term||'0')!==String(term)) return;
     if(!seen[L.name]){ seen[L.name]=1; out.push(L.name); }
   });
-  out.sort(function(a,b){ return a.localeCompare(b,'ar',{numeric:true}); });
-  return out;
+  return ctSortLessons(out);
 }
 function ctItemRow(x){
   var t=ctType(x.type);
@@ -1321,7 +1381,7 @@ function ctLessonList(grade,term,items,includeEmpty){
       add(L.name);
     });
   }
-  return order.map(function(k){ return map[k]; });
+  return ctSortLessons(order.map(function(k){ return map[k]; }));
 }
 function ctRenameLesson(grade,term,oldName,newName){
   var data=contentData(), n=0;
@@ -1469,6 +1529,7 @@ function viewContent(){
   }
   if(q){
     var res=items.filter(function(x){ return (String(x.title||'')+' '+String(x.lesson||'')+' '+String(x.url||'')+' '+String(x.text||'')+' '+String(x.grade||'')).toLowerCase().indexOf(q)>=0; });
+    res=res.map(function(x,i){ return {x:x,i:i}; }).sort(function(p,q2){ var ga=CT_GRADES.indexOf(p.x.grade||'عام'), gb=CT_GRADES.indexOf(q2.x.grade||'عام'); return ((ga<0?99:ga)-(gb<0?99:gb)) || ctLessonCompare({name:p.x.lesson||'',term:p.x.term},{name:q2.x.lesson||'',term:q2.x.term}) || (p.i-q2.i); }).map(function(p){ return p.x; });
     if(!res.length) return h+'<div class="card empty" style="margin-top:12px"><b>مفيش نتايج</b>جرّب كلمة تانية.</div><div style="margin-top:12px"><button type="button" class="btn block" data-act="ct-clear">مسح البحث</button></div>';
     h += '<div class="hint" style="margin:10px 2px">'+count(res.length,'نتيجة واحدة','نتيجتين','نتايج','نتيجة')+'</div>';
     res.slice(0,60).forEach(function(x){
@@ -1485,7 +1546,7 @@ function viewContent(){
     return '<button type="button" class="'+(CTTERM===id?'on':'')+'" data-act="ct-term" data-t="'+id+'">'+esc(ctTermLabel(id))+'<b>'+ar(n)+'</b></button>'; }).join('')+'</div>';
   var tItems=inG.filter(function(x){ return String(x.term||'0')===CTTERM && !ctIsTermType(x.type); });
   var llist=ctLessonList(CTGRADE,CTTERM,tItems,true);
-  llist.sort(function(a,b){ if(!a.name) return 1; if(!b.name) return -1; return a.name.localeCompare(b.name,'ar',{numeric:true}); });
+  llist=ctSortLessons(llist);
   var tres=ctTermRes(CTGRADE,CTTERM,items);
   var cats=ctCats(), counts={books:tres.books.length,handouts:tres.handouts.length,exams:tres.exams.length,lessons:llist.length};
   h += '<div class="ct-tiles">'+cats.map(function(c){
@@ -1732,7 +1793,9 @@ function ctStudentData(){
         if(!map[n]){ map[n]={name:n,items:[]}; order.push(n); }
         map[n].items.push({t:x.type,label:ctType(x.type).label,title:x.title||'',url:x.url||'',text:x.text||''});
       });
-      if(order.indexOf('مصادر الترم')>0){ order.splice(order.indexOf('مصادر الترم'),1); order.unshift('مصادر الترم'); }
+      var hasSrc=order.indexOf('مصادر الترم')>=0;
+      order=ctSortLessons(order.filter(function(n){ return n!=='مصادر الترم'; }));
+      if(hasSrc) order.unshift('مصادر الترم');
       if(order.length){ terms[t]=order.map(function(n){ return map[n]; }); any=true; }
     });
     if(any) grades.push({id:'g'+gi,name:g,terms:terms});
@@ -6715,7 +6778,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
