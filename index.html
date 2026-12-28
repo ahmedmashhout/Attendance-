@@ -829,7 +829,8 @@ var EXAM_SEED_ADD = [
   {name:'تالتة إعدادي — التفكير الحاسوبي وبايثون', form:'تالتة إعدادي - التفكير الحاسوبي وبايثون - Computational Thinking and Python', sheetId:''}
 ];
 function examSeedOnce(state){
-  try{ if(localStorage.getItem(EXAM_SEED_FLAG)==='1') return state; }catch(e){ return state; }
+  /* بنكمّل أي صف امتحان ناقص كل مرة، مش مرة واحدة بس:
+     لو اترجّع باك أب قديم (زي باك أب قبل إضافة الصفوف) الصفوف ترجع لوحدها. */
   var list=(state && state.examClasses ? state.examClasses : []).slice(), added=0;
   EXAM_SEED_ADD.forEach(function(seed){
     var fk=dedupeName(seed.form);
@@ -6683,7 +6684,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + القديم مؤرشف)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
