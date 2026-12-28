@@ -1503,6 +1503,81 @@ function ctMigrateRecent(){
   if(changed && !ctStore(data)) return;
   todo.forEach(function(m){ ctMigMark(m.id); });
 }
+/* ---------- إعلانات الامتحانات النصية في المحتوى ----------
+   إعلان جاهز للنسخ لكل امتحان، بيتحط في نفس درس الامتحان مرة واحدة بس.
+   لو المستر كاتب إعلان بنفسه في الدرس ده، إعلانه بيتحفظ ومش بيتمس ولا بيتكرر. */
+function ctAdText(e){
+  return '🚀تحدّي '+e.ar+' للصف '+e.gradeAr+'!\n\n'
+    + '\u200fICT '+e.ict+' | '+e.en+'\n'
+    + e.hook+' \n'
+    + '💻📱\n\n'
+    + '✅ اختبار أونلاين + محاكاة «'+e.sim+'»\n'
+    + '✅ من الموبايل أو الكمبيوتر، ودرجتك بتظهر وتُرسل تلقائياً\n\n'
+    + '1️⃣ ادخل من هنا:\n'
+    + e.url+'\n'
+    + '2️⃣ اكتب اسمك ورقمك صح قبل ما تبدأ، ولو مش عارف رقمك اطلبه من المستر.\n'
+    + '3️⃣ خلصت؟ ابعت سكرين شوت نتيجتك هنا 📸\n\n'
+    + '💡 افهم، طبّق، ابتكر\n'
+    + '\u200fᴍʀ ᴀʜᴍᴇᴅ ᴍᴀꜱʜʜᴏᴜᴛ ɪᴄᴛ & ᴘʀᴏɢʀᴀᴍᴍɪɴɢ\n'
+    + 'ابتدائي/إعدادي/ثانوى/عام ولغات';
+}
+function ctMigrateAnnouncements(){
+  var ADS=[
+    {id:'ad-exam-01',grade:"رابعة ابتدائي",gradeAr:"الرابع الابتدائي",ict:"4",lesson:"الوحدة 1 · الدرس 2",ar:"أجهزة الكمبيوتر ومكوناتها",en:"Computer Devices and Their Components",hook:"تعرف كل جزء في جهازك بيعمل إيه؟",sim:"مهندس الأجهزة",url:"https://ahmedmashhout.github.io/grade4-tests/grade4-unit1-lesson2.html"},
+    {id:'ad-exam-02',grade:"رابعة ابتدائي",gradeAr:"الرابع الابتدائي",ict:"4",lesson:"الوحدة 1 · الدرس 1",ar:"أدوات الاستكشاف العلمي",en:"Tools of Scientific Exploration",hook:"تعرف تستكشف وتقيس زي العلماء؟",sim:"المستكشف الصغير",url:"https://ahmedmashhout.github.io/grade4-tests/index.html"},
+    {id:'ad-exam-03',grade:"رابعة ابتدائي",gradeAr:"الرابع الابتدائي",ict:"4",lesson:"الوحدة 2 · الدرس 3",ar:"عمليات البحث على الإنترنت",en:"Internet Search Processes",hook:"تعرف توصل للمعلومة الصح بسرعة؟",sim:"رحلة البحث",url:"https://ahmedmashhout.github.io/grade4-tests/lesson3.html"},
+    {id:'ad-exam-04',grade:"رابعة ابتدائي",gradeAr:"الرابع الابتدائي",ict:"4",lesson:"الوحدة 1 · الدرس 3",ar:"أنظمة التشغيل",en:"Operating Systems",hook:"تعرف مين بيدير جهازك من جوه؟",sim:"مدير الجهاز",url:"https://ahmedmashhout.github.io/grade4-tests/unit1-lesson3.html"},
+    {id:'ad-exam-05',grade:"خامسة ابتدائي",gradeAr:"الخامس الابتدائي",ict:"5",lesson:"الوحدة 1 · الدرس 1",ar:"الأجهزة الملحقة بالكمبيوتر",en:"Accessories Devices of the Computer",hook:"تعرف كل ملحق بيشتغل إمتى وليه؟",sim:"اختيار الملحق المناسب",url:"https://ahmedmashhout.github.io/grade5-tests/grade5-unit1-lesson1.html"},
+    {id:'ad-exam-06',grade:"خامسة ابتدائي",gradeAr:"الخامس الابتدائي",ict:"5",lesson:"الدرس الثاني",ar:"الشبكات وأنواعها",en:"Networks and Their Types",hook:"اعرف الإنترنت بيوصلك إزاي!",sim:"رحلة البيانات",url:"https://ahmedmashhout.github.io/grade5-tests/unit1-lesson2.html"},
+    {id:'ad-exam-07',grade:"خامسة ابتدائي",gradeAr:"الخامس الابتدائي",ict:"5",lesson:"الدرس 5",ar:"الملفات الرقمية",en:"Digital Files",hook:"تعرف تنظم ملفاتك وما تضيعش منك؟",sim:"منظم الملفات",url:"https://ahmedmashhout.github.io/grade5-tests/grade5-lesson5.html"},
+    {id:'ad-exam-08',grade:"خامسة ابتدائي",gradeAr:"الخامس الابتدائي",ict:"5",lesson:"الدرس 6",ar:"مشاركة المعلومات وبرنامج إكسل",en:"Information Sharing & MS Excel",hook:"تعرف تشارك وتحسب زي المحترفين؟",sim:"جدول البيانات",url:"https://ahmedmashhout.github.io/grade5-tests/index.html"},
+    {id:'ad-exam-09',grade:"سادسة ابتدائي",gradeAr:"السادس الابتدائي",ict:"6",lesson:"الوحدة 1 · الدرس 2",ar:"تكنولوجيا المستقبل",en:"Future Technology",hook:"تتخيل التكنولوجيا هتوصل لفين؟",sim:"رحلة للمستقبل",url:"https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson2.html"},
+    {id:'ad-exam-10',grade:"سادسة ابتدائي",gradeAr:"السادس الابتدائي",ict:"6",lesson:"الوحدة 1 · الدرس 4",ar:"أدوات البحث الرقمي",en:"Digital Search Tools",hook:"تعرف تنسخ وتقص وتلصق صح؟",sim:"مهمة النسخ واللصق",url:"https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson4.html"},
+    {id:'ad-exam-11',grade:"سادسة ابتدائي",gradeAr:"السادس الابتدائي",ict:"6",lesson:"الوحدة 1 · الدرس 5",ar:"أنظمة التشغيل",en:"How Operating Systems Work",hook:"تعرف جهازك بيشتغل إزاي؟",sim:"مدير الجهاز",url:"https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson5.html"},
+    {id:'ad-exam-12',grade:"سادسة ابتدائي",gradeAr:"السادس الابتدائي",ict:"6",lesson:"الوحدة 2 · الدرس 2",ar:"حماية بياناتي الرقمية",en:"Protecting My Digital Data",hook:"تعرف تحمي بياناتك من الاختراق؟",sim:"حارس البيانات",url:"https://ahmedmashhout.github.io/grade6-tests/grade6-unit2-lesson2.html"},
+    {id:'ad-exam-13',grade:"أولى إعدادي",gradeAr:"الأول الإعدادي",ict:"Prep 1",lesson:"الدرس الأول",ar:"التكنولوجيا الخضراء",en:"Green Technology",hook:"تعرف التكنولوجيا ممكن تنقذ البيئة إزاي؟",sim:"صديق البيئة",url:"https://ahmedmashhout.github.io/prep1-tests/lesson1-green-technology.html"},
+    {id:'ad-exam-14',grade:"أولى إعدادي",gradeAr:"الأول الإعدادي",ict:"Prep 1",lesson:"الدرس 9",ar:"مايكروسوفت أكسس: النماذج والاستعلامات",en:"Microsoft Access: Forms & Queries",hook:"تعرف تسأل قاعدة البيانات وتجاوبك؟",sim:"باني الاستعلام",url:"https://ahmedmashhout.github.io/prep1-tests/prep1-access-exam.html"},
+    {id:'ad-exam-15',grade:"أولى إعدادي",gradeAr:"الأول الإعدادي",ict:"Prep 1",lesson:"",ar:"الاختبار العملي",en:"Practical Exam",hook:"جاهز تطبق بإيدك مش تحفظ؟",sim:"المهمة العملية",url:"https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html"},
+    {id:'ad-exam-16',grade:"أولى إعدادي",gradeAr:"الأول الإعدادي",ict:"Prep 1",lesson:"",ar:"تصميم قواعد البيانات",en:"Database Design (Microsoft Access)",hook:"تعرف تبني قاعدة بيانات من الصفر؟",sim:"مهندس قواعد البيانات",url:"https://ahmedmashhout.github.io/prep1-tests/index.html"},
+    {id:'ad-exam-17',grade:"تانية إعدادي",gradeAr:"الثاني الإعدادي",ict:"Prep 2",lesson:"الوحدة 1 · الدرس 1",ar:"الأنظمة الذكية",en:"Intelligent Systems",hook:"تعرف الآلة بتفكر وبتتعلم إزاي؟",sim:"العقل الذكي",url:"https://ahmedmashhout.github.io/ict-tests/prep2-unit1-lesson1.html"},
+    {id:'ad-exam-18',grade:"تانية إعدادي",gradeAr:"الثاني الإعدادي",ict:"Prep 2",lesson:"",ar:"الاختبار العملي وترتيب الكود",en:"Practical Exam & Code Ordering",hook:"تعرف ترتب الكود وتشغله صح؟",sim:"ترتيب الكود",url:"https://ahmedmashhout.github.io/ict-tests/prep2-practical-exam.html"},
+    {id:'ad-exam-19',grade:"تانية إعدادي",gradeAr:"الثاني الإعدادي",ict:"Prep 2",lesson:"",ar:"تنسيق صفحات الويب",en:"Web Page Format: CSS",hook:"تعرف تلبس صفحتك أحلى تنسيق؟",sim:"مصمم الصفحة",url:"https://ahmedmashhout.github.io/ict-tests/css_test.html"},
+    {id:'ad-exam-20',grade:"تانية إعدادي",gradeAr:"الثاني الإعدادي",ict:"Prep 2",lesson:"",ar:"مشروعي الرقمي لمدرستي",en:"My Digital Project for My School",hook:"جاهز تعمل مشروع يخدم مدرستك؟",sim:"باني المشروع",url:"https://ahmedmashhout.github.io/ict-tests/school_project_test.html"},
+    {id:'ad-exam-21',grade:"تالتة إعدادي",gradeAr:"الثالث الإعدادي",ict:"Prep 3",lesson:"الدرس الثالث",ar:"النصوص والقوائم في بايثون",en:"Strings and Lists in Python",hook:"تعرف تلعب بالنصوص والقوائم في بايثون؟",sim:"مختبر بايثون",url:"https://ahmedmashhout.github.io/prep3-python-test1/prep3-strings-lists.html"},
+    {id:'ad-exam-22',grade:"تالتة إعدادي",gradeAr:"الثالث الإعدادي",ict:"Prep 3",lesson:"الدرس الرابع",ar:"الدوال ذات المعاملات في بايثون",en:"Functions with Parameters in Python",hook:"تعرف تخلي الكود يشتغل لوحده؟",sim:"صانع الدوال",url:"https://ahmedmashhout.github.io/prep3-python-test1/lesson4-functions-parameters.html"},
+    {id:'ad-exam-23',grade:"تالتة إعدادي",gradeAr:"الثالث الإعدادي",ict:"Prep 3",lesson:"",ar:"خوارزميات الذكاء الاصطناعي",en:"Artificial Intelligence Algorithms",hook:"تعرف الذكاء الاصطناعي بيقرر إزاي؟",sim:"عقل الذكاء الاصطناعي",url:"https://ahmedmashhout.github.io/prep3-python-test1/ai_algorithms_test.html"},
+    {id:'ad-exam-24',grade:"تالتة إعدادي",gradeAr:"الثالث الإعدادي",ict:"Prep 3",lesson:"",ar:"التفكير الحاسوبي وبايثون",en:"Computational Thinking and Python",hook:"تعرف تفكر زي المبرمج؟",sim:"فكّر زي المبرمج",url:"https://ahmedmashhout.github.io/prep3-python-test1/index.html"},
+    {id:'ad-exam-25',grade:"أولى ثانوي",gradeAr:"الأول الثانوي",ict:"Sec 1",lesson:"الدرس الأول",ar:"المعلومات والوسائط",en:"Information and Media",hook:"تعرف المعلومة بتوصلك إزاي؟",sim:"رحلة المعلومة",url:"https://ahmedmashhout.github.io/sec1-tests/sec1-unit1-lesson1.html"},
+    {id:'ad-exam-26',grade:"أولى ثانوي",gradeAr:"الأول الثانوي",ict:"Sec 1",lesson:"الوحدة 7 · الدوائر المنطقية",ar:"الدوائر المنطقية",en:"Logic Circuits",hook:"تعرف الدائرة بتقرر صح ولا غلط؟",sim:"مهندس الدوائر",url:"https://ahmedmashhout.github.io/sec1-tests/sec1-unit7-logic-circuits.html"}
+  ];
+  var todo=ADS.filter(function(e){ return !ctMigDone(e.id); });
+  if(!todo.length) return;
+  var data=contentData(), changed=false;
+  todo.forEach(function(e){
+    var u=String(e.url).trim().toLowerCase();
+    /* درس الامتحان نفسه لو موجود في المحتوى، عشان الإعلان يتحط معاه */
+    var exam=null;
+    data.items.forEach(function(x){
+      if(exam) return;
+      if(String(x.url||'').trim().toLowerCase()===u && x.type!=='ad') exam=x;
+    });
+    var grade=exam?(exam.grade||e.grade):e.grade;
+    var term=exam?String(exam.term||'1'):'1';
+    var lesson=exam?(exam.lesson||'') : e.lesson;
+    /* إعلان موجود أصلاً في نفس الدرس أو فيه رابط الامتحان؟ يتحفظ زي ما هو */
+    var has=data.items.some(function(x){
+      if(x.type!=='ad') return false;
+      if(String(x.text||'').indexOf(e.url)>=0) return true;
+      return (x.grade||'عام')===grade && String(x.term||'0')===term && (x.lesson||'')===lesson && lesson!=='';
+    });
+    if(has) return;
+    data.items.push({id:uid('ct'),grade:grade,term:term,lesson:lesson,type:'ad',
+      title:'إعلان: '+e.ar,url:'',text:ctAdText(e),students:false,at:Date.now()});
+    changed=true;
+  });
+  if(changed && !ctStore(data)) return;
+  todo.forEach(function(e){ ctMigMark(e.id); });
+}
 function ctCats(){return [
   {id:'books',label:'كتب',icon:'book',cls:'amber',type:'book',add:'إضافة كتاب',empty:'لسه مفيش كتب على الترم ده.'},
   {id:'handouts',label:'ملازم',icon:'doc',cls:'blue',type:'booklet',add:'إضافة ملزمة',empty:'لسه مفيش ملازم على الترم ده.'},
@@ -1895,6 +1970,7 @@ contentInit();
 ctMigrate();
 ctMigrateLessons();
 ctMigrateRecent();
+ctMigrateAnnouncements();
 document.addEventListener("input", function(e){
   if(e.target && e.target.id==="ctq"){
     CTQ=e.target.value;
@@ -6778,7 +6854,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
