@@ -806,6 +806,7 @@ var EXAM_SEED_ADD = [
   {name:'رابعة ابتدائي — أنظمة التشغيل', form:'رابعة ابتدائي - الدرس الثالث - Operating Systems', sheetId:''},
   {name:'خامسة ابتدائي — الأجهزة الملحقة بالكمبيوتر', form:'خامسة ابتدائي - الدرس الاول - Accessories Devices of the Computer', sheetId:''},
   {name:'خامسة ابتدائي — الشبكات وأنواعها', form:'خامسة ابتدائي - الدرس الثاني - Networks and Their Types', sheetId:''},
+  {name:'خامسة ابتدائي — مشكلات الاتصال بالإنترنت', form:'خامسة ابتدائي - مشكلات الاتصال بالإنترنت', sheetId:''},
   {name:'سادسة ابتدائي — أدوات البحث الرقمي', form:'Ict6 Tests - Lesson 4 (Digital Search Tools)', sheetId:''},
   {name:'أولى إعدادي — التكنولوجيا الخضراء', form:'الأول الإعدادي - الدرس الاول - Green Technology', sheetId:''},
   {name:'أولى إعدادي — الاختبار العملي', form:'اولى اعدادي - الاختبار العملي - Grade 7 ICT Practical Exam', sheetId:''},
@@ -1485,6 +1486,7 @@ function ctMigrateRecent(){
   var MIGS=[
     {id:'g4-t1-l3-operating-systems', grade:'رابعة ابتدائي', term:'1', lesson:'الوحدة 1 · الدرس 3', title:'اختبار الدرس الثالث — Operating Systems', url:'https://ahmedmashhout.github.io/grade4-tests/unit1-lesson3.html'},
     {id:'g5-t1-l2-networks', grade:'خامسة ابتدائي', term:'1', lesson:'الدرس الثاني', title:'اختبار الدرس الثاني — Networks and Their Types', url:'https://ahmedmashhout.github.io/grade5-tests/unit1-lesson2.html'},
+    {id:'g5-t1-u1-l4-internet-problems', grade:'خامسة ابتدائي', term:'1', lesson:'الوحدة 1 · الدرس 4', title:'مشكلات الاتصال بالإنترنت (Internet Connection Problems)', url:'https://ahmedmashhout.github.io/grade5-tests/grade5-unit1-lesson4.html'},
     {id:'prep3-t1-l4-functions', grade:'تالتة إعدادي', term:'1', lesson:'الوحدة 1 · الدرس 4', title:'الدوال في بايثون (Functions)', url:'https://ahmedmashhout.github.io/prep3-python-test1/lesson4-functions-parameters.html'},
     {id:'sec1-t1-u7-logic-circuits', grade:'أولى ثانوي', term:'1', lesson:'الوحدة 7 · الدوائر المنطقية', title:'الدوائر المنطقية (Logic Circuits)', url:'https://ahmedmashhout.github.io/sec1-tests/sec1-unit7-logic-circuits.html'},
     {id:'prep1-t1-practical-exam', grade:'أولى إعدادي', term:'1', lesson:'', type:'termexam', title:'الاختبار العملي (Practical)', url:'https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html'},
@@ -1548,7 +1550,8 @@ function ctMigrateAnnouncements(){
     {id:'ad-exam-23',grade:"تالتة إعدادي",gradeAr:"الثالث الإعدادي",ict:"Prep 3",lesson:"",ar:"خوارزميات الذكاء الاصطناعي",en:"Artificial Intelligence Algorithms",hook:"تعرف الذكاء الاصطناعي بيقرر إزاي؟",sim:"عقل الذكاء الاصطناعي",url:"https://ahmedmashhout.github.io/prep3-python-test1/ai_algorithms_test.html"},
     {id:'ad-exam-24',grade:"تالتة إعدادي",gradeAr:"الثالث الإعدادي",ict:"Prep 3",lesson:"",ar:"التفكير الحاسوبي وبايثون",en:"Computational Thinking and Python",hook:"تعرف تفكر زي المبرمج؟",sim:"فكّر زي المبرمج",url:"https://ahmedmashhout.github.io/prep3-python-test1/index.html"},
     {id:'ad-exam-25',grade:"أولى ثانوي",gradeAr:"الأول الثانوي",ict:"Sec 1",lesson:"الدرس الأول",ar:"المعلومات والوسائط",en:"Information and Media",hook:"تعرف المعلومة بتوصلك إزاي؟",sim:"رحلة المعلومة",url:"https://ahmedmashhout.github.io/sec1-tests/sec1-unit1-lesson1.html"},
-    {id:'ad-exam-26',grade:"أولى ثانوي",gradeAr:"الأول الثانوي",ict:"Sec 1",lesson:"الوحدة 7 · الدوائر المنطقية",ar:"الدوائر المنطقية",en:"Logic Circuits",hook:"تعرف الدائرة بتقرر صح ولا غلط؟",sim:"مهندس الدوائر",url:"https://ahmedmashhout.github.io/sec1-tests/sec1-unit7-logic-circuits.html"}
+    {id:'ad-exam-26',grade:"أولى ثانوي",gradeAr:"الأول الثانوي",ict:"Sec 1",lesson:"الوحدة 7 · الدوائر المنطقية",ar:"الدوائر المنطقية",en:"Logic Circuits",hook:"تعرف الدائرة بتقرر صح ولا غلط؟",sim:"مهندس الدوائر",url:"https://ahmedmashhout.github.io/sec1-tests/sec1-unit7-logic-circuits.html"},
+    {id:'ad-exam-27',grade:"خامسة ابتدائي",gradeAr:"الخامس الابتدائي",ict:"5",lesson:"الوحدة 1 · الدرس 4",ar:"مشكلات الاتصال بالإنترنت",en:"Internet Connection Problems and How to Solve Them",hook:"النت قطع قبل الحصة؟ هتعرف ترجّعه؟",sim:"النت قطع قبل الحصة",url:"https://ahmedmashhout.github.io/grade5-tests/grade5-unit1-lesson4.html"}
   ];
   var todo=ADS.filter(function(e){ return !ctMigDone(e.id); });
   if(!todo.length) return;
@@ -6854,7 +6857,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
