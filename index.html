@@ -798,7 +798,7 @@ var KEY = "mt_platform_v1";
    بعد ما الصفوف المحفوظة تتقرا وتتنضّف، بنضيف الامتحانات الجديدة — مرة واحدة بس.
    البوابة بتتعرف على الامتحان باسم الفورم، فبنضيف بس لو مفيش صف بنفس الفورم.
    العلم بيتسجّل بعد ما الحفظ ينجح، فلو مسح صف بعد كده ميرجعش تاني لوحده. */
-var EXAM_SEED_FLAG = "mt_exam_seed_v3";
+var EXAM_SEED_FLAG = "mt_exam_seed_v4";
 /* صف لكل فورم امتحان لوحده (فيه أرقام طلبة)، مش الفورمات القديمة المشتركة
    بين امتحانات كتير ومن غير أرقام — دي النشر التلقائي بيعدّيها. */
 var EXAM_SEED_ADD = [
@@ -811,10 +811,22 @@ var EXAM_SEED_ADD = [
   {name:'أولى إعدادي — الاختبار العملي', form:'اولى اعدادي - الاختبار العملي - Grade 7 ICT Practical Exam', sheetId:''},
   {name:'تانية إعدادي — الأنظمة الذكية', form:'الثاني الإعدادي - الدرس الاول - Intelligent Systems and Their Impact on Climate Change', sheetId:''},
   {name:'تانية إعدادي — الاختبار العملي', form:'الثاني الإعدادي - الاختبار العملي - Grade 8 ICT Practical Exam', sheetId:''},
-  {name:'تالتة إعدادي — النصوص والقوائم في بايثون', form:'Ict3 Prep', sheetId:''},
+  {name:'تالتة إعدادي — النصوص والقوائم في بايثون', form:'تالتة إعدادي - النصوص والقوائم في بايثون - Strings and Lists in Python', sheetId:''},
   {name:'تالتة إعدادي — الدوال ذات المعاملات في بايثون', form:'الثالث الإعدادي - الدرس الرابع - Functions with Parameters in Python', sheetId:''},
   {name:'أولى ثانوي — المعلومات والوسائط', form:'اولى ثانوي - الدرس الاول - Information and Media', sheetId:''},
-  {name:'أولى ثانوي — الدوائر المنطقية', form:'اولى ثانوي - الوحدة السابعة - Logic Circuits', sheetId:''}
+  {name:'أولى ثانوي — الدوائر المنطقية', form:'اولى ثانوي - الوحدة السابعة - Logic Circuits', sheetId:''},
+  {name:'رابعة ابتدائي — أدوات الاستكشاف العلمي', form:'رابعة ابتدائي - أدوات الاستكشاف العلمي - Tools of Scientific Exploration', sheetId:''},
+  {name:'رابعة ابتدائي — عمليات البحث على الإنترنت', form:'رابعة ابتدائي - عمليات البحث على الإنترنت - Internet Search Processes', sheetId:''},
+  {name:'خامسة ابتدائي — الملفات الرقمية', form:'خامسة ابتدائي - الملفات الرقمية - Digital Files', sheetId:''},
+  {name:'خامسة ابتدائي — مشاركة المعلومات وبرنامج إكسل', form:'خامسة ابتدائي - مشاركة المعلومات وبرنامج إكسل - Information Sharing and MS Excel', sheetId:''},
+  {name:'سادسة ابتدائي — تكنولوجيا المستقبل', form:'سادسة ابتدائي - تكنولوجيا المستقبل - Future Technology', sheetId:''},
+  {name:'سادسة ابتدائي — حماية بياناتي الرقمية', form:'سادسة ابتدائي - حماية بياناتي الرقمية - Protecting My Digital Data', sheetId:''},
+  {name:'أولى إعدادي — النماذج والاستعلامات', form:'أولى إعدادي - النماذج والاستعلامات - Microsoft Access Forms and Queries', sheetId:''},
+  {name:'أولى إعدادي — تصميم قواعد البيانات', form:'أولى إعدادي - تصميم قواعد البيانات - Database Design (Microsoft Access)', sheetId:''},
+  {name:'تانية إعدادي — تنسيق صفحات الويب', form:'تانية إعدادي - تنسيق صفحات الويب - Web Page Format CSS', sheetId:''},
+  {name:'تانية إعدادي — مشروعي الرقمي لمدرستي', form:'تانية إعدادي - مشروعي الرقمي لمدرستي - My Digital Project for My School', sheetId:''},
+  {name:'تالتة إعدادي — خوارزميات الذكاء الاصطناعي', form:'تالتة إعدادي - خوارزميات الذكاء الاصطناعي - Artificial Intelligence Algorithms', sheetId:''},
+  {name:'تالتة إعدادي — التفكير الحاسوبي وبايثون', form:'تالتة إعدادي - التفكير الحاسوبي وبايثون - Computational Thinking and Python', sheetId:''}
 ];
 function examSeedOnce(state){
   try{ if(localStorage.getItem(EXAM_SEED_FLAG)==='1') return state; }catch(e){ return state; }
@@ -6671,7 +6683,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (مراجعة سهلة + تثبيت امتحاني أولى إعدادي)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + القديم مؤرشف)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -6724,7 +6736,20 @@ function autoPubEnsureExamId(cid){
   var form = dedupeName(c && c.form);
   var fixed = {
     "اولى اعدادي - الاختبار العملي - grade 7 ict practical exam": "ex_prep1_practical",
-    "الأول الإعدادي - الدرس الاول - green technology": "ex_prep1_green"
+    "الأول الإعدادي - الدرس الاول - green technology": "ex_prep1_green",
+    "رابعة ابتدائي - أدوات الاستكشاف العلمي - tools of scientific exploration": "ex_g4_exploration",
+    "رابعة ابتدائي - عمليات البحث على الإنترنت - internet search processes": "ex_g4_internet",
+    "خامسة ابتدائي - الملفات الرقمية - digital files": "ex_g5_files",
+    "خامسة ابتدائي - مشاركة المعلومات وبرنامج إكسل - information sharing and ms excel": "ex_g5_excel",
+    "سادسة ابتدائي - تكنولوجيا المستقبل - future technology": "ex_g6_future",
+    "سادسة ابتدائي - حماية بياناتي الرقمية - protecting my digital data": "ex_g6_protect",
+    "أولى إعدادي - النماذج والاستعلامات - microsoft access forms and queries": "ex_p1_access",
+    "أولى إعدادي - تصميم قواعد البيانات - database design (microsoft access)": "ex_p1_database",
+    "تانية إعدادي - تنسيق صفحات الويب - web page format css": "ex_p2_css",
+    "تانية إعدادي - مشروعي الرقمي لمدرستي - my digital project for my school": "ex_p2_project",
+    "تالتة إعدادي - خوارزميات الذكاء الاصطناعي - artificial intelligence algorithms": "ex_p3_ai",
+    "تالتة إعدادي - التفكير الحاسوبي وبايثون - computational thinking and python": "ex_p3_ct",
+    "تالتة إعدادي - النصوص والقوائم في بايثون - strings and lists in python": "ex_p3_strings"
   }[form];
   if(fixed && rec.examId !== fixed){ rec.examId = fixed; saveState(); }
   else if(!rec.examId){
@@ -6795,13 +6820,13 @@ function autoPubReadyAll(cid){
           title:title || rvTitleOf(c, rec), grade:grade, max:max, groups:gids};
 }
 var AUTOPUB_LEGACY_FORMS = {"ict4 tess":1,"ict4 tests":1,"ict5 tests":1,"ict6 tests":1,
-  "ict2 prep":1,"ict1 sec":1,"ict2 sec":1,"general":1};
+  "ict1 prep":1,"ict2 prep":1,"ict3 prep":1,"ict1 sec":1,"ict2 sec":1,"general":1};
 async function autoPublishClass(cid, force){
   if(!autoPubOn() || pinLocked()) return 0;
   var c = examClass(cid);
   if(!c || !gateExamName(c)) return 0;                 /* صف مش مربوط بفورم */
   if(AUTOPUB_LEGACY_FORMS[dedupeName(gateExamName(c))]){
-    autoPubSkip(cid, gateExamName(c), "فورم قديم مشترك لامتحانات كتير ومن غير أرقام طلبة — النشر التلقائي بيشتغل من صفوف فورمات الامتحانات نفسها");
+    autoPubSkip(cid, gateExamName(c), "فورم قديم مشترك (مؤرشف) — كل امتحان بقى له فورم لوحده، والنشر بيشتغل من صفوف الفورمات الجديدة");
     return 0;
   }
   var rec = rvRec(cid);
