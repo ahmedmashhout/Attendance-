@@ -1084,6 +1084,7 @@ var CT_SEED=[
   {id:'ct-seed-04',grade:'خامسة ابتدائي',term:'1',lesson:'الدرس 6',type:'exam',title:'مشاركة المعلومات و Excel',url:'https://ahmedmashhout.github.io/grade5-tests/'},
   {id:'ct-seed-05',grade:'سادسة ابتدائي',term:'1',lesson:'الوحدة 2 · الدرس 2',type:'exam',title:'حماية بياناتي الرقمية',url:'https://ahmedmashhout.github.io/grade6-tests/grade6-unit2-lesson2.html'},
   {id:'ct-seed-06',grade:'سادسة ابتدائي',term:'1',lesson:'',type:'exam',title:'أنا مصمم ويب (HTML)',url:'https://ahmedmashhout.github.io/grade6-tests/'},
+  {id:'ct-seed-g6-l5',grade:'سادسة ابتدائي',term:'1',lesson:'الوحدة 1 · الدرس 5',type:'exam',title:'كيف تعمل أنظمة التشغيل',url:'https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson5.html'},
   {id:'ct-seed-07',grade:'أولى إعدادي',term:'1',lesson:'الدرس 9',type:'exam',title:'Microsoft Access: النماذج والاستعلامات',url:'https://ahmedmashhout.github.io/prep1-tests/prep1-access-exam.html'},
   {id:'ct-seed-08',grade:'أولى إعدادي',term:'1',lesson:'',type:'exam',title:'تصميم قواعد البيانات (Access)',url:'https://ahmedmashhout.github.io/prep1-tests/'},
   {id:'ct-seed-09',grade:'تانية إعدادي',term:'1',lesson:'',type:'exam',title:'تنسيق صفحة الويب (CSS)',url:'https://ahmedmashhout.github.io/ict-tests/css_test.html'},
@@ -1426,7 +1427,8 @@ function ctMigrateRecent(){
     {id:'g5-t1-l2-networks', grade:'خامسة ابتدائي', term:'1', lesson:'الدرس الثاني', title:'اختبار الدرس الثاني — Networks and Their Types', url:'https://ahmedmashhout.github.io/grade5-tests/unit1-lesson2.html'},
     {id:'prep3-t1-l4-functions', grade:'تالتة إعدادي', term:'1', lesson:'الوحدة 1 · الدرس 4', title:'الدوال في بايثون (Functions)', url:'https://ahmedmashhout.github.io/prep3-python-test1/lesson4-functions-parameters.html'},
     {id:'sec1-t1-u7-logic-circuits', grade:'أولى ثانوي', term:'1', lesson:'الوحدة 7 · الدوائر المنطقية', title:'الدوائر المنطقية (Logic Circuits)', url:'https://ahmedmashhout.github.io/sec1-tests/sec1-unit7-logic-circuits.html'},
-    {id:'prep1-t1-practical-exam', grade:'أولى إعدادي', term:'1', lesson:'', type:'termexam', title:'الاختبار العملي (Practical)', url:'https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html'}
+    {id:'prep1-t1-practical-exam', grade:'أولى إعدادي', term:'1', lesson:'', type:'termexam', title:'الاختبار العملي (Practical)', url:'https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html'},
+    {id:'g6-t1-u1-l5-os', grade:'سادسة ابتدائي', term:'1', lesson:'الوحدة 1 · الدرس 5', title:'كيف تعمل أنظمة التشغيل', url:'https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson5.html'}
   ];
   var todo=MIGS.filter(function(m){ return !ctMigDone(m.id); });
   if(!todo.length) return;
@@ -6713,7 +6715,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
