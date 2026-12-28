@@ -5942,6 +5942,7 @@ function gateWhyText(err){
   if(err === 'noheaders') return 'الردود رجعت من غير عناوين أعمدة.';
   if(err === 'storage') return 'مقدرناش نحفظ الردود على الجهاز.';
   if(err === 'badreply') return 'البوابة ردت برد مش مفهوم.';
+  if(err === 'timeout') return 'البوابة أخدت وقت طويل ومردتش.';
   if(err === 'refused') return 'البوابة رفضت الطلب.';
   return 'التحديث الجديد فشل.';
 }
@@ -5974,7 +5975,16 @@ function gateDraw(){
   render();
 }
 async function gateLoad(exam, limit){
-  var res = await fetch(gateResultsUrl(exam, limit), {method:'GET', mode:'cors', cache:'no-store'});
+  var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 30000) : 0;
+  var res;
+  try{
+    res = await fetch(gateResultsUrl(exam, limit), {method:'GET', mode:'cors', cache:'no-store', signal: ctl ? ctl.signal : undefined});
+  }catch(e){
+    if(timer) clearTimeout(timer);
+    throw new Error('timeout');
+  }
+  if(timer) clearTimeout(timer);
   var txt = await res.text();
   var data = null;
   try{ data = JSON.parse(txt); }catch(e){}
@@ -6030,6 +6040,22 @@ async function gateFetchClass(id, opts){
   }finally{
     gateDraw();
   }
+}
+/* تنزيل ردود كذا امتحان بالتوازي (٤ في نفس الوقت) بدل واحد ورا التاني،
+   عشان امتحان بطيء ما يعطّلش وصول ردود باقي الامتحانات للمنصة. */
+async function gateFetchMany(list){
+  var queue = (list || []).slice();
+  async function worker(){
+    while(queue.length){
+      var c = queue.shift();
+      try{ await gateFetchClass(c.id, {force:true}); }catch(e){}
+      var rs = gateRes[c.id];
+      if(rs && rs.needkey){ queue.length = 0; return; }
+    }
+  }
+  var workers = [];
+  for(var i = 0; i < Math.min(4, queue.length); i++) workers.push(worker());
+  await Promise.all(workers);
 }
 /* =======================  تحديث تلقائي للردود  =======================
    شاشة الصف وشاشة المراجعة بيسحبوا الردود من الفورم لوحدهم: أول ما تفتح،
@@ -6094,10 +6120,7 @@ function respBackgroundAll(force){
   if(!due.length) return;
   respBgBusy = true;
   (async function(){
-    for(var i = 0; i < due.length; i++){
-      try{ await gateFetchClass(due[i].id, {force:true}); }catch(e){}
-      var rs = gateRes[due[i].id]; if(rs && rs.needkey) break;
-    }
+    try{ await gateFetchMany(due); }catch(e){}
     respBgBusy = false;
     if(route === 'home' || route === 'latest-responses') render();
   })();
@@ -7069,7 +7092,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -7342,9 +7365,7 @@ async function autoPubNow(){
   if(!autoPubOn()){ settings().autoPublish = true; saveState(); }
   toast("بينزّل الردود وينشر النتائج الصح…");
   var list = (S.examClasses || []).filter(function(c){ return !!gateExamName(c); });
-  for(var i = 0; i < list.length; i++){
-    try{ await gateFetchClass(list[i].id, {force:true}); }catch(e){}
-  }
+  await gateFetchMany(list);
   var n = await autoPublishAll(true);
   render();
   if(!(n > 0)) toast("ما اتنشرش حاجة — شوف السبب في بطاقة النشر التلقائي");
@@ -7500,9 +7521,7 @@ async function lrRefresh(){
   toast("بينزّل آخر الردود من الفورمات…");
   try{
     var list = (S.examClasses || []).filter(function(c){ return !!gateExamName(c); });
-    for(var i = 0; i < list.length; i++){
-      try{ await gateFetchClass(list[i].id, {force:true}); }catch(e){}
-    }
+    await gateFetchMany(list);
     lrPub = Object.create(null);
     await lrCheckPublished(true);
   }finally{ lrBusy = false; }
@@ -7514,9 +7533,15 @@ function lrBadge(it){
   if(it.status === "decision") return '<span class="tag red">رقم غلط أو مكرر — محتاج قرار</span>';
   return '<span class="tag">رد قديم</span>';
 }
+var lrKickAt = 0;
 function viewLatestResponses(){
   var d = lrCollect(), all = d.items;
   setTimeout(function(){ try{ lrCheckPublished(false); }catch(e){} }, 300);
+  /* فتح الشاشة نفسه ينزّل أحدث الردود، مش يستنى دورة الخلفية */
+  if(Date.now() - lrKickAt > 60000){
+    lrKickAt = Date.now();
+    setTimeout(function(){ try{ respBackgroundAll(true); }catch(e){} }, 600);
+  }
   var todayKey = isoOf(new Date());
   var cnt = {today:0, published:0, waiting:0, decision:0, old:0};
   all.forEach(function(it){
@@ -7555,6 +7580,19 @@ function viewLatestResponses(){
     + '<button type="button" class="btn block" data-act="lr-refresh" style="margin-top:6px"' + (lrBusy ? ' disabled' : '') + '>تحديث الردود من الفورمات</button>';
   if(!gateReadKey()){
     h += '<p class="pin-warning" role="status" style="margin-top:10px">مفتاح قراءة الردود مش محفوظ على الجهاز ده — الردود الجديدة مش هتنزل. اربطه من صفحة «الاختبارات» مرة واحدة.</p>';
+  }
+  /* أي امتحان ردوده ما نزلتش يظهر سببه هنا بالاسم، بدل ما يختفي بصمت */
+  var gateErrs = (S.examClasses || []).filter(function(c){
+    var st = gateRes[c.id];
+    return st && st.error && !st.needkey;
+  });
+  if(gateErrs.length){
+    h += '<div class="card" style="margin-top:10px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.07)">'
+      + '<div style="font-size:12.5px;line-height:1.9;color:#fcd34d;font-weight:700">في ' + ar(gateErrs.length) + ' امتحان ردوده ما نزلتش:</div>'
+      + gateErrs.map(function(c){
+          return '<p class="exam-over-meta" style="margin:4px 0">' + esc(c.name) + ' — ' + esc(gateWhyText(gateRes[c.id].error)) + '</p>';
+        }).join('')
+      + '</div>';
   }
   var examOpts = (S.examClasses || []).filter(function(c){ return (c.rows || []).length; });
   h += '<div class="search" style="margin-top:12px">' + ico('search',18)
