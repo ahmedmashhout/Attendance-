@@ -1014,7 +1014,7 @@ function render(d){
       var paidTotal = cyclePaid + prepaid;
       var dueAtCompletion = Math.max(0, Math.round(cycleFee - paidTotal));
       if(dueAtCompletion > 0)
-        return {text:"فاضل " + sessWord(remSess) + " ويستحق الدفع، المتبقي عند إكمال الشهر " + money(dueAtCompletion) + " جنيه",
+        return {text:"فاضل " + sessWord(remSess) + " ويستحق الدفع",
                 severe:false, info:false};
       return {text:"فاضل " + sessWord(remSess) + " على إكمال الشهر، والاشتراك مدفوع ومفيش مستحق عند الإكمال",
               severe:false, info:true};
