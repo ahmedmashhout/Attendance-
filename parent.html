@@ -927,10 +927,10 @@ function render(d){
   var upcoming = Math.max(0, denom - recorded);
   function pctOf(n){ return denom > 0 ? Math.max(0, Math.min(100, Math.round(n / denom * 1000) / 10)) : 0; }
   function remainingText(n){
-    if(n === 1) return "لسه باقي حصة واحدة في الدورة";
-    if(n === 2) return "لسه باقي حصتين في الدورة";
-    if(n >= 3 && n <= 10) return "لسه باقي " + n + " حصص في الدورة";
-    return "لسه باقي " + n + " حصة في الدورة";
+    if(n === 1) return "فاضل حصة حضور واحدة عشان الدورة تخلص";
+    if(n === 2) return "فاضل حصتين حضور عشان الدورة تخلص";
+    if(n >= 3 && n <= 10) return "فاضل " + n + " حصص حضور عشان الدورة تخلص";
+    return "فاضل " + n + " حصة حضور عشان الدورة تخلص";
   }
 
 
@@ -961,6 +961,31 @@ function render(d){
   if(pay && hasNum(pay.remainingAmount)) payRest = Math.max(0, Math.round(Number(pay.remainingAmount)));
   var payDue = (cycleDone !== null && cycleDone >= cycleLen)
             || (payRest > 0 && hasNum(st.sessionsLeft) && Math.round(Number(st.sessionsLeft)) === 0);
+  /* منطق الاشتراك بالحضور: سعر الحصة = الاشتراك ÷ حصص الدورة،
+     والمستحق لحد دلوقتي = الحصص اللي حضرها فعلًا × سعر الحصة.
+     الغياب ما بيتحسبش من الدورة ولا في المستحق. */
+  var cycleFee = 0, sessionPrice = 0, accrued = 0, cyclePaid = 0, remainingDue = 0, prepaid = 0;
+  if(pay && n0(pay.total) > 0){
+    var _feeExp = [pay.cycleFee, st.cycleFee, pay.fee, st.fee];
+    for(var fi=0; fi<_feeExp.length; fi++){ if(hasNum(_feeExp[fi]) && Number(_feeExp[fi]) > 0){ cycleFee = Number(_feeExp[fi]); break; } }
+    if(!cycleFee){
+      var _cycles = Math.max(1, Math.ceil(Math.max(cycleDone || 0, attendedShown) / cycleLen));
+      cycleFee = n0(pay.total) / _cycles;
+    }
+    sessionPrice = hasNum(pay.sessionPrice) && Number(pay.sessionPrice) > 0 ? Number(pay.sessionPrice) : (cycleLen > 0 ? cycleFee / cycleLen : 0);
+    var _extra = (cycleDone !== null && cycleDone > cycleLen) ? (cycleDone - cycleLen) : 0;
+    accrued = hasNum(pay.cycleAccrued) ? Math.max(0, Number(pay.cycleAccrued))
+            : Math.round((Math.min(attendedShown, cycleLen) + _extra) * sessionPrice);
+    cyclePaid = hasNum(pay.cyclePaid) ? Math.max(0, Number(pay.cyclePaid))
+              : Math.min(n0(pay.paid), accrued);
+    remainingDue = hasNum(pay.cycleRemainingDue) ? Math.max(0, Number(pay.cycleRemainingDue))
+                 : Math.max(0, accrued - cyclePaid);
+    prepaid = hasNum(pay.prepaidAmount) ? Math.max(0, Number(pay.prepaidAmount))
+            : Math.max(0, n0(pay.paid) - accrued);
+    if(remainingDue > 0) prepaid = 0;
+    payRest = remainingDue;
+    payDue = remainingDue > 0 && ((cycleDone !== null && cycleDone >= cycleLen) || attendedShown >= cycleLen);
+  }
   function monthsWord(n){ return n===1 ? "شهر" : n===2 ? "شهرين" : n + " " + (n<=10 ? "شهور" : "شهر"); }
   function sessWord(n){ return n===1 ? "حصة" : n===2 ? "حصتين" : n + " " + (n>=3 && n<=10 ? "حصص" : "حصة"); }
   function cycleLabel(done, len){
@@ -970,14 +995,16 @@ function render(d){
     }
     return done + " من " + len + " حصة";
   }
-  var explicitAttended = [st.attendedCycle, st.attended, pay && pay.attendedCycle];
+  var explicitAttended = [st.attendedCycle, pay && pay.cycleAttended, pay && pay.attendedCycle, st.attended];
   for(var ai=0; ai<explicitAttended.length; ai++){
-    if(hasNum(explicitAttended[ai])){ attendedShown = Math.max(attendedShown, Math.min(denom, Math.round(Number(explicitAttended[ai])))); break; }
+    if(hasNum(explicitAttended[ai])){ attendedShown = Math.min(denom, Math.max(0, Math.round(Number(explicitAttended[ai])))); break; }
   }
-  if(cycleDone !== null && cycleDone <= cycleLen) attendedShown = Math.max(attendedShown, Math.min(denom, cycleDone));
+  if(cycleDone !== null && cycleDone > cycleLen) attendedShown = denom;
+  else if(cycleDone !== null && cycleDone <= cycleLen && !hasNum(st.attendedCycle)) attendedShown = Math.max(attendedShown, Math.min(denom, cycleDone));
   if(attendedShown > attended){ present += attendedShown - attended; attended = attendedShown; }
-  recorded = Math.max(recorded, attendedShown + absentShown);
-  upcoming = Math.max(0, denom - recorded);
+  /* الغياب ما بيتحسبش من الدورة: اللي فاضل = حصص حضور بس */
+  recorded = attendedShown + absent + excused;
+  upcoming = Math.max(0, denom - attendedShown);
   var attRate = recorded > 0 ? Math.round(attendedShown / recorded * 100) : null;
   var attRateCls = attRate === null ? "" : (attRate < 60 ? "bad" : attRate < 80 ? "mid" : "good");
 
@@ -987,16 +1014,17 @@ function render(d){
     if(attRate !== null) attHtml += '<div class="att-pct ' + attRateCls + '">حضور ' + attRate + '%</div>';
     attHtml += '<div class="bar-label"><span>الحضور</span><span class="v">حضر ' + attendedShown + ' من ' + denom + '</span></div>';
     attHtml += '<div class="att-bar' + (payDue ? ' due' : '') + (attendedShown >= denom ? ' full' : '') + '" role="img" aria-label="الحضور: حضر ' + attendedShown + ' من ' + denom + '"><i style="width:' + pctOf(attendedShown) + '%"></i></div>';
-    attHtml += '<div class="bar-label"><span>الغياب</span><span class="v">' + (absent > 0 ? absentText(absentShown) + ' من ' + denom : 'ما غابش ولا حصة ✓') + '</span></div>';
+    attHtml += '<div class="bar-label"><span>الغياب</span><span class="v">' + (absent > 0 ? absentText(absent) + ' · ما بيتحسبش من الدورة' : 'ما غابش ولا حصة ✓') + '</span></div>';
     attHtml += '<div class="abs-bar' + (absent === 0 ? ' zero' : '') + '" role="img" aria-label="الغياب: ' + absentShown + ' من ' + denom + '"><i style="width:' + pctOf(absentShown) + '%"></i></div>';
     var sub = [];
     if(absent > 0) sub.push(absentText(absent));
     else sub.push("ما غابش ولا حصة ✓");
     if(late > 0) sub.push("وصل متأخر " + timesWord(late));
     if(excused > 0) sub.push("وغاب بعذر " + timesWord(excused));
+    if(absent > 0) sub.push("الغياب ما بيتحسبش من الدورة");
     if(upcoming > 0) sub.push(remainingText(upcoming));
-    else if(recorded > courseTotal && cycleDone !== null && cycleDone > cycleLen) sub.push(cycleLabel(cycleDone, cycleLen));
-    else if(recorded > 0 && recorded >= courseTotal) sub.push("خلّص حصص الدورة");
+    else if(cycleDone !== null && cycleDone > cycleLen) sub.push(cycleLabel(cycleDone, cycleLen));
+    else if(attendedShown >= courseTotal) sub.push("خلّص حصص الدورة");
     attHtml += '<div class="answer-sub">' + esc(sub.join("، ")) + '</div>';
 
     /* دواير: كل حصة في الدورة دايرة — أخضر حضر، أصفر متأخر، أزرق بعذر، أحمر غاب، رمادي لسه جاية */
@@ -1006,18 +1034,14 @@ function render(d){
     }
     var dotBudget = denom;
     function capDots(n){ var k = Math.max(0, Math.min(n, dotBudget)); dotBudget -= k; return k; }
-    addDots(capDots(present), "present", "✓", "حضر");
+    addDots(capDots(Math.max(0, attendedShown - late)), "present", "✓", "حضر");
     addDots(capDots(late), "late", "✓", "حضر متأخر");
-    addDots(capDots(excused), "excused", "ع", "غاب بعذر");
-    addDots(capDots(absent), "absent", "✗", "غاب");
     addDots(capDots(upcoming), "upcoming", "·", "لسه جاية");
     var shown = denom - dotBudget;
     if(shown < denom) addDots(denom - shown, "upcoming", "·", "لسه جاية");
     attHtml += '<div class="dots" role="img" aria-label="حضر ' + attendedShown + ' من ' + denom + '">' + dots + '</div>';
     attHtml += '<div class="dots-legend">كل دايرة = حصة واحدة في الدورة · <span style="color:#86d3b4">✓ حضر</span>'
       + (late > 0 ? ' · <span style="color:#e8c888">✓ متأخر</span>' : '')
-      + (excused > 0 ? ' · <span style="color:#7cc8da">ع بعذر</span>' : '')
-      + (absent > 0 ? ' · <span style="color:#eeabab">✗ غاب</span>' : '')
       + (upcoming > 0 ? ' · <span style="color:#b4c3de">· لسه جاية</span>' : '') + '</div>';
   }else{
     attHtml += '<div class="empty-big">لسه مفيش حصص مسجلة.</div>';
@@ -1044,18 +1068,14 @@ function render(d){
   /* ---------- 2) دفع الاشتراك؟ ---------- */
   var payHtml = "";
   if(pay && n0(pay.total) > 0){
-    var tot = n0(pay.total), paid = n0(pay.paid), rest = payRest;
-    if(rest === 0){
-      payHtml += '<div class="big-answer"><span class="ok">دفع كامل ✓</span></div>';
-    }else{
-      payHtml += '<div class="big-answer">لسه باقي <span class="bad">' + money(rest) + ' جنيه</span></div>';
-    }
+    var tot = cycleFee || n0(pay.total), paid = cyclePaid, rest = remainingDue;
+    payHtml += '<div class="big-answer">مستحق <span class="' + (rest > 0 ? 'bad' : 'ok') + '">' + money(accrued) + ' جنيه</span></div>';
     /* شريط رفيع زي قائمة الطلبة: أخضر طول ما هو جوه الشهر،
        أصفر لما يستحق الدفع، وجنبه «3 من 8 حصة» أو «شهر وحصة» */
     var cycPct, cycText, cycCls;
     if(cycleDone !== null){
-      cycPct = Math.max(0, Math.min(100, Math.round(cycleDone / cycleLen * 1000) / 10));
-      cycText = cycleLabel(cycleDone, cycleLen);
+      cycPct = Math.max(0, Math.min(100, Math.round(Math.max(cycleDone, attendedShown) / cycleLen * 1000) / 10));
+      cycText = cycleDone > cycleLen ? cycleLabel(cycleDone, cycleLen) : (attendedShown + " من " + denom + " حصة");
       cycCls = payDue ? " due" : "";
     }else{
       cycPct = tot > 0 ? Math.max(0, Math.min(100, Math.round(paid / tot * 1000) / 10)) : 0;
@@ -1066,11 +1086,14 @@ function render(d){
       + '<span class="cyc-label">' + esc(cycText) + '</span></div>';
     if(payDue && rest > 0){
       payHtml += '<div><span class="due-badge">مستحق للدفع</span></div>';
-    }else if(!payDue && hasNum(st.sessionsLeft) && Math.round(Number(st.sessionsLeft)) === 1 && rest > 0){
-      payHtml += '<div><span class="near-badge">باقي حصة واحدة ويستحق الدفع</span></div>';
+    }else if(!payDue && upcoming === 1 && rest > 0){
+      payHtml += '<div><span class="near-badge">باقي حصة حضور واحدة وتخلص الدورة</span></div>';
     }
-    payHtml += '<div class="answer-sub">دفع ' + money(paid) + ' من ' + money(tot) + ' جنيه'
-      + (pay.label ? ' · ' + esc(pay.label) : '')
+    payHtml += '<div class="answer-sub">المستحق لحد دلوقتي ' + money(accrued) + ' من ' + money(tot) + ' جنيه'
+      + '<br>حضر ' + attendedShown + ' ' + sess(attendedShown) + ' × ' + money(sessionPrice) + ' جنيه للحصة'
+      + ' · المدفوع ' + money(paid) + ' جنيه'
+      + '<br>' + (rest > 0 ? ('المتبقي المستحق ' + money(rest) + ' جنيه')
+                : (prepaid > 0 ? ('مفيش متبقي مستحق · دافع مقدم ' + money(prepaid) + ' جنيه') : 'مفيش متبقي مستحق ✓'))
       + (pay.due ? '<br>' + esc(pay.due) : '') + '</div>';
   }else if(pay && pay.label){
     payHtml += '<div class="big-answer">' + esc(pay.label) + '</div>';
@@ -1201,8 +1224,8 @@ function render(d){
   if(absent > 0) issues.push(absentNeutral(absent));
   else if(recorded > 0) goods.push("الحضور كامل");
   if(payDue && payRest > 0) issues.push("الاشتراك مستحق للدفع" + (cycleDone !== null && cycleDone > cycleLen ? " (" + cycleLabel(cycleDone, cycleLen) + ")" : ""));
-  else if(payRest > 0) issues.push("لسه باقي " + money(payRest) + " جنيه من الاشتراك");
-  else if(pay && n0(pay.total) > 0) goods.push("الاشتراك مدفوع");
+  else if(payRest > 0) issues.push("المستحق لحد دلوقتي " + money(accrued) + " جنيه والمتبقي المستحق " + money(payRest) + " جنيه");
+  else if(pay && n0(pay.total) > 0) goods.push(prepaid > 0 ? "الاشتراك مدفوع مقدم" : "مفيش متبقي مستحق");
   var missingExams = (notYetCount !== null) ? notYetCount : (entered.length ? 0 : null);
   if(missingExams !== null && missingExams > 0)
     issues.push(entered.length ? ("لسه ما دخلش " + examWord(missingExams)) : "لسه ما دخلش أي امتحان");
@@ -1224,10 +1247,9 @@ function render(d){
   $("statAtt").className = "s-value " + (attRate === null ? "cyan" : attRate < 60 ? "red" : attRate < 80 ? "amber" : "green");
   $("statAttSub").textContent = denom > 0 ? (attendedShown + " من " + denom + " " + sess(denom)) : "لسه مفيش حصص";
   if(pay && n0(pay.total) > 0){
-    if(payRest === 0){ $("statPay").textContent = "مدفوع"; $("statPay").className = "s-value green"; }
-    else if(payDue){ $("statPay").textContent = "مستحق"; $("statPay").className = "s-value red"; }
-    else { $("statPay").textContent = "باقي " + money(payRest); $("statPay").className = "s-value amber"; }
-    $("statPaySub").textContent = money(n0(pay.paid)) + " من " + money(n0(pay.total)) + " ج";
+    $("statPay").textContent = "مستحق " + money(accrued);
+    $("statPay").className = "s-value " + (payRest === 0 ? "green" : (payDue ? "red" : "amber"));
+    $("statPaySub").textContent = money(accrued) + " من " + money(cycleFee || n0(pay.total)) + " ج";
   }else{ $("statPay").textContent = "—"; $("statPay").className = "s-value cyan"; $("statPaySub").textContent = "لسه مفيش دفع مسجل"; }
   if(catalogTotal !== null){
     $("statEx").textContent = "\u2066" + entered.length + " من " + catalogTotal + "\u2069";
@@ -1237,8 +1259,8 @@ function render(d){
     $("statExSub").textContent = entered.length ? (entered.length === 1 ? "امتحان" : "امتحانات") : "لسه ما دخلش";
   }
   $("statEx").className = "s-value " + (missingExams > 0 ? "amber" : "green");
-  $("attFoldSub").textContent = "حضر " + attendedShown + " من " + denom + (upcoming > 0 ? (" · لسه " + sess(upcoming) + " في الدورة") : " · خلّص حصص الدورة");
-  var _payFoldSub = $("payFoldSub"); if(_payFoldSub) _payFoldSub.textContent = (pay && n0(pay.total) > 0) ? (payRest === 0 ? "مدفوع كامل" : "باقي " + money(payRest) + " جنيه" + (payDue ? " · مستحق للدفع" : "")) : "لسه مفيش دفع مسجل";
+  $("attFoldSub").textContent = "حضر " + attendedShown + " من " + denom + (upcoming > 0 ? (" · فاضل " + sessWord(upcoming) + " حضور") : " · خلّص حصص الدورة") + (absent > 0 ? (" · غاب " + absent) : "");
+  var _payFoldSub = $("payFoldSub"); if(_payFoldSub) _payFoldSub.textContent = (pay && n0(pay.total) > 0) ? ("مستحق " + money(accrued) + " من " + money(cycleFee || n0(pay.total)) + " جنيه" + (payRest > 0 ? (" · المتبقي المستحق " + money(payRest)) : " · مفيش متبقي مستحق") + (payDue ? " · مستحق للدفع" : "")) : "لسه مفيش دفع مسجل";
   $("exFoldSub").textContent = catalogTotal !== null
     ? (notYetCount > 0 ? (examWord(notYetCount) + " لسه ما اتدخلش") : "دخل كل امتحانات صفه ✓")
     : (entered.length ? ("دخل " + examWord(entered.length)) : "لسه مدخلش أي امتحان");
