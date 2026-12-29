@@ -332,6 +332,7 @@ html[data-theme=light] .ct-seg,html[data-theme=light] .ct-tc{background:rgba(15,
 .ct-ract{display:flex;gap:6px;align-items:center;flex:none}
 .ct-ract .ct-copy{min-width:46px;height:32px;padding:0 9px;font-size:12px}
 .ct-ract .icon-btn{width:32px;height:32px;border-radius:10px}
+.ct-ract .ct-promo-btn{font-size:15px;line-height:1}
 .ct-lcard{border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.02);overflow:hidden;margin-bottom:8px}
 .ct-lrow{display:flex;align-items:center;gap:7px;width:100%;padding:9px 10px;background:transparent;border:0;color:var(--txt);font:inherit;text-align:right;cursor:pointer}
 .ct-lrow:active{background:rgba(255,255,255,.04)}
@@ -1247,6 +1248,7 @@ function ctItemRow(x){
   if(hasU) acts+='<button type="button" class="btn sm ct-copy" data-act="ct-copy" data-url="'+esc(x.url)+'" aria-label="نسخ اللينك">نسخ</button>'
     + '<button type="button" class="icon-btn" data-act="ct-open" data-url="'+esc(x.url)+'" aria-label="فتح اللينك">'+ico("link",16)+'</button>';
   if(hasT) acts+='<button type="button" class="btn sm ct-copy" data-act="ct-copytext" data-id="'+esc(x.id)+'" aria-label="نسخ النص">نسخ النص</button>';
+  if(x.type!=='book') acts+='<button type="button" class="icon-btn ct-promo-btn" data-act="ct-promo" data-id="'+esc(x.id)+'" aria-label="إعلان ترويجي" title="إعلان ترويجي">📣</button>';
   acts+='<button type="button" class="icon-btn" data-act="ct-edit" data-id="'+esc(x.id)+'" aria-label="تعديل">'+ico("edit",15)+'</button>';
   return '<div class="ct-row">'
     + '<div class="ct-av">'+ico(t.icon,16)+'</div>'
@@ -1704,6 +1706,156 @@ function ctMigratePracticalReviewPlatformLinks(){
   if(changed && !ctStore(data)) return;   /* الحفظ فشل → مفيش تعليم، فهيتحاول تاني */
   todo.forEach(function(m){ ctMigMark(m.id); });
 }
+/* ct-promo-start */
+/* ---------- زر 📣 إعلان ترويجي لكل عنصر محتوى (إدارة بس) ----------
+   جنب أزرار التعديل والرابط في «ملزمات» و«اختبارات عامة» و«دروس».
+   الضغط عليه يفتح نص الإعلان الترويجي للعنصر جاهز للنسخ، وقابل
+   للتعديل والحفظ مع العنصر نفسه على الجهاز (حقل promo). الإعلان
+   مش بيظهر للطلاب ولا بيطلع في تصدير students.html. */
+var CT_PROMO_ID = '';
+function ctPromoSign(){
+  return '💡 افهم، طبّق، ابتكر\n'
+    + 'ᴍʀ ᴀʜᴍᴇᴅ ᴍᴀꜱʜʜᴏᴜᴛ ɪᴄᴛ & ᴘʀᴏɢʀᴀᴍᴍɪɴɢ\n'
+    + 'ابتدائي/إعدادي/ثانوى/عام ولغات';
+}
+var CT_PROMO_GRADES = {
+  'رابعة ابتدائي':{ar:'الرابع الابتدائي',ict:'4'},
+  'خامسة ابتدائي':{ar:'الخامس الابتدائي',ict:'5'},
+  'سادسة ابتدائي':{ar:'السادس الابتدائي',ict:'6'},
+  'أولى إعدادي':{ar:'الأول الإعدادي',ict:'Prep 1'},
+  'تانية إعدادي':{ar:'الثاني الإعدادي',ict:'Prep 2'},
+  'تالتة إعدادي':{ar:'الثالث الإعدادي',ict:'Prep 3'},
+  'أولى ثانوي':{ar:'الأول الثانوي',ict:'Sec 1'},
+  'تانية ثانوي':{ar:'الثاني الثانوي',ict:'Sec 2'}
+};
+function ctPromoPracticalReview(x){
+  var u=String(x.url||'');
+  if(u.indexOf('prep1-practical-review.pdf')>=0 || u.indexOf('1WLIOs3z85yxn-T95bTAHosg_YmSUDrkb')>=0){
+    return '🎯 العملي مش حفظ.. العملي خطوات على الشاشة!\n\n'
+      + '📘 مذكرة مراجعة أسئلة العملي محلولة — أولى إعدادي\n'
+      + '9 أسئلة عملية بالإجابة خطوة بخطوة، وجنب كل سؤال نافذة شبه الشاشة الحقيقية اللي هتشتغل عليها.\n\n'
+      + 'حمّل المذكرة من هنا:\n'
+      + 'https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf\n\n'
+      + 'وبعد ما تذاكر المذكرة، ادخل طبّق عملي بنفسك في الامتحان الأون لاين:\n'
+      + 'https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html\n\n'
+      + 'اكتب اسمك ورقم الطالب قبل ما تبدأ، وابعت سكرين شوت من نتيجتك في الجروب 📸\n\n'
+      + ctPromoSign();
+  }
+  if(u.indexOf('prep2-practical-review.pdf')>=0 || u.indexOf('1sWBV0CRbViVVQ7Qth8xORrYyvzVg4CBX')>=0){
+    return '🎯 العملي مش حفظ.. العملي كود بيتنفذ قدامك!\n\n'
+      + '📘 مذكرة مراجعة أسئلة العملي محلولة — تانية إعدادي\n'
+      + '8 أسئلة HTML وCSS بالإجابة، والكود مرتب سطر سطر.\n\n'
+      + 'حمّل المذكرة من هنا:\n'
+      + 'https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf\n\n'
+      + 'وبعد ما تذاكر المذكرة، ادخل طبّق عملي بنفسك في الامتحان الأون لاين:\n'
+      + 'https://ahmedmashhout.github.io/ict-tests/prep2-practical-exam.html\n\n'
+      + 'اكتب اسمك ورقم الطالب قبل ما تبدأ، وابعت سكرين شوت من نتيجتك في الجروب 📸\n\n'
+      + ctPromoSign();
+  }
+  return '';
+}
+function ctPromoDefault(x, items){
+  if(!x) return '';
+  var title=String(x.title||'من غير عنوان').trim();
+  var url=String(x.url||'').trim();
+  var grade=String(x.grade||'عام');
+  var g=CT_PROMO_GRADES[grade]||{ar:grade,ict:''};
+  /* عنصر الإعلان نفسه: نصه هو الإعلان، زي ما هو */
+  if(x.type==='ad' && String(x.text||'').trim()) return String(x.text);
+  /* مذكرتا مراجعة العملي: رسالتاهما الترويجيتان الجاهزتان بالظبط */
+  if(x.type==='booklet'){
+    var ready=ctPromoPracticalReview(x);
+    if(ready) return ready;
+  }
+  /* درس فيه إعلان نصي موجود أصلاً: يتعرض هو زي ما هو من غير تغيير.
+     بنفضّل الإعلان اللي فيه رابط العنصر نفسه، وبعده أي إعلان في نفس الدرس. */
+  if(!ctIsTermType(x.type) && x.lesson){
+    var list=items||contentItems(), byUrl=null, byLesson=null;
+    list.forEach(function(y){
+      if(y.type!=='ad' || !String(y.text||'').trim()) return;
+      if(url && String(y.text).indexOf(url)>=0){ if(!byUrl) byUrl=y; return; }
+      if((y.grade||'عام')===grade && String(y.term||'0')===String(x.term||'0') && (y.lesson||'')===x.lesson){
+        if(!byLesson) byLesson=y;
+      }
+    });
+    if(byUrl) return String(byUrl.text);
+    if(byLesson) return String(byLesson.text);
+  }
+  if(!url && String(x.text||'').trim()) return String(x.text);
+  if(x.type==='booklet' || x.type==='pdf'){
+    return '🎯 المذاكرة الصح تبدأ من هنا!\n\n'
+      + '📘 '+title+(grade!=='عام'?' — '+grade:'')+'\n'
+      + 'ملزمة جاهزة للمذاكرة والمراجعة، حمّلها واشتغل عليها خطوة بخطوة.\n\n'
+      + 'حمّل الملزمة من هنا:\n'
+      + url+'\n\n'
+      + ctPromoSign();
+  }
+  if(x.type==='termexam'){
+    return '🚀 '+title+(grade!=='عام'?' — '+grade:'')+'!\n\n'
+      + '✅ امتحان عام على الترم كله، اختبر نفسك واعرف مستواك\n'
+      + '✅ من الموبايل أو الكمبيوتر\n\n'
+      + '1️⃣ ادخل من هنا:\n'
+      + url+'\n'
+      + '2️⃣ اكتب اسمك ورقمك صح قبل ما تبدأ، ولو مش عارف رقمك اطلبه من المستر.\n'
+      + '3️⃣ خلصت؟ ابعت سكرين شوت نتيجتك هنا 📸\n\n'
+      + ctPromoSign();
+  }
+  if(x.type==='exam'){
+    return '🚀تحدّي '+title+' للصف '+g.ar+'!\n\n'
+      + '\u200fICT'+(g.ict?' '+g.ict:'')+' | '+(x.lesson||title)+'\n'
+      + 'جاهز تطبق بإيدك مش تحفظ؟ \n'
+      + '💻📱\n\n'
+      + '✅ اختبار أونلاين + محاكاة عملية\n'
+      + '✅ من الموبايل أو الكمبيوتر، ودرجتك بتظهر وتُرسل تلقائياً\n\n'
+      + '1️⃣ ادخل من هنا:\n'
+      + url+'\n'
+      + '2️⃣ اكتب اسمك ورقمك صح قبل ما تبدأ، ولو مش عارف رقمك اطلبه من المستر.\n'
+      + '3️⃣ خلصت؟ ابعت سكرين شوت نتيجتك هنا 📸\n\n'
+      + ctPromoSign();
+  }
+  if(x.type==='video'){
+    return '📺 شرح '+title+(grade!=='عام'?' — '+grade:'')+'\n\n'
+      + 'شاهد الشرح وطبّق بنفسك خطوة بخطوة.\n\n'
+      + 'شاهد من هنا:\n'
+      + url+'\n\n'
+      + ctPromoSign();
+  }
+  return '📣 '+title+(grade!=='عام'?' — '+grade:'')+'\n\n'
+    + 'ادخل من هنا:\n'
+    + url+'\n\n'
+    + ctPromoSign();
+}
+function ctPromoText(x){
+  if(x && typeof x.promo==='string' && x.promo.trim()) return x.promo;
+  return ctPromoDefault(x);
+}
+function ctPromoSheet(id){
+  var x=contentById(id);
+  if(!x) return;
+  CT_PROMO_ID=id;
+  var body='<div class="hint" style="margin-bottom:10px">'+esc(x.grade||'عام')+' · '+esc(ctTermLabel(x.term)||'من غير ترم')
+    + (x.lesson?' · '+esc(x.lesson):'')+'<br>ده إعلان ترويجي للإدارة بس، مش بيظهر للطلاب. تقدر تعدّله قبل النسخ، ولو حفظته هيفضل محفوظ مع العنصر ده.</div>'
+    + '<div class="field"><label for="ctPromoText">📣 الإعلان الترويجي</label>'
+    + '<textarea id="ctPromoText" rows="14" maxlength="4000" style="line-height:1.9">'+esc(ctPromoText(x))+'</textarea></div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    + '<button type="button" class="btn primary" data-act="ct-promo-copy">نسخ النص</button>'
+    + '<button type="button" class="btn" data-act="ct-promo-reset">رجوع للنص الافتراضي</button>'
+    + '</div>';
+  openSheet({title:'📣 إعلان ترويجي', body:body, okText:'حفظ الإعلان', cancelText:'إغلاق', onOk:function(){
+    var v=document.getElementById('ctPromoText').value.replace(/^\s+|\s+$/g,'');
+    var data=contentData(), found=false;
+    data.items.forEach(function(y){
+      if(y.id!==id) return;
+      found=true;
+      if(v) y.promo=v; else delete y.promo;
+    });
+    if(!found) return true;
+    if(!ctStore(data)) return false;
+    toast(v?'اتحفظ الإعلان الترويجي':'اتشال الإعلان المحفوظ، وهيرجع الافتراضي');
+    return true;
+  }});
+}
+/* ct-promo-end */
 function ctCats(){return [
   {id:'books',label:'كتب',icon:'book',cls:'amber',type:'book',add:'إضافة كتاب',empty:'لسه مفيش كتب على الترم ده.'},
   {id:'handouts',label:'ملزمات',icon:'doc',cls:'blue',type:'booklet',add:'إضافة ملزمة',empty:'لسه مفيش ملزمات على الترم ده.'},
@@ -1900,6 +2052,7 @@ function contentSheet(it, preset){
       students: !!document.getElementById('ctStudents').checked,
       at: isEdit ? (it.at||Date.now()) : Date.now()
     };
+    if(isEdit && typeof it.promo==='string' && it.promo) rec.promo=it.promo;
     if(ctIsTermType(rec.type)) rec.lesson='';
     var data=contentData();
     data.items = isEdit ? data.items.map(function(x){ return x.id===it.id?rec:x; }) : [rec].concat(data.items);
@@ -7327,7 +7480,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 29/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 29/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -8987,6 +9140,9 @@ document.addEventListener("click", function(e){
       case 'ct-edit': { var ct1=contentById(el.getAttribute('data-id')); if(ct1) contentSheet(ct1); return; }
       case 'ct-copy': contentCopy(el.getAttribute('data-url'), el); return;
       case 'ct-copytext': { var ctT=contentById(el.getAttribute('data-id')); if(ctT) contentCopyText(ctT.text, el); return; }
+      case 'ct-promo': ctPromoSheet(el.getAttribute('data-id')); return;
+      case 'ct-promo-copy': { var ctP=document.getElementById('ctPromoText'); if(ctP) ctCopyTo(ctP.value,'اتنسخ الإعلان ✓',el); return; }
+      case 'ct-promo-reset': { var ctR=contentById(CT_PROMO_ID), ctTa=document.getElementById('ctPromoText'); if(ctR&&ctTa){ ctTa.value=ctPromoDefault(ctR); toast('رجع النص الافتراضي — احفظ لو عايز تثبّته'); } return; }
       case 'ct-open': { var cu=el.getAttribute('data-url'); if(cu) window.open(cu,'_blank','noopener'); return; }
       case 'ct-filter': CTTYPE=el.getAttribute('data-t')||'all'; render(); return;
       case 'ct-pubinfo': sub.ctInfo=!sub.ctInfo; render(); return;
