@@ -4243,6 +4243,19 @@ function viewBackup(){
      + '<p class="hint" style="margin-top:10px">النسخة اللي على Drive فيها بياناتك كلها ما عدا مفتاح النشر بتاع صفحة ولي الأمر — المفتاح بيفضل على الجهاز بس. لو رجعت نسخة على جهاز جديد، اكتب المفتاح تاني من الإعدادات.</p>'
      + '<p class="hint" style="margin-top:8px">النسخ بتروح على حسابك انت في Google Drive، في فولدر «'+esc(DRIVE_FOLDER)+'»، وبنسيب أحدث '+ar(DRIVE_KEEP)+' نسخة بس والباقي بيتشال. الصلاحية اللي بنطلبها بتخلي المنصة تشوف الملفات اللي عملتها هي بس — مش باقي درايفك، ومفيش أي حاجة بتتشارك مع حد.</p>'
      + '</div>';
+  h += '<div class="sec"><h2>النسخة الاحتياطية</h2></div>';
+  h += '<div class="card">'
+     + '<div style="font-size:12.5px;color:var(--mut);line-height:1.9">ملف واحد فيه كل بيانات المنصة اللي على الجهاز: الطلبة والمجموعات والحضور والدفع والمحتوى والإعدادات وأكواد ولي الأمر السرية ومفاتيح المنصة. التنزيل والاسترجاع على جهازك بس، ومفيش حاجة بتترفع لأي سيرفر.</div>'
+     + '<div class="field" style="margin-top:12px"><label>كلمة سر للنسخة (اختيارية — لو كتبتها الملف يتشفر وما يتفتحش من غيرها)</label>'
+     + '<input id="sbPassword" type="password" autocomplete="new-password" placeholder="سيبها فاضية لو مش عايز كلمة سر"></div>'
+     + '<div class="field"><label>اكتب كلمة السر تاني للتأكيد</label>'
+     + '<input id="sbPassword2" type="password" autocomplete="new-password" placeholder="نفس كلمة السر"></div>'
+     + '<p class="hint">من غير كلمة سر الملف بيبقى مفتوح لأي حد يوصله، وفيه بيانات طلبة وأكواد سرية — احتفظ بيه في مكان خاص وما تبعتوش لحد. ولو عملت كلمة سر ونسيتها، النسخة مش هتتفتح خالص.</p>'
+     + '<button class="btn primary block" data-act="secure-backup-download" style="margin-top:10px">'+ico("down",18)+' تنزيل نسخة احتياطية</button>'
+     + '<button class="btn block" data-act="secure-backup-restore" style="margin-top:9px">'+ico("up",18)+' استرجاع نسخة احتياطية</button>'
+     + '<input type="file" id="secureBackupFile" accept="application/json,.json" class="hidden">'
+     + '<div style="font-size:11.5px;color:var(--mut2);line-height:1.8;margin-top:10px">الاسترجاع بيعرض ملخص النسخة الأول وبيسألك تأكيد، وبينزّل نسخة من بياناتك الحالية قبل ما يستبدلها.</div>'
+     + '</div>';
   h += '<div class="sec"><h2>تصدير</h2></div>';
   h += '<div style="display:flex;flex-direction:column;gap:9px">'
      + '<button class="btn block" data-act="export-att">'+ico("down",18)+' حضور كل الحصص (CSV لإكسل)</button>'
@@ -5031,6 +5044,239 @@ function driveApplyRestore(d){
   openExamClass = ""; route = "backup";
   render(); toast("رجعت النسخة من Drive");
   return true;
+}
+
+
+/* =======================  النسخة الاحتياطية الشاملة الآمنة  =======================
+   ملف واحد فيه كل بيانات المنصة المحلية على الجهاز (كل مفاتيح mt_*):
+   الطلبة والمجموعات والحضور والدفع والمحتوى والإعلانات المحفوظة والإعدادات
+   وأكواد ولي الأمر السرية ومفاتيح النشر والقراءة وحالة النشر والسجل.
+   التنزيل والاسترجاع على جهاز مستر أحمد بس — مفيش حاجة بتترفع لأي سيرفر.
+   كلمة سر اختيارية: لو اتكتبت، الملف يتشفر AES-GCM بمفتاح مشتق منها
+   (PBKDF2) وما يتفتحش من غيرها. */
+/* sb-core-start */
+function sbCollect(){
+  var store = {};
+  for(var i=0;i<localStorage.length;i++){
+    var k = localStorage.key(i);
+    if(k && k.indexOf('mt_')===0){
+      var v = localStorage.getItem(k);
+      if(typeof v==='string') store[k]=v;
+    }
+  }
+  return store;
+}
+function sbSummary(store){
+  var out = {students:0, groups:0, sessions:0, payments:0, content:0, lessons:0};
+  try{
+    var d = JSON.parse(store[KEY]||'null');
+    if(d){
+      out.students=(d.students||[]).length; out.groups=(d.groups||[]).length;
+      out.sessions=(d.sessions||[]).length; out.payments=(d.payments||[]).length;
+    }
+  }catch(e){}
+  try{
+    var c = JSON.parse(store[CT_KEY]||'null');
+    if(c){ out.content=(c.items||[]).length; out.lessons=(c.lessons||[]).length; }
+  }catch(e){}
+  return out;
+}
+function sbValidStore(store){
+  if(!store || typeof store!=='object' || Array.isArray(store)) return false;
+  var keys = Object.keys(store);
+  if(!keys.length) return false;
+  for(var i=0;i<keys.length;i++){
+    if(keys[i].indexOf('mt_')!==0 || typeof store[keys[i]]!=='string') return false;
+  }
+  if(typeof store[KEY]!=='string') return false;
+  var d;
+  try{ d = JSON.parse(store[KEY]); }catch(e){ return false; }
+  if(!d || !Array.isArray(d.groups) || !Array.isArray(d.students)) return false;
+  if(store[CT_KEY]!==undefined){
+    try{ var c = JSON.parse(store[CT_KEY]); if(!c || !Array.isArray(c.items)) return false; }catch(e){ return false; }
+  }
+  return true;
+}
+function sbB64(bytes){
+  var s='', CH=0x8000;
+  for(var i=0;i<bytes.length;i+=CH) s += String.fromCharCode.apply(null, bytes.subarray(i,i+CH));
+  return btoa(s);
+}
+function sbUnb64(text){
+  var s = atob(String(text||'')), out = new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++) out[i]=s.charCodeAt(i);
+  return out;
+}
+async function sbChecksum(text){
+  if(window.crypto && crypto.subtle){
+    var h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return sbB64(new Uint8Array(h));
+  }
+  var x=5381; for(var i=0;i<text.length;i++) x=((x<<5)+x+text.charCodeAt(i))|0;
+  return 'fnv'+(x>>>0).toString(36);
+}
+async function sbKey(password, salt, iterations){
+  var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt:salt, iterations:iterations, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function sbBuildFile(password){
+  var now = new Date();
+  var store = sbCollect();
+  var inner = {app:'monty-teaching', version:3, kind:'full-local-backup',
+               exportedAt:now.toISOString(), summary:sbSummary(store), store:store};
+  var plain = JSON.stringify(inner);
+  if(password){
+    if(!window.crypto || !crypto.subtle) throw new Error('no-crypto');
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var iterations = 310000;
+    var key = await sbKey(password, salt, iterations);
+    var ct = await crypto.subtle.encrypt({name:'AES-GCM', iv:iv}, key, new TextEncoder().encode(plain));
+    return {name:'نسخة-احتياطية-مشفرة-'+isoOf(now)+'.json',
+            text:JSON.stringify({app:'monty-teaching', version:3, kind:'full-local-backup',
+              encrypted:true, exportedAt:inner.exportedAt,
+              kdf:{name:'PBKDF2', hash:'SHA-256', iterations:iterations, salt:sbB64(salt)},
+              cipher:{name:'AES-GCM', iv:sbB64(iv)}, data:sbB64(new Uint8Array(ct))}, null, 2)};
+  }
+  var sum = await sbChecksum(plain);
+  return {name:'نسخة-احتياطية-'+isoOf(now)+'.json',
+          text:JSON.stringify({app:'monty-teaching', version:3, kind:'full-local-backup',
+            encrypted:false, exportedAt:inner.exportedAt, summary:inner.summary,
+            checksum:sum, payload:inner}, null, 2)};
+}
+async function sbParseFile(text, password){
+  var env;
+  try{ env = JSON.parse(text); }catch(e){ throw new Error('bad-json'); }
+  if(!env || env.app!=='monty-teaching' || env.version!==3 || env.kind!=='full-local-backup')
+    throw new Error('not-backup');
+  var inner;
+  if(env.encrypted){
+    if(!password) throw new Error('need-password');
+    if(!window.crypto || !crypto.subtle) throw new Error('no-crypto');
+    try{
+      var key = await sbKey(password, sbUnb64(env.kdf.salt), Number(env.kdf.iterations)||310000);
+      var pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:sbUnb64(env.cipher.iv)}, key, sbUnb64(env.data));
+      inner = JSON.parse(new TextDecoder().decode(pt));
+    }catch(e){ throw new Error('wrong-password'); }
+  }else{
+    inner = env.payload;
+    if(env.checksum){
+      var sum = await sbChecksum(JSON.stringify(inner));
+      if(sum !== env.checksum) throw new Error('corrupt');
+    }
+  }
+  if(!inner || inner.app!=='monty-teaching' || !sbValidStore(inner.store)) throw new Error('corrupt');
+  inner.summary = sbSummary(inner.store);
+  return inner;
+}
+function sbApplyStore(store){
+  var old = sbCollect(), i, k;
+  try{
+    var cur = [];
+    for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k && k.indexOf('mt_')===0) cur.push(k); }
+    cur.forEach(function(key){ if(!(key in store)) localStorage.removeItem(key); });
+    Object.keys(store).forEach(function(key){ localStorage.setItem(key, store[key]); });
+  }catch(e){
+    try{
+      var now = [];
+      for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k && k.indexOf('mt_')===0) now.push(k); }
+      now.forEach(function(key){ if(!(key in old)) localStorage.removeItem(key); });
+      Object.keys(old).forEach(function(key){ localStorage.setItem(key, old[key]); });
+    }catch(ignored){}
+    throw e;
+  }
+}
+/* sb-core-end */
+async function sbShareOrDownload(file){
+  try{
+    var f = new File([file.text], file.name, {type:'application/json'});
+    if(navigator.canShare && navigator.canShare({files:[f]})){
+      await navigator.share({files:[f], title:'نسخة احتياطية - منصتي'}); return true;
+    }
+  }catch(e){ if(e && e.name==='AbortError') return false; }
+  download(file.name, file.text, 'application/json');
+  return true;
+}
+async function secureBackupDownload(){
+  var pwEl = document.getElementById('sbPassword'), pw2El = document.getElementById('sbPassword2');
+  var pw = pwEl ? pwEl.value : '', pw2 = pw2El ? pw2El.value : '';
+  if(pw && pw !== pw2){ toast('كلمتين السر مش زي بعض — اكتبها تاني للتأكيد'); return; }
+  if(pw && pw.length < 6){ toast('كلمة السر قصيرة — خليها 6 حروف أو أرقام على الأقل'); return; }
+  if(!pw && !confirm('هتنزّل النسخة من غير كلمة سر؟\nالملف فيه بيانات الطلبة وأكواد ولي الأمر السرية ومفاتيح المنصة. احتفظ بيه في مكان خاص وما تبعتوش لحد.')) return;
+  try{
+    /* ثبّت أحدث حالة في التخزين قبل الجمع */
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+    var file = await sbBuildFile(pw);
+    var done = await sbShareOrDownload(file);
+    if(!done){ toast('النسخة اتلغت. لسه محتاج تحفظ نسخة.'); return; }
+    settings().backupAt = isoOf(new Date());
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+    if(pwEl) pwEl.value=''; if(pw2El) pw2El.value='';
+    render();
+    toast(pw ? 'نزلت نسخة مشفرة. احفظ كلمة السر، من غيرها الملف ما يتفتحش.' : 'نزلت النسخة. احتفظ بالملف في مكان خاص.');
+  }catch(e){
+    toast(e && e.message==='no-crypto' ? 'المتصفح مش بيدعم التشفير هنا — افتح المنصة من رابطها https وجرّب تاني.' : 'مقدرناش نجهّز ملف النسخة الاحتياطية');
+  }
+}
+function secureBackupRestoreAsk(file){
+  var reader = new FileReader();
+  reader.onerror = function(){ toast('مقدرناش نقرأ الملف. بياناتك زي ما هي.'); };
+  reader.onload = async function(){
+    var text = String(reader.result||''), env = null;
+    try{ env = JSON.parse(text); }catch(e){}
+    if(env && env.encrypted){
+      openSheet({title:'نسخة مشفرة',
+        body:'<p class="pin-copy">الملف ده مشفر. اكتب كلمة السر اللي عملتها وقت تنزيل النسخة:</p>'
+          +'<div class="field"><input id="sbRestorePw" type="password" autocomplete="off" placeholder="كلمة السر"></div>'
+          +'<p id="sbRestoreErr" class="pin-error" role="status"></p>',
+        okText:'فتح النسخة', cancelText:'إلغاء',
+        onOk:function(){
+          var pw = document.getElementById('sbRestorePw').value;
+          sbParseFile(text, pw).then(function(inner){ secureBackupConfirm(inner, pw); })
+            .catch(function(){ var er=document.getElementById('sbRestoreErr'); if(er) er.textContent='كلمة السر غلط أو الملف تالف. بياناتك زي ما هي.'; });
+          return false;
+        }});
+      return;
+    }
+    try{
+      var inner = await sbParseFile(text, '');
+      secureBackupConfirm(inner, '');
+    }catch(e){
+      toast(e && e.message==='not-backup' ? 'ده مش ملف نسخة احتياطية من المنصة. بياناتك زي ما هي.'
+        : 'الملف تالف أو مش سليم. بياناتك زي ما هي.');
+    }
+  };
+  reader.readAsText(file);
+}
+function secureBackupConfirm(inner, password){
+  var s = inner.summary, when = inner.exportedAt ? new Date(inner.exportedAt) : null;
+  var dateTxt = when && !isNaN(when) ? dayLong(isoOf(when)) : 'مش معروف';
+  var rows = [['تاريخ النسخة', dateTxt],['المجموعات', ar(s.groups)],['الطلبة', ar(s.students)],
+              ['الحصص', ar(s.sessions)],['المدفوعات', ar(s.payments)],
+              ['عناصر المحتوى', ar(s.content)],['الدروس', ar(s.lessons)]];
+  var body = '<p class="pin-copy">دي محتويات النسخة:</p><div class="backup-counts">'
+    + rows.map(function(x){ return '<div>'+x[0]+': <b>'+esc(String(x[1]))+'</b></div>'; }).join('')
+    + '</div><p class="pin-warning">الاسترجاع هيستبدل كل بيانات الجهاز الحالية بالنسخة دي. '
+    + 'قبل الاستبدال هننزّل نسخة من بياناتك الحالية كأمان، احتفظ بيها لحد ما تتأكد إن كل حاجة تمام.</p>';
+  openSheet({title:'استرجاع نسخة احتياطية', body:body, okText:'استرجاع واستبدال البيانات', danger:true,
+    cancelText:'إلغاء',
+    onOk:function(){
+      (async function(){
+        try{
+          try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+          var safety = await sbBuildFile(password||'');
+          safety.name = 'قبل-الاسترجاع-'+safety.name;
+          var ok = await sbShareOrDownload(safety);
+          if(!ok){ toast('اتلغى الاسترجاع عشان نسخة الأمان ما نزلتش. بياناتك زي ما هي.'); return; }
+          sbApplyStore(inner.store);
+          toast('رجعت النسخة الاحتياطية. المنصة هتتفتح من جديد دلوقتي.');
+          setTimeout(function(){ location.reload(); }, 900);
+        }catch(e){ toast('الاسترجاع ما كملش. بياناتك الحالية زي ما هي.'); }
+      })();
+      return true;
+    }});
 }
 
 function doImport(file){
@@ -7588,7 +7834,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 30/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح + نشر حضور ودفع ولي الأمر تلقائيًا + مستحق الاشتراك بالحضور والغياب برّه الدورة + ملاحظة أكمل شهر ومستحق الدفع + عدّ الحصص الفاضلة لاستحقاق الدفع + تصليح مستحق الحضور وترتيب الأرقام وتنبيه ولي الأمر)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 30/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح + نشر حضور ودفع ولي الأمر تلقائيًا + مستحق الاشتراك بالحضور والغياب برّه الدورة + ملاحظة أكمل شهر ومستحق الدفع + عدّ الحصص الفاضلة لاستحقاق الدفع + تصليح مستحق الحضور وترتيب الأرقام وتنبيه ولي الأمر + نسخة احتياطية شاملة بكلمة سر اختيارية)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -9704,6 +9950,8 @@ document.addEventListener("click", function(e){
       case "export-att": exportAttendance(); return;
       case "export-grades": exportGrades(); return;
       case "backup-json": backupJSON(); return;
+      case "secure-backup-download": secureBackupDownload(); return;
+      case "secure-backup-restore": document.getElementById("secureBackupFile").click(); return;
       case "drive-now": driveBackupNow('manual'); return;
       case "drive-list": driveListSheet(); return;
       case "drive-restore": driveRestoreAsk(el.getAttribute("data-id")); return;
@@ -9795,6 +10043,13 @@ document.addEventListener("keydown", function(e){
   if(e.key==="Escape" && !document.getElementById("sheetWrap").hidden) closeSheet();
   if(e.key==="Enter" && !document.getElementById("sheetWrap").hidden && e.target.tagName==="INPUT" && !e.target.closest("#pinVerify,#pinSetup")){
     var ok = document.getElementById("sheetOk"); if(ok) ok.click();
+  }
+});
+document.addEventListener("change", function(e){
+  if(e.target && e.target.id==="secureBackupFile"){
+    var sf = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if(sf) secureBackupRestoreAsk(sf);
   }
 });
 document.getElementById("importFile").addEventListener("change", function(e){
