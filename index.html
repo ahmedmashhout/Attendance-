@@ -2056,6 +2056,7 @@ function render(){
     route==="late" ? viewLate() : viewHome()
   );
   renderTabs();
+  try{ maybeShowCycleSummary(); }catch(e){}
 }
 function renderTabs(){
   var on = route==="today-att"?"attend":route==="backup"?"":route;
@@ -2296,7 +2297,96 @@ function homeFigure(v){
   return figuresShown()?esc(v):'<button type="button" class="home-mask" data-act="pin-reveal" aria-label="إظهار الأرقام بالكود">••••</button>';
 }
 /* =======================  الرئيسية  ======================= */
-var GROUP_DAYS=[{id:'sat-tue',label:'السبت والثلاثاء',days:['Sat','Tue']},{id:'sun-wed',label:'الأحد والأربعاء',days:['Sun','Wed']},{id:'mon-thu',label:'الاثنين والخميس',days:['Mon','Thu']},{id:'',label:'غير محدد',days:[]}];
+/* CYCLE-FIX-START: أيام المجموعة: يومين = دورة 8، يوم واحد بس (أي يوم) = دورة 4 */
+var GROUP_DAYS=[
+ {id:'sat-tue',label:'السبت والثلاثاء',days:['Sat','Tue']},
+ {id:'sun-wed',label:'الأحد والأربعاء',days:['Sun','Wed']},
+ {id:'mon-thu',label:'الاثنين والخميس',days:['Mon','Thu']},
+ {id:'sat',label:'السبت بس (مرة أسبوعيًا)',days:['Sat']},
+ {id:'sun',label:'الأحد بس (مرة أسبوعيًا)',days:['Sun']},
+ {id:'mon',label:'الاثنين بس (مرة أسبوعيًا)',days:['Mon']},
+ {id:'tue',label:'الثلاثاء بس (مرة أسبوعيًا)',days:['Tue']},
+ {id:'wed',label:'الأربعاء بس (مرة أسبوعيًا)',days:['Wed']},
+ {id:'thu',label:'الخميس بس (مرة أسبوعيًا)',days:['Thu']},
+ {id:'fri',label:'الجمعة بس (مرة أسبوعيًا)',days:['Fri']},
+ {id:'',label:'غير محدد',days:[]}];
+function scheduleById(id){ return GROUP_DAYS.find(function(x){return x.id===String(id||'');})||null; }
+function scheduleCycle(id){ var sc=scheduleById(id); return (sc&&sc.days.length)?(sc.days.length===1?4:8):0; }
+function groupScheduleDays(g){ var sc=g&&scheduleById(g.schedule); return sc?sc.days.slice():[]; }
+function groupDaysLabels(g){
+  return groupScheduleDays(g).map(function(intl){
+    var d=WEEK_DAYS.find(function(x){return x.intl===intl;}); return d?d.label:intl;
+  });
+}
+function cycleNormText(v){
+  return String(v||'').replace(/[٠-٩۰-۹]/g,function(c){return String(c.charCodeAt(0)-(c<='٩'?1632:1776));})
+    .replace(/ى/g,'ي').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه');
+}
+function groupTimeNorm(g){
+  var t=cleanTime(g&&g.time); if(t) return t;
+  var txt=cycleNormText(g&&g.name);
+  var m=txt.match(/(\d{1,2})[:.](\d{2})/);
+  if(m){ var H=Number(m[1]),M=Number(m[2]); if(H<24&&M<60) return pad2(H)+':'+pad2(M); }
+  if(/(^|\D)9(\D|$)/.test(txt)) return '09:00';
+  return '';
+}
+function groupIsSaturday(g){
+  if(!g) return false;
+  if(g.day==='sat') return true;
+  if(groupScheduleDays(g).indexOf('Sat')>=0) return true;
+  return cycleNormText(g.name).indexOf('السبت')>=0;
+}
+function isJudyGroup(g){ return !!g && cycleNormText(g.name).indexOf('جودي')>=0 && groupIsSaturday(g) && groupTimeNorm(g)==='09:00'; }
+function isRemasGroup(g){ return !!g && cycleNormText(g.name).indexOf('ريماس')>=0 && groupIsSaturday(g) && groupTimeNorm(g)==='10:30'; }
+/* ترحيل آمن وقابل للتكرار: جودى السبت 9 وريماس السبت 10:30 يبقوا «السبت بس» دورة 4،
+   ومجموعات اليومين دورتها 8. «غير محدد» غير المطابقة ما بتتغيرش، بتظهر للمراجعة بس. */
+var CYCLE_FIX_KEY=KEY+'_cycle_fix_v1', CYCLE_SUMMARY_KEY=KEY+'_cycle_fix_summary';
+var cycleSummaryOpen=false, cycleSummaryShown=false;
+function cycleFixMigrate(){
+  var changed=[], review=[];
+  (S.groups||[]).forEach(function(g){
+    var special=isJudyGroup(g)||isRemasGroup(g);
+    var targetCycle=special?4:scheduleCycle(g.schedule);
+    if(special && g.schedule!=='sat'){
+      g.schedule='sat';
+      changed.push(String(g.name||'مجموعة')+' — بقت «السبت بس (مرة أسبوعيًا)» والدورة 4 حصص');
+    }else if(targetCycle && Number(g.cycle)!==targetCycle){
+      changed.push(String(g.name||'مجموعة')+' — الدورة بقت '+targetCycle+' حصص');
+    }
+    if(targetCycle) g.cycle=targetCycle;
+    if(!special && !scheduleCycle(g.schedule)) review.push(String(g.name||'مجموعة من غير اسم'));
+  });
+  if(changed.length){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+  var first=false;
+  try{ first=!localStorage.getItem(CYCLE_FIX_KEY); }catch(e){}
+  if(first){
+    try{
+      localStorage.setItem(CYCLE_FIX_KEY,'1');
+      if(changed.length||review.length)
+        localStorage.setItem(CYCLE_SUMMARY_KEY,JSON.stringify({changed:changed,review:review}));
+    }catch(e){}
+  }
+  return {changed:changed,review:review};
+}
+function maybeShowCycleSummary(){
+  if(cycleSummaryShown||cycleSummaryOpen) return;
+  var d=null;
+  try{
+    if(pinLocked()) return;
+    var raw=localStorage.getItem(CYCLE_SUMMARY_KEY); if(!raw) return;
+    d=JSON.parse(raw);
+  }catch(e){ return; }
+  var wrap=document.getElementById('sheetWrap');
+  if(!wrap||!wrap.hidden) return;
+  cycleSummaryShown=true; cycleSummaryOpen=true;
+  var body='<p style="font-size:13.5px;color:var(--mut);line-height:1.9">القاعدة الجديدة: مجموعة اليوم الواحد دورتها 4 حصص، ومجموعة اليومين دورتها 8 حصص. «جودى» السبت 9 و«ريماس» السبت 10:30 بقوا «السبت بس».</p>';
+  if(d.changed&&d.changed.length)
+    body+='<div style="font-size:13px;line-height:1.9;margin-top:8px"><b>اللي اتظبط:</b><br>'+d.changed.map(function(x){return '• '+esc(x);}).join('<br>')+'</div>';
+  if(d.review&&d.review.length)
+    body+='<div style="font-size:13px;line-height:1.9;margin-top:8px"><b>محتاجة مراجعة منك</b> (أيامها «غير محدد» ولسه ما اتغيرتش):<br>'+d.review.map(function(x){return '• '+esc(x);}).join('<br>')+'<br>افتح تعديل كل مجموعة واختار أيامها: يوم واحد بس أو يومين، والدورة هتتظبط لوحدها.</div>';
+  openSheet({title:'تظبيط أيام المجموعات والدورة',body:body,okText:'تمام',cancelText:'إغلاق',onOk:function(){ return true; }});
+}
+/* CYCLE-FIX-END */
 function cairoGroupDay(now){return new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',weekday:'short'}).format(now||new Date());}
 function cairoGroupDate(){
   var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
@@ -2310,7 +2400,7 @@ function cairoMinutes(now){
 function groupMinutes(g){var m=/^(\d{1,2}):(\d{2})/.exec(String((g&&g.time)||''));return m?Number(m[1])*60+Number(m[2]):null;}
 function scheduleSections(now){
   var day=cairoGroupDay(now), sections=GROUP_DAYS.map(function(x){return {id:x.id,label:x.label,today:x.days.indexOf(day)>=0,groups:[]};});
-  S.groups.forEach(function(g){(sections.find(function(x){return x.id===g.schedule;})||sections[3]).groups.push(g);});
+  S.groups.forEach(function(g){(sections.find(function(x){return x.id===g.schedule;})||sections.find(function(x){return x.id==='';})).groups.push(g);});
   var nm=cairoMinutes(now);
   sections.forEach(function(sec){
     var key=function(g){var v=groupMinutes(g);return v==null?1e6:v;};
@@ -3425,6 +3515,9 @@ function parentPublishPayload(){
       name: String(st.name || "").replace(/[\t\r\n]+/g," ").trim(),
       group: gName(st.groupId),
       sessionTime: groupTimeText(g) || "",
+      groupDays: groupDaysLabels(g),
+      groupSchedule: g ? String(g.schedule || "") : "",
+      schedule: (g && scheduleById(g.schedule)) ? scheduleById(g.schedule).label : "",
       teacher: t,
       sessionsLeft: Math.max(0, Number(ci.len) - Number(ci.shown)),
       cycleLength: Number(ci.len) || 8,
@@ -3846,7 +3939,7 @@ function openSheet(o){
   };
   setTimeout(function(){ var f = document.querySelector("#sheetBody input, #sheetBody select"); if(f) f.focus(); }, 90);
 }
-function closeSheet(){ document.getElementById("sheetWrap").hidden = true; sheetOk = null; }
+function closeSheet(){ document.getElementById("sheetWrap").hidden = true; sheetOk = null; if(cycleSummaryOpen){ cycleSummaryOpen=false; try{ localStorage.removeItem(CYCLE_SUMMARY_KEY); }catch(e){} } }
 function confirmSheet(title, msg, okText, onOk){
   openSheet({title:title, body:'<p style="font-size:13.5px;color:var(--mut);line-height:1.8">'+msg+'</p>', okText:okText||"تأكيد", danger:true, onOk:onOk});
 }
@@ -3854,7 +3947,13 @@ function groupSheet(g){
   var fields = '<div class="field"><label>اسم المجموعة</label>'
     + '<input id="gName" value="'+esc(g?g.name:"")+'" placeholder="مثال: الصف الثالث — سبت وثلاث" maxlength="60"></div>'
     + '<div class="field"><label for="groupSchedule">أيام المجموعة</label><select id="groupSchedule">'
-    + [GROUP_DAYS[3]].concat(GROUP_DAYS.slice(0,3)).map(function(d){return '<option value="'+d.id+'"'+(g&&g.schedule===d.id?' selected':'')+'>'+d.label+'</option>';}).join('')+'</select></div>'
+    + '<option value=""'+(!g||!g.schedule?' selected':'')+'>غير محدد</option>'
+    + '<optgroup label="يومين في الأسبوع — دورة 8 حصص">'
+    + GROUP_DAYS.filter(function(d){return d.days.length===2;}).map(function(d){return '<option value="'+d.id+'"'+(g&&g.schedule===d.id?' selected':'')+'>'+d.label+'</option>';}).join('')
+    + '</optgroup><optgroup label="يوم واحد بس في الأسبوع — دورة 4 حصص">'
+    + GROUP_DAYS.filter(function(d){return d.days.length===1;}).map(function(d){return '<option value="'+d.id+'"'+(g&&g.schedule===d.id?' selected':'')+'>'+d.label+'</option>';}).join('')
+    + '</optgroup></select>'
+    + '<div class="hint">يوم واحد بس = دورة 4 حصص، ويومين = دورة 8 حصص، و«حصص الدورة» هتتظبط لوحدها.</div></div>'
     + '<div class="field"><label for="gTime">ميعاد المجموعة</label>'
     + '<div style="display:flex;gap:8px">'
     + '<select id="gDay" aria-label="يوم المجموعة" style="flex:0 0 44%">'+WEEK_DAYS.map(function(d){return '<option value="'+d.id+'"'+(g&&g.day===d.id?' selected':'')+'>'+d.label+'</option>';}).join('')+'</select>'
@@ -3866,8 +3965,8 @@ function groupSheet(g){
     + '<input id="gFee" type="number" inputmode="decimal" min="0" value="'+(g&&g.fee!=null?g.fee:"")+'" placeholder="مثال: 600">'
     + '<div class="hint">ممكن يتغيّر لطالب من شاشته.</div></div>'
     + '<div class="field"><label>حصص الدورة</label>'
-    + '<input id="gCycle" type="number" inputmode="numeric" min="1" max="60" value="'+(g&&g.cycle?g.cycle:8)+'">'
-    + '<div class="hint">بعدها يظهر «مستحق الدفع».</div></div></div>';
+    + '<input id="gCycle" type="number" inputmode="numeric" min="1" max="60" value="'+((g&&scheduleCycle(g.schedule))||(g&&g.cycle?g.cycle:8))+'">'
+    + '<div class="hint">بتتظبط حسب أيام المجموعة، وبعدها يظهر «مستحق الدفع».</div></div></div>';
   var body = fields;
   if(g){
     function tile(act,icn,label){return '<button type="button" data-act="'+act+'" data-gid="'+g.id+'">'+ico(icn,20)+'<span>'+label+'</span></button>';}
@@ -3895,9 +3994,19 @@ function groupSheet(g){
       var cycN = Number(document.getElementById("gCycle").value)||8;
       if(!v){ toast("اكتب اسم المجموعة"); return false; }
       var schedule=document.getElementById("groupSchedule").value;
+      var schedCycle=scheduleCycle(schedule);
+      if(schedCycle) cycN=schedCycle;
       var timeV = cleanTime(document.getElementById("gTime").value);
       var dayV = document.getElementById("gDay").value;
       if(!weekDayById(dayV)) dayV = 'sat';
+      var schedObj=scheduleById(schedule);
+      if(schedObj&&schedObj.days.length){
+        var curDay=weekDayById(dayV);
+        if(schedObj.days.length===1||!curDay||schedObj.days.indexOf(curDay.intl)<0){
+          var firstDay=WEEK_DAYS.find(function(x){return x.intl===schedObj.days[0];});
+          if(firstDay) dayV=firstDay.id;
+        }
+      }
       var oldGName = g ? g.name : "";
       if(g){
         g.name = v; g.fee = feeN; g.cycle = cycN; g.schedule=schedule;
@@ -3906,6 +4015,18 @@ function groupSheet(g){
       else { var ng = {id:uid("g"), name:v, fee:feeN, cycle:cycN, schedule:schedule}; if(timeV){ ng.time = timeV; ng.day = dayV; } S.groups.push(ng); sub.gid = ng.id; sub.key=null; }
       saveState(); render(); toast(g? "تم تعديل المجموعة" : "تمت إضافة المجموعة");
       if(g && oldGName !== v) syncRoster();
+    }
+  });
+  var schedSel=document.getElementById("groupSchedule");
+  if(schedSel) schedSel.addEventListener("change",function(){
+    var c=scheduleCycle(schedSel.value);
+    var cyc=document.getElementById("gCycle");
+    if(c&&cyc) cyc.value=c;
+    var sc=scheduleById(schedSel.value);
+    var daySel=document.getElementById("gDay");
+    if(sc&&sc.days.length===1&&daySel){
+      var wd=WEEK_DAYS.find(function(x){return x.intl===sc.days[0];});
+      if(wd) daySel.value=wd.id;
     }
   });
 }
@@ -4581,6 +4702,8 @@ function doImport(file){
 /* =======================  دورات الدفع  ======================= */
 function cycleLen(gid){
   var g = S.groups.find(function(x){ return x.id===gid; });
+  var sc = g && scheduleCycle(g.schedule);
+  if(sc) return sc;
   var n = g && Number(g.cycle);
   return (n && n>0) ? n : 8;
 }
@@ -7098,7 +7221,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 29/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -9312,6 +9435,7 @@ document.getElementById("importFile").addEventListener("change", function(e){
 
 /* =======================  بدء  ======================= */
 ensureExamAddons();
+try{ cycleFixMigrate(); }catch(e){}
 render();
 try{ respAutoStart(); }catch(e){}
 try{ driveStartup(); }catch(e){}
