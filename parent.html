@@ -958,6 +958,7 @@ function render(d){
     }
   }
   var payRest = (pay && n0(pay.total) > 0) ? Math.max(0, n0(pay.total) - n0(pay.paid)) : 0;
+  if(pay && hasNum(pay.remainingAmount)) payRest = Math.max(0, Math.round(Number(pay.remainingAmount)));
   var payDue = (cycleDone !== null && cycleDone >= cycleLen)
             || (payRest > 0 && hasNum(st.sessionsLeft) && Math.round(Number(st.sessionsLeft)) === 0);
   function monthsWord(n){ return n===1 ? "شهر" : n===2 ? "شهرين" : n + " " + (n<=10 ? "شهور" : "شهر"); }
@@ -969,7 +970,15 @@ function render(d){
     }
     return done + " من " + len + " حصة";
   }
-  var attRate = recorded > 0 ? Math.round(attended / recorded * 100) : null;
+  var explicitAttended = [st.attendedCycle, st.attended, pay && pay.attendedCycle];
+  for(var ai=0; ai<explicitAttended.length; ai++){
+    if(hasNum(explicitAttended[ai])){ attendedShown = Math.max(attendedShown, Math.min(denom, Math.round(Number(explicitAttended[ai])))); break; }
+  }
+  if(cycleDone !== null && cycleDone <= cycleLen) attendedShown = Math.max(attendedShown, Math.min(denom, cycleDone));
+  if(attendedShown > attended){ present += attendedShown - attended; attended = attendedShown; }
+  recorded = Math.max(recorded, attendedShown + absentShown);
+  upcoming = Math.max(0, denom - recorded);
+  var attRate = recorded > 0 ? Math.round(attendedShown / recorded * 100) : null;
   var attRateCls = attRate === null ? "" : (attRate < 60 ? "bad" : attRate < 80 ? "mid" : "good");
 
   var attHtml = "";
@@ -1035,7 +1044,7 @@ function render(d){
   /* ---------- 2) دفع الاشتراك؟ ---------- */
   var payHtml = "";
   if(pay && n0(pay.total) > 0){
-    var tot = n0(pay.total), paid = n0(pay.paid), rest = Math.max(0, tot - paid);
+    var tot = n0(pay.total), paid = n0(pay.paid), rest = payRest;
     if(rest === 0){
       payHtml += '<div class="big-answer"><span class="ok">دفع كامل ✓</span></div>';
     }else{
@@ -1221,7 +1230,7 @@ function render(d){
     $("statPaySub").textContent = money(n0(pay.paid)) + " من " + money(n0(pay.total)) + " ج";
   }else{ $("statPay").textContent = "—"; $("statPay").className = "s-value cyan"; $("statPaySub").textContent = "لسه مفيش دفع مسجل"; }
   if(catalogTotal !== null){
-    $("statEx").textContent = entered.length + " من " + catalogTotal;
+    $("statEx").textContent = "\u2066" + entered.length + " من " + catalogTotal + "\u2069";
     $("statExSub").textContent = notYetCount > 0 ? "لسه ما دخلش" : "دخل كل الامتحانات";
   }else{
     $("statEx").textContent = entered.length ? String(entered.length) : "0";

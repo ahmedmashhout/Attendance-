@@ -934,7 +934,7 @@ function saveState(){
   var ok = false;
   try{ localStorage.setItem(KEY, JSON.stringify(S)); ok = true; }
   catch(e){ toast("مش قادر أحفظ على الجهاز — المساحة ممكن تكون مليانة"); }
-  if(ok){ pushHist(); try{ driveMaybeSchedule(); }catch(e){} }
+  if(ok){ pushHist(); try{ driveMaybeSchedule(); }catch(e){} try{ parentSyncKick(); }catch(e){} }
   return ok;
 }
 function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
@@ -3850,6 +3850,8 @@ function parentPublishPayload(){
       sessionsLeft: Math.max(0, Number(ci.len) - Number(ci.shown)),
       cycleLength: Number(ci.len) || 8,
       cycleDone: Number(ci.done) || 0,
+      attendedCycle: Number(ci.shown) || 0,
+      priorAttended: Number(ci.prior) || 0,
       note: reportNote(st.id, mk) || ""
     });
   });
@@ -3890,13 +3892,14 @@ function parentPublishPayload(){
       no: no,
       paid: Number(paidBy[st.id] || 0),
       total: total,
+      remainingAmount: Number(ttPayOf(st).amount) || 0,
       label: "دورة " + gName(st.groupId),
       due: (li && li.since) ? li.since : ""
     });
   });
   return {action:"sync", token:parentToken(), teacher:t, students:students, attendance:attendance, exams:exams, payments:payments};
 }
-function parentPublish(){
+function parentPublish(silent){
   if(pubSt.busy) return;
   /* يقرا الخانتين من الشاشة الأول (لو هو كاتبهم ولسه ما حفظش) */
   var apiEl = document.getElementById("setParentApi"), tokEl = document.getElementById("setParentToken");
@@ -3904,10 +3907,10 @@ function parentPublish(){
   if(tokEl) settings().parentToken = String(tokEl.value || "").trim();
   if(apiEl || tokEl) saveState();
   var url = parentApiUrl(), tok = parentToken();
-  if(!url){ toast("ظبط رابط سيرفر صفحة ولي الأمر الأول (لازم يبدأ بـ https)"); return; }
-  if(!tok){ toast("اكتب مفتاح النشر الأول"); return; }
+  if(!url){ if(!silent) toast("ظبط رابط سيرفر صفحة ولي الأمر الأول (لازم يبدأ بـ https)"); return; }
+  if(!tok){ if(!silent) toast("اكتب مفتاح النشر الأول"); return; }
   var payload = parentPublishPayload();
-  if(!payload.students.length){ toast("مفيش طلبة بأرقام تنشرهم"); return; }
+  if(!payload.students.length){ if(!silent) toast("مفيش طلبة بأرقام تنشرهم"); return; }
   var body = JSON.stringify(payload);
   var t0 = Date.now();
   pubSt = {busy:true, kind:'', msg:"جاري النشر…"}; render();
@@ -3937,6 +3940,24 @@ function parentPublish(){
   }
 }
 
+var parentSyncTimer = null, parentSyncSuppress = false;
+function parentSyncKick(){
+  if(parentSyncSuppress) return;
+  clearTimeout(parentSyncTimer);
+  parentSyncTimer = setTimeout(function(){
+    try{
+      if(typeof pinLocked === 'function' && pinLocked()) return;
+      if(!parentApiUrl() || !parentToken()) return;
+      var payload = parentPublishPayload();
+      if(!payload.students.length) return;
+      var fp = JSON.stringify([payload.students,payload.attendance,payload.exams,payload.payments]);
+      if(settings().parentSyncFp === fp) return;
+      settings().parentSyncFp = fp;
+      parentSyncSuppress = true; saveState(); parentSyncSuppress = false;
+      parentPublish(true);
+    }catch(e){ parentSyncSuppress = false; }
+  }, 4000);
+}
 function gradeStats(g){
   var vals=Object.keys(g.marks||{}).map(function(k){return Number(g.marks[k]);}).filter(function(v){return !isNaN(v);});
   var avg=vals.length?vals.reduce(function(a,b){return a+b;},0)/vals.length:null;
@@ -7549,7 +7570,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 29/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 29/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح + نشر حضور ودفع ولي الأمر تلقائيًا)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
