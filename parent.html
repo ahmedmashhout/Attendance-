@@ -995,6 +995,23 @@ function render(d){
     }
     return done + " من " + len + " حصة";
   }
+  /* ملاحظة الاستحقاق فوق جنب علامة التعجب، بصياغة مستر أحمد:
+     أكمل شهر ومستحق الدفع، أكمل شهر وحصة، أكمل شهر وحصتين،
+     أكمل شهرين... وهكذا. عدد الحصص الفعلي بييجي من المستحق ÷ سعر
+     الحصة (عشان يفضل صح حتى لو الدورة اتصفّرت بعد دفع شهر فات)،
+     والغياب مش داخل في الحساب. */
+  function completedDueNote(){
+    if(!(payRest > 0) || cycleLen <= 0) return "";
+    var eff = 0;
+    if(sessionPrice > 0 && accrued > 0) eff = Math.round(accrued / sessionPrice);
+    if(cycleDone !== null) eff = Math.max(eff, cycleDone);
+    if(attendedShown >= cycleLen) eff = Math.max(eff, attendedShown);
+    var fullMonths = Math.floor(eff / cycleLen), extraSess = eff % cycleLen;
+    if(fullMonths < 1) return "";
+    return "أكمل " + monthsWord(fullMonths)
+      + (extraSess ? " و" + sessWord(extraSess) : "")
+      + " ومستحق الدفع، المتبقي المستحق " + money(payRest) + " جنيه";
+  }
   var explicitAttended = [st.attendedCycle, pay && pay.cycleAttended, pay && pay.attendedCycle, st.attended];
   for(var ai=0; ai<explicitAttended.length; ai++){
     if(hasNum(explicitAttended[ai])){ attendedShown = Math.min(denom, Math.max(0, Math.round(Number(explicitAttended[ai])))); break; }
@@ -1223,7 +1240,9 @@ function render(d){
   var issues = [], goods = [];
   if(absent > 0) issues.push(absentNeutral(absent));
   else if(recorded > 0) goods.push("الحضور كامل");
-  if(payDue && payRest > 0) issues.push("الاشتراك مستحق للدفع" + (cycleDone !== null && cycleDone > cycleLen ? " (" + cycleLabel(cycleDone, cycleLen) + ")" : ""));
+  var dueNote = completedDueNote();
+  if(dueNote) issues.push(dueNote);
+  else if(payDue && payRest > 0) issues.push("الاشتراك مستحق للدفع");
   else if(payRest > 0) issues.push("المستحق لحد دلوقتي " + money(accrued) + " جنيه والمتبقي المستحق " + money(payRest) + " جنيه");
   else if(pay && n0(pay.total) > 0) goods.push(prepaid > 0 ? "الاشتراك مدفوع مقدم" : "مفيش متبقي مستحق");
   var missingExams = (notYetCount !== null) ? notYetCount : (entered.length ? 0 : null);
@@ -1236,7 +1255,7 @@ function render(d){
     $("statusTitle").textContent = firstName + " — كل حاجة تمام";
     $("statusText").textContent = (goods.length ? goods.join("، ") : "مفيش حاجة ناقصة") + ".";
   }else{
-    var severe = (payDue && payRest > 0) || absent >= 2;
+    var severe = !!dueNote || (payDue && payRest > 0) || absent >= 2;
     sc2.className = "status-card " + (severe ? "bad" : "warn");
     $("statusIco").textContent = "!";
     $("statusTitle").textContent = firstName + " — فيه حاجة محتاجة متابعة";
