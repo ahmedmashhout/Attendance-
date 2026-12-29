@@ -996,21 +996,35 @@ function render(d){
     return done + " من " + len + " حصة";
   }
   /* ملاحظة الاستحقاق فوق جنب علامة التعجب، بصياغة مستر أحمد:
-     أكمل شهر ومستحق الدفع، أكمل شهر وحصة، أكمل شهر وحصتين،
-     أكمل شهرين... وهكذا. عدد الحصص الفعلي بييجي من المستحق ÷ سعر
-     الحصة (عشان يفضل صح حتى لو الدورة اتصفّرت بعد دفع شهر فات)،
-     والغياب مش داخل في الحساب. */
+     قبل إكمال الشهر: فاضل 7 حصص ويستحق الدفع... فاضل حصة ويستحق الدفع،
+     وبعد الإكمال: أكمل شهر ومستحق الدفع، أكمل شهر وحصة، أكمل شهرين...
+     عدد الحصص الفعلي بييجي من المستحق ÷ سعر الحصة (عشان يفضل صح حتى
+     لو الدورة اتصفّرت بعد دفع شهر فات)، والغياب مش داخل في الحساب.
+     لو الاشتراك مدفوع مقدم بيقول مفيش مستحق عند الإكمال بدل يستحق الدفع. */
   function completedDueNote(){
-    if(!(payRest > 0) || cycleLen <= 0) return "";
+    var none = {text:"", severe:false, info:false};
+    if(cycleLen <= 0 || !(cycleFee > 0)) return none;
     var eff = 0;
     if(sessionPrice > 0 && accrued > 0) eff = Math.round(accrued / sessionPrice);
     if(cycleDone !== null) eff = Math.max(eff, cycleDone);
     if(attendedShown >= cycleLen) eff = Math.max(eff, attendedShown);
+    if(eff <= 0) return none;
+    if(eff < cycleLen){
+      var remSess = cycleLen - eff;
+      var paidTotal = cyclePaid + prepaid;
+      var dueAtCompletion = Math.max(0, Math.round(cycleFee - paidTotal));
+      if(dueAtCompletion > 0)
+        return {text:"فاضل " + sessWord(remSess) + " ويستحق الدفع، المتبقي عند إكمال الشهر " + money(dueAtCompletion) + " جنيه",
+                severe:false, info:false};
+      return {text:"فاضل " + sessWord(remSess) + " على إكمال الشهر، والاشتراك مدفوع ومفيش مستحق عند الإكمال",
+              severe:false, info:true};
+    }
+    if(!(payRest > 0)) return none;
     var fullMonths = Math.floor(eff / cycleLen), extraSess = eff % cycleLen;
-    if(fullMonths < 1) return "";
-    return "أكمل " + monthsWord(fullMonths)
+    return {text:"أكمل " + monthsWord(fullMonths)
       + (extraSess ? " و" + sessWord(extraSess) : "")
-      + " ومستحق الدفع، المتبقي المستحق " + money(payRest) + " جنيه";
+      + " ومستحق الدفع، المتبقي المستحق " + money(payRest) + " جنيه",
+      severe:true, info:false};
   }
   var explicitAttended = [st.attendedCycle, pay && pay.cycleAttended, pay && pay.attendedCycle, st.attended];
   for(var ai=0; ai<explicitAttended.length; ai++){
@@ -1241,7 +1255,8 @@ function render(d){
   if(absent > 0) issues.push(absentNeutral(absent));
   else if(recorded > 0) goods.push("الحضور كامل");
   var dueNote = completedDueNote();
-  if(dueNote) issues.push(dueNote);
+  if(dueNote.text && dueNote.info) goods.push(dueNote.text);
+  else if(dueNote.text) issues.push(dueNote.text);
   else if(payDue && payRest > 0) issues.push("الاشتراك مستحق للدفع");
   else if(payRest > 0) issues.push("المستحق لحد دلوقتي " + money(accrued) + " جنيه والمتبقي المستحق " + money(payRest) + " جنيه");
   else if(pay && n0(pay.total) > 0) goods.push(prepaid > 0 ? "الاشتراك مدفوع مقدم" : "مفيش متبقي مستحق");
@@ -1255,7 +1270,7 @@ function render(d){
     $("statusTitle").textContent = firstName + " — كل حاجة تمام";
     $("statusText").textContent = (goods.length ? goods.join("، ") : "مفيش حاجة ناقصة") + ".";
   }else{
-    var severe = !!dueNote || (payDue && payRest > 0) || absent >= 2;
+    var severe = dueNote.severe || (payDue && payRest > 0) || absent >= 2;
     sc2.className = "status-card " + (severe ? "bad" : "warn");
     $("statusIco").textContent = "!";
     $("statusTitle").textContent = firstName + " — فيه حاجة محتاجة متابعة";
