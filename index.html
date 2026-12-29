@@ -1662,24 +1662,44 @@ function ctMigratePracticalPrivate(){
 }
 
 /* ---------- مذكرتا مراجعة أسئلة العملي في «ملزمات» ----------
-   مذكرة أولى إعدادي ومذكرة تانية إعدادي (PDF على Drive، ترويجية للطلاب)
-   بيتحطوا مرة واحدة بس في قسم الملزمات بتاع صفهم — الترم الأول،
-   وظاهرين للطلاب. لو اللينك موجود أصلاً مش بيتكرر، ولو اتحذف بعد كده
-   مش بيرجع تاني، ومفيش أي تعديل على المحتوى اللي عنده، وبالذات
-   عنصرا الامتحان العملي الخاصين المخفيين في «اختبارات عامة» زي ما هما. */
+   مذكرة أولى إعدادي ومذكرة تانية إعدادي (PDF على رابط المنصة نفسه،
+   ترويجية للطلاب) بيتحطوا مرة واحدة بس في قسم الملزمات بتاع صفهم —
+   الترم الأول، وظاهرين للطلاب. لو اللينك موجود أصلاً مش بيتكرر،
+   ولو اتحذف بعد كده مش بيرجع تاني، ومفيش أي تعديل على المحتوى
+   اللي عنده، وبالذات عنصرا الامتحان العملي الخاصين المخفيين في
+   «اختبارات عامة» زي ما هما. واللي اتضاف عنده قبل كده برابط Drive
+   بيتبدل رابطه لرابط المنصة بس في ctMigratePracticalReviewPlatformLinks. */
 function ctMigratePracticalReviewBooklets(){
   var MIGS=[
-    {id:'prep1-practical-review-booklet', grade:'أولى إعدادي', title:'مذكرة مراجعة أسئلة العملي — أولى إعدادي', file:'1WLIOs3z85yxn-T95bTAHosg_YmSUDrkb', url:'https://drive.google.com/file/d/1WLIOs3z85yxn-T95bTAHosg_YmSUDrkb/view?usp=drivesdk'},
-    {id:'prep2-practical-review-booklet', grade:'تانية إعدادي', title:'مذكرة مراجعة أسئلة العملي — تانية إعدادي', file:'1sWBV0CRbViVVQ7Qth8xORrYyvzVg4CBX', url:'https://drive.google.com/file/d/1sWBV0CRbViVVQ7Qth8xORrYyvzVg4CBX/view?usp=drivesdk'}
+    {id:'prep1-practical-review-booklet', grade:'أولى إعدادي', title:'مذكرة مراجعة أسئلة العملي — أولى إعدادي', file:'1WLIOs3z85yxn-T95bTAHosg_YmSUDrkb', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf'},
+    {id:'prep2-practical-review-booklet', grade:'تانية إعدادي', title:'مذكرة مراجعة أسئلة العملي — تانية إعدادي', file:'1sWBV0CRbViVVQ7Qth8xORrYyvzVg4CBX', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf'}
   ];
   var todo=MIGS.filter(function(m){ return !ctMigDone(m.id); });
   if(!todo.length) return;
   var data=contentData(), changed=false, now=Date.now();
   todo.forEach(function(m,i){
-    var exists=data.items.some(function(x){ return String(x.url||'').indexOf(m.file)>=0; });
+    var exists=data.items.some(function(x){ var u=String(x.url||''); return u.indexOf(m.file)>=0 || u===m.url; });
     if(exists) return;
     data.items.push({id:uid('ct'),grade:m.grade,term:'1',lesson:'',type:'booklet',title:m.title,url:m.url,text:'',students:true,at:now+i});
     changed=true;
+  });
+  if(changed && !ctStore(data)) return;   /* الحفظ فشل → مفيش تعليم، فهيتحاول تاني */
+  todo.forEach(function(m){ ctMigMark(m.id); });
+}
+/* تبديل رابط المذكرتين من Drive لرابط المنصة: بيبدل الرابط بس في العنصر
+   الموجود أصلاً، ومش بيضيف حاجة جديدة — فلو العنصر اتحذف مش هيرجع. */
+function ctMigratePracticalReviewPlatformLinks(){
+  var MIGS=[
+    {id:'prep1-practical-review-platform-link', file:'1WLIOs3z85yxn-T95bTAHosg_YmSUDrkb', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf'},
+    {id:'prep2-practical-review-platform-link', file:'1sWBV0CRbViVVQ7Qth8xORrYyvzVg4CBX', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf'}
+  ];
+  var todo=MIGS.filter(function(m){ return !ctMigDone(m.id); });
+  if(!todo.length) return;
+  var data=contentData(), changed=false;
+  todo.forEach(function(m){
+    data.items.forEach(function(x){
+      if(String(x.url||'').indexOf(m.file)>=0 && x.url!==m.url){ x.url=m.url; changed=true; }
+    });
   });
   if(changed && !ctStore(data)) return;   /* الحفظ فشل → مفيش تعليم، فهيتحاول تاني */
   todo.forEach(function(m){ ctMigMark(m.id); });
@@ -2082,6 +2102,7 @@ ctMigratePrep1Practical();
 ctMigratePrep2Practical();
 ctMigratePracticalPrivate();
 ctMigratePracticalReviewBooklets();
+ctMigratePracticalReviewPlatformLinks();
 document.addEventListener("input", function(e){
   if(e.target && e.target.id==="ctq"){
     CTQ=e.target.value;
@@ -7306,7 +7327,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 29/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 29/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
