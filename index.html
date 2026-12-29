@@ -1314,7 +1314,7 @@ function ctGroupCard(grade,term,kind,title,sub,iconName,items,addType,addLabel,e
 function ctTermResCards(grade, term, src){
   var r=ctTermRes(grade, term, src);
   return ctGroupCard(grade,term,'books','الكتب','روابط كتاب الترم','book',r.books,'book','إضافة كتاب','لسه مفيش كتب على الترم ده.')
-    + ctGroupCard(grade,term,'handouts','الملازم','ملازم ومذكرات','doc',r.handouts,'booklet','إضافة ملزمة','لسه مفيش ملازم على الترم ده.')
+    + ctGroupCard(grade,term,'handouts','الملزمات','ملزمات ومذكرات','doc',r.handouts,'booklet','إضافة ملزمة','لسه مفيش ملزمات على الترم ده.')
     + ctGroupCard(grade,term,'exams','الامتحانات العامة','امتحانات على الترم كله','chart',r.exams,'termexam','إضافة امتحان عام','لسه مفيش امتحانات عامة على الترم ده.');
 }
 function ctLessonsCard(grade,term,list){
@@ -1660,9 +1660,33 @@ function ctMigratePracticalPrivate(){
   if(changed && !ctStore(data)) return;   /* الحفظ فشل → مفيش تعليم، فهيتحاول تاني */
   ctMigMark(MIG);
 }
+
+/* ---------- مذكرتا مراجعة أسئلة العملي في «ملزمات» ----------
+   مذكرة أولى إعدادي ومذكرة تانية إعدادي (PDF على Drive، ترويجية للطلاب)
+   بيتحطوا مرة واحدة بس في قسم الملزمات بتاع صفهم — الترم الأول،
+   وظاهرين للطلاب. لو اللينك موجود أصلاً مش بيتكرر، ولو اتحذف بعد كده
+   مش بيرجع تاني، ومفيش أي تعديل على المحتوى اللي عنده، وبالذات
+   عنصرا الامتحان العملي الخاصين المخفيين في «اختبارات عامة» زي ما هما. */
+function ctMigratePracticalReviewBooklets(){
+  var MIGS=[
+    {id:'prep1-practical-review-booklet', grade:'أولى إعدادي', title:'مذكرة مراجعة أسئلة العملي — أولى إعدادي', file:'1WLIOs3z85yxn-T95bTAHosg_YmSUDrkb', url:'https://drive.google.com/file/d/1WLIOs3z85yxn-T95bTAHosg_YmSUDrkb/view?usp=drivesdk'},
+    {id:'prep2-practical-review-booklet', grade:'تانية إعدادي', title:'مذكرة مراجعة أسئلة العملي — تانية إعدادي', file:'1sWBV0CRbViVVQ7Qth8xORrYyvzVg4CBX', url:'https://drive.google.com/file/d/1sWBV0CRbViVVQ7Qth8xORrYyvzVg4CBX/view?usp=drivesdk'}
+  ];
+  var todo=MIGS.filter(function(m){ return !ctMigDone(m.id); });
+  if(!todo.length) return;
+  var data=contentData(), changed=false, now=Date.now();
+  todo.forEach(function(m,i){
+    var exists=data.items.some(function(x){ return String(x.url||'').indexOf(m.file)>=0; });
+    if(exists) return;
+    data.items.push({id:uid('ct'),grade:m.grade,term:'1',lesson:'',type:'booklet',title:m.title,url:m.url,text:'',students:true,at:now+i});
+    changed=true;
+  });
+  if(changed && !ctStore(data)) return;   /* الحفظ فشل → مفيش تعليم، فهيتحاول تاني */
+  todo.forEach(function(m){ ctMigMark(m.id); });
+}
 function ctCats(){return [
   {id:'books',label:'كتب',icon:'book',cls:'amber',type:'book',add:'إضافة كتاب',empty:'لسه مفيش كتب على الترم ده.'},
-  {id:'handouts',label:'ملازم',icon:'doc',cls:'blue',type:'booklet',add:'إضافة ملزمة',empty:'لسه مفيش ملازم على الترم ده.'},
+  {id:'handouts',label:'ملزمات',icon:'doc',cls:'blue',type:'booklet',add:'إضافة ملزمة',empty:'لسه مفيش ملزمات على الترم ده.'},
   {id:'exams',label:'اختبارات عامة',icon:'chart',cls:'green',type:'termexam',add:'إضافة امتحان عام',empty:'لسه مفيش امتحانات عامة على الترم ده.'},
   {id:'lessons',label:'الدروس',icon:'folder',cls:'red',type:'',add:'درس',empty:'لسه مفيش دروس على الترم ده.'}];}
 function ctGradeHasData(items,g){ return items.some(function(x){ return (x.grade||'عام')===g; }); }
@@ -1710,7 +1734,7 @@ function viewContent(){
     return '<button type="button" class="ct-tile c-'+c.cls+(CTCAT===c.id?' on':'')+'" data-act="ct-cat" data-c="'+c.id+'"><span class="ct-tic">'+ico(c.icon,18)+'</span><span class="ct-tn">'+c.label+'</span><span class="ct-tc">'+ar(counts[c.id])+'</span></button>'; }).join('')+'</div>';
   var cat=cats.filter(function(c){ return c.id===CTCAT; })[0]||cats[3];
   var g=esc(CTGRADE), t=esc(CTTERM);
-  h += '<div class="card ct-panel"><div class="ct-ph"><b>'+(cat.id==='lessons'?'الدروس':(cat.id==='exams'?'الاختبارات العامة':cat.label==='كتب'?'الكتب':'الملازم'))+'</b><span class="ct-pha">'
+  h += '<div class="card ct-panel"><div class="ct-ph"><b>'+(cat.id==='lessons'?'الدروس':(cat.id==='exams'?'الاختبارات العامة':cat.label==='كتب'?'الكتب':'الملزمات'))+'</b><span class="ct-pha">'
      + '<button type="button" class="btn sm" data-act="ct-bulk" data-grade="'+g+'" data-term="'+t+'" data-cat="'+cat.id+'">'+ico("link",14)+' عدة روابط</button>'
      + (cat.id==='lessons'
         ? '<button type="button" class="btn sm primary" data-act="ct-addlesson" data-grade="'+g+'" data-term="'+t+'">'+ico("plus",14)+' درس</button>'
@@ -2057,6 +2081,7 @@ ctMigrateBooklets();
 ctMigratePrep1Practical();
 ctMigratePrep2Practical();
 ctMigratePracticalPrivate();
+ctMigratePracticalReviewBooklets();
 document.addEventListener("input", function(e){
   if(e.target && e.target.id==="ctq"){
     CTQ=e.target.value;
@@ -7281,7 +7306,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 29/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 29/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
