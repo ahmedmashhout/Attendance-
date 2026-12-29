@@ -5887,6 +5887,9 @@ var gateTried = Object.create(null);  /* id -> آخر محاولة بالملل�
 var gateEpoch = 0;
 
 function gateExamName(c){ return String((c && c.form) || '').trim(); }
+/* فورم قديم مشترك مؤرشف: ردوده التاريخية محفوظة على الجهاز، لكن ما بتنزلش تاني
+   من البوابة ولا تدخل تنبيه «ردوده ما نزلتش» — النشر من صفوف الفورمات الجديدة. */
+function gateArchived(c){ return !!(c && typeof AUTOPUB_LEGACY_FORMS !== 'undefined' && AUTOPUB_LEGACY_FORMS[dedupeName(gateExamName(c))]); }
 /* مفتاح القراءة: بيتكتب مرة واحدة، بيتحفظ على الجهاز بس، ومش بيدخل في S ولا في النسخ الاحتياطية. */
 var GATE_RKEY_STORE = "mt_gate_read_key";
 function gateReadKey(){
@@ -5949,6 +5952,7 @@ function gateWhyText(err){
 function gateStatusHtml(c){
   var st = gateRes[c.id];
   if(st && st.busy) return '<p class="exam-over-meta" role="status">بيجيب الردود من الفورم…</p>';
+  if(gateArchived(c)) return '<p class="exam-over-meta" role="status">فورم قديم مؤرشف — الردود اللي تحت تاريخية ومحفوظة، والنشر بيتم من صفوف الفورمات الجديدة.</p>';
   if(!gateExamName(c)) return '<p class="pin-warning" role="status">الصف ده مش مربوط بامتحان. اكتب اسم الفورم من «تعديل الصف» فوق.</p>';
   if(!gateReadKey()){
     return (st && st.error ? '<p class="pin-warning" role="status">' + esc(gateWhyText(st.error)) + '</p>' : '')
@@ -6001,6 +6005,7 @@ async function gateFetchClass(id, opts){
   var c = examClass(id);
   if(!c || pinLocked()) return;
   var exam = gateExamName(c);
+  if(gateArchived(c)){ delete gateRes[c.id]; gateDraw(); return; }
   if(!exam){ gateNote(c, {error:'noexam'}); gateDraw(); return; }
   if(!gateReadKey()){ gateNote(c, {needkey:true}); gateDraw(); return; }
   var now = Date.now();
@@ -6044,7 +6049,7 @@ async function gateFetchClass(id, opts){
 /* تنزيل ردود كذا امتحان بالتوازي (٤ في نفس الوقت) بدل واحد ورا التاني،
    عشان امتحان بطيء ما يعطّلش وصول ردود باقي الامتحانات للمنصة. */
 async function gateFetchMany(list){
-  var queue = (list || []).slice();
+  var queue = (list || []).filter(function(c){ return !gateArchived(c); });
   async function worker(){
     while(queue.length){
       var c = queue.shift();
@@ -6090,7 +6095,7 @@ function respNewCount(c){
 }
 function respNewTotal(){
   var n = 0;
-  (S.examClasses || []).forEach(function(c){ n += respNewCount(c); });
+  (S.examClasses || []).forEach(function(c){ if(!gateArchived(c)) n += respNewCount(c); });
   return n;
 }
 function respNewChip(c){
@@ -6113,7 +6118,7 @@ function respBackgroundAll(force){
   respBgAt = now;
   var due = (S.examClasses || []).filter(function(c){
     var st = gateRes[c.id];
-    if(!gateExamName(c) || (st && st.busy)) return false;
+    if(!gateExamName(c) || gateArchived(c) || (st && st.busy)) return false;
     if(st && st.error && now - (gateTried[c.id] || 0) < 180000) return false;
     return !c.syncedAt || gateFreshMs(c) > 4 * 60000;
   });
@@ -6149,6 +6154,7 @@ function respAutoStart(){
 function gateAutoSync(id){
   var c = examClass(id);
   if(!c) return;
+  if(gateArchived(c)){ delete gateRes[c.id]; gateDraw(); return; }
   if(gateExamName(c)){ gateFetchClass(id); return; }
   if(sheetsOnline()){ syncPrivateSheet(id); return; }
   gateNote(c, {error:'noexam'}); gateDraw();
@@ -7092,7 +7098,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 28/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -7364,7 +7370,7 @@ async function autoPubNow(){
   if(pinLocked()){ toast("فك قفل الإدارة الأول"); return; }
   if(!autoPubOn()){ settings().autoPublish = true; saveState(); }
   toast("بينزّل الردود وينشر النتائج الصح…");
-  var list = (S.examClasses || []).filter(function(c){ return !!gateExamName(c); });
+  var list = (S.examClasses || []).filter(function(c){ return !!gateExamName(c) && !gateArchived(c); });
   await gateFetchMany(list);
   var n = await autoPublishAll(true);
   render();
@@ -7520,7 +7526,7 @@ async function lrRefresh(){
   lrBusy = true;
   toast("بينزّل آخر الردود من الفورمات…");
   try{
-    var list = (S.examClasses || []).filter(function(c){ return !!gateExamName(c); });
+    var list = (S.examClasses || []).filter(function(c){ return !!gateExamName(c) && !gateArchived(c); });
     await gateFetchMany(list);
     lrPub = Object.create(null);
     await lrCheckPublished(true);
@@ -7584,7 +7590,7 @@ function viewLatestResponses(){
   /* أي امتحان ردوده ما نزلتش يظهر سببه هنا بالاسم، بدل ما يختفي بصمت */
   var gateErrs = (S.examClasses || []).filter(function(c){
     var st = gateRes[c.id];
-    return st && st.error && !st.needkey;
+    return st && st.error && !st.needkey && !gateArchived(c);
   });
   if(gateErrs.length){
     var byWhy = {};
