@@ -1706,26 +1706,24 @@ function ctMigratePracticalReviewPlatformLinks(){
   if(changed && !ctStore(data)) return;   /* الحفظ فشل → مفيش تعليم، فهيتحاول تاني */
   todo.forEach(function(m){ ctMigMark(m.id); });
 }
-
-/* ---------- امتحانات المراجعة النهائية المفتوحة رابعة ابتدائي ----------
-   خمسة امتحانات أون لاين مفتوحة ترويجية (بالاسم والفصل بس) على رابط
-   المنصة، بيتحطوا مرة واحدة بس في «اختبارات عامة» رابعة ابتدائي —
-   الترم الأول، وظاهرين للطلاب. لو اللينك موجود أصلاً مش بيتكرر،
-   ولو اتحذف بعد كده مش بيرجع تاني، ومفيش أي تعديل على محتوى تاني. */
-function ctMigrateGrade4FinalExams(){
-  var MIG={id:'grade4-final-exams-general', grade:'رابعة ابتدائي',
-    title:'امتحانات المراجعة النهائية المفتوحة — رابعة ابتدائي',
-    url:'https://ahmedmashhout.github.io/Attendance-/grade4-final-exams.html'};
-  if(ctMigDone(MIG.id)) return;
-  var data=contentData();
-  var exists=data.items.some(function(x){ return String(x.url||'').indexOf('grade4-final-exams.html')>=0; });
+/* ---------- ملخص المراجعة النهائية رابعة ابتدائي في «ملزمات» ----------
+   ملخص 12 درسًا (PDF على رابط المنصة، ترويجي للطلاب) بيتحط مرة
+   واحدة بس في قسم الملزمات عند رابعة ابتدائي — الترم الأول، وظاهر
+   للطلاب. لو الرابط موجود أصلاً مش بيتكرر، ولو اتحذف بعد كده مش
+   بيرجع تاني، ومفيش أي تعديل على محتوى تاني. */
+function ctMigrateGrade4FinalRevision(){
+  var MIG='grade4-final-revision-summary';
+  if(ctMigDone(MIG)) return;
+  var URL='https://ahmedmashhout.github.io/Attendance-/booklets/grade4-final-revision.pdf';
+  var data=contentData(), changed=false;
+  var exists=data.items.some(function(x){ return String(x.url||'')===URL; });
   if(!exists){
-    data.items.push({id:uid('ct'),grade:MIG.grade,term:'1',lesson:'',type:'termexam',title:MIG.title,url:MIG.url,text:'',students:true,at:Date.now()});
-    if(!ctStore(data)) return;   /* الحفظ فشل → مفيش تعليم، فهيتحاول تاني */
+    data.items.push({id:uid('ct'),grade:'رابعة ابتدائي',term:'1',lesson:'',type:'booklet',title:'ملخص المراجعة النهائية — رابعة ابتدائي',url:URL,text:'',students:true,at:Date.now()});
+    changed=true;
   }
-  ctMigMark(MIG.id);
+  if(changed && !ctStore(data)) return;   /* الحفظ فشل → مفيش تعليم، فهيتحاول تاني */
+  ctMigMark(MIG);
 }
-
 /* ct-promo-start */
 /* ---------- زر 📣 إعلان ترويجي لكل عنصر محتوى (إدارة بس) ----------
    جنب أزرار التعديل والرابط في «ملزمات» و«اختبارات عامة» و«دروس».
@@ -1774,17 +1772,14 @@ function ctPromoPracticalReview(x){
   }
   return '';
 }
-
-function ctPromoGrade4FinalExams(x){
-  var u=String(x.url||'');
-  if(u.indexOf('grade4-final-exams.html')<0) return '';
-  return '🎯 رابعة ابتدائي.. جاهز تختبر نفسك قبل الامتحان؟\n\n'
-    + '📝 5 امتحانات مراجعة نهائية مفتوحة بأسلوب المحافظات على منهج الترم الأول كله، 100 سؤال والمجموع من 100، وشهادة باسمك ونجوم في الآخر.\n\n'
-    + 'ادخل بالاسم والفصل بس، من غير رقم طالب:\n'
-    + 'https://ahmedmashhout.github.io/Attendance-/grade4-final-exams.html\n\n'
-    + 'وحمّل ملخص المراجعة النهائية درس درس:\n'
+function ctPromoGrade4Revision(x){
+  if(String(x.url||'').indexOf('grade4-final-revision.pdf')<0) return '';
+  return '🎯 المراجعة النهائية ICT رابعة ابتدائي وصلت!\n\n'
+    + '📘 ملخص المراجعة النهائية — رابعة ابتدائي\n'
+    + 'المنهج كله في ملخص واحد: 12 درسًا، أهم النقاط والتعريفات والخلطات المشهورة في الامتحان، وبنفس مصطلحات الكتاب.\n\n'
+    + 'حمّل الملخص من هنا:\n'
     + 'https://ahmedmashhout.github.io/Attendance-/booklets/grade4-final-revision.pdf\n\n'
-    + 'خلصت؟ ابعت سكرين شوت من شهادتك 📸\n\n'
+    + 'ذاكر درس درس، وراجع على الخلطات قبل ما تدخل الامتحان 💪\n\n'
     + ctPromoSign();
 }
 function ctPromoDefault(x, items){
@@ -1799,6 +1794,8 @@ function ctPromoDefault(x, items){
   if(x.type==='booklet'){
     var ready=ctPromoPracticalReview(x);
     if(ready) return ready;
+    var rev=ctPromoGrade4Revision(x);
+    if(rev) return rev;
   }
   /* درس فيه إعلان نصي موجود أصلاً: يتعرض هو زي ما هو من غير تغيير.
      بنفضّل الإعلان اللي فيه رابط العنصر نفسه، وبعده أي إعلان في نفس الدرس. */
@@ -1823,8 +1820,6 @@ function ctPromoDefault(x, items){
       + url+'\n\n'
       + ctPromoSign();
   }
-  var g4ready=ctPromoGrade4FinalExams(x);
-  if(g4ready) return g4ready;
   if(x.type==='termexam'){
     return '🚀 '+title+(grade!=='عام'?' — '+grade:'')+'!\n\n'
       + '✅ امتحان عام على الترم كله، اختبر نفسك واعرف مستواك\n'
@@ -2291,7 +2286,7 @@ ctMigratePrep2Practical();
 ctMigratePracticalPrivate();
 ctMigratePracticalReviewBooklets();
 ctMigratePracticalReviewPlatformLinks();
-ctMigrateGrade4FinalExams();
+ctMigrateGrade4FinalRevision();
 document.addEventListener("input", function(e){
   if(e.target && e.target.id==="ctq"){
     CTQ=e.target.value;
@@ -7516,7 +7511,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 29/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 29/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
