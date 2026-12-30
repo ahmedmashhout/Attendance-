@@ -1008,7 +1008,23 @@ function dayShort(ds){
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function pct(x){ return Math.round(x*100); }
 function gName(id){ var g=S.groups.find(function(x){return x.id===id;}); return g?g.name:"بدون مجموعة"; }
-function studentsOf(gid){ return S.students.filter(function(s){return s.groupId===gid;}); }
+/* جروبات الضيوف منظمة حسب الصف، من غير ما تدخل في الحضور أو الاشتراك */
+function isGuestStudent(s){ return !!(s && (s.guest || Number(s.no)>=990100)); }
+function guestGradeOf(s){ return String((s&&s.grade)||"غير محدد الصف"); }
+function guestGroupKey(s){ return "guest-grade:"+guestGradeOf(s); }
+function guestGroupLabel(grade){ return "ضيوف "+grade; }
+function studentGroupLabel(s){ return isGuestStudent(s) && !s.groupId ? guestGroupLabel(guestGradeOf(s)) : gName(s&&s.groupId); }
+function guestGradeGroups(){
+  var counts={}, order=[];
+  S.students.forEach(function(s){ if(isGuestStudent(s) && !s.groupId){ var gr=guestGradeOf(s); if(!counts[gr]){counts[gr]=0;order.push(gr);} counts[gr]++; } });
+  var known=(typeof CT_GRADES!=="undefined"?CT_GRADES:[]).filter(function(gr){return counts[gr];});
+  order=known.concat(order.filter(function(gr){return known.indexOf(gr)<0;}));
+  return order.map(function(gr){ return {id:"guest-grade:"+gr, grade:gr, name:guestGroupLabel(gr), count:counts[gr]}; });
+}
+function studentsOf(gid){
+  if(String(gid||"").indexOf("guest-grade:")===0) return S.students.filter(function(s){return isGuestStudent(s) && !s.groupId && guestGroupKey(s)===gid;});
+  return S.students.filter(function(s){return s.groupId===gid;});
+}
 function sessionsOf(gid){ return S.sessions.filter(function(s){return s.groupId===gid;}).sort(function(a,b){return a.date<b.date?1:-1;}); }
 function gradesOf(gid){ return S.grades.filter(function(g){return g.groupId===gid;}); }
 function studentById(id){ return S.students.find(function(s){return s.id===id;}); }
@@ -3875,10 +3891,10 @@ function viewParentCodes(){
 function viewStudents(){
   var q = sub.q.trim().toLowerCase();
   var list = S.students.slice();
-  if(q) list = list.filter(function(s){ return s.name.toLowerCase().indexOf(q)>=0 || gName(s.groupId).toLowerCase().indexOf(q)>=0 || String(s.no||"").indexOf(q)>=0; });
+  if(q) list = list.filter(function(s){ return s.name.toLowerCase().indexOf(q)>=0 || studentGroupLabel(s).toLowerCase().indexOf(q)>=0 || String(s.no||"").indexOf(q)>=0; });
   var FL={}, nDue=0, nAbs=0;
   S.students.forEach(function(s){ FL[s.id]=stuFlags(s); if(FL[s.id].due)nDue++; if(FL[s.id].abs)nAbs++; });
-  if(sub.sg) list=list.filter(function(s){return s.groupId===sub.sg;});
+  if(sub.sg) list=list.filter(function(s){return String(sub.sg).indexOf("guest-grade:")===0 ? (isGuestStudent(s) && !s.groupId && guestGroupKey(s)===sub.sg) : s.groupId===sub.sg;});
   if(sub.f==='due') list=list.filter(function(s){return FL[s.id].due;});
   else if(sub.f==='abs') list=list.filter(function(s){return FL[s.id].abs;});
   function rateOf(x){var r=studentStats(x.id).rate;return r===null?2:r;}
@@ -3891,7 +3907,7 @@ function viewStudents(){
   h += '<div class="search">'+ico("search",18)+'<input id="q" type="search" placeholder="ابحث بالاسم أو رقم الطالب أو المجموعة" value="'+esc(sub.q)+'" autocomplete="off"></div>';
   h += '<div style="margin:0 0 10px"><button type="button" class="btn primary block" data-act="add-guest">'+ico("plus",17)+' إضافة طالب ضيف — رقم فوري للامتحانات</button></div>';
   if(S.students.length){
-    h += '<div class="fbar">'+[['','كل المجموعات',S.students.length]].concat(S.groups.map(function(g){return [g.id,g.name,studentsOf(g.id).length,g];}).filter(function(x){return x[2]>0;})).map(function(x){
+    h += '<div class="fbar">'+[['','كل المجموعات',S.students.length]].concat(S.groups.map(function(g){return [g.id,g.name,studentsOf(g.id).length,g];}).filter(function(x){return x[2]>0;})).concat(guestGradeGroups().map(function(g){return [g.id,g.name,g.count,null];})).map(function(x){
       return '<button type="button" class="fb'+((sub.sg||'')===x[0]?' on':'')+'" data-act="stu-grp" data-g="'+esc(x[0])+'">'+esc(x[1])+pausedBadge(x[3])+'<b>'+ar(x[2])+'</b></button>';
     }).join('')+'</div>';
   }
@@ -3923,7 +3939,7 @@ function viewStudents(){
     return h;
   }
   if(!list.length){ h += '<div class="card empty">'+(sub.f&&!q?'مفيش طلبة في الفلتر ده.':'مفيش نتايج للبحث عن «'+esc(sub.q)+'».')+'</div>'; return h; }
-  h += '<div class="rows">' + list.map(function(s){
+  function studentRowHtml(s){
     var st = studentStats(s.id);
     var p = st.rate===null?null:Math.round(st.rate*100);
     var ci0=cycleInfo(s), pc0=Math.min(100,Math.round(ci0.done/ci0.len*100));
@@ -3932,11 +3948,30 @@ function viewStudents(){
     return '<div class="row tappable" role="button" tabindex="0" data-act="edit-student" data-sid="'+s.id+'">'
       + '<div class="av">'+esc(s.name.trim().charAt(0)||"?")+'</div>'
       + '<div class="r-main"><div class="r-name">'+esc(s.name)+'</div>'
-      + '<div class="r-sub">'+noBadge(s)+'<span class="dot"></span><span>'+esc(gName(s.groupId))+'</span>'
+      + '<div class="r-sub">'+noBadge(s)+'<span class="dot"></span><span>'+esc(studentGroupLabel(s))+'</span>'
       + (p===null? '' : '<span class="dot"></span><span class="pct '+(p<60?"bad":p<80?"low":"")+'">'+ar(p)+'٪ حضور</span>')+'</div>'+cyc+(fh?'<div class="fls">'+fh+'</div>':'')+'</div>'
       + '<button type="button" class="stno-copy" data-act="stu-copy-no" data-sid="'+s.id+'" aria-label="نسخ رقم الطالب">'+ico("copy",14)+'<span>نسخ</span></button>'
       + '<span style="color:var(--mut2)">'+ico("chev",18)+'</span></div>';
-  }).join("") + '</div>';
+  }
+  if(!q && !sub.f){
+    var shown={}, sections=[];
+    todayFirstGroups().forEach(function(g){
+      var sts=list.filter(function(s){return s.groupId===g.id;});
+      if(sts.length){ sections.push({label:g.name,sts:sts}); sts.forEach(function(s){shown[s.id]=1;}); }
+    });
+    guestGradeGroups().forEach(function(g){
+      var sts=list.filter(function(s){return isGuestStudent(s) && !s.groupId && guestGroupKey(s)===g.id;});
+      if(sts.length){ sections.push({label:g.name,sts:sts}); sts.forEach(function(s){shown[s.id]=1;}); }
+    });
+    var rest=list.filter(function(s){return !shown[s.id];});
+    if(rest.length) sections.push({label:"بدون مجموعة",sts:rest});
+    h += sections.map(function(sec){
+      return '<div class="sec"><h2>'+esc(sec.label)+' <span style="color:var(--mut2);font-size:12px">('+ar(sec.sts.length)+')</span></h2></div>'
+        + '<div class="rows">' + sec.sts.map(studentRowHtml).join("") + '</div>';
+    }).join("");
+  }else{
+    h += '<div class="rows">' + list.map(studentRowHtml).join("") + '</div>';
+  }
   h += '<div style="margin-top:12px"><button class="btn block" data-act="add-student">'+ico("plus",17)+' إضافة طالب</button></div>';
   return h;
 }
@@ -4823,7 +4858,7 @@ function groupSheet(g){
 }
 function studentSheet(st, presetGid){
   if(!S.groups.length){ toast("ضيف مجموعة الأول"); groupSheet(null); return; }
-  var opts = (st && st.guest ? '<option value=""'+(!st.groupId?' selected':'')+'>بدون مجموعة — طالب ضيف</option>' : '') + todayFirstGroups().map(function(g){
+  var opts = (st && st.guest ? '<option value=""'+(!st.groupId?' selected':'')+'>'+esc(studentGroupLabel(st))+' — طالب ضيف</option>' : '') + todayFirstGroups().map(function(g){
     var sel = (st && st.groupId===g.id) || (!st && presetGid===g.id);
     return '<option value="'+g.id+'"'+(sel?" selected":"")+'>'+esc(g.name)+'</option>';
   }).join("");
@@ -4903,13 +4938,13 @@ function guestSheet(){
   var body = '<div class="field"><label>اسم الطالب الضيف</label><input id="guestName" placeholder="اسم الطالب" maxlength="60"></div>'
     + '<div class="field"><label>الصف</label><select id="guestGrade">'
     + grades.map(function(g){return '<option value="'+esc(g)+'"'+(g==='أولى إعدادي'?' selected':'')+'>'+esc(g)+'</option>';}).join('')
-    + '</select><div class="hint">هيطلع له رقم مؤقت فريد ويتزامن فورًا، وتقدر تختبر الرقم قبل ما تبعته له. من غير مجموعة أو حضور أو اشتراك.</div></div>';
+    + '</select><div class="hint">هيطلع له رقم مؤقت فريد ويتزامن فورًا، وتقدر تختبر الرقم قبل ما تبعته له. هيدخل تلقائيًا في جروب ضيوف صفه، من غير حضور أو اشتراك.</div></div>';
   openSheet({title:"إضافة طالب ضيف", body:body, okText:"إنشاء الرقم", onOk:function(){
     var n = document.getElementById("guestName").value.trim();
     var gr = document.getElementById("guestGrade").value;
     if(!n){ toast("اكتب اسم الطالب"); return false; }
     var no = nextGuestNo();
-    var st = {id:uid("guest"), name:n+" (ضيف)", groupId:"", grade:gr, guest:true, fee:0, phone:"", carry:0, carryAtt:0, joinedAt:TODAY, no:no};
+    var st = {id:uid("guest"), name:n+" (ضيف)", groupId:"", grade:gr, guest:true, guestGroup:guestGroupLabel(gr), fee:0, phone:"", carry:0, carryAtt:0, joinedAt:TODAY, no:no};
     S.students.push(st);
     if(no>Number(S.idSeq||0)) S.idSeq=no;
     saveState(); render();
@@ -4925,7 +4960,7 @@ function showGuestConfirm(st){
   ov.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
   ov.innerHTML='<div style="background:#fff;color:#111827;border-radius:18px;padding:22px;width:100%;max-width:420px;box-sizing:border-box;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
     +'<div style="font-size:20px;font-weight:800;margin-bottom:10px">✅ اتعمل رقم الطالب الضيف</div>'
-    +'<p style="font-size:16px;line-height:2;margin:0 0 6px"><b>'+esc(st.name.replace(' (ضيف)',''))+'</b> — '+esc(st.grade||'')+'<br>الرقم: <b dir="ltr" style="font-size:22px">'+esc(String(st.no))+'</b></p>'
+    +'<p style="font-size:16px;line-height:2;margin:0 0 6px"><b>'+esc(st.name.replace(' (ضيف)',''))+'</b> — '+esc(studentGroupLabel(st))+'<br>الرقم: <b dir="ltr" style="font-size:22px">'+esc(String(st.no))+'</b></p>'
     +'<p id="guestTestStat" style="font-size:14px;line-height:1.9;margin:0 0 14px;color:#475569">دوس «اختبار الرقم» عشان تتأكد إنه شغال قبل ما تبعته.</p>'
     +'<button id="guestTestBtn" type="button" style="width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800;background:#0e7490;color:#fff;margin-bottom:8px">اختبار الرقم</button>'
     +'<button id="guestCopyBtn" type="button" style="width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:12px;font-size:15px;font-weight:700;background:#f8fafc;color:#111827;margin-bottom:8px">نسخ الرقم</button>'
@@ -6081,10 +6116,20 @@ function viewPayments(){
     return h;
   }
   ensureAtt();
-  h += '<div class="chips">' + todayFirstGroups().map(function(g){
+  /* مجموعات المدفوعات متقسمة حسب الأيام، والمجموعة اللي ليها يومين بتظهر تحت اليومين */
+  var payChip=function(g){
     var dn=dueStudents(g.id).length;
     return '<button class="chip'+(g.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+g.id+'">'+esc(g.name)+(dn?' <b style="color:var(--amber);margin-right:4px">'+ar(dn)+' مستحق</b>':'')+pausedBadge(g)+'</button>';
-  }).join("") + '</div>';
+  };
+  var payDaySections=WEEK_DAYS.map(function(d){
+    return {label:d.label, groups:todayFirstGroups().filter(function(g){return groupScheduleDays(g).indexOf(d.intl)>=0;})};
+  }).filter(function(sec){return sec.groups.length;});
+  var payNoDay=todayFirstGroups().filter(function(g){return !groupScheduleDays(g).length;});
+  if(payNoDay.length) payDaySections.push({label:"غير محدد اليوم",groups:payNoDay});
+  h += payDaySections.map(function(sec){
+    return '<div class="sec" style="margin-top:10px"><h2>'+esc(sec.label)+'</h2></div>'
+      + '<div class="chips">' + sec.groups.map(payChip).join("") + '</div>';
+  }).join("");
 
   var sts = studentsOf(sub.gid), due = dueStudents(sub.gid);
   var dueAmt = due.reduce(function(n,s){ return n + dueAmountOf(s); }, 0);
@@ -10676,7 +10721,7 @@ function guestYoussefMigrate(){
   if(!existing){
     var no=990101;
     while(S.students.some(function(x){return Number(x.no)===no;})) no++;
-    existing={id:id,name:'يوسف على (ضيف)',groupId:'',grade:'أولى إعدادي',guest:true,fee:0,phone:'',carry:0,carryAtt:0,joinedAt:TODAY,no:no};
+    existing={id:id,name:'يوسف على (ضيف)',groupId:'',grade:'أولى إعدادي',guest:true,guestGroup:'ضيوف أولى إعدادي',fee:0,phone:'',carry:0,carryAtt:0,joinedAt:TODAY,no:no};
     S.students.push(existing);
     if(no>Number(S.idSeq||0)) S.idSeq=no;
   }
@@ -10702,7 +10747,7 @@ function guestPrep1PracticalMigrate(){
       newly++;
       var no=g.no;
       while(S.students.some(function(x){return Number(x.no)===no;})) no++;
-      existing={id:g.id,name:g.name,groupId:'',grade:'أولى إعدادي',guest:true,fee:0,phone:'',carry:0,carryAtt:0,joinedAt:TODAY,no:no};
+      existing={id:g.id,name:g.name,groupId:'',grade:'أولى إعدادي',guest:true,guestGroup:'ضيوف أولى إعدادي',fee:0,phone:'',carry:0,carryAtt:0,joinedAt:TODAY,no:no};
       S.students.push(existing);
       if(no>Number(S.idSeq||0)) S.idSeq=no;
     }
