@@ -103,6 +103,7 @@ section{scroll-margin-top:calc(var(--ma-h,166px) + 8px)}
 .opt.on .k{background:#0284c7;color:#fff}
 .wordbox{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#fffbeb;border:2px dashed #f59e0b;border-radius:14px;padding:12px;margin:12px 16px 0;direction:ltr}
 .wordbox span{background:#fff;border:1.5px solid #fcd34d;border-radius:999px;padding:5px 13px;font-weight:800;font-size:13px}
+.wordbox span.used{display:none}
 .q select{width:100%;border:2px solid #e2e8f0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;color:#0f172a;background:#fff;direction:ltr;text-align:left;margin-top:10px;outline:none}
 .q select:focus{border-color:#0284c7;box-shadow:0 0 0 4px #e0f2fe}
 
@@ -357,7 +358,7 @@ function renderExam(){
       return '<button type="button" class="opt" data-k="mcq'+i+'" data-v="'+j+'"><span class="k">'+letters[j]+'</span><span><span class="oe">'+esc(o)+'</span></span></button>';
     }).join("")+'</div>');
   }).join("");
-  var cmpBody='<div class="wordbox">'+e.complete.words.map(function(w){return "<span>"+esc(w)+"</span>";}).join("")+'</div>'
+  var cmpBody='<div class="wordbox">'+e.complete.words.map(function(w){return '<span data-w="'+esc(w)+'">'+esc(w)+'</span>';}).join("")+'</div>'
     +e.complete.items.map(function(q,i){ qn++;
       return qHtml(qn,q.q,'<select data-k="cmp'+i+'"><option value="">— Choose —</option>'
         +e.complete.words.map(function(w){return '<option value="'+esc(w)+'">'+esc(w)+'</option>';}).join("")
@@ -378,12 +379,26 @@ window.addEventListener('resize',setH);window.addEventListener('load',setH);setT
 progress();
     };
   });
+  function refreshWordBox(){
+    var sels=$("examBody").querySelectorAll("select[data-k^='cmp']"), used={};
+    Array.prototype.forEach.call(sels,function(s){ if(s.value) used[s.value]=true; });
+    Array.prototype.forEach.call($("examBody").querySelectorAll(".wordbox span"),function(sp){
+      sp.classList.toggle("used", !!used[sp.getAttribute("data-w")]);
+    });
+    Array.prototype.forEach.call(sels,function(s){
+      Array.prototype.forEach.call(s.options,function(o){
+        o.disabled = !!o.value && !!used[o.value] && o.value!==s.value;
+      });
+    });
+  }
   Array.prototype.forEach.call($("examBody").querySelectorAll("select"),function(s){
     s.onchange=function(){
       if(s.value) answers[s.getAttribute("data-k")]=s.value; else delete answers[s.getAttribute("data-k")];
+      refreshWordBox();
       progress();
     };
   });
+  refreshWordBox();
   show("examBox"); progress();
 }
 function gradeExam(){
