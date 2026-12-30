@@ -10598,18 +10598,18 @@ function guestYoussefMigrate(){
 
 /* طلبة ضيوف مرة واحدة لتجربة عملي أولى إعدادي، من غير مجموعة أو حضور أو اشتراك */
 function guestPrep1PracticalMigrate(){
-  var FLAG='mt_guest_prep1_practical_20261230';
-  try{ if(localStorage.getItem(FLAG)) return; }catch(e){ return; }
+  var ACK='mt_guest_prep1_practical_ack_20261230';
   var guests=[
     {id:'guest-karen-prep1-20261230',name:'كارن (ضيف)',no:990102},
     {id:'guest-naira-hossam-prep1-20261230',name:'نيرة حسام (ضيف)',no:990103},
     {id:'guest-rahaf-ahmed-saeed-prep1-20261230',name:'رهف احمد سعيد (ضيف)',no:990104},
     {id:'guest-refaat-wael-prep1-20261230',name:'رفعت وائل (ضيف)',no:990105}
   ];
-  var added=[];
+  var added=[], newly=0;
   guests.forEach(function(g){
     var existing=S.students.find(function(x){return x.id===g.id;});
     if(!existing){
+      newly++;
       var no=g.no;
       while(S.students.some(function(x){return Number(x.no)===no;})) no++;
       existing={id:g.id,name:g.name,groupId:'',grade:'أولى إعدادي',guest:true,fee:0,phone:'',carry:0,carryAtt:0,joinedAt:TODAY,no:no};
@@ -10618,10 +10618,15 @@ function guestPrep1PracticalMigrate(){
     }
     added.push(existing);
   });
-  try{ localStorage.setItem(FLAG,added.map(function(x){return x.no;}).join(',')); }catch(e){}
-  saveState();
+  if(newly) saveState();
   added.forEach(function(st){ try{ syncStudent(st); }catch(e){} });
-  setTimeout(function(){ toast('اتضاف 4 طلبة ضيوف لتجربة العملي: '+added.map(function(x){return x.name.replace(' (ضيف)','')+' '+x.no;}).join('، ')); },700);
+  var acked=false; try{ acked=!!localStorage.getItem(ACK); }catch(e){}
+  if(!acked){
+    setTimeout(function(){
+      alert('✅ اتضاف الطلبة الضيوف لتجربة العملي أولى إعدادي:\n'+added.map(function(x){return x.name.replace(' (ضيف)','')+': '+x.no;}).join('\n'));
+      try{ localStorage.setItem(ACK,'1'); }catch(e){}
+    },900);
+  }
 }
 
 /* =======================  بدء  ======================= */
