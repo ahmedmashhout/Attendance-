@@ -1129,6 +1129,195 @@ function ctForStudents(x){
   if(typeof x.students==='boolean') return x.students;
   var t=ctType(x.type); return !!t.pub;
 }
+
+/* ---------- عدّاد ضغطات المذكرات والامتحانات ----------
+   رابط الهدف الأصلي يفضل محفوظ زي ما هو في المحتوى. اللي بيطلع للطالب
+   أو في الإعلان الترويجي هو رابط وسيط go.html: يعدّ الضغطة في فورم
+   مستقل وبعدين يحوّل فورًا للهدف. المحتوى المخفي والكتب والإعلانات
+   والبوسترات والفيديوهات ما بتتعدّش. */
+var CT_CLICK_GO = 'https://ahmedmashhout.github.io/Attendance-/go.html';
+var CT_CLICK_FORM_NAME = 'عداد ضغطات المذكرات والامتحانات';
+var CT_CLICK_FORM_EDIT = 'https://docs.google.com/forms/d/1uxQojYGi0kezXOLlU-UNCMeTcjnYEZQuR36vtAftgC8/edit#responses';
+var CT_CLICK_TYPES = {exam:1, termexam:1, booklet:1, pdf:1};
+var CT_CLICK_KNOWN = [
+  {id:'grade4-final-revision-summary', title:'ملخص المراجعة النهائية — رابعة ابتدائي', grade:'رابعة ابتدائي', type:'booklet', url:'https://ahmedmashhout.github.io/Attendance-/booklets/grade4-final-revision.pdf'},
+  {id:'grade4-final-exams-open', title:'امتحانات المراجعة النهائية المفتوحة — رابعة ابتدائي', grade:'رابعة ابتدائي', type:'termexam', url:'https://ahmedmashhout.github.io/Attendance-/grade4-final-exams.html'},
+  {id:'grade5-final-exams', title:'امتحانات المراجعة النهائية المجمعة — خامسة ابتدائي', grade:'خامسة ابتدائي', type:'termexam', url:'https://ahmedmashhout.github.io/Attendance-/grade5-final-exams.html'},
+  {id:'grade6-final-exams', title:'امتحانات المراجعة النهائية المجمعة — سادسة ابتدائي', grade:'سادسة ابتدائي', type:'termexam', url:'https://ahmedmashhout.github.io/Attendance-/grade6-final-exams.html'},
+  {id:'grade5-booklet-10-exams', title:'مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)', grade:'خامسة ابتدائي', type:'termexam', url:'https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view?usp=drivesdk'},
+  {id:'grade6-booklet-10-exams', title:'مذكرة ICT سادسة — 10 امتحانات شاملة (PDF)', grade:'سادسة ابتدائي', type:'termexam', url:'https://drive.google.com/file/d/1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1/view?usp=drivesdk'},
+  {id:'prep1-practical-review-booklet', title:'مذكرة مراجعة أسئلة العملي — أولى إعدادي', grade:'أولى إعدادي', type:'booklet', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf'},
+  {id:'prep2-practical-review-booklet', title:'مذكرة مراجعة أسئلة العملي — تانية إعدادي', grade:'تانية إعدادي', type:'booklet', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf'},
+  {id:'prep1-practical-exam-online', title:'الامتحان العملي الأون لاين — أولى إعدادي', grade:'أولى إعدادي', type:'exam', url:'https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html'},
+  {id:'prep2-practical-exam-online', title:'الامتحان العملي الأون لاين — تانية إعدادي', grade:'تانية إعدادي', type:'exam', url:'https://ahmedmashhout.github.io/ict-tests/prep2-practical-exam.html'}
+];
+function ctClickNormUrl(url){
+  var u = String(url || '').trim();
+  try{
+    var parsed = new URL(u);
+    if(parsed.hostname === 'drive.google.com') parsed.search = '';
+    parsed.hash = '';
+    u = parsed.href;
+  }catch(e){}
+  return u.replace(/\/$/, '');
+}
+function ctClickAllowed(url){
+  try{
+    var u = new URL(String(url || '').trim());
+    if(u.protocol !== 'https:' || u.username || u.password) return false;
+    if(u.hostname === 'ahmedmashhout.github.io') return true;
+    return u.hostname === 'drive.google.com' && /^\/file\/d\/[A-Za-z0-9_-]+\//.test(u.pathname);
+  }catch(e){ return false; }
+}
+function ctClickHash(text){
+  var h = 2166136261;
+  text = String(text || '');
+  for(var i=0;i<text.length;i++){ h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
+function ctClickKnown(url){
+  var n = ctClickNormUrl(url);
+  for(var i=0;i<CT_CLICK_KNOWN.length;i++){
+    if(ctClickNormUrl(CT_CLICK_KNOWN[i].url) === n) return CT_CLICK_KNOWN[i];
+  }
+  return null;
+}
+function ctClickIdFor(url){
+  var known = ctClickKnown(url);
+  return known ? known.id : 'ct-' + ctClickHash(ctClickNormUrl(url));
+}
+function ctCountable(x){
+  return !!(x && ctForStudents(x) && CT_CLICK_TYPES[x.type] && ctClickAllowed(x.url));
+}
+function ctClickUrl(meta, url, src){
+  url = String(url || '').trim();
+  if(!ctClickAllowed(url)) return url;
+  meta = meta || {};
+  var known = ctClickKnown(url) || {};
+  var p = new URLSearchParams();
+  p.set('id', String(meta.clickId || known.id || ctClickIdFor(url)).slice(0,120));
+  p.set('title', String(meta.title || known.title || 'محتوى من المنصة').slice(0,220));
+  p.set('grade', String(meta.grade || known.grade || 'عام').slice(0,80));
+  p.set('type', String(meta.type || known.type || 'محتوى').slice(0,80));
+  p.set('src', String(src || 'direct').slice(0,40));
+  p.set('to', url);
+  return CT_CLICK_GO + '?' + p.toString();
+}
+function ctItemClickUrl(x, src){
+  return ctCountable(x) ? ctClickUrl(x, x.url, src) : String((x && x.url) || '');
+}
+function ctCountifyText(text, src){
+  var out = String(text || '');
+  var map = {};
+  CT_CLICK_KNOWN.forEach(function(m){ map[ctClickNormUrl(m.url)] = {meta:m, url:m.url}; });
+  contentItems().forEach(function(x){
+    if(ctCountable(x)) map[ctClickNormUrl(x.url)] = {meta:x, url:String(x.url).trim()};
+  });
+  Object.keys(map).sort(function(a,b){ return b.length - a.length; }).forEach(function(key){
+    var entry = map[key];
+    var direct = entry.url;
+    if(out.indexOf(direct) >= 0){
+      out = out.split(direct).join(ctClickUrl(entry.meta, direct, src || 'promo'));
+    }
+    var normalized = ctClickNormUrl(direct);
+    if(normalized !== direct && out.indexOf(normalized) >= 0){
+      out = out.split(normalized).join(ctClickUrl(entry.meta, direct, src || 'promo'));
+    }
+  });
+  return out;
+}
+function ctClickTypeLabel(type){
+  return ({exam:'امتحان', termexam:'امتحان عام', booklet:'ملزمة', pdf:'ملزمة'})[type] || type || 'محتوى';
+}
+function ctClickSourceLabel(src){
+  return ({students:'صفحة الطالب', promo:'إعلان ترويجي', content:'رابط المحتوى', direct:'رابط مباشر'})[src] || src || 'غير معروف';
+}
+function ctClickSheet(){
+  openSheet({
+    title:'📊 عدّاد ضغطات المذكرات والامتحانات',
+    body:'<div class="hint" style="margin-bottom:10px;line-height:1.9">بيعدّ الضغطات من يوم تركيب العدّاد بس، وكل ضغطة على الرابط الوسيط بتتسجل مرة. العدّ مش بيفرّق طالب عن طالب ومش بيأكد إن ملف PDF كمّل تنزيله.</div>'
+      + '<div id="ctClickBody"><p class="exam-over-meta" role="status">بيجيب الأعداد…</p></div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'
+      + '<button type="button" class="btn sm" data-act="ct-clicks-refresh">تحديث الأعداد</button>'
+      + '<a class="btn sm" href="'+CT_CLICK_FORM_EDIT+'" target="_blank" rel="noopener">فتح ردود فورم العدّاد</a>'
+      + '</div>',
+    okText:'تحديث', cancelText:'إغلاق',
+    onOk:function(){ ctClickLoad(); return false; }
+  });
+  ctClickLoad();
+}
+async function ctClickLoad(){
+  var host = document.getElementById('ctClickBody');
+  if(!host) return;
+  host.innerHTML = '<p class="exam-over-meta" role="status">بيجيب الأعداد…</p>';
+  if(typeof gateReadKey !== 'function' || !gateReadKey()){
+    host.innerHTML = '<p class="pin-warning" role="status">شاشة الأعداد محتاجة مفتاح قراءة البوابة المحفوظ على الجهاز. لحد ما يتربط، افتح «ردود فورم العدّاد» من الزرار اللي تحت وهتشوف كل ضغطة بعنوان المحتوى والصف والنوع والمصدر.</p>';
+    return;
+  }
+  try{
+    var data = await gateLoad(CT_CLICK_FORM_NAME, 2000);
+    var headers = Array.isArray(data.headers) ? data.headers.map(function(x){ return String(x).replace(/\s+/g,' ').trim(); }) : [];
+    var rows = gateRows(data.rows);
+    var total = Number(data.total || rows.length);
+    if(total > rows.length){
+      host.innerHTML = '<p class="pin-warning" role="status">فيه أكتر من 2000 ضغطة، والشاشة دي بتجمع أحدث 2000 بس. افتح ردود الفورم للعدد الكامل.</p>';
+    }
+    var ix = {
+      time: headers.indexOf('Timestamp'),
+      id: headers.indexOf('معرّف المحتوى'),
+      title: headers.indexOf('عنوان المحتوى'),
+      grade: headers.indexOf('الصف'),
+      type: headers.indexOf('نوع المحتوى'),
+      source: headers.indexOf('مصدر الضغطة')
+    };
+    if(ix.id < 0 || ix.title < 0) throw new Error('badheaders');
+    var byId = {}, order = [], counted = 0;
+    rows.forEach(function(r){
+      var id = String(r[ix.id] || '').trim();
+      var source = ix.source >= 0 ? String(r[ix.source] || '').trim() : '';
+      if(!id || id.indexOf('TEST-DELETE') === 0 || source === 'اختبار' || source === 'test') return;
+      counted++;
+      if(!byId[id]){
+        byId[id] = {
+          id:id,
+          title:String(r[ix.title] || 'من غير عنوان'),
+          grade:ix.grade >= 0 ? String(r[ix.grade] || '') : '',
+          type:ix.type >= 0 ? String(r[ix.type] || '') : '',
+          count:0, sources:{}, last:''
+        };
+        order.push(id);
+      }
+      var a = byId[id];
+      a.count++;
+      if(source) a.sources[source] = (a.sources[source] || 0) + 1;
+      var when = ix.time >= 0 ? String(r[ix.time] || '') : '';
+      if(when > a.last) a.last = when;
+    });
+    var list = order.map(function(id){ return byId[id]; }).sort(function(a,b){ return b.count - a.count || String(a.title).localeCompare(String(b.title),'ar'); });
+    if(!list.length){
+      host.innerHTML = '<div class="card empty"><div class="e-ic">'+ico('chart',22)+'</div><b>لسه مفيش ضغطات متسجلة</b>أول ضغطة على مذكرة أو امتحان من صفحة الطالب أو إعلان ترويجي هتظهر هنا.</div>';
+      return;
+    }
+    var h = '<div class="hint" style="margin-bottom:10px">إجمالي الضغطات المتسجلة: <b>'+ar(counted)+'</b> على '+ar(list.length)+' محتوى.</div>';
+    list.forEach(function(a){
+      var src = Object.keys(a.sources).map(function(k){ return ctClickSourceLabel(k)+' '+ar(a.sources[k]); }).join(' · ');
+      h += '<div class="ct-row" style="margin-bottom:8px"><div class="ct-av">'+ico('chart',16)+'</div>'
+        + '<div class="ct-rmain"><div class="ct-rname">'+esc(a.title)+'</div>'
+        + '<div class="ct-rsub"><span class="tag">'+esc(ctClickTypeLabel(a.type))+'</span><span class="dot"></span><span>'+esc(a.grade || 'عام')+'</span>'
+        + (src ? '<span class="dot"></span><span>'+esc(src)+'</span>' : '')
+        + (a.last ? '<span class="dot"></span><span>آخر ضغطة '+esc(a.last)+'</span>' : '')
+        + '</div></div><div style="flex:none;text-align:center;min-width:54px"><b style="font-size:20px">'+ar(a.count)+'</b><div class="hint" style="margin:0">ضغطة</div></div></div>';
+    });
+    host.innerHTML = h;
+  }catch(err){
+    var code = String((err && err.message) || '');
+    var why = code === 'unknown_exam'
+      ? 'العدّاد بيعدّ ويسجل في الفورم، بس شاشة الأعداد لسه محتاجة تسجيل فورم العدّاد في البوابة مع خطوة تسجيل الامتحانين المجمعين. لحد ما الخطوة دي تخلص، افتح «ردود فورم العدّاد» من الزرار اللي تحت.'
+      : 'مقدرناش نجيب الأعداد من البوابة دلوقتي. الضغطات لسه بتتسجل في الفورم، وتقدر تشوفها من «ردود فورم العدّاد».';
+    host.innerHTML = '<p class="pin-warning" role="status">'+esc(why)+'</p>';
+  }
+}
+
 function ctCleanItems(list){
   if(!Array.isArray(list)) return [];
   var seen={}, out=[];
@@ -1269,7 +1458,7 @@ function ctItemRow(x){
   var t=ctType(x.type);
   var hasU=!!(x.url&&x.url), hasT=!!(x.text&&x.text);
   var acts='';
-  if(hasU) acts+='<button type="button" class="btn sm ct-copy" data-act="ct-copy" data-url="'+esc(x.url)+'" aria-label="نسخ اللينك">نسخ</button>'
+  if(hasU) acts+='<button type="button" class="btn sm ct-copy" data-act="ct-copy" data-url="'+esc(ctItemClickUrl(x,'content'))+'" aria-label="نسخ اللينك">نسخ</button>'
     + '<button type="button" class="icon-btn" data-act="ct-open" data-url="'+esc(x.url)+'" aria-label="فتح اللينك">'+ico("link",16)+'</button>';
   if(hasT) acts+='<button type="button" class="btn sm ct-copy" data-act="ct-copytext" data-id="'+esc(x.id)+'" aria-label="نسخ النص">نسخ النص</button>';
   if(x.type!=='book') acts+='<button type="button" class="icon-btn ct-promo-btn" data-act="ct-promo" data-id="'+esc(x.id)+'" aria-label="إعلان ترويجي" title="إعلان ترويجي">📣</button>';
@@ -1869,7 +2058,7 @@ function ctPromoFinalExams(x){
   }
   return '';
 }
-function ctPromoDefault(x, items){
+function ctPromoDefaultRaw(x, items){
   if(!x) return '';
   var title=String(x.title||'من غير عنوان').trim();
   var url=String(x.url||'').trim();
@@ -1946,8 +2135,9 @@ function ctPromoDefault(x, items){
     + url+'\n\n'
     + ctPromoSign();
 }
+function ctPromoDefault(x, items){ return ctCountifyText(ctPromoDefaultRaw(x, items), 'promo'); }
 function ctPromoText(x){
-  if(x && typeof x.promo==='string' && x.promo.trim()) return x.promo;
+  if(x && typeof x.promo==='string' && x.promo.trim()) return ctCountifyText(x.promo, 'promo');
   return ctPromoDefault(x);
 }
 function ctPromoSheet(id){
@@ -1995,6 +2185,9 @@ function viewContent(){
      + '<button type="button" class="btn primary sm" data-act="ct-build">'+ico("cloud",15)+' تجهيز وتنزيل</button>'
      + '<button type="button" class="btn sm" data-act="ct-pubinfo" aria-expanded="'+(!!sub.ctInfo)+'">'+(sub.ctInfo?'إخفاء':'الرابط')+'</button></div>'
      + (sub.ctInfo?'<div class="ct-pub-url">students.html<br>'+esc(CT_STUDENTS_URL)+'</div>':'');
+  h += '<div class="ct-pubbar" style="margin-top:10px"><div class="ct-av">'+ico("chart",18)+'</div>'
+     + '<div class="ct-pubt"><b>عدّاد الضغطات</b><span>ضغطات المذكرات والامتحانات من يوم تركيب العدّاد</span></div>'
+     + '<button type="button" class="btn primary sm" data-act="ct-clicks">📊 الأعداد</button></div>';
   h += '<div class="search" style="margin-top:12px">'+ico("search",18)+'<input id="ctq" type="search" placeholder="ابحث في العنوان أو اللينك أو الدرس" value="'+esc(CTQ)+'" autocomplete="off"></div>';
   if(!items.length){
     h += '<div class="card empty" style="margin-top:12px"><div class="e-ic">'+ico("folder",22)+'</div><b>لسه مفيش حاجة محفوظة</b>ضيف أول لينك وحدد له صف وترم ودرس.</div>'
@@ -2266,7 +2459,7 @@ function ctStudentData(){
         if(String(x.term||'0')!==t) return;
         var n=ctIsTermType(x.type)?'مصادر الترم':(x.lesson||'');
         if(!map[n]){ map[n]={name:n,items:[]}; order.push(n); }
-        map[n].items.push({t:x.type,label:ctType(x.type).label,title:x.title||'',url:x.url||'',text:x.text||''});
+        map[n].items.push({t:x.type,label:ctType(x.type).label,title:x.title||'',url:ctItemClickUrl(x,'students'),text:x.text||''});
       });
       var hasSrc=order.indexOf('مصادر الترم')>=0;
       order=ctSortLessons(order.filter(function(n){ return n!=='مصادر الترم'; }));
@@ -7996,7 +8189,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 30/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح + نشر حضور ودفع ولي الأمر تلقائيًا + مستحق الاشتراك بالحضور والغياب برّه الدورة + ملاحظة أكمل شهر ومستحق الدفع + عدّ الحصص الفاضلة لاستحقاق الدفع + تصليح مستحق الحضور وترتيب الأرقام وتنبيه ولي الأمر + نسخة احتياطية شاملة مشفرة على درايف + امتحانا المراجعة النهائية المجمعة خامسة وسادسة في الإدارة والمحتوى وإعلانهما)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 30/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح + نشر حضور ودفع ولي الأمر تلقائيًا + مستحق الاشتراك بالحضور والغياب برّه الدورة + ملاحظة أكمل شهر ومستحق الدفع + عدّ الحصص الفاضلة لاستحقاق الدفع + تصليح مستحق الحضور وترتيب الأرقام وتنبيه ولي الأمر + نسخة احتياطية شاملة مشفرة على درايف + امتحانا المراجعة النهائية المجمعة خامسة وسادسة في الإدارة والمحتوى وإعلانهما + عدّاد ضغطات المذكرات والامتحانات)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
@@ -9677,6 +9870,8 @@ document.addEventListener("click", function(e){
       case 'ct-copyterm': ctCopyTermSheet(el.getAttribute('data-grade')||'',el.getAttribute('data-term')||'1'); return;
       case 'ct-clear': CTQ=''; CTTYPE='all'; CTGRADE='all'; render(); return;
       case 'ct-build': ctBuildStudents(); return;
+      case 'ct-clicks': ctClickSheet(); return;
+      case 'ct-clicks-refresh': ctClickLoad(); return;
       case 'ct-addlesson': ctLessonSheet(el.getAttribute('data-grade')||'', el.getAttribute('data-term')||'1'); return;
       case 'ct-lesson-del': {
         var lgg=el.getAttribute('data-grade')||'', lgt=el.getAttribute('data-term')||'1', lgn=el.getAttribute('data-name')||'';
