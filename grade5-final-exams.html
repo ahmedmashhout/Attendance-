@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071a3d">
+<title>الصف الخامس الابتدائي | امتحانات المراجعة النهائية المجمعة | ICT 5 Final Revision Exams | أ/ أحمد مشحوت</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{overflow-x:clip;max-width:100%}
+body{margin:0;background:#0b1320;color:#0f172a;padding-top:var(--ma-h,166px);
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6;-webkit-tap-highlight-color:transparent}
+.en{direction:ltr;text-align:left;unicode-bidi:isolate}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.hide{display:none!important}
+button{font-family:inherit}
+input,textarea,select{font-family:inherit}
+
+/* unified MA header (same as the other exams) */
+:root{--ma-navy:#071a3d;--ma-navy2:#0a2450;--ma-cyan:#22d3ee}
+#maHeader{position:fixed!important;top:0;left:0;right:0;z-index:1000;margin:0;background:radial-gradient(circle,rgba(103,232,249,.35) 1px,transparent 1.4px) 0 0/26px 26px,linear-gradient(180deg,#0a2450,#071a3d);border-bottom:1px solid #164e63;box-shadow:0 10px 24px rgba(2,12,34,.28);font-family:'Segoe UI','Noto Sans','Noto Sans Arabic',Tahoma,system-ui,sans-serif}
+.ma-in{max-width:820px;margin:0 auto;padding:7px 10px 0}
+.ma-row{display:grid;grid-template-columns:50px 1fr 88px;align-items:start;gap:8px;direction:ltr}
+.ma-logo{width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid rgba(34,211,238,.55);display:block}
+.ma-mid{min-width:0;text-align:center}
+.ma-chip{display:inline-flex;padding:2px 14px;border-radius:999px;background:#083344;border:1.5px solid rgba(34,211,238,.55);color:#67e8f9;font-size:12.5px;font-weight:800;line-height:1.35;white-space:nowrap}
+.ma-title{color:#fff;font-weight:800;font-size:15.5px;line-height:1.18;margin-top:3px;overflow-wrap:break-word}
+.ma-sub{color:#67e8f9;font-weight:800;font-size:13px;line-height:1.25;margin-top:1px}
+.ma-grade{color:#fff;font-weight:800;text-align:center;line-height:1.3;padding-top:3px;direction:rtl}
+.ma-grade .g1{font-size:12.5px}
+.ma-grade .g2{font-size:11.5px;white-space:nowrap;color:#e2e8f0}
+.ma-prep{margin-top:6px;background:rgba(10,36,80,.85);border:1.5px solid rgba(34,211,238,.4);border-radius:12px;display:grid!important;grid-template-columns:minmax(0,62%) minmax(0,38%);gap:0!important;align-items:center;padding:4px 10px!important;box-sizing:border-box}
+.ma-prep>div:first-child{min-width:0;padding-right:12px;box-sizing:border-box;overflow:hidden}
+.ma-prep-l{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#94a3b8;line-height:1.3}
+.ma-prep-n{color:#67e8f9;font-weight:800;font-size:clamp(8.5px,2.45vw,10.5px)!important;letter-spacing:-.2px;white-space:nowrap;line-height:1.3}
+.ma-levels{min-width:0;margin:0!important;text-align:center;flex-shrink:0;border-left:1px solid rgba(34,211,238,.45);padding-left:10px;box-sizing:border-box;line-height:1.25}
+.ma-levels .l1{color:#fff;font-weight:800;font-size:clamp(9px,2.6vw,11px)!important;white-space:nowrap;line-height:1.25;text-align:center}
+.ma-levels .l2{color:#67e8f9;font-weight:800;font-size:clamp(9px,2.6vw,11px)!important;white-space:nowrap;line-height:1.25;text-align:center}
+.ma-prog{background:rgba(7,26,61,.97);border-top:1px solid #164e63;margin-top:7px;padding:6px 14px}
+.ma-prog-in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:9px}
+.ma-prog-lbl{color:#e2e8f0;font-size:13px;font-weight:800;display:flex;align-items:center;gap:7px;flex-shrink:0;line-height:1.3}
+.ma-dot{width:9px;height:9px;border-radius:50%;background:#22d3ee;display:inline-block}
+.ma-track{flex:1;min-width:0;height:9px;background:#1e293b;border-radius:999px;overflow:hidden;border:1px solid #164e63}
+#progressBarFill{height:100%;width:0%;background:linear-gradient(90deg,#22d3ee,#0284c7);border-radius:999px;transition:width .3s}
+#progressCounter{color:#67e8f9;font-weight:800;font-size:12.5px;white-space:nowrap;flex-shrink:0}
+.ma-levels-line{grid-column:1/-1;width:100%;box-sizing:border-box;margin-top:10px;text-align:center;color:#075985;font-weight:800;font-size:12.5px;background:#e0f2fe;border:1px solid #bae6fd;border-radius:10px;padding:7px 10px;clear:both}
+.ma-end{max-width:820px;margin:18px auto 26px;padding:14px;text-align:center;background:#071a3d;color:#fff;border-radius:16px;font-family:'Segoe UI','Noto Sans','Noto Sans Arabic',Tahoma,system-ui,sans-serif}
+.ma-end .n{color:#67e8f9;font-weight:800;font-size:13px}
+.ma-end .s{font-size:12.5px;font-weight:800;margin-top:3px}
+.ma-end .lv{font-size:12.5px;font-weight:800;margin-top:6px;color:#e2e8f0}
+section{scroll-margin-top:calc(var(--ma-h,166px) + 8px)}
+@media(min-width:600px){.ma-title{font-size:18px}.ma-sub{font-size:15px}.ma-grade .g2{font-size:13px}.ma-prep-n{font-size:12px!important}.ma-levels .l1,.ma-levels .l2{font-size:12.5px!important}}
+@media(max-width:360px){.ma-row{grid-template-columns:44px 1fr 80px;gap:6px}.ma-logo{width:44px;height:44px}.ma-prep-n{font-size:10.5px}.ma-levels .l1,.ma-levels .l2{font-size:10.5px}.ma-levels{padding-left:8px}}
+
+/* layout (same as the other exams) */
+.wrap{max-width:760px;margin:0 auto;padding:16px 12px 40px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:24px;overflow:hidden;box-shadow:0 18px 40px -30px rgba(0,0,0,.9);margin-bottom:14px}
+.card-h{background:linear-gradient(135deg,#071a3d,#0a2450 55%,#075985);color:#fff;padding:18px 18px}
+.card-h h2{margin:0;font-size:19px;font-weight:900}
+.card-h h2 .en{font-size:13px;color:#67e8f9;font-weight:800;display:inline-block;margin-inline-start:6px}
+.card-h p{margin:4px 0 0;font-size:12px;color:#a5f3fc;font-weight:700}
+.card-b{padding:16px}
+
+/* gate */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mk{border:1px solid #e2e8f0;background:#f8fafc;border-radius:16px;padding:10px 8px;text-align:center}
+.mk.hi{border-color:#bae6fd;background:#f0f9ff}
+.mk .t{font-size:11px;font-weight:800;color:#475569;line-height:1.3}
+.mk.hi .t{color:#0369a1}
+.mk .v{font-size:15px;font-weight:900;margin-top:2px}
+.mk.hi .v{color:#0369a1}
+.field{margin-top:12px}
+.field label{display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px}
+.field input{width:100%;border:2px solid #e2e8f0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;color:#0f172a;background:#fff}
+.field input:focus{outline:0;border-color:#0284c7;box-shadow:0 0 0 4px #e0f2fe}
+.field input.bad{border-color:#e11d48;background:#fff1f2}
+.start{width:100%;margin-top:14px;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#06b6d4,#0284c7);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none}
+.start svg{width:18px;height:18px;flex:none}
+.hint{font-size:11px;font-weight:700;color:#64748b;text-align:center;margin-top:8px}
+.err{display:none;background:#fff1f2;border:1px solid #fecdd3;color:#be123c;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin-top:12px}
+.err.on{display:block}
+
+/* questions */
+.q{padding:14px 16px;border-bottom:1px solid #f1f5f9}
+.q:last-child{border-bottom:0}
+.q-h{display:flex;gap:9px;align-items:flex-start;direction:ltr}
+.qn{width:30px;height:30px;border-radius:10px;background:#071a3d;color:#67e8f9;font-size:12px;font-weight:900;display:grid;place-items:center;flex:none}
+.q-t{flex:1;min-width:0}
+.q-en{font-size:14px;font-weight:800;color:#0f172a;line-height:1.55;margin:0}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;direction:ltr}
+.tf button{min-height:50px;display:flex;align-items:center;justify-content:center;gap:7px;background:#fff;border:2px solid #e2e8f0;border-radius:14px;font-size:14px;font-weight:900;color:#1e293b;cursor:pointer}
+.tf button .ar{font-size:11px;color:#64748b}
+.tf button.t.on{border-color:#0284c7;background:#f0f9ff;color:#075985}
+.tf button.f.on{border-color:#e11d48;background:#fff1f2;color:#9f1239}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:9px;align-items:flex-start;background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:11px 12px;text-align:start;cursor:pointer;direction:ltr;text-align:left;width:100%}
+.opt .k{width:24px;height:24px;border-radius:8px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:900;display:grid;place-items:center;flex:none}
+.opt>span:not(.k){flex:1;min-width:0}
+.opt .oe{display:block;font-size:13px;font-weight:800;color:#1e293b;direction:ltr;text-align:left}
+.opt.on{border-color:#0284c7;background:#f0f9ff}
+.opt.on .k{background:#0284c7;color:#fff}
+.wordbox{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#fffbeb;border:2px dashed #f59e0b;border-radius:14px;padding:12px;margin:12px 16px 0;direction:ltr}
+.wordbox span{background:#fff;border:1.5px solid #fcd34d;border-radius:999px;padding:5px 13px;font-weight:800;font-size:13px}
+.q select{width:100%;border:2px solid #e2e8f0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;color:#0f172a;background:#fff;direction:ltr;text-align:left;margin-top:10px;outline:none}
+.q select:focus{border-color:#0284c7;box-shadow:0 0 0 4px #e0f2fe}
+
+/* submit */
+.submit{background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:16px;text-align:center;box-shadow:0 18px 40px -30px rgba(0,0,0,.9)}
+.submit button{width:100%;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#06b6d4,#0284c7);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px}
+.submit button svg{width:18px;height:18px;flex:none}
+.submit .n{display:block;font-size:11px;font-weight:700;color:#64748b;margin-top:8px}
+
+/* result */
+.res-top{background:linear-gradient(135deg,#075985,#0a2450 55%,#071a3d);color:#fff;padding:22px 18px;text-align:center}
+.res-top .aw{width:56px;height:56px;border-radius:50%;background:#ffffff1a;display:grid;place-items:center;margin:0 auto 8px;font-size:28px}
+.res-top .aw svg{width:30px;height:30px;color:#67e8f9}
+.res-top h2{margin:0;font-size:20px;font-weight:900}
+.res-top p{margin:4px 0 0;font-size:12px;color:#a5f3fc;font-weight:700}
+.res-name{font-size:17px;font-weight:900;text-align:center;margin-top:14px}
+.res-sub{font-size:12px;font-weight:700;color:#64748b;text-align:center}
+.stars{text-align:center;font-size:24px;letter-spacing:4px;color:#f59e0b;margin-top:6px}
+.score{margin:14px auto 0;max-width:320px;border:2px solid #bae6fd;border-radius:20px;padding:14px;text-align:center;background:#f0f9ff}
+.score .l{font-size:11px;font-weight:900;color:#0369a1;letter-spacing:1px}
+.score .big{font-size:40px;font-weight:900;color:#075985;line-height:1.1}
+.score .big small{font-size:16px;color:#64748b}
+.score .pc{font-size:12px;font-weight:800;color:#334155}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.parts div{background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:6px}
+.parts span{display:block;font-size:10px;color:#64748b;font-weight:800}
+.parts b{font-size:13px;font-weight:900;color:#0f172a;display:block}
+.enc{text-align:center;font-size:14px;font-weight:800;line-height:1.8;margin:12px 0 0}
+
+/* review */
+.rev{padding:16px}
+.rev h3{margin:0 0 4px;font-size:16px;font-weight:900}
+.rev .lead{font-size:12px;font-weight:700;color:#64748b;margin:0 0 12px}
+.rev-item{border-radius:16px;padding:12px;margin-bottom:10px;border:1px solid}
+.rev-item.ok{border-color:#bbf7d0;background:#f0fdf4}
+.rev-item.bad{border-color:#fecdd3;background:#fff5f6}
+.rev-item .tag{display:inline-block;color:#fff;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+.rev-item.ok .tag{background:#047857}
+.rev-item.bad .tag{background:#9f1239}
+.rev-item .qq{font-size:13px;font-weight:800;color:#0f172a;margin:0;direction:ltr;text-align:left}
+.rev-item .line{font-size:12px;font-weight:800;margin-top:8px;display:flex;gap:6px;align-items:baseline}
+.rev-item .line .lb{color:#64748b;flex:none}
+.rev-item .mine{color:#9f1239;text-decoration:line-through}
+.rev-item .okv{color:#047857}
+.perfect{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:16px;padding:14px;text-align:center;font-size:13px;font-weight:900;color:#047857;margin-bottom:10px}
+
+/* certificate extras */
+.cert-invite{text-align:center;font-size:13px;font-weight:700;color:#334155;line-height:1.9;margin-top:14px}
+.cert-invite .pg{color:#075985;font-weight:900}
+footer.foot{text-align:center;font-size:11px;font-weight:700;color:#94a3b8;padding:6px 12px 20px}
+iframe{display:none}
+</style>
+</head>
+<body>
+
+<!-- header-unified-1 -->
+<div id="maHeader" data-header-unified="1" style="position:fixed;top:0;left:0;right:0;z-index:1000;margin:0">
+ <div class="ma-in">
+  <div class="ma-row">
+   <img class="ma-logo" src="data:image/webp;base64,UklGRmobAABXRUJQVlA4IF4bAAAwZACdASrAAMAAPmEokEYkIiGhK5Mc2IAMCUAZZUPrP+t3fX8/z0bn/qPKh3l/Hf7Pz6ef/OP/yfWb+ofYO56HmI/cn9qveJ9If939QD+m/yX1sP+17OXoAeXX7MP+A87jMWO4P/Efkv2THr72q0D/5T9y/yH91/aT8s/u7/L/7rwx+WX+R6gv5P/O/8T+XfDLbh5gvt59a/4P5s+dx/F/mN7sfZj/je4B/Mf6X/m/zb/s3PXfdf+p7AP82/sv+v/w/49fTX/W/+r/SegP9E/zX/f/zPwHfzH+4/8v7mPBp6OyG2suc6f9zPmAteoFyL1Q2xxipeZlnWlyX1rUGjgyXicT2bz36PdBk1Aa6wyp8UA1wGgIRGWt4+mTWFlWyKwRTr77FCi4Lz3RfK439d8s1MKUO1rRgype+m8GqNgwV7PdzeXYw+DCtFw/KPI945zIM59mf3PpkGwt4VOHpYnzDzAiMQN9IDPKK0vMEspMYlSaQ2oRucK9tLc6rGfzRjnn43goyvyFTmvB64wlaI6TjMk2kjbl5OxcO7K3J8HydSfxCbU0WeNa0eS/auPUdzQ9hbIdFxvmN45yXHWGo7ax+zWYA+3s0PRRhlC0TVMNuj/K/vAfDtfW7EWM6AWYLnmwyl6x2JtwpCeCCuuWO/EC20CviItNO6fxgds16PjuFCXucKuJcIdZ22pYPwIfquEgu2nxLisPXhPXZ2WzmiVK8YYntmbP5EH+Y4LOgWeuzGwnUGCFcsf9h1HB3DZbj6GgbwKtV4xcuwhT2uVxhd+gIssk5ZeBg/vU98384jfkgXJ29Xdk8FSbMXZggXqOEW1s0rGMeL1R/f4R8LL+YCdvxyh+En/DMRmO0CFK+pv1igF94JmxYT0/eEZk5bM8fTBDdI/WZiFpzBYTauUiRc1/EgQOriqJgsHR16EHO4sH7f1HD/jiCQ6uoK2XACjDBDu9f2y5ZhUWn/LTDNAf7ULSFCa41uyMIniUV3cVTzfv4IcDomaVcj500112lFhgZIML2UlaPavhzmWHmvfhrY9Bm7Jdpsfn7BQIGMYmLLDTvMXnWs9zQC1r0LAA/vPnfVWAysC6mSh4xIYF0RMVAM1QO+KRxkUAbhKgB4zbIWN5NMw5XVgJyxMT/j4YucE2pEGGsW2TvEijn1oxRVAsWCIHZ8irT+G8lQyat7zl567j4ba2umqCogw4dfxkEHqM/KXBFPXq97vW9oKfjCCoRrvrzSvH+r/jGq9BH3643J2CtsdJ4qAyyeBxwf0Dgq9vBGricp/Cfs9y4MP3nEjo7abpHftG3nuyUr6Mpf0qYxLxsZqe/4NaL8Z33pBp/+Lx/7wkdJDo1BAEr0auAd43Erlt41KqOfBOZ0e3lkXiwP5N8228PyfpNyCFLlAkI2CJ/x7KWwESIel6DOj1MGXUxKXZaSg++tO+c2VMEONG8aQMPB0Vb47evj/fAwrGh8DNOARLiWvlK2ch1rhzcIZ7qJQuKVPsrDTmRt/tqmHwJUkbOs64nbA09Bt1l7gVoIPVQjohMFFvMyrSvJpc/lZOxxDQiuMvnM7loAOBDY/+cnHO/4mODoifvyG6wNAu9bhmk9Nn98VLYWixmmTfx4j/0wH/HSnD3PP2pricpAvQgmdh8yB5l9FxLZPVyelrH6UyrlqQVJ19jr72w0REsBnyvgA46WCw7kFFaX+GBRSkUnsr6etLcP2EwACWHEAsz8n9w5IOYOeKl/I/oyZ8cncP01Nalq51Q4ZDkTdLHw9OoTG+NSHDV0nlU4EAO61EGzQ4PTJaZ1uFxjOgQ170YZcsc8IbIWbBqqj46YMIgk9lgrDph573gFi+QDRHeGw7qMRwavB2R33ssArHm2uRG8pi/PQqVwONTom5jFgS9e3mXuCqytG/o9Nj42tZ7HjTcpXuYXee6lggkwFwK4knM7bIaoJmKn0PtRtYtXVU9G3EPxYH6ncCiixCHcx8aeZeK5CLqVhtuJeDWaBp4+KJ9NXRK74+SpdxpffbXNfRyjOxXw4j5DD4mJVOg9vkzCc5XBsFyF3jakyq19uABBONk97qoqn4K0G5kLtUg/4Kj7eLN1JsTRE1l0P+bx6Vrbyo58W+MP9HY6ipIQzvI/Yb6g1pBbbVpKq0H82aGS/e+f5VX1DRSH1umInjv+ayrnLLx1hVbXRg0tTroOqOIpuEfF0AIlTCsCymgjdhxAO+4BwCvoPsm2IXkOS3JRQ1kRG6IOCz0m2+s3yp5NaLoN8vtOUYvHF63Z++0j5yOxYTExGYsJQhfDQjXurF5KxDWcz4/TyFWQvqZG6AAYuGPeJvjfHoiLDAmpaCFpRvtJxmDEE5o92kI/LSuj4b1YWIO9Wao0RYrtMWFlbwtcrvxLJ7mCiO8peedkTxPxObzijPOEnLY79+CoGV7mIeZw5m3QrawyjIFRwwEbjSX3BjMa9VLqmab20vaMcARgBCRq1QkgFU3hKEpa8UgYrGzRHiX6GTL7sJGdD/eTj8vr2HyT6U0H5P6k7swLIp9qdH1h1HqjMwznGM1sPvNZvBTirkvH9F6hk07ika52eIRAQzM34ApBoY7boNawTPxHgg3ag0znhbOlG+EPcPq1CXeYZCWtcCkYqjYObqIRxT08y7ALx/o8mY7aHn5Lx/gfnHNsH0hmjQbfgJrEeyxhGatQPrQfFgZmknwYm+v0Uozdu6WAbKJtqS0K6V0T+pJcz/NMJwvIGghNNqAwcRfF6l1TQAkAlsG6yNATIANqSjXs/bKkjH1vwr7Q44AaleRkf9ZOs/2N5DjtOqcoEdmw3JJaSaJ1RlLN9wNZJD7Z6Lcy/iP04dykBwvkOreWZMpTSgh8VYf4cp8z5yzoIC7i4Ibw+gKnJ5oJ5LgGj/LdZuG/5p/xNySxV/ou9KTu93ydqeatqV0bFBV2XTtlLBDgl32bbjkhc/roSltc4dBiCEA6sjSG8a4ALhm9knGhYtnpWptwsap1Wpl7KlLAcjL56+1Pmog01ZDousOx3LiRBFkwciyUzglPuCh9P6rxyL4eU4SCuvTla5hXJFsVlj/Sj0X0eWbY49uhhLF+1VK8cU7v9sO4h+bC9wP5h9020ubnPrYP3gnbIRpD9bbEVo39vR3fTffmeDP6IZAQAq9qyYVkFRRQbxBJq2Y0c8l/falFp39amySHIj0b+oXL/Z2yx+bOzFhFJgYJuUZ+e6TI+hLNUtVc4NLELgK+rPX7J7gOea/1Jk3UtmVFAF99ollNQgpgby/GDdFdMUfpWTFdEefCFQIicB2rSaipNj+/J8xYmNO1fWgvWhrH3wJTftB+8Ez1KAnykJtmEnKLqyoAtHrZ0Z9/cY/2oTt92nkMPPc4UyiD9/Dfy5h+9Cx6uD0zhSdV4YqauCeZZBVn+vaBB9tQ/3aTJMd3pVJO6gQPlhxuuOwyj2CFIZg90ie9dEeEZJzPkLXEaFWBUufOoZaKGL+6QygzIVElmYiUrjsMhdQ0qPs88kQqnIh4UswXQoJRoP3aBMWaM2HED6dKl53Xti2QGKdHHp1FYcrs1NyzWwNNcEHpunifcA+p/iTsQFcGMtZrAyUsNOo3zqxlAMkwkEmnf54gByxqlCqmfCWC17CKNC4Ae3e5HvG5eyBFBxLzFzxXMqhqdRdyyComCBm6yZPwfYLCc0PDQWbH3jdAcopf2F8VqKw8kvA6ja06oONJH6jvfgPOc5cHRpAt3PKWK5bTWXKdJBEDsqV/2a7o2Fn1V0EZYb8WsIS+fl0D3zQmlT8TU2Y5XWWRqoKdsGyNr07cwZU8Xtcrfp1kK3MvlasFGozHcHjAwWenL4MrEM53PS0ieeypkZpd+TYotLoJvqiTMy3S/kIGxjp6bm1mS2s6F38NAUCVwdWGI88DyeHHbpLZGEEEZr/Qq9SU3NmyI3MOnTxxYTkm5KVo/mp0Ilrf7+Gs0yRQaHBsE+z2tW31GsPc1IwH0M+Aqd2sQcYA/82WIBXOIQ6cDd29HOlfwCQE+21UHsMBs5zozK2VX6ybNxy9SH0DaZFybY2pg7ZjMBV6H9RDlrK6k95hCywzGpSBsKdl4dLarXe9rJZ/0rsl6VS2HsSNgNl4Xeh+UbdeYD7CZuCp1KF7oSD4yh0Fp9f5OxBLRzMOZzhvDzjF90liGngZbDFWEqeg21RJzU2n0H2eR7NtJ6AVjUEMCW4PSVyuMf/mFE1/PacbI0VXkXfhWdbqQn4sKEGT9hEqF+gAKTQzo5zKCEvazVksJX2yLc+YvoG1qapGWcpX9ZJMu16OLD6erNPr945BQoRpmCE9p/3HDYs+/dLkGrhHyMI42M3xapznmvy08k3vhK6qF2NF0/Sy200CxY2XNe8ioViF720IE6py+uANPklk7N0crd+DYFPBadpXA4gveuHYSbbEjSn1LVg3MW61pbMQK0fu52Se4ac60on9NIvEkGvcpp1Vvl/adVIPVfP0JQfoZuxmj/d+Uhd02MQ4uXI+P02WTVqD8RlKxpMjBfl5RxtVCpTxeTdjHnHmA2J/pXh5FTMgsmnSTCuKPpMiqu9mXUzftmlvS50l7D1upYfoqjndBPEtRYieetNyRJof/F4J1ygMh2nnxvl6NO65Kuwq4a10bSfyCe+GNDorzKbp+4+hroCOHVHxADHDy8TUhyvEEZFZHatqQ9KtOZbMdvWO4yau/U2yn3/f4aA8iCm/k41RirUSmjKrT4ajV/DP5JBvRhpteGHHiaOoUm2WXyBd6Gl/iRdI6pHqwYmpH8MymrdH+x7HMdPvmRP21UWN5MQVUQVLgOwCIxxQhinFFZ6Nx3i6q8wDrIOi3Tda3p72LLPCVDsTcqph/wyqUpulinpBrxUzMSgOP/INE+DMg3iT0ABZzqUmv3RLPhl+JY647hYpXGWe6r6RKoFOKs40c0wzTjtalVs0KNxLovxGWMhZrIuFUEHCJJIKrREpSeV1CWg0pitbXBixAey6jR18aixY3qDqiS7PwxosEOT5jTstrZxytoopBgnbu3wtu6buFk2JahS2C8l3gSHdUQhMLFNF2OkOqS7ecLX4eo3qWhXdX3bDnTJy5nLs4bFMUWiy6IF9vAuTKhYsQkK7EPHx4ysrOfZzM8rmKa9r3mOCnBudL5JLOxzNKD0DqmlrkafFxqcfRx6mCIo4fyydoiw6LWKaEXGnMVShEFFGYj2IRikc8I3JX4NFd0mqO3h7XTD5PEjTGfHOE4xW2MtGGbtOpzg2JaA7l168ulVmoPJiYnAtLLfUKrkxfV0DrcxHbQsVAIIg7sApKXO1/jRaFkGrpT9vuYKVtuGUHQAomfCCgBp9in5MNXYZaxPYZHVbg+oNzNNITuX+0TvQg/MfHVM/uGMJXXHBRwFRpzfQY7Ul6Ui6eqjrGC3+KjR1+Tjyzw368EoleSXFQ7O7kX7fQ009EatPUiJW6KJlqU+LTQGGBBmm/loSl12P9JSUsnpZdkmDcZNLjDMftAXMhxBRZaeyEw6xNZVdv0EechwSXPJO8VG43HA34iZLTNSbM2Sk5WIX/4Appsbv6WoBOQwZbMksYT0Z8AoWv577MiXC9vWTowQnczd/a5y0VLMLS0Qr8BEaCF8t+aCr43WMygc++50XHro1NUgKtXWFSUeNh31w7f4aK0q2L2s+/mTrjqFowd1eyh35b364erCI7hPRp+BqE+x4Ecx9kyPnjJkkvt3OroWBX7zlpk67w9UxCrlag6yjec/fYsr9r4p3/KVJhlVFRFb7Whb1oTbb8RElCYlpU+996a8g2D6lNpOSaXNiNvboVMBIjv5p2bX2kE3DMBY1nMN8cET5sPEaqT37HVZuvOs+aQlkPfZ7oCnDxgrJz7OaFJ+NEoqLqJZCiapbLB5b5jFe9grh67gRta5xgjbz5yXfgJR8uZMgYyxrjHpqukQCufBiap7pP80FXxX9gXS/2K0FkSDhBwRHfeGQoHiQwMb01lv4ls6NIj1emnqLQeDIvBbO/MCDkZgPmoWg+UkP/7iRH/T8zBDlff7sJS7ISiaqvDOtt8bf4ISDlNzmGZmFIzfSlwwLSrU9adBQPx/LBx+VqHrU/DNP4PX/z8GJSKvea7yzXww2NQT0d3/6hA5R9y00UbQFIO3E1uZx841J6hmWpBJjd47pkmVbtbM82Wssb05gIoLW9QTL/8N7J6A3Gvt+hK1+0eTVwauoLU92UUGFr8vHkdWFk2oRBUrAodwY0h4viWHX3TP2OdGPiCqjl8+1oy/7P2vw3RsoFHbd5JCKTMZVFs3syfeZa2LSEpUaEtk7fZcS8wH0b4vveOmDGFGhPS2eCSV7w5egGruIEzaJY2ZQsFmrKMgLSXCmSPdePW9K9cVFnmAQsP4u6VL3JALIwKdggwSKIkOjL0F5CSBxjLnDLn/zt1cNgdVpgO2By3qLL/VXI+/JmtA67wE64qd3sVdafUL5n4OsfnQ+4Frj9vvnWM4yqCMd3TET5D3I//+h1n0EsY2+uez9BBLxP4TTibGABNUcloEe3+6EoC/EaciC7la+Um+I1g1tXNIBy96OZDX05tBrbzDMcOtiFJkVBEhhoDiq8GPfiWbnYA7Ya4L2gG+zseTntcrA6ffI6hdDnTkEw3/0gniZUIWr/y7AkCZptYRKRhgeAlaCmL3eE2TZmDEkecKmnqBpMoa+1iKbvpWsU8Rg7ZN/1O9mqL9yhth4ZD6xjF2QWn6GtK5niS2oGFlJ/d3S3VpTEA8G8N7sHn4tcxRib19wLShJe6s0MVxvi5RVJENStRd9ixIV6Nr4tG28L3rrZUlzzmMzmdW6S7AIXCD/v3rjEk2QMnmXpnCP4QoreX0nfRti444vAAMWpTSFfS8GUqux8RpnmT2a85VGM8m1TY4NZmdUNZYmeY6z5R2ewRDcaqiLT9OO4DRPSf5Bmw/O5l8d14ti5dN6evN//kjexrhre8qNwoVTZMbbhUdhK16ToI2cVbAj1BuO2XINkAX8JUbJMofxN8eo7qsas5kiVoLoI44atbK5JNJ0SFheMWDNTrJrE5jcVbFvi//mgeeec5jDpphIsCGNUruLybhjJciEZs3ry7z+kS7k4Zxizkg1/ljwK3H+2o3nV1fD4FpVBNSZspXEIXe0zvZ+jFpqc2xH7M+NipIGpxsrc0nqufoF/3JeZyAFrQm6paddBjWzckWL9vG2WD0IlV0cMBSIEWIHp9KV1zGvBYST/WL9u+yu77oQLNf+1SnUDni5uayog/CcVAvGKSK2sE67hFngs7gL1gBZv0jkjs2wBESya7Ca47tTbdtYX3dCU4WfF635AerUMy1qXYxP7MeVdmglGLOHhweXZVJUpbXypJjb3IEDU2afD5vNJoS1eEc48z2RoYFZ4EABHT5fbUMFCC1OFme8SqwxsrIUQWcMyouiREjXufE+jt/ERpDFYJe2JyWeSybiXIav+Ksz6RdYwfAj/6x0JhUvC9EOnyP7qX98qMBNeBz0n3i/9wRtPnb/KHsQ2wSgc42eE2MpoMbdTGoFc+kZWmkg5S8GnXz/sQ4aPGT+G/7d1R3qpZ7/E+Dwg4/mykkHafkQG5OV0OvVyKcXKsZYRnHrcqs5mpi1oKs4Ky4+t7DxmlMYXJZ9sFO+SloJp45eCSXpmKytg169lRdRfcpReyUF5i8H6qW2NSgK9hPbv8id9/3nyHIqDg2OUvDbDii08LghGsKg66uvHIXeuJeoufYXNsnNLx66iRXlAKD3lw6B1KAkr/UdQxrM9A8BArEPd27sPoBlpK+hEtpsaSuX0/2Bz8SuTJvepfrUn6erxs+v4geVWywSmw9y4J+uy/wuKrrPVz2ZPJXcH9laA4e8I3C3As/KusKj7iOEr9jjCpaUZLCAi8Uq4MNEf3dkTPCcn6Q69QOEu1cn5O1SC7W70zIwPYZV0UYk46GrqxXZUD8FbgBFP04QznKsiez749ZoMtqVP93sITvBkkfIbN2Ikhw/q8exxPH8rGi6L0TkKslBUDTyuVyhZGAkj5/mSzVOUNf4zZssflfKL7nVs3ZOb47PVE360pJJWhrwlZF00kGmMAyxOWw2o13jDEivmMrQmXdWRf5F2SoiFF/hnKYJVOpssSPWcTmOuD22wghoLMNI6zphsBEITKNLF5yIIGALB0eQf3fHGv1amUEEEy68hMs4IYY0Aox32azCxqkcSoYNTTze9RDgVp4/P5gJzDGwAjEuCNfxVnKLOj7vBi5ZutFaGkkz3hKCxQa2ZwBoLoW6coKvynEd5LdgB0DB9iCW4VqZh6mvprRPlhP68pZDMKxO3ikdpyAKZxWKdu+PPMOIkZhgcsuz9IJdNRw8ZBr+i5MLHFJNXej4oALz6dMiWhQxapp60rGSzUBeqSH0y3KzsYBCkqZSC5gZbMMhWQzV28rEhLkatEWOHQ8OgDzHQmJG2si0KRjvPrVivLWO3atHofIOjiglCv6Sk50vt0ZjYqQcofQMepsmHiJYB4av8uWe83N9HYaRW/I0EEW5j76ZU/XXIbaflggwEpVMKJz5QBKjpq82sprr5sj0PrSwEnZ/4ejvZ3X9PoCHE18/0ACL9eGlM527A+b+zAYvmmRfHTvj8X89Nb19jtjsn0ac+R4ks552ZDb7u8H0NWsXYFLlzWtd7IRu7h6VKhRa3VvO/7u4X2ymyIJRPMrRGuQoOXrK48JgX0YduyFE25sNU7WemsqBPkImaGM5pbebYwsD4sz1bl00KghqTu8jPvJiOEQlC91G+JC2xWNSd2DlLDQrisosu6QUPEdmNSvdxM/dxmpEOWGeuafGxeMflidjBxVxyeRO/sq8G6XDzrgyqz67hHd4iJu1XA19WvDrqYR7PeJ6tUjh3biAvNqpmLhnZB8weNf5h9aFFR8RHGPT2DzyrS/JScRiUPSNdKKgsOjXXpv1yf05fPY4FP0Q/QfneyckxdGRlPaZCvGP4YreOWBZ6cK5wh8cLN8vFKD0jldZRxaYtKgfThTypZl2lrFQsuURUuFP74l6C5yAsnW2ZeSTPHKA8IjesCEyycNjmNtUw4FGjhtlFaoZN3TvQ8FpHWgkQ5NlyxadOKRjqSFLdDnfE2NvEFXUUnwt7LwOxXq5NBsgM8CUUiskjKoHzDzHG1yKw+RwHCajmuNzANmxAeL0DD3YroeDznhNzaWJdOrQ/9oAp3w+UE81YlEpU3VNtTNCYtAwzXD5f4mJ52eCE4kTlgjl+s8LviJx3gPrPpkYLz1wVf/YL+64mc3pdiUbdlgkGqFjOcTeidx2Vsrc8jBlgZYkdJyY57TVLkJhNT13xwmIvhtfa1F3207Y8wxPDVVZaSm/Ke8W7XU+DrpV4oIZKuGqwMeYNAZFkACpHgAAAA" alt="شعار Mr Ahmed Mashhout Ict &amp; programming" width="50" height="50">
+   <div class="ma-mid">
+    <div><span class="ma-chip" dir="ltr">Grade 5 • ICT</span></div>
+    <div class="ma-title" dir="ltr">Final Revision Exams</div>
+    <div class="ma-sub" dir="rtl">امتحانات المراجعة النهائية المجمعة</div>
+   </div>
+   <div class="ma-grade"><div class="g1">الصف</div><div class="g2">الخامس الابتدائي</div></div>
+  </div>
+  <div class="ma-prep" dir="ltr">
+   <div style="min-width:0;flex:1"><div class="ma-prep-l">Prepared by</div><div class="ma-prep-n">Mr Ahmed Mashhout Ict &amp; programming</div></div>
+   <div class="ma-levels" dir="rtl"><div class="l1">ابتدائي وإعدادي وثانوي</div><div class="l2">عام ولغات</div></div>
+  </div>
+ </div>
+ <div class="ma-prog"><div class="ma-prog-in" dir="ltr">
+  <div class="ma-prog-lbl"><span class="ma-dot"></span><span>Progress:</span></div>
+  <div class="ma-track"><div id="progressBarFill"></div></div>
+  <div id="progressCounter">0 / 100</div>
+ </div></div>
+</div>
+
+<main class="wrap">
+
+  <section class="card" id="gate">
+    <div class="card-h">
+      <h2>بيانات الطالب <span class="en">Student Information</span></h2>
+      <p>امتحان مجمع لطلاب المنصة — اكتب اسمك ورقم الطالب وابدأ</p>
+    </div>
+    <div class="card-b">
+      <div class="grid2">
+        <div class="mk"><div class="t">امتحانات بأسلوب المحافظات<br><span class="en" style="font-size:10px">Governorate-style exams</span></div><div class="v num">5</div></div>
+        <div class="mk"><div class="t">كل امتحان<br><span class="en" style="font-size:10px">Questions per exam</span></div><div class="v num">20</div></div>
+        <div class="mk hi"><div class="t">المجموع الكلي<br><span class="en" style="font-size:10px">Total score</span></div><div class="v num">100</div></div>
+        <div class="mk hi"><div class="t">الوقت<br><span class="en" style="font-size:10px">No timer</span></div><div class="v">من غير وقت</div></div>
+      </div>
+
+      <div class="field">
+        <label for="studentName">اسم الطالب <span class="en" style="font-weight:700;color:#64748b">(Student Name)</span> *</label>
+        <input type="text" id="studentName" placeholder="اكتب اسمك بالكامل" autocomplete="name" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="studentNumber">رقم الطالب <span class="en" style="font-weight:700;color:#64748b">(Student Number)</span> *</label>
+        <input type="text" id="studentNumber" inputmode="numeric" placeholder="اكتب رقم الطالب" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="ma-levels-line" dir="rtl">ابتدائي وإعدادي وثانوي — عام ولغات</div>
+
+      <div class="err" id="gateErr"></div>
+      <button type="button" class="start" id="startBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l14 8-14 8z"/></svg>
+        ابدأ الامتحان الأول <span class="en" style="font-size:12px;opacity:.9">Start</span>
+      </button>
+      <div class="hint">الاسم ورقم الطالب مطلوبين قبل بدء الأسئلة، والنتيجة بتتسجل برقم الطالب.</div>
+    </div>
+  </section>
+
+  <div id="examBox" class="hide">
+    <section class="card">
+      <div class="card-h">
+        <h2 id="examTitle"></h2>
+        <p id="examScope"></p>
+      </div>
+    </section>
+    <div id="examBody"></div>
+    <div class="err" id="examErr" style="margin-bottom:14px"></div>
+    <div class="submit">
+      <button type="button" id="submitBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-8-8-4z"/></svg>
+        سلّم الامتحان وشوف نتيجتك
+      </button>
+      <span class="n">بعد التسليم تظهر درجتك، وبعدها مراجعة إجاباتك مع التصحيح.</span>
+    </div>
+  </div>
+
+  <section id="resultBox" class="hide">
+    <div class="card">
+      <div class="res-top">
+        <div class="aw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg></div>
+        <h2 id="resultTitle"></h2>
+        <p>درجتك محسوبة، راجع إجاباتك وبعدين كمّل</p>
+      </div>
+      <div class="card-b">
+        <div class="res-name" id="resultName">—</div>
+        <div class="res-sub num" id="resultNumber">رقم الطالب: —</div>
+        <div class="stars" id="resultStars"></div>
+        <div class="score">
+          <div class="l">TOTAL SCORE</div>
+          <div class="big num" id="resultScore"></div>
+          <div class="pc">النسبة <span class="num" id="resultPct">0%</span></div>
+          <div class="parts" id="resultParts"></div>
+        </div>
+        <div class="enc" id="resultEnc"></div>
+        <button type="button" class="start nextBtnTop" id="nextBtnTop" style="margin-top:14px"></button>
+      </div>
+      <div class="rev" id="resultReview"></div>
+      <div class="card-b" style="padding-top:0">
+        <button type="button" class="start" id="nextBtn" style="margin-top:0"></button>
+        <div class="ma-levels-line" dir="rtl">ابتدائي وإعدادي وثانوي — عام ولغات</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="finalBox" class="hide">
+    <div class="card">
+      <div class="res-top">
+        <div class="aw">🏆</div>
+        <h2>شهادة إتمام امتحانات المراجعة النهائية</h2>
+        <p>ICT 5 — Final Revision Exams</p>
+      </div>
+      <div class="card-b">
+        <div class="res-name" id="certName"></div>
+        <div class="res-sub num" id="certNumber"></div>
+        <div class="stars" id="certStars"></div>
+        <div class="score">
+          <div class="l">TOTAL SCORE</div>
+          <div class="big num" id="certTotal"></div>
+          <div class="pc">النسبة <span class="num" id="certPct">0%</span></div>
+          <div class="parts" id="certScores"></div>
+        </div>
+        <div class="enc" id="certEnc"></div>
+        <div class="cert-invite">راجع إجاباتك في كل امتحان، ولو عايز تتحسن ارجع اختبر نفسك تاني.<br>
+        تابعنا على صفحة<br><span class="pg" dir="ltr">Mr Ahmed Mashhout Ict &amp; programming</span></div>
+        <div class="ma-levels-line" dir="rtl">ابتدائي وإعدادي وثانوي — عام ولغات</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="ma-end" data-header-unified-end="1">
+ <div class="n" dir="ltr">Mr Ahmed Mashhout Ict &amp; programming</div>
+ <div class="s">ICT والبرمجة: افهم، طبّق، ابتكر</div>
+ <div class="lv">ابتدائي وإعدادي وثانوي — عام ولغات</div>
+</footer>
+<footer class="foot">امتحان مجمع من مستر أحمد مشحوت — النتيجة بتظهر لك على طول وبتتسجل برقم الطالب.</footer>
+<iframe name="sink" title="submit"></iframe>
+
+<script>
+"use strict";
+var EXAMS = [{"complete": {"items": [{"a": "Flash Memory", "q": "A small portable device used to save and transfer files to another device is a ____."}, {"a": "HDMI", "q": "The ____ cable transmits audio and video from and to devices."}, {"a": "LAN", "q": "A network that connects computers inside a house or a small office is a ____."}, {"a": "private", "q": "We use closed networks to share ____ information."}, {"a": "1024", "q": "1 MB = ____ KB."}], "words": ["Flash Memory", "HDMI", "LAN", "private", "1024"]}, "mcq": [{"a": 0, "options": ["An Ethernet cable", "An HDMI cable", "A flash memory", "Bluetooth"], "q": "Which cable connects a computer to a router?"}, {"a": 2, "options": ["byte", "kilobyte", "bit", "megabyte"], "q": "The smallest unit of data is the .......... ."}, {"a": 3, "options": ["gigabytes (GB)", "gigahertz (GHz)", "terabytes (TB)", "megabits per second (Mbps)"], "q": "We use .......... to measure the speed of a network or Internet connection."}, {"a": 1, "options": ["a cable inside the computer", "a company that provides Internet service to customers", "a program for creating tables", "a storage device"], "q": "An Internet Service Provider (ISP) is .......... ."}, {"a": 2, "options": ["A school intranet", "A home LAN", "The Internet (WWW)", "A closed office network"], "q": "Which of the following is an example of an open network?"}, {"a": 0, "options": ["people with visual impairments", "printers", "routers", "hackers"], "q": "Screen readers and Braille help .......... to study and use computers."}, {"a": 1, "options": ["1,024 bits", "8 bits", "100 bits", "2 bits"], "q": "One byte equals .......... ."}, {"a": 3, "options": ["printer", "scanner", "speaker", "router"], "q": "To connect a computer to the Internet, we need a gateway, such as a .......... ."}], "n": 1, "tf": [{"a": true, "q": "An Ethernet connection is more stable and faster than Wi-Fi."}, {"a": false, "q": "One gigabyte (GB) equals 1,000 megabytes (MB)."}, {"a": true, "q": "A router connects multiple devices to the Internet via Ethernet or Wi-Fi."}, {"a": false, "q": "A Local Area Network (LAN) connects computers from all over the world."}, {"a": true, "q": "The Internet of Things (IoT) can connect digital devices to the Internet using Wi-Fi."}, {"a": false, "q": "An HDMI cable transmits audio only, without video."}, {"a": true, "q": "Closed networks are used to share private information."}]}, {"complete": {"items": [{"a": "Excel", "q": "The program used to create tables and graphs is ____."}, {"a": "subfolders", "q": "A main folder can contain files and ____."}, {"a": "=", "q": "Every formula in Excel must begin with the ____ sign."}, {"a": "intranet", "q": "Sharing information in a closed network, such as a school or home network, is done through an ____."}, {"a": "scan", "q": "Before opening files on an unknown flash memory, ____ it with an updated antivirus program."}], "words": ["Excel", "subfolders", "=", "intranet", "scan"]}, "mcq": [{"a": 2, "options": ["share your password", "delete your family photos", "check the Wi-Fi signal", "turn off the monitor"], "q": "When the browser is running slow, you should first .......... ."}, {"a": 0, "options": ["restart the router", "delete all your folders", "change your password", "close the browser"], "q": "If there is no Internet connection at home, a good solution is to .......... ."}, {"a": 1, "options": ["Save, then Folder", "New, then Folder", "Open, then Folder", "Print, then Folder"], "q": "To create a new folder, you press right click, then choose .......... ."}, {"a": 3, "options": ["flash memory", "QR code", "router", "hard disk drive (HDD)"], "q": "The main storage location inside the computer is the .......... ."}, {"a": 1, "options": ["2B", "B2", "C2", "A2"], "q": "A cell in column B and the second row in Excel is labeled .......... ."}, {"a": 2, "options": ["A1+B1", "=A1*B1", "=A1+B1", "=A1/B1"], "q": "To add the values in cells A1 and B1 in Excel, you type .......... ."}, {"a": 1, "options": ["Save, then Sort", "Data, then Sort", "Home, then Print", "View, then Sort"], "q": "To arrange information alphabetically in Excel, go to the toolbar and click .......... ."}, {"a": 2, "options": ["printing", "deleting", "capturing (scanning)", "typing"], "q": "A QR code helps us access information by .......... it."}], "n": 2, "tf": [{"a": true, "q": "The first step in solving a computer problem is to identify the problem."}, {"a": false, "q": "Outdated apps never affect the speed of the browser."}, {"a": true, "q": "A main folder can contain one or more subfolders."}, {"a": false, "q": "Email is the program used to create tables and graphs."}, {"a": true, "q": "An intranet is more secure than the Internet for sharing information inside a school."}, {"a": false, "q": "In Excel, the columns are labeled with numbers."}, {"a": true, "q": "An unknown flash memory may contain viruses or steal information."}]}, {"complete": {"items": [{"a": "antivirus", "q": "Install ____ software on all your devices to protect your files from viruses."}, {"a": "phishing", "q": "Sending a fake email that looks real to steal your password is called ____."}, {"a": "sweepstakes", "q": "____ scams offer you a prize that never comes."}, {"a": "unique", "q": "Strong passwords should be different and ____ for each account."}, {"a": "protocol", "q": "A URL begins with the ____."}], "words": ["antivirus", "phishing", "sweepstakes", "unique", "protocol"]}, "mcq": [{"a": 1, "options": ["the weather today", "your name, address and date of birth", "the name of a famous city", "a story in a book"], "q": "Personal information includes .......... ."}, {"a": 2, "options": ["A printer", "A speaker", "An external hard drive", "A webcam"], "q": "Which of the following can you use to back up your important data?"}, {"a": 2, "options": ["comes from your teacher", "has correct spelling", "asks for too much personal data", "contains a school timetable"], "q": "A sign of a phishing message is that it .......... ."}, {"a": 0, "options": ["password manager", "web browser", "email program", "file manager"], "q": "The program that alerts you if your passwords have been stolen online is the .......... ."}, {"a": 1, "options": ["sends you the correct items", "never sends you the correct items you bought", "gives you a free computer", "protects your bank data"], "q": "In an online shopping scam, the website .......... ."}, {"a": 2, "options": ["send them your bank details", "keep it secret", "report it and tell a trusted adult", "click on more links"], "q": "If you are a victim of a scam website, you should .......... ."}, {"a": 0, "options": ["the protocol, the resource name and the file path", "the username, the password and the email", "the title, the author and the date", "the folder, the file and the printer"], "q": "The three main parts of a URL are .......... ."}, {"a": 1, "options": ["your date of birth", "multi-factor authentication (MFA)", "the same password everywhere", "a short password"], "q": "You can strengthen your password by using .......... ."}], "n": 3, "tf": [{"a": true, "q": "You should share less personal information online."}, {"a": false, "q": "Using the same password for all your accounts is safe."}, {"a": true, "q": "Smishing is phishing through a text message instead of an email."}, {"a": true, "q": "Multi-factor authentication (MFA) means providing at least two ways of identifying yourself."}, {"a": false, "q": "Scareware websites offer you a prize that you never get."}, {"a": true, "q": "A password manager creates strong and unique passwords for each of your accounts."}, {"a": false, "q": "A URL starts with the file path."}]}, {"complete": {"items": [{"a": "Paraphrasing", "q": "____ is using your own words to explain the ideas of the writer."}, {"a": "permalink", "q": "A ____ is a permanent link to a website."}, {"a": "alphabetical", "q": "A list of sources at the end of a report is organized in ____ order."}, {"a": "Opinions", "q": "____ are based on someone's views and can be debated."}, {"a": "credit", "q": "When you use the work of others, you must ____ the sources."}], "words": ["Paraphrasing", "permalink", "alphabetical", "Opinions", "credit"]}, "mcq": [{"a": 1, "options": ["A song with the © symbol", "Facts", "A protected book", "A photographer's picture"], "q": "Which of the following is NOT covered by copyright?"}, {"a": 2, "options": ["hide the author's name", "sell it as your own work", "ask for permission and credit the source", "change the title only"], "q": "When you use copyrighted content, you should .......... ."}, {"a": 0, "options": ["reliable", "false", "unreliable", "bad"], "q": "The Egyptian Knowledge Bank (EKB) is a .......... source."}, {"a": 1, "options": ["Blue is the most beautiful colour.", "The Earth orbits the Sun.", "Summer is the best season.", "This story is boring."], "q": "Which of the following is a fact?"}, {"a": 1, "options": ["brackets ( )", "quotation marks \" \"", "stars * *", "slashes / /"], "q": "When you copy the exact words of an author, put them between .......... ."}, {"a": 2, "options": ["title of the article", "date of publication", "author's last name", "name of the website"], "q": "If a source has an author, the citation should be ordered by the .......... ."}, {"a": 1, "options": ["video title", "uploader's name", "date of the video", "number of views"], "q": "When citing a YouTube video, use the .......... as the author of the video."}, {"a": 1, "options": ["waiting until a problem happens", "measures taken in advance to protect people and devices from risks", "sharing passwords with friends", "deleting all your files"], "q": "Preventive security means .......... ."}], "n": 4, "tf": [{"a": true, "q": "The international symbol of copyright is ©."}, {"a": false, "q": "Creative Commons works can never be reused by anyone."}, {"a": true, "q": "Works in the public domain are not covered by copyright law."}, {"a": true, "q": "Opinions are based on a person's views and experiences."}, {"a": false, "q": "Using a single source in your research is enough to confirm the information."}, {"a": false, "q": "Paraphrasing means copying the exact words of the writer."}, {"a": true, "q": "At the end of a research report, you list your sources on a 'Works Cited' page."}]}, {"complete": {"items": [{"a": "Mbps", "q": "The speed of an Internet connection is measured in ____."}, {"a": "folders", "q": "To organize your files, put each type of file into ____."}, {"a": "password manager", "q": "A ____ creates strong and unique passwords for each of your accounts."}, {"a": "Facts", "q": "____ can be proven and are true for everyone."}, {"a": "quotation marks", "q": "Put the exact words of an author between ____."}], "words": ["Mbps", "folders", "password manager", "Facts", "quotation marks"]}, "mcq": [{"a": 0, "options": ["1,024 gigabytes (GB)", "1,024 megabytes (MB)", "8 gigabytes (GB)", "100 gigabytes (GB)"], "q": "One terabyte (TB) equals .......... ."}, {"a": 1, "options": ["print documents faster", "control devices from anywhere", "create tables in Excel", "write longer passwords"], "q": "The Internet of Things (IoT) is useful for people of determination because it allows them to .......... ."}, {"a": 1, "options": ["deleting all your files", "putting each type of file in the right folder to find it quickly", "sharing your files with strangers", "renaming the computer"], "q": "File management means .......... ."}, {"a": 2, "options": ["The Internet", "An open network", "The intranet", "The World Wide Web"], "q": "Which network is more secure for sharing information inside a school?"}, {"a": 1, "options": ["updating your device", "phishing", "planning your research", "sorting your files"], "q": "Hackers can get your password through .......... ."}, {"a": 3, "options": ["5 years", "10 years", "20 years", "50 years"], "q": "Creative works whose owner has been dead for .......... are not covered by copyright."}, {"a": 0, "options": ["a fact", "an opinion", "a scam", "a secret"], "q": "If two online sources have the same information, it often means that the information is .......... ."}, {"a": 1, "options": ["3C", "C3", "B3", "C2"], "q": "A cell in column C and the third row in Excel is labeled .......... ."}], "n": 5, "tf": [{"a": true, "q": "An external hard drive is like an HDD, but much faster."}, {"a": false, "q": "Gigahertz (GHz) is used to measure storage capacity."}, {"a": true, "q": "The Internet is an open network, so sharing information on it is less secure than on an intranet."}, {"a": false, "q": "The review step is the first step in solving a computer problem."}, {"a": true, "q": "In Excel, the rows are labeled with numbers."}, {"a": true, "q": "A strong password contains letters, numbers and special signs."}, {"a": false, "q": "Digital sources include only websites with written text."}]}];
+var SCOPES = ["الوحدة الأولى · دروس 1 - 3","الوحدة الأولى · دروس 4 - 6","الوحدة الثانية · دروس 1 - 3","الوحدة الثانية · دروس 4 - 6","شامل على المنهج كله"];
+var FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSfONeBPftHa2M5ZbuRnrgxa0ssLAAcqhgpo2mbGLwKsFTDRMA/formResponse";
+var ENTRIES = ["entry.1878240379","entry.1634561255","entry.144133174","entry.764191510","entry.344417796","entry.1671783868","entry.79292865","entry.556102247"];
+var stName="", stNumber="", cur=0, scores=[], answers={}, sent=false;
+var CHECKNUM_URL="https://script.google.com/macros/s/AKfycbwdXZMzi5pAfxbH0uSDeOEho9fcmfru8nUW-KiOkhKH24bvqlQl4VcBGFTKwWONNIHg/exec";
+function digitsOnly(v){return String(v||"").replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);}).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);}).replace(/\s+/g,"");}
+function checkNumber(num){return fetch(CHECKNUM_URL+"?action=checknum&num="+encodeURIComponent(num),{cache:"no-store"}).then(function(res){return res.json().then(function(data){if(res.ok&&data&&data.ok===true&&typeof data.found==="boolean")return{ok:true,found:data.found};return{ok:false};});}).catch(function(){return{ok:false};});}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function show(id){["gate","examBox","resultBox","finalBox"].forEach(function(k){$(k).classList.toggle("hide",k!==id);});window.scrollTo(0,0);}
+function progress(){
+  var done = scores.length*20;
+  if(!$("examBox").classList.contains("hide")){
+    done = cur*20 + Object.keys(answers).length;
+  }
+  if(!$("finalBox").classList.contains("hide")) done=100;
+  $("progressBarFill").style.width = done+"%";
+  $("progressCounter").textContent = done+" / 100";
+}
+function starsFor(pct){
+  if(pct>=90) return "★★★★★";
+  if(pct>=75) return "★★★★☆";
+  if(pct>=60) return "★★★☆☆";
+  if(pct>=40) return "★★☆☆☆";
+  return "★☆☆☆☆";
+}
+function encFor(score,total){
+  var p=score/total*100;
+  if(p>=90) return "ممتاز يا بطل! 🏆 مستواك رائع، كمّل بنفس القوة.";
+  if(p>=75) return "أحسنت! 👏 قربت من القمة، راجع أخطاءك وهتوصل للدرجة النهائية.";
+  if(p>=60) return "كويس يا بطل! 💪 راجع الأسئلة اللي غلطت فيها وهتتحسن بسرعة.";
+  if(p>=40) return "بداية طيبة! 🌱 راجع الدرس من الملخص وارجع جرّب تاني، هتقدر.";
+  return "متزعلش يا بطل! 💡 كل محاولة بتعلّمك، ذاكر الملخص وارجع اختبر نفسك من جديد.";
+}
+function sectionHtml(title, en, body, extra){
+  return '<section class="card"><div class="card-h"><h2>'+title+' <span class="en">'+en+'</span></h2>'+
+    (extra? '<p>'+extra+'</p>':'') +'</div>'+body+'</section>';
+}
+function qHtml(qn, q, inner){
+  return '<div class="q"><div class="q-h"><span class="qn num">'+qn+'</span><div class="q-t">'+
+    '<p class="q-en en">'+esc(q)+'</p>'+inner+'</div></div></div>';
+}
+function renderExam(){
+  var e=EXAMS[cur]; answers={};
+  $("examTitle").textContent="الامتحان "+e.n+" من 5";
+  $("examScope").textContent=SCOPES[cur]+" • 20 سؤالًا • 20 درجة";
+  var qn=0, letters=["a","b","c","d"];
+  var tfBody=e.tf.map(function(q,i){ qn++;
+    return qHtml(qn,q.q,'<div class="tf">'
+      +'<button type="button" class="t" data-k="tf'+i+'" data-v="true">✔ <span>True</span><span class="ar">صح</span></button>'
+      +'<button type="button" class="f" data-k="tf'+i+'" data-v="false">✘ <span>False</span><span class="ar">خطأ</span></button></div>');
+  }).join("");
+  var mcqBody=e.mcq.map(function(q,i){ qn++;
+    return qHtml(qn,q.q,'<div class="opts">'+q.options.map(function(o,j){
+      return '<button type="button" class="opt" data-k="mcq'+i+'" data-v="'+j+'"><span class="k">'+letters[j]+'</span><span><span class="oe">'+esc(o)+'</span></span></button>';
+    }).join("")+'</div>');
+  }).join("");
+  var cmpBody='<div class="wordbox">'+e.complete.words.map(function(w){return "<span>"+esc(w)+"</span>";}).join("")+'</div>'
+    +e.complete.items.map(function(q,i){ qn++;
+      return qHtml(qn,q.q,'<select data-k="cmp'+i+'"><option value="">— Choose —</option>'
+        +e.complete.words.map(function(w){return '<option value="'+esc(w)+'">'+esc(w)+'</option>';}).join("")
+        +'</select>');
+    }).join("");
+  $("examBody").innerHTML =
+    sectionHtml('صح أم خطأ','Put (✓) or (✗)', tfBody, 'ضع علامة أمام العبارة الصحيحة وعلامة أمام العبارة الخاطئة • 7 Marks') +
+    sectionHtml('اختر الإجابة الصحيحة','Choose the correct answer', mcqBody, 'اختر إجابة واحدة لكل سؤال • 8 Marks') +
+    sectionHtml('أكمل من الكلمات','Complete using the words', cmpBody, 'اختر الكلمة المناسبة من الصندوق • 5 Marks');
+  $("examErr").className="err";
+  Array.prototype.forEach.call($("examBody").querySelectorAll("button[data-k]"),function(b){
+    b.onclick=function(){
+      var k=b.getAttribute("data-k");
+      answers[k]=b.getAttribute("data-v");
+      Array.prototype.forEach.call($("examBody").querySelectorAll('[data-k="'+k+'"]'),function(x){x.classList.toggle("on",x===b);});
+      function setH(){var hdr=$("maHeader");if(!hdr)return;var v=hdr.offsetHeight;if(v>0)document.documentElement.style.setProperty('--ma-h',v+'px');}
+window.addEventListener('resize',setH);window.addEventListener('load',setH);setTimeout(setH,300);setTimeout(setH,1200);
+progress();
+    };
+  });
+  Array.prototype.forEach.call($("examBody").querySelectorAll("select"),function(s){
+    s.onchange=function(){
+      if(s.value) answers[s.getAttribute("data-k")]=s.value; else delete answers[s.getAttribute("data-k")];
+      progress();
+    };
+  });
+  show("examBox"); progress();
+}
+function gradeExam(){
+  var e=EXAMS[cur], score=0, review=[];
+  e.tf.forEach(function(q,i){
+    var mine=answers["tf"+i]==="true", ok=mine===q.a;
+    if(ok) score++;
+    review.push({q:q.q,ok:ok,mine:mine?"✓":"✗",right:q.a?"✓":"✗"});
+  });
+  e.mcq.forEach(function(q,i){
+    var mine=Number(answers["mcq"+i]), ok=mine===q.a;
+    if(ok) score++;
+    review.push({q:q.q,ok:ok,mine:q.options[mine],right:q.options[q.a]});
+  });
+  e.complete.items.forEach(function(q,i){
+    var mine=answers["cmp"+i], ok=mine===q.a;
+    if(ok) score++;
+    review.push({q:q.q,ok:ok,mine:mine,right:q.a});
+  });
+  return {score:score,review:review};
+}
+function sendResult(){
+  if(sent) return; sent=true;
+  var total=scores.reduce(function(a,b){return a+b;},0);
+  var vals=[stName,stNumber].concat(scores.map(String)).concat([String(total)]);
+  var f=document.createElement("form");
+  f.method="POST"; f.action=FORM_ACTION; f.target="sink"; f.style.display="none";
+  ENTRIES.forEach(function(en,i){
+    var inp=document.createElement("input");
+    inp.type="hidden"; inp.name=en; inp.value=vals[i];
+    f.appendChild(inp);
+  });
+  document.body.appendChild(f);
+  try{f.submit();}catch(e){}
+  setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f);},4000);
+}
+$("startBtn").onclick=function(){
+  var nameEl=$("studentName"), numEl=$("studentNumber");
+  stName=nameEl.value.trim().replace(/\s+/g," ");
+  stNumber=digitsOnly(numEl.value);
+  nameEl.classList.remove("bad"); numEl.classList.remove("bad");
+  $("gateErr").className="err";
+  if(stName.length<3||!/^\d{2,8}$/.test(stNumber)){
+    if(stName.length<3) nameEl.classList.add("bad"); else numEl.classList.add("bad");
+    $("gateErr").innerHTML="اكتب اسمك ورقم الطالب الأول للدخول للامتحان."+'<span style="display:block;font-size:11px;opacity:.85">Please enter your name and student number first.</span>';
+    $("gateErr").className="err on";
+    (stName.length<3?nameEl:numEl).focus(); return;
+  }
+  var btn=$("startBtn"); if(btn.disabled) return;
+  var btnHTML=btn.innerHTML; btn.disabled=true; btn.innerHTML="<span>بيتحقق من رقمك…</span>";
+  checkNumber(stNumber).then(function(res){
+    if(!res.ok) return checkNumber(stNumber);
+    return res;
+  }).then(function(res){
+    btn.disabled=false; btn.innerHTML=btnHTML;
+    if(!res.ok){
+      $("gateErr").innerHTML="مش عارفين نتأكد من رقمك دلوقتي. اضغط «ابدأ الامتحان الأول» تاني بعد لحظة."+'<span style="display:block;font-size:11px;opacity:.85">We could not confirm your number just now. Please try again in a moment.</span>';
+      $("gateErr").className="err on"; return;
+    }
+    if(!res.found){
+      numEl.classList.add("bad");
+      $("gateErr").innerHTML="الرقم ده مش موجود في قايمة الأستاذ. راجع رقمك أو اسأل أ. أحمد."+'<span style="display:block;font-size:11px;opacity:.85">This number is not on the teacher’s list. Check it, or ask Mr Ahmed.</span>';
+      $("gateErr").className="err on"; numEl.focus(); return;
+    }
+    cur=0; scores=[]; sent=false;
+    renderExam();
+  });
+};
+$("submitBtn").onclick=function(){
+  if(Object.keys(answers).length<20){
+    var left=20-Object.keys(answers).length;
+    $("examErr").textContent="لسه فيه "+left+" سؤال ما جاوبتش عليهم، كمّلهم الأول.";
+    $("examErr").className="err on";
+    return;
+  }
+  var r=gradeExam();
+  scores[cur]=r.score;
+  $("resultTitle").textContent="نتيجة الامتحان "+EXAMS[cur].n+" من 5";
+  $("resultName").textContent=stName;
+  $("resultNumber").textContent="رقم الطالب: "+stNumber+" · الصف الخامس الابتدائي";
+  $("resultStars").textContent=starsFor(r.score/20*100);
+  $("resultScore").innerHTML='<span>'+r.score+'</span> <small>/ 20</small>';
+  $("resultPct").textContent=Math.round(r.score/20*100)+"%";
+  var secOk=[0,0,0];
+  r.review.forEach(function(x,i){ if(x.ok) secOk[i<7?0:(i<15?1:2)]++; });
+  $("resultParts").innerHTML=
+    '<div><span>صح وخطأ</span><b class="num">'+secOk[0]+' / 7</b></div>'
+    +'<div><span>اختر الإجابة الصحيحة</span><b class="num">'+secOk[1]+' / 8</b></div>'
+    +'<div style="grid-column:1 / -1"><span>أكمل من الكلمات</span><b class="num">'+secOk[2]+' / 5</b></div>';
+  $("resultEnc").textContent=encFor(r.score,20);
+  var wrong=r.review.filter(function(x){return !x.ok;});
+  var h='<h3>مراجعة إجاباتك <span class="en" style="font-size:12px;color:#64748b">Your answers, corrected</span></h3>'
+    +'<p class="lead">'+(wrong.length?("عندك "+wrong.length+" غلطة تراجعها، وباقي إجاباتك صح:"):"كل إجاباتك صح، برافو! 🎉")+'</p>'
+    +(wrong.length?"":'<div class="perfect">✔ كل الإجابات صح — الدرجة النهائية في الامتحان ده</div>');
+  r.review.forEach(function(x,i){
+    h+='<div class="rev-item '+(x.ok?"ok":"bad")+'"><span class="tag">'+(x.ok?"✔ صح":"✘ غلط")+'</span>'
+      +'<p class="qq">'+(i+1)+'. '+esc(x.q)+'</p>'
+      +(x.ok
+        ? '<div class="line"><span class="lb">إجابتك:</span><span class="okv" dir="ltr">'+esc(x.right)+'</span></div>'
+        : '<div class="line"><span class="lb">إجابتك:</span><span class="mine" dir="ltr">'+esc(x.mine)+'</span></div>'
+          +'<div class="line"><span class="lb">الإجابة الصح:</span><span class="okv" dir="ltr">'+esc(x.right)+'</span></div>')
+      +'</div>';
+  });
+  $("resultReview").innerHTML=h;
+  var nextLabel = cur<4 ? "ادخل الامتحان اللي بعده ⬅" : "شوف نتيجتك النهائية والشهادة 🏆";
+  $("nextBtn").textContent=nextLabel; $("nextBtnTop").textContent=nextLabel;
+  show("resultBox"); progress();
+};
+function goNext(){
+  if(cur<4){ cur++; renderExam(); return; }
+  var total=scores.reduce(function(a,b){return a+b;},0);
+  sendResult();
+  $("certName").textContent=stName;
+  $("certNumber").textContent="رقم الطالب: "+stNumber+" · الصف الخامس الابتدائي";
+  $("certStars").textContent=starsFor(total);
+  $("certTotal").innerHTML='<span>'+total+'</span> <small>/ 100</small>';
+  $("certPct").textContent=total+"%";
+  $("certEnc").textContent=encFor(total,100);
+  $("certScores").innerHTML=scores.map(function(s,i){
+    return '<div'+(i===4?' style="grid-column:1 / -1"':'')+'><span>الامتحان '+(i+1)+'</span><b class="num">'+s+' / 20</b></div>';
+  }).join("");
+  show("finalBox"); progress();
+}
+$("nextBtn").onclick=goNext;
+$("nextBtnTop").onclick=goNext;
+progress();
+</script>
+</body>
+</html>
