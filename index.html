@@ -6139,18 +6139,17 @@ function viewPayments(){
     var dn=dueStudents(g.id).length;
     return '<button class="chip'+(g.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+g.id+'">'+esc(g.name)+(dn?' <b style="color:var(--amber);margin-right:4px">'+ar(dn)+' مستحق</b>':'')+pausedBadge(g)+'</button>';
   };
-  var payDaySections=WEEK_DAYS.map(function(d){
-    return {label:d.label, groups:todayFirstGroups().filter(function(g){return groupScheduleDays(g).indexOf(d.intl)>=0;})};
-  }).filter(function(sec){return sec.groups.length;});
-  var payNoDay=todayFirstGroups().filter(function(g){return !groupScheduleDays(g).length;});
-  if(payNoDay.length) payDaySections.push({label:"غير محدد اليوم",groups:payNoDay});
-  h += '<div class="sec" style="margin-top:14px"><h2>المجموعات حسب الأيام</h2></div>';
+  /* بطاقات أزواج الأيام زي الرئيسية: كل مجموعة مرة واحدة تحت زوج أيامها،
+     مرتبة على حسب اليوم وبطاقة النهاردة في المقدمة بشارة «النهاردة»،
+     والمجموعات جوه كل بطاقة بترتيب مواعيدها (scheduleSections بتعمل كده) */
+  var payDaySections=scheduleSections();
+  h += '<div class="sec" style="margin-top:14px"><h2>كل المجموعات</h2></div>';
   h += payDaySections.map(function(sec){
-    var secDue=sec.groups.reduce(function(n,g){return n+dueStudents(g.id).length;},0);
     var secOpen=sec.groups.some(function(g){return g.id===sub.gid;});
-    return '<details class="bk-acc" style="margin-top:8px"'+(secOpen?' open':'')+'><summary class="bk-h"><span class="bk-t">'+esc(sec.label)+'</span>'
-      + '<span style="font-size:12px;color:var(--mut2);font-weight:600">'+ar(sec.groups.length)+' مجموعة'+(secDue?' · <b style="color:var(--amber)">'+ar(secDue)+' مستحق</b>':'')+'</span>'
-      + '<span class="bk-c">'+ico('chev',16)+'</span></summary>'
+    return '<details class="hacc"'+(secOpen?' open':'')+'><summary class="hacc-h">'
+      + '<span class="bk-c">'+ico('chev',16)+'</span>'
+      + '<span style="flex:1">'+esc(sec.label)+(sec.today?' <span class="tag green">النهاردة</span>':'')+'</span>'
+      + '<span style="font-size:12px;color:var(--mut2);font-weight:600">'+count(sec.groups.length,'مجموعة واحدة','مجموعتين','مجموعات','مجموعة')+'</span></summary>'
       + '<div class="bk-b"><div class="chips" style="padding-bottom:2px">' + sec.groups.map(payChip).join("") + '</div></div></details>';
   }).join("");
 
