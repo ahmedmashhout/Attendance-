@@ -613,5 +613,123 @@ $("retryBtn").onclick=retryCurrent;
 $("retryBtnTop").onclick=retryCurrent;
 progress();
 </script>
+<!-- hide-student-number-encourage v1 -->
+<style id="hide-num-enc-style">
+#res-num,#resultNumber,#certNumber,#res-student-number,#rcl,#who-num{display:none!important}
+p:has(>#resStudentNumber),span:has(>#activeStudentNumber){display:none!important}
+.encourage-msg{margin:14px auto;padding:14px 16px;max-width:560px;border-radius:16px;background:#effaf8;border:1.5px solid #14b8a6;color:#052e3b;font-weight:700;line-height:1.9;text-align:center;font-size:1rem}
+.encourage-msg .enc-slogan{display:block;color:#0e7490;font-weight:800;margin-top:4px}
+</style>
+<script id="hide-num-enc-script">
+(function(){
+"use strict";
+var TOPICS=[
+ [/عملي|practical/i,"نفّذت الخطوات بإيدك زي الشغل الحقيقي بالضبط"],
+ [/python|بايثون|strings and lists|functions|computational thinking/i,"ركّبت الكود خطوة خطوة وفكّرت زي المبرمج"],
+ [/artificial intelligence|الذكاء الاصطناعي|intelligent systems/i,"فهمت إزاي الأنظمة الذكية بتفكّر وتتعلّم"],
+ [/css|web page|digital project|school project/i,"بنيت ونسّقت صفحة ويب بشكلها الحقيقي"],
+ [/access|database|قواعد البيانات/i,"نظّمت البيانات وخليتها سهلة البحث والوصول"],
+ [/green technology|التكنولوجيا الخضراء/i,"استخدمت التكنولوجيا بذكاء يحافظ على البيئة"],
+ [/operating system|أنظمة التشغيل/i,"فهمت إزاي نظام التشغيل بيدير الجهاز من ورا الكواليس"],
+ [/protecting my digital data|حماية|digital data/i,"عرفت تحمي بياناتك وتتعامل بأمان على الإنترنت"],
+ [/logic circuits|الدوائر المنطقية/i,"ربطت المنطق بالدوائر اللي بتشغّل الكمبيوتر"],
+ [/networks|الشبكات|internet connection/i,"فهمت إزاي الأجهزة بتتواصل وتتصل ببعضها"],
+ [/search|البحث/i,"دوّرت بذكاء ووصلت للمعلومة الصح"],
+ [/digital files|الملفات الرقمية/i,"نظّمت ملفاتك الرقمية وعرفت تتعامل معاها"],
+ [/future technology|تكنولوجيا المستقبل/i,"بصّيت على تكنولوجيا بكرة بعين صانعها"],
+ [/information and media|المعلومات والإعلام/i,"قرأت المعلومة والإعلام بعين ناقدة وواعية"],
+ [/devices|components|accessories|الأجهزة|المكونات/i,"عرفت أجزاء الكمبيوتر ووظيفة كل جزء فيها"],
+ [/مراجعة|final revision/i,"راجعت المنهج وربطت دروسه ببعضها"],
+ [/scientific exploration|الاستكشاف العلمي/i,"استخدمت أدوات التكنولوجيا في الاستكشاف والبحث"]
+];
+function topicPhrase(){
+  var t=(document.title||"")+" "+((document.querySelector("h1")||{}).textContent||"");
+  for(var i=0;i<TOPICS.length;i++) if(TOPICS[i][0].test(t)) return TOPICS[i][1];
+  return "طبّقت اللي اتعلمته بنفسك على الشاشة";
+}
+function message(pct){
+  var topic=topicPhrase(), head, tail;
+  if(pct>=90){head="🏆 ممتاز يا بطل!";tail="درجتك بتقول إنك جاهز تتحدّى نفسك في مستوى أصعب.";}
+  else if(pct>=75){head="🌟 أحسنت! شغل جميل.";tail="قربت من القمة، راجع الغلطات الصغيرة وهتوصل للدرجة الكاملة.";}
+  else if(pct>=60){head="💪 كويس، وكمل!";tail="راجع الأسئلة اللي وقعت فيها وحلّها تاني بإيدك، هتثبت ومش هتتنسي.";}
+  else if(pct>=40){head="🌱 بداية حقيقية، ما توقفش.";tail="ارجع للدرس وطبّق كل خطوة بنفسك، وبعدين عيد الامتحان وهتشوف الفرق.";}
+  else{head="🚀 كل بطل بدأ من هنا.";tail="ما تزعلش من الدرجة، راجع الدرس على مهلك وطبّق خطوة خطوة، وبعدين جرّب تاني.";}
+  return head+" "+topic+". "+tail+'<span class="enc-slogan">💡 افهم، طبّق، ابتكر</span>';
+}
+function visible(el){return !!(el&&el.getClientRects&&el.getClientRects().length);}
+function pctOf(el){
+  if(!visible(el))return null;
+  var m=(el.textContent||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).match(/(\d+(?:\.\d+)?)\s*%/);
+  return m?parseFloat(m[1]):null;
+}
+function findPct(){
+  var ids=["certPct","resultPct","res-pct","resPercentage","resPct","pct","percentage"];
+  for(var i=0;i<ids.length;i++){var p=pctOf(document.getElementById(ids[i]));if(p!==null)return p;}
+  var sids=["res-score","resScoreValue","resultScore","score","totalScore"];
+  for(var j=0;j<sids.length;j++){
+    var el=document.getElementById(sids[j]); if(!visible(el))continue;
+    var maxEl=document.getElementById("res-max");
+    var s=parseFloat(el.textContent), mx=maxEl?parseFloat(maxEl.textContent):NaN;
+    if(!isNaN(s)&&mx>0)return s/mx*100;
+  }
+  return null;
+}
+function scrub(){
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  var nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(function(n){
+    var p=n.parentElement; if(!p)return;
+    var tag=p.tagName; if(tag==="SCRIPT"||tag==="STYLE"||tag==="INPUT"||tag==="LABEL"||tag==="TEXTAREA"||tag==="OPTION")return;
+    var v=n.nodeValue;
+    if(/رقم الطالب|Student Number/i.test(v)&&/[0-9٠-٩]/.test(v)){
+      var nv=v.replace(/\(\s*(?:رقم الطالب|Student Number)\s*[:：]\s*[0-9٠-٩]+\s*\)\s*-?\s*/gi,"")
+              .replace(/(?:رقم الطالب|Student Number)\s*[:：]\s*[0-9٠-٩]+\s*[·•|-]?\s*/gi,"");
+      if(nv!==v)n.nodeValue=nv;
+      if(!nv.trim()&&p.children.length===0)p.style.display="none";
+    }
+  });
+  ["res-num","resultNumber","certNumber","res-student-number","rcl","who-num"].forEach(function(id){
+    var el=document.getElementById(id); if(el)el.style.display="none";
+  });
+  var rn=document.getElementById("resStudentNumber");
+  if(rn&&rn.parentElement)rn.parentElement.style.display="none";
+}
+function place(){
+  scrub();
+  var pct=findPct(); if(pct===null)return;
+  var msg=message(pct);
+  var done=false;
+  ["resultEnc","certEnc","resPraise"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&visible(el)){if(el.innerHTML!==msg)el.innerHTML=msg;done=true;}
+  });
+  if(done)return;
+  var box=document.querySelector(".encourage-msg");
+  var anchor=null;
+  var ids=["res-pct","resPercentage","resultPct","certPct","res-score","resScoreValue","resultScore"];
+  for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(visible(e)){anchor=e;break;}}
+  if(!anchor)return;
+  var host=anchor;
+  for(var k=0;k<3&&host.parentElement;k++){
+    host=host.parentElement;
+    if(/result|res|cert|score/i.test(host.id+" "+host.className))break;
+  }
+  if(!box){box=document.createElement("div");box.className="encourage-msg";box.setAttribute("dir","rtl");}
+  if(box.parentElement!==host)host.appendChild(box);
+  if(box.getAttribute("data-pct")!==String(pct)){box.innerHTML=msg;box.setAttribute("data-pct",String(pct));}
+}
+function start(){
+  place();
+  setInterval(place,700);
+  if(window.MutationObserver){
+    var t=null;
+    new MutationObserver(function(){clearTimeout(t);t=setTimeout(scrub,120);})
+      .observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
+<!-- /hide-student-number-encourage v1 -->
 </body>
 </html>
