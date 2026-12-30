@@ -3889,6 +3889,7 @@ function viewStudents(){
      + '<button class="icon-btn" data-act="student-import" aria-label="استيراد طلبة من شيت">'+ico("up",19)+'</button>'
      + '<button class="icon-btn" data-act="add-student" aria-label="إضافة طالب">'+ico("plus",20)+'</button></div>';
   h += '<div class="search">'+ico("search",18)+'<input id="q" type="search" placeholder="ابحث بالاسم أو رقم الطالب أو المجموعة" value="'+esc(sub.q)+'" autocomplete="off"></div>';
+  h += '<div style="margin:0 0 10px"><button type="button" class="btn primary block" data-act="add-guest">'+ico("plus",17)+' إضافة طالب ضيف — رقم فوري للامتحانات</button></div>';
   if(S.students.length){
     h += '<div class="fbar">'+[['','كل المجموعات',S.students.length]].concat(S.groups.map(function(g){return [g.id,g.name,studentsOf(g.id).length,g];}).filter(function(x){return x[2]>0;})).map(function(x){
       return '<button type="button" class="fb'+((sub.sg||'')===x[0]?' on':'')+'" data-act="stu-grp" data-g="'+esc(x[0])+'">'+esc(x[1])+pausedBadge(x[3])+'<b>'+ar(x[2])+'</b></button>';
@@ -3917,7 +3918,8 @@ function viewStudents(){
   }
   if(!S.students.length){
     h += '<div class="card empty"><div class="e-ic">'+ico("users",22)+'</div><b>لسه مفيش طلبة</b>ضيف الطلبة وحدد مجموعة كل واحد.</div>'
-      + '<div style="margin-top:12px"><button class="btn primary block" data-act="add-student">'+ico("plus",18)+' إضافة طالب</button></div>';
+      + '<div style="margin-top:12px"><button class="btn primary block" data-act="add-student">'+ico("plus",18)+' إضافة طالب</button></div>'
+      + '<div style="margin-top:8px"><button class="btn block" data-act="add-guest">'+ico("plus",17)+' إضافة طالب ضيف — رقم فوري</button></div>';
     return h;
   }
   if(!list.length){ h += '<div class="card empty">'+(sub.f&&!q?'مفيش طلبة في الفلتر ده.':'مفيش نتايج للبحث عن «'+esc(sub.q)+'».')+'</div>'; return h; }
@@ -4888,6 +4890,93 @@ function studentSheet(st, presetGid){
     }
   });
 }
+
+/* ===== طالب ضيف فوري: رقم مؤقت يشتغل في الامتحانات على طول ===== */
+function nextGuestNo(){
+  var no = 990106;
+  S.students.forEach(function(x){ var n=Number(x.no)||0; if(n>=990100 && n>=no) no=n+1; });
+  while(S.students.some(function(x){return Number(x.no)===no;})) no++;
+  return no;
+}
+function guestSheet(){
+  var grades = CT_GRADES.filter(function(g){return g!=='عام';});
+  var body = '<div class="field"><label>اسم الطالب الضيف</label><input id="guestName" placeholder="اسم الطالب" maxlength="60"></div>'
+    + '<div class="field"><label>الصف</label><select id="guestGrade">'
+    + grades.map(function(g){return '<option value="'+esc(g)+'"'+(g==='أولى إعدادي'?' selected':'')+'>'+esc(g)+'</option>';}).join('')
+    + '</select><div class="hint">هيطلع له رقم مؤقت فريد ويتزامن فورًا، وتقدر تختبر الرقم قبل ما تبعته له. من غير مجموعة أو حضور أو اشتراك.</div></div>';
+  openSheet({title:"إضافة طالب ضيف", body:body, okText:"إنشاء الرقم", onOk:function(){
+    var n = document.getElementById("guestName").value.trim();
+    var gr = document.getElementById("guestGrade").value;
+    if(!n){ toast("اكتب اسم الطالب"); return false; }
+    var no = nextGuestNo();
+    var st = {id:uid("guest"), name:n+" (ضيف)", groupId:"", grade:gr, guest:true, fee:0, phone:"", carry:0, carryAtt:0, joinedAt:TODAY, no:no};
+    S.students.push(st);
+    if(no>Number(S.idSeq||0)) S.idSeq=no;
+    saveState(); render();
+    syncStudent(st);
+    setTimeout(function(){ showGuestConfirm(st); }, 350);
+  }});
+}
+function showGuestConfirm(st){
+  var old=document.getElementById('guestConfirmOverlay'); if(old) old.remove();
+  var ov=document.createElement('div');
+  ov.id='guestConfirmOverlay';
+  ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+  ov.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+  ov.innerHTML='<div style="background:#fff;color:#111827;border-radius:18px;padding:22px;width:100%;max-width:420px;box-sizing:border-box;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+    +'<div style="font-size:20px;font-weight:800;margin-bottom:10px">✅ اتعمل رقم الطالب الضيف</div>'
+    +'<p style="font-size:16px;line-height:2;margin:0 0 6px"><b>'+esc(st.name.replace(' (ضيف)',''))+'</b> — '+esc(st.grade||'')+'<br>الرقم: <b dir="ltr" style="font-size:22px">'+esc(String(st.no))+'</b></p>'
+    +'<p id="guestTestStat" style="font-size:14px;line-height:1.9;margin:0 0 14px;color:#475569">دوس «اختبار الرقم» عشان تتأكد إنه شغال قبل ما تبعته.</p>'
+    +'<button id="guestTestBtn" type="button" style="width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800;background:#0e7490;color:#fff;margin-bottom:8px">اختبار الرقم</button>'
+    +'<button id="guestCopyBtn" type="button" style="width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:12px;font-size:15px;font-weight:700;background:#f8fafc;color:#111827;margin-bottom:8px">نسخ الرقم</button>'
+    +'<button id="guestCancelBtn" type="button" style="width:100%;border:1px solid #fecdd3;border-radius:12px;padding:12px;font-size:15px;font-weight:700;background:#fff1f2;color:#9f1239;margin-bottom:8px">إلغاء الرقم</button>'
+    +'<button id="guestOkBtn" type="button" style="width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800;background:#0f766e;color:#fff">تمام</button></div>';
+  document.body.appendChild(ov);
+  document.getElementById('guestOkBtn').onclick=function(){ ov.remove(); };
+  document.getElementById('guestCopyBtn').onclick=function(){
+    var txt=String(st.no);
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){toast("اتنسخ الرقم "+txt);},function(){toast("الرقم: "+txt);});
+    else toast("الرقم: "+txt);
+  };
+  document.getElementById('guestTestBtn').onclick=function(){ testGuestNumber(st); };
+  document.getElementById('guestCancelBtn').onclick=function(){
+    if(!confirm("تلغي رقم "+st.name+" ("+st.no+")؟ مش هيقدر يدخل بيه الامتحانات.")) return;
+    S.students=S.students.filter(function(x){return x.id!==st.id;});
+    saveState(); render(); ov.remove();
+    try{ fetch(syncUrl({action:"delete",key:SYNC_KEY,num:String(st.no)}),{cache:"no-store"}).catch(function(){}); }catch(e){}
+    toast("اتلغى رقم الضيف "+st.no);
+  };
+}
+function testGuestNumber(st){
+  var stat=document.getElementById('guestTestStat');
+  var btn=document.getElementById('guestTestBtn');
+  if(stat) stat.textContent="بيختبر الرقم دلوقتي…";
+  if(btn) btn.disabled=true;
+  var tries=0;
+  function attempt(){
+    tries++;
+    fetch(SYNC_URL+"?action=checknum&num="+encodeURIComponent(st.no),{cache:"no-store"})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d&&d.ok===true&&d.found===true){
+          if(stat) stat.innerHTML="✅ الرقم شغال، الطالب يقدر يدخل الامتحان دلوقتي.";
+          if(btn) btn.disabled=false;
+          return;
+        }
+        if(tries===3) syncStudent(st);
+        if(tries<8){ setTimeout(attempt,2000); return; }
+        if(stat) stat.innerHTML="⚠️ الرقم لسه ما ظهرش في قايمة الامتحان. استنى ثواني ودوس «اختبار الرقم» تاني.";
+        if(btn) btn.disabled=false;
+      })
+      .catch(function(){
+        if(tries<8){ setTimeout(attempt,2000); return; }
+        if(stat) stat.innerHTML="⚠️ مش عارفين نختبر الرقم دلوقتي، راجع النت ودوس «اختبار الرقم» تاني.";
+        if(btn) btn.disabled=false;
+      });
+  }
+  attempt();
+}
+
 function gradeSheet(){
   if(!S.groups.length){ toast("ضيف مجموعة الأول"); groupSheet(null); return; }
   ensureAtt();
@@ -10215,6 +10304,7 @@ document.addEventListener("click", function(e){
         var presetG = gid;
         if(!presetG && route==="students"){ var qn=String(sub.q||"").trim(); var gq=S.groups.find(function(x){return x.name===qn;}); if(gq) presetG=gq.id; }
         studentSheet(null, presetG || sub.gid); return;
+      case "add-guest": guestSheet(); return;
       case "edit-student": studentSheet(studentById(sid)); return;
       case "del-student": {
         var s = studentById(sid); if(!s) return;
