@@ -37,16 +37,56 @@
     source: "entry.938154988"
   };
   var q = new URLSearchParams(location.search);
+  /* سجل الروابط القصيرة: المعرّف القصير -> [معرّف العدّ، العنوان، الصف، النوع، الهدف] */
+  var REGISTRY = {
+    "g4-summary": ["grade4-final-revision-summary","ملخص المراجعة النهائية — رابعة ابتدائي","رابعة ابتدائي","booklet","https://ahmedmashhout.github.io/Attendance-/booklets/grade4-final-revision.pdf"],
+    "g4-exams": ["grade4-final-exams-open","امتحانات المراجعة النهائية المفتوحة — رابعة ابتدائي","رابعة ابتدائي","termexam","https://ahmedmashhout.github.io/Attendance-/grade4-final-exams.html"],
+    "g5-exams": ["grade5-final-exams","امتحانات المراجعة النهائية المجمعة — خامسة ابتدائي","خامسة ابتدائي","termexam","https://ahmedmashhout.github.io/Attendance-/grade5-final-exams.html"],
+    "g6-exams": ["grade6-final-exams","امتحانات المراجعة النهائية المجمعة — سادسة ابتدائي","سادسة ابتدائي","termexam","https://ahmedmashhout.github.io/Attendance-/grade6-final-exams.html"],
+    "g5-booklet": ["grade5-booklet-10-exams","مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)","خامسة ابتدائي","termexam","https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view?usp=drivesdk"],
+    "g6-booklet": ["grade6-booklet-10-exams","مذكرة ICT سادسة — 10 امتحانات شاملة (PDF)","سادسة ابتدائي","booklet","https://drive.google.com/file/d/1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1/view?usp=drivesdk"],
+    "p1-review": ["prep1-practical-review-booklet","مذكرة مراجعة أسئلة العملي — أولى إعدادي","أولى إعدادي","booklet","https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf"],
+    "p2-review": ["prep2-practical-review-booklet","مذكرة مراجعة أسئلة العملي — تانية إعدادي","تانية إعدادي","booklet","https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf"],
+    "p1-practical": ["prep1-practical-exam-online","الامتحان العملي الأون لاين — أولى إعدادي","أولى إعدادي","exam","https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html"],
+    "p2-practical": ["prep2-practical-exam-online","الامتحان العملي الأون لاين — تانية إعدادي","تانية إعدادي","exam","https://ahmedmashhout.github.io/ict-tests/prep2-practical-exam.html"],
+    "ct-qjmbvn": ["ct-qjmbvn","أجهزة الكمبيوتر ومكوناتها Computer Devices and Their Components — الوحدة الأولى · الدرس الثاني","رابعة ابتدائي","exam","https://ahmedmashhout.github.io/grade4-tests/grade4-unit1-lesson2.html"],
+    "ct-qpjm3l": ["ct-qpjm3l","أدوات الاستكشاف العلمي Tools of Scientific Exploration","رابعة ابتدائي","exam","https://ahmedmashhout.github.io/grade4-tests/index.html"],
+    "ct-o1lrju": ["ct-o1lrju","عمليات البحث على الإنترنت Internet Search Processes","رابعة ابتدائي","exam","https://ahmedmashhout.github.io/grade4-tests/lesson3.html"],
+    "ct-4huh32": ["ct-4huh32","أنظمة التشغيل Operating Systems — الوحدة الأولى · الدرس الثالث","رابعة ابتدائي","exam","https://ahmedmashhout.github.io/grade4-tests/unit1-lesson3.html"],
+    "ct-c7n2xy": ["ct-c7n2xy","الأجهزة الملحقة بالكمبيوتر Accessories Devices of the Computer — الوحدة الأولى · الدرس الأول","خامسة ابتدائي","exam","https://ahmedmashhout.github.io/grade5-tests/grade5-unit1-lesson1.html"],
+    "ct-15m0e06": ["ct-15m0e06","الشبكات وأنواعها Networks and Their Types — الوحدة الأولى · الدرس الثاني","خامسة ابتدائي","exam","https://ahmedmashhout.github.io/grade5-tests/unit1-lesson2.html"],
+    "ct-19fm5wv": ["ct-19fm5wv","مشكلات الاتصال بالإنترنت Internet Connection Problems and How to Solve Them — الوحدة الأولى · الدرس الرابع","خامسة ابتدائي","exam","https://ahmedmashhout.github.io/grade5-tests/grade5-unit1-lesson4.html"],
+    "ct-hn9476": ["ct-hn9476","الملفات الرقمية Digital Files — الدرس الخامس","خامسة ابتدائي","exam","https://ahmedmashhout.github.io/grade5-tests/grade5-lesson5.html"],
+    "ct-1otzoz0": ["ct-1otzoz0","مشاركة المعلومات وبرنامج إكسل Information Sharing & MS Excel — الدرس السادس","خامسة ابتدائي","exam","https://ahmedmashhout.github.io/grade5-tests/index.html"],
+    "ct-1yjusgn": ["ct-1yjusgn","تكنولوجيا المستقبل Future Technology — الوحدة الأولى · الدرس الثاني","سادسة ابتدائي","exam","https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson2.html"],
+    "ct-17ma4g1": ["ct-17ma4g1","أدوات البحث الرقمي Digital Search Tools — الوحدة الأولى · الدرس الرابع","سادسة ابتدائي","exam","https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson4.html"],
+    "ct-34zpmc": ["ct-34zpmc","كيف تعمل أنظمة التشغيل How Operating Systems Work — الوحدة الأولى · الدرس الخامس","سادسة ابتدائي","exam","https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson5.html"],
+    "ct-1x4ckcw": ["ct-1x4ckcw","حماية بياناتي الرقمية Protecting My Digital Data — الوحدة الثانية · الدرس الثاني","سادسة ابتدائي","exam","https://ahmedmashhout.github.io/grade6-tests/grade6-unit2-lesson2.html"],
+    "ct-114bft8": ["ct-114bft8","التكنولوجيا الخضراء Green Technology — الدرس الأول","أولى إعدادي","exam","https://ahmedmashhout.github.io/prep1-tests/lesson1-green-technology.html"],
+    "ct-ff4atr": ["ct-ff4atr","النماذج والاستعلامات Microsoft Access: Forms & Queries — مايكروسوفت أكسس","أولى إعدادي","exam","https://ahmedmashhout.github.io/prep1-tests/prep1-access-exam.html"],
+    "ct-1e9vbro": ["ct-1e9vbro","تصميم قواعد البيانات Database Design (Microsoft Access) — مايكروسوفت أكسس","أولى إعدادي","exam","https://ahmedmashhout.github.io/prep1-tests/index.html"],
+    "ct-1o2p6xl": ["ct-1o2p6xl","الأنظمة الذكية Intelligent Systems — الوحدة الأولى · الدرس الأول","تانية إعدادي","exam","https://ahmedmashhout.github.io/ict-tests/prep2-unit1-lesson1.html"],
+    "ct-wvn418": ["ct-wvn418","تنسيق صفحات الويب Web Page Format: CSS Test — تصميم الويب","تانية إعدادي","exam","https://ahmedmashhout.github.io/ict-tests/css_test.html"],
+    "ct-1t8ydd3": ["ct-1t8ydd3","مشروعي الرقمي لمدرستي My Digital Project for My School — مشروع رقمي","تانية إعدادي","exam","https://ahmedmashhout.github.io/ict-tests/school_project_test.html"],
+    "ct-q014i6": ["ct-q014i6","النصوص والقوائم في بايثون Strings and Lists in Python — الدرس الثالث","تالتة إعدادي","exam","https://ahmedmashhout.github.io/prep3-python-test1/prep3-strings-lists.html"],
+    "ct-16pnfyi": ["ct-16pnfyi","الدوال ذات المعاملات في بايثون Functions with Parameters in Python — الدرس الرابع","تالتة إعدادي","exam","https://ahmedmashhout.github.io/prep3-python-test1/lesson4-functions-parameters.html"],
+    "ct-1xnlxp5": ["ct-1xnlxp5","خوارزميات الذكاء الاصطناعي Artificial Intelligence Algorithms — ذكاء اصطناعي","تالتة إعدادي","exam","https://ahmedmashhout.github.io/prep3-python-test1/ai_algorithms_test.html"],
+    "ct-2epo37": ["ct-2epo37","التفكير الحاسوبي وبايثون Computational Thinking and Python — برمجة","تالتة إعدادي","exam","https://ahmedmashhout.github.io/prep3-python-test1/index.html"],
+    "ct-kk20be": ["ct-kk20be","المعلومات والوسائط Information and Media — الوحدة الأولى · الدرس الأول","أولى ثانوي","exam","https://ahmedmashhout.github.io/sec1-tests/sec1-unit1-lesson1.html"],
+    "ct-1jwz3iy": ["ct-1jwz3iy","الدوائر المنطقية Logic Circuits — الوحدة السابعة","أولى ثانوي","exam","https://ahmedmashhout.github.io/sec1-tests/sec1-unit7-logic-circuits.html"]
+  };
+  var SRC = {p:"promo", s:"students", c:"content", test:"test"};
   function clean(v, max){
     return String(v || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max || 180);
   }
-  var target = clean(q.get("to"), 1200);
+  var reg = REGISTRY[clean(q.get("c"), 60)] || null;
+  var target = reg ? reg[4] : clean(q.get("to"), 1200);
   var item = {
-    id: clean(q.get("id"), 120) || "unknown-content",
-    title: clean(q.get("title"), 220) || "محتوى من المنصة",
-    grade: clean(q.get("grade"), 80) || "عام",
-    type: clean(q.get("type"), 80) || "محتوى",
-    source: clean(q.get("src"), 40) || "direct"
+    id: reg ? reg[0] : (clean(q.get("id"), 120) || "unknown-content"),
+    title: reg ? reg[1] : (clean(q.get("title"), 220) || "محتوى من المنصة"),
+    grade: reg ? reg[2] : (clean(q.get("grade"), 80) || "عام"),
+    type: reg ? reg[3] : (clean(q.get("type"), 80) || "محتوى"),
+    source: SRC[clean(q.get("s"), 10)] || clean(q.get("src"), 40) || "direct"
   };
   var titleEl = document.getElementById("title");
   var msgEl = document.getElementById("msg");

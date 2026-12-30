@@ -1145,7 +1145,7 @@ var CT_CLICK_KNOWN = [
   {id:'grade5-final-exams', title:'امتحانات المراجعة النهائية المجمعة — خامسة ابتدائي', grade:'خامسة ابتدائي', type:'termexam', url:'https://ahmedmashhout.github.io/Attendance-/grade5-final-exams.html'},
   {id:'grade6-final-exams', title:'امتحانات المراجعة النهائية المجمعة — سادسة ابتدائي', grade:'سادسة ابتدائي', type:'termexam', url:'https://ahmedmashhout.github.io/Attendance-/grade6-final-exams.html'},
   {id:'grade5-booklet-10-exams', title:'مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)', grade:'خامسة ابتدائي', type:'termexam', url:'https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view?usp=drivesdk'},
-  {id:'grade6-booklet-10-exams', title:'مذكرة ICT سادسة — 10 امتحانات شاملة (PDF)', grade:'سادسة ابتدائي', type:'termexam', url:'https://drive.google.com/file/d/1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1/view?usp=drivesdk'},
+  {id:'grade6-booklet-10-exams', title:'مذكرة ICT سادسة — 10 امتحانات شاملة (PDF)', grade:'سادسة ابتدائي', type:'booklet', url:'https://drive.google.com/file/d/1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1/view?usp=drivesdk'},
   {id:'prep1-practical-review-booklet', title:'مذكرة مراجعة أسئلة العملي — أولى إعدادي', grade:'أولى إعدادي', type:'booklet', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf'},
   {id:'prep2-practical-review-booklet', title:'مذكرة مراجعة أسئلة العملي — تانية إعدادي', grade:'تانية إعدادي', type:'booklet', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf'},
   {id:'prep1-practical-exam-online', title:'الامتحان العملي الأون لاين — أولى إعدادي', grade:'أولى إعدادي', type:'exam', url:'https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html'},
@@ -1189,25 +1189,100 @@ function ctClickIdFor(url){
 function ctCountable(x){
   return !!(x && ctForStudents(x) && CT_CLICK_TYPES[x.type] && ctClickAllowed(x.url));
 }
+/* سجل الروابط القصيرة: [المعرّف القصير، معرّف العدّ، العنوان، الصف، النوع، الهدف].
+   الرابط اللي بيطلع للطالب شكله go.html?c=g6-booklet بس، وصفحة التحويل
+   go.html عندها نفس السجل فتعرف الهدف والعنوان من المعرّف القصير. */
+var CT_CLICK_REGISTRY = [
+  ["g4-summary","grade4-final-revision-summary","ملخص المراجعة النهائية — رابعة ابتدائي","رابعة ابتدائي","booklet","https://ahmedmashhout.github.io/Attendance-/booklets/grade4-final-revision.pdf"],
+  ["g4-exams","grade4-final-exams-open","امتحانات المراجعة النهائية المفتوحة — رابعة ابتدائي","رابعة ابتدائي","termexam","https://ahmedmashhout.github.io/Attendance-/grade4-final-exams.html"],
+  ["g5-exams","grade5-final-exams","امتحانات المراجعة النهائية المجمعة — خامسة ابتدائي","خامسة ابتدائي","termexam","https://ahmedmashhout.github.io/Attendance-/grade5-final-exams.html"],
+  ["g6-exams","grade6-final-exams","امتحانات المراجعة النهائية المجمعة — سادسة ابتدائي","سادسة ابتدائي","termexam","https://ahmedmashhout.github.io/Attendance-/grade6-final-exams.html"],
+  ["g5-booklet","grade5-booklet-10-exams","مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)","خامسة ابتدائي","termexam","https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view?usp=drivesdk"],
+  ["g6-booklet","grade6-booklet-10-exams","مذكرة ICT سادسة — 10 امتحانات شاملة (PDF)","سادسة ابتدائي","booklet","https://drive.google.com/file/d/1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1/view?usp=drivesdk"],
+  ["p1-review","prep1-practical-review-booklet","مذكرة مراجعة أسئلة العملي — أولى إعدادي","أولى إعدادي","booklet","https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf"],
+  ["p2-review","prep2-practical-review-booklet","مذكرة مراجعة أسئلة العملي — تانية إعدادي","تانية إعدادي","booklet","https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf"],
+  ["p1-practical","prep1-practical-exam-online","الامتحان العملي الأون لاين — أولى إعدادي","أولى إعدادي","exam","https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html"],
+  ["p2-practical","prep2-practical-exam-online","الامتحان العملي الأون لاين — تانية إعدادي","تانية إعدادي","exam","https://ahmedmashhout.github.io/ict-tests/prep2-practical-exam.html"],
+  ["ct-qjmbvn","ct-qjmbvn","أجهزة الكمبيوتر ومكوناتها Computer Devices and Their Components — الوحدة الأولى · الدرس الثاني","رابعة ابتدائي","exam","https://ahmedmashhout.github.io/grade4-tests/grade4-unit1-lesson2.html"],
+  ["ct-qpjm3l","ct-qpjm3l","أدوات الاستكشاف العلمي Tools of Scientific Exploration","رابعة ابتدائي","exam","https://ahmedmashhout.github.io/grade4-tests/index.html"],
+  ["ct-o1lrju","ct-o1lrju","عمليات البحث على الإنترنت Internet Search Processes","رابعة ابتدائي","exam","https://ahmedmashhout.github.io/grade4-tests/lesson3.html"],
+  ["ct-4huh32","ct-4huh32","أنظمة التشغيل Operating Systems — الوحدة الأولى · الدرس الثالث","رابعة ابتدائي","exam","https://ahmedmashhout.github.io/grade4-tests/unit1-lesson3.html"],
+  ["ct-c7n2xy","ct-c7n2xy","الأجهزة الملحقة بالكمبيوتر Accessories Devices of the Computer — الوحدة الأولى · الدرس الأول","خامسة ابتدائي","exam","https://ahmedmashhout.github.io/grade5-tests/grade5-unit1-lesson1.html"],
+  ["ct-15m0e06","ct-15m0e06","الشبكات وأنواعها Networks and Their Types — الوحدة الأولى · الدرس الثاني","خامسة ابتدائي","exam","https://ahmedmashhout.github.io/grade5-tests/unit1-lesson2.html"],
+  ["ct-19fm5wv","ct-19fm5wv","مشكلات الاتصال بالإنترنت Internet Connection Problems and How to Solve Them — الوحدة الأولى · الدرس الرابع","خامسة ابتدائي","exam","https://ahmedmashhout.github.io/grade5-tests/grade5-unit1-lesson4.html"],
+  ["ct-hn9476","ct-hn9476","الملفات الرقمية Digital Files — الدرس الخامس","خامسة ابتدائي","exam","https://ahmedmashhout.github.io/grade5-tests/grade5-lesson5.html"],
+  ["ct-1otzoz0","ct-1otzoz0","مشاركة المعلومات وبرنامج إكسل Information Sharing & MS Excel — الدرس السادس","خامسة ابتدائي","exam","https://ahmedmashhout.github.io/grade5-tests/index.html"],
+  ["ct-1yjusgn","ct-1yjusgn","تكنولوجيا المستقبل Future Technology — الوحدة الأولى · الدرس الثاني","سادسة ابتدائي","exam","https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson2.html"],
+  ["ct-17ma4g1","ct-17ma4g1","أدوات البحث الرقمي Digital Search Tools — الوحدة الأولى · الدرس الرابع","سادسة ابتدائي","exam","https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson4.html"],
+  ["ct-34zpmc","ct-34zpmc","كيف تعمل أنظمة التشغيل How Operating Systems Work — الوحدة الأولى · الدرس الخامس","سادسة ابتدائي","exam","https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson5.html"],
+  ["ct-1x4ckcw","ct-1x4ckcw","حماية بياناتي الرقمية Protecting My Digital Data — الوحدة الثانية · الدرس الثاني","سادسة ابتدائي","exam","https://ahmedmashhout.github.io/grade6-tests/grade6-unit2-lesson2.html"],
+  ["ct-114bft8","ct-114bft8","التكنولوجيا الخضراء Green Technology — الدرس الأول","أولى إعدادي","exam","https://ahmedmashhout.github.io/prep1-tests/lesson1-green-technology.html"],
+  ["ct-ff4atr","ct-ff4atr","النماذج والاستعلامات Microsoft Access: Forms & Queries — مايكروسوفت أكسس","أولى إعدادي","exam","https://ahmedmashhout.github.io/prep1-tests/prep1-access-exam.html"],
+  ["ct-1e9vbro","ct-1e9vbro","تصميم قواعد البيانات Database Design (Microsoft Access) — مايكروسوفت أكسس","أولى إعدادي","exam","https://ahmedmashhout.github.io/prep1-tests/index.html"],
+  ["ct-1o2p6xl","ct-1o2p6xl","الأنظمة الذكية Intelligent Systems — الوحدة الأولى · الدرس الأول","تانية إعدادي","exam","https://ahmedmashhout.github.io/ict-tests/prep2-unit1-lesson1.html"],
+  ["ct-wvn418","ct-wvn418","تنسيق صفحات الويب Web Page Format: CSS Test — تصميم الويب","تانية إعدادي","exam","https://ahmedmashhout.github.io/ict-tests/css_test.html"],
+  ["ct-1t8ydd3","ct-1t8ydd3","مشروعي الرقمي لمدرستي My Digital Project for My School — مشروع رقمي","تانية إعدادي","exam","https://ahmedmashhout.github.io/ict-tests/school_project_test.html"],
+  ["ct-q014i6","ct-q014i6","النصوص والقوائم في بايثون Strings and Lists in Python — الدرس الثالث","تالتة إعدادي","exam","https://ahmedmashhout.github.io/prep3-python-test1/prep3-strings-lists.html"],
+  ["ct-16pnfyi","ct-16pnfyi","الدوال ذات المعاملات في بايثون Functions with Parameters in Python — الدرس الرابع","تالتة إعدادي","exam","https://ahmedmashhout.github.io/prep3-python-test1/lesson4-functions-parameters.html"],
+  ["ct-1xnlxp5","ct-1xnlxp5","خوارزميات الذكاء الاصطناعي Artificial Intelligence Algorithms — ذكاء اصطناعي","تالتة إعدادي","exam","https://ahmedmashhout.github.io/prep3-python-test1/ai_algorithms_test.html"],
+  ["ct-2epo37","ct-2epo37","التفكير الحاسوبي وبايثون Computational Thinking and Python — برمجة","تالتة إعدادي","exam","https://ahmedmashhout.github.io/prep3-python-test1/index.html"],
+  ["ct-kk20be","ct-kk20be","المعلومات والوسائط Information and Media — الوحدة الأولى · الدرس الأول","أولى ثانوي","exam","https://ahmedmashhout.github.io/sec1-tests/sec1-unit1-lesson1.html"],
+  ["ct-1jwz3iy","ct-1jwz3iy","الدوائر المنطقية Logic Circuits — الوحدة السابعة","أولى ثانوي","exam","https://ahmedmashhout.github.io/sec1-tests/sec1-unit7-logic-circuits.html"]
+];
+var CT_CLICK_ALIASES = {"https://ahmedmashhout.github.io/grade4-tests": "ct-qpjm3l", "https://ahmedmashhout.github.io/grade5-tests": "ct-1otzoz0", "https://ahmedmashhout.github.io/prep1-tests": "ct-1e9vbro", "https://ahmedmashhout.github.io/prep3-python-test1": "ct-2epo37"};
+function ctClickRegByUrl(url){
+  var n = ctClickNormUrl(url);
+  for(var i=0;i<CT_CLICK_REGISTRY.length;i++){
+    if(ctClickNormUrl(CT_CLICK_REGISTRY[i][5]) === n) return CT_CLICK_REGISTRY[i];
+  }
+  var alias = CT_CLICK_ALIASES[n];
+  if(alias){
+    for(var j=0;j<CT_CLICK_REGISTRY.length;j++){
+      if(CT_CLICK_REGISTRY[j][0] === alias) return CT_CLICK_REGISTRY[j];
+    }
+  }
+  return null;
+}
+function ctClickSrcCode(src){
+  return ({promo:'p', students:'s', content:'c'})[src] || '';
+}
 function ctClickUrl(meta, url, src){
   url = String(url || '').trim();
   if(!ctClickAllowed(url)) return url;
-  meta = meta || {};
-  var known = ctClickKnown(url) || {};
+  var reg = ctClickRegByUrl(url);
+  var sc = ctClickSrcCode(src);
+  if(reg) return CT_CLICK_GO + '?c=' + reg[0] + (sc ? '&s=' + sc : '');
+  /* محتوى جديد لسه مش في السجل: رابط نضيف من غير عنوان عربي مشفر */
   var p = new URLSearchParams();
-  p.set('id', String(meta.clickId || known.id || ctClickIdFor(url)).slice(0,120));
-  p.set('title', String(meta.title || known.title || 'محتوى من المنصة').slice(0,220));
-  p.set('grade', String(meta.grade || known.grade || 'عام').slice(0,80));
-  p.set('type', String(meta.type || known.type || 'محتوى').slice(0,80));
-  p.set('src', String(src || 'direct').slice(0,40));
+  p.set('id', ctClickIdFor(url));
+  if(sc) p.set('s', sc);
   p.set('to', url);
   return CT_CLICK_GO + '?' + p.toString();
+}
+function ctShortenGoLinks(text, src){
+  return String(text || '').replace(/https:\/\/ahmedmashhout\.github\.io\/Attendance-\/go\.html\?[^\s"'<>]+/g, function(link){
+    try{
+      var u = new URL(link.replace(/&amp;/g,'&'));
+      if(u.searchParams.get('c')) return link;
+      var to = u.searchParams.get('to') || '';
+      var reg = to ? ctClickRegByUrl(to) : null;
+      if(!reg){
+        var id = u.searchParams.get('id') || '';
+        for(var i=0;i<CT_CLICK_REGISTRY.length;i++){
+          if(CT_CLICK_REGISTRY[i][1] === id){ reg = CT_CLICK_REGISTRY[i]; break; }
+        }
+      }
+      if(!reg) return link;
+      var sc = ctClickSrcCode(src || u.searchParams.get('src') || 'promo');
+      return CT_CLICK_GO + '?c=' + reg[0] + (sc ? '&s=' + sc : '');
+    }catch(e){ return link; }
+  });
 }
 function ctItemClickUrl(x, src){
   return ctCountable(x) ? ctClickUrl(x, x.url, src) : String((x && x.url) || '');
 }
 function ctCountifyText(text, src){
-  var out = String(text || '');
+  var out = ctShortenGoLinks(String(text || ''), src || 'promo');
   var map = {};
   CT_CLICK_KNOWN.forEach(function(m){ map[ctClickNormUrl(m.url)] = {meta:m, url:m.url}; });
   contentItems().forEach(function(x){
@@ -1804,7 +1879,7 @@ function ctMigrateAnnouncements(){
 function ctMigrateBooklets(){
   var MIGS=[
     {id:'g5-booklet-10-general-exams', grade:'خامسة ابتدائي', title:'مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)', file:'19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e', url:'https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view?usp=drivesdk'},
-    {id:'g6-booklet-10-general-exams', grade:'سادسة ابتدائي', title:'مذكرة ICT سادسة — 10 امتحانات شاملة (PDF)', file:'1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1', url:'https://drive.google.com/file/d/1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1/view?usp=drivesdk'}
+    {id:'g6-booklet-10-general-exams', grade:'سادسة ابتدائي', type:'booklet', title:'مذكرة ICT سادسة — 10 امتحانات شاملة (PDF)', file:'1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1', url:'https://drive.google.com/file/d/1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1/view?usp=drivesdk'}
   ];
   var todo=MIGS.filter(function(m){ return !ctMigDone(m.id); });
   if(!todo.length) return;
@@ -1812,11 +1887,26 @@ function ctMigrateBooklets(){
   todo.forEach(function(m,i){
     var exists=data.items.some(function(x){ return String(x.url||'').indexOf(m.file)>=0; });
     if(exists) return;
-    data.items.push({id:uid('ct'),grade:m.grade,term:'1',lesson:'',type:'termexam',title:m.title,url:m.url,text:'',students:true,at:now+i});
+    data.items.push({id:uid('ct'),grade:m.grade,term:'1',lesson:'',type:m.type||'termexam',title:m.title,url:m.url,text:'',students:true,at:now+i});
     changed=true;
   });
   if(changed && !ctStore(data)) return;   /* الحفظ فشل → مفيش تعليم، فهيتحاول تاني */
   todo.forEach(function(m){ ctMigMark(m.id); });
+}
+/* ---------- ملزمة امتحانات سادسة في «ملزمات» ----------
+   اختيار مستر أحمد: ملزمة سادسة (10 امتحانات PDF) تبقى في قسم الملزمات
+   مش الاختبارات العامة. النقل مرة واحدة: نفس العنوان والرابط والحالة
+   والإعلان، من غير تكرار، ولو اتحذفت مش بترجع. */
+function ctMigrateGrade6BookletToHandouts(){
+  var MIG='g6-booklet-to-handouts';
+  if(ctMigDone(MIG)) return;
+  var FILE='1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1';
+  var data=contentData(), changed=false;
+  data.items.forEach(function(x){
+    if(String(x.url||'').indexOf(FILE)>=0 && x.type!=='booklet'){ x.type='booklet'; changed=true; }
+  });
+  if(changed && !ctStore(data)) return;
+  ctMigMark(MIG);
 }
 /* ---------- امتحان عملي أولى إعدادي المطبوع في «اختبارات عامة» ----------
    مجلد Drive فيه نسخة Word ونسخة PDF من الامتحان العملي المطبوع، بيتحط
@@ -2565,6 +2655,7 @@ ctMigrateLessons();
 ctMigrateRecent();
 ctMigrateAnnouncements();
 ctMigrateBooklets();
+ctMigrateGrade6BookletToHandouts();
 ctMigratePrep1Practical();
 ctMigratePrep2Practical();
 ctMigratePracticalPrivate();
@@ -8189,7 +8280,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 30/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح + نشر حضور ودفع ولي الأمر تلقائيًا + مستحق الاشتراك بالحضور والغياب برّه الدورة + ملاحظة أكمل شهر ومستحق الدفع + عدّ الحصص الفاضلة لاستحقاق الدفع + تصليح مستحق الحضور وترتيب الأرقام وتنبيه ولي الأمر + نسخة احتياطية شاملة مشفرة على درايف + امتحانا المراجعة النهائية المجمعة خامسة وسادسة في الإدارة والمحتوى وإعلانهما + عدّاد ضغطات المذكرات والامتحانات)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 30/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح + نشر حضور ودفع ولي الأمر تلقائيًا + مستحق الاشتراك بالحضور والغياب برّه الدورة + ملاحظة أكمل شهر ومستحق الدفع + عدّ الحصص الفاضلة لاستحقاق الدفع + تصليح مستحق الحضور وترتيب الأرقام وتنبيه ولي الأمر + نسخة احتياطية شاملة مشفرة على درايف + امتحانا المراجعة النهائية المجمعة خامسة وسادسة في الإدارة والمحتوى وإعلانهما + عدّاد ضغطات المذكرات والامتحانات + روابط عدّاد قصيرة وملزمة سادسة في ملزمات)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
