@@ -10598,7 +10598,7 @@ function guestYoussefMigrate(){
 
 /* طلبة ضيوف مرة واحدة لتجربة عملي أولى إعدادي، من غير مجموعة أو حضور أو اشتراك */
 function guestPrep1PracticalMigrate(){
-  var ACK='mt_guest_prep1_practical_ack_v2_20261230';
+  var ACK='mt_guest_prep1_practical_ack_v3_20261230';
   var guests=[
     {id:'guest-karen-prep1-20261230',name:'كارن (ضيف)',no:990102},
     {id:'guest-naira-hossam-prep1-20261230',name:'نيرة حسام (ضيف)',no:990103},
@@ -10622,25 +10622,27 @@ function guestPrep1PracticalMigrate(){
   added.forEach(function(st){ try{ syncStudent(st); }catch(e){} });
   var acked=false; try{ acked=!!localStorage.getItem(ACK); }catch(e){}
   if(!acked){
-    var tries=0;
     var showGuestAck=function(){
-      tries++;
-      var wrap=document.getElementById('sheetWrap');
-      if(document.hidden || pinLocked() || !wrap || !wrap.hidden){
-        if(tries<240) setTimeout(showGuestAck,500);
-        return;
-      }
-      openSheet({
-        title:'✅ اتضاف الطلبة الضيوف',
-        body:'<p style="font-size:14px;line-height:2">اتضاف الطلبة الضيوف لتجربة العملي أولى إعدادي:<br>'
-          +added.map(function(x){return '<b>'+esc(x.name.replace(' (ضيف)',''))+': <span dir="ltr">'+esc(String(x.no))+'</span></b>';}).join('<br>')
-          +'</p>',
-        cancelText:'إغلاق',
-        okText:'تمام، شفت الأرقام',
-        onOk:function(){ try{ localStorage.setItem(ACK,'1'); }catch(e){} }
-      });
+      if(document.getElementById('guestAckOverlay')) return;
+      if(document.hidden || pinLocked()){ setTimeout(showGuestAck,700); return; }
+      var ov=document.createElement('div');
+      ov.id='guestAckOverlay';
+      ov.setAttribute('role','dialog');
+      ov.setAttribute('aria-modal','true');
+      ov.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+      ov.innerHTML='<div style="background:#fff;color:#111827;border-radius:18px;padding:22px;width:100%;max-width:420px;box-sizing:border-box;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+        +'<div style="font-size:20px;font-weight:800;margin-bottom:12px">✅ اتضاف الطلبة الضيوف</div>'
+        +'<p style="font-size:16px;line-height:2;margin:0 0 18px">اتضاف الطلبة الضيوف لتجربة العملي أولى إعدادي:<br>'
+        +added.map(function(x){return '<b>'+esc(x.name.replace(' (ضيف)',''))+': <span dir="ltr">'+esc(String(x.no))+'</span></b>';}).join('<br>')
+        +'</p><button id="guestAckOk" type="button" style="width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:800;background:#0e7490;color:#fff">تمام، شفت الأرقام</button></div>';
+      document.body.appendChild(ov);
+      document.getElementById('guestAckOk').onclick=function(){
+        try{ localStorage.setItem(ACK,'1'); }catch(e){}
+        ov.remove();
+      };
     };
-    setTimeout(showGuestAck,900);
+    setTimeout(showGuestAck,300);
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(showGuestAck,300); });
   }
 }
 
