@@ -64,6 +64,27 @@
   }
 
   var dest = allowedTarget(target);
+  var KNOWN = {
+    "https://ahmedmashhout.github.io/Attendance-/booklets/grade4-final-revision.pdf": ["grade4-final-revision-summary","ملخص المراجعة النهائية — رابعة ابتدائي","رابعة ابتدائي","booklet"],
+    "https://ahmedmashhout.github.io/Attendance-/grade4-final-exams.html": ["grade4-final-exams-open","امتحانات المراجعة النهائية المفتوحة — رابعة ابتدائي","رابعة ابتدائي","termexam"],
+    "https://ahmedmashhout.github.io/Attendance-/grade5-final-exams.html": ["grade5-final-exams","امتحانات المراجعة النهائية المجمعة — خامسة ابتدائي","خامسة ابتدائي","termexam"],
+    "https://ahmedmashhout.github.io/Attendance-/grade6-final-exams.html": ["grade6-final-exams","امتحانات المراجعة النهائية المجمعة — سادسة ابتدائي","سادسة ابتدائي","termexam"],
+    "https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view": ["grade5-booklet-10-exams","مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)","خامسة ابتدائي","termexam"],
+    "https://drive.google.com/file/d/1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1/view": ["grade6-booklet-10-exams","مذكرة ICT سادسة — 10 امتحانات شاملة (PDF)","سادسة ابتدائي","termexam"],
+    "https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf": ["prep1-practical-review-booklet","مذكرة مراجعة أسئلة العملي — أولى إعدادي","أولى إعدادي","booklet"],
+    "https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf": ["prep2-practical-review-booklet","مذكرة مراجعة أسئلة العملي — تانية إعدادي","تانية إعدادي","booklet"],
+    "https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html": ["prep1-practical-exam-online","الامتحان العملي الأون لاين — أولى إعدادي","أولى إعدادي","exam"],
+    "https://ahmedmashhout.github.io/ict-tests/prep2-practical-exam.html": ["prep2-practical-exam-online","الامتحان العملي الأون لاين — تانية إعدادي","تانية إعدادي","exam"]
+  };
+  if(dest){
+    var normDest = dest.replace(/[?#].*$/, "").replace(/\/$/, "");
+    var known = KNOWN[normDest];
+    if(known){
+      item.id = known[0]; item.title = known[1]; item.grade = known[2]; item.type = known[3];
+    }else if(Object.keys(KNOWN).some(function(k){ return KNOWN[k][0] === item.id; })){
+      item.id = "unknown-content";
+    }
+  }
   if(!dest){
     titleEl.textContent = "الرابط ده مش مكتمل";
     msgEl.textContent = "ارجع لصفحة المنصة وجرّب تفتح المحتوى من هناك، أو ابعت للمستر صورة الشاشة دي.";
