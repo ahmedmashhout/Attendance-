@@ -4821,7 +4821,7 @@ function groupSheet(g){
 }
 function studentSheet(st, presetGid){
   if(!S.groups.length){ toast("ضيف مجموعة الأول"); groupSheet(null); return; }
-  var opts = todayFirstGroups().map(function(g){
+  var opts = (st && st.guest ? '<option value=""'+(!st.groupId?' selected':'')+'>بدون مجموعة — طالب ضيف</option>' : '') + todayFirstGroups().map(function(g){
     var sel = (st && st.groupId===g.id) || (!st && presetGid===g.id);
     return '<option value="'+g.id+'"'+(sel?" selected":"")+'>'+esc(g.name)+'</option>';
   }).join("");
@@ -10577,10 +10577,30 @@ document.getElementById("importFile").addEventListener("change", function(e){
   e.target.value = "";
 });
 
+/* طالب ضيف مرة واحدة: يوسف على — أولى إعدادي، من غير مجموعة أو حضور أو اشتراك */
+function guestYoussefMigrate(){
+  var FLAG='mt_guest_youssef_ali_prep1_20261230';
+  try{ if(localStorage.getItem(FLAG)) return; }catch(e){ return; }
+  var id='guest-youssef-ali-prep1-20261230';
+  var existing=S.students.find(function(x){return x.id===id;});
+  if(!existing){
+    var no=990101;
+    while(S.students.some(function(x){return Number(x.no)===no;})) no++;
+    existing={id:id,name:'يوسف على (ضيف)',groupId:'',grade:'أولى إعدادي',guest:true,fee:0,phone:'',carry:0,carryAtt:0,joinedAt:TODAY,no:no};
+    S.students.push(existing);
+    if(no>Number(S.idSeq||0)) S.idSeq=no;
+  }
+  try{ localStorage.setItem(FLAG,String(existing.no)); }catch(e){}
+  saveState();
+  try{ syncStudent(existing); }catch(e){}
+  setTimeout(function(){ toast('اتضاف الطالب الضيف يوسف على برقم '+existing.no); },600);
+}
+
 /* =======================  بدء  ======================= */
 ensureExamAddons();
 ensureFinalExamsRows();
 try{ cycleFixMigrate(); }catch(e){}
+try{ guestYoussefMigrate(); }catch(e){}
 render();
 try{ respAutoStart(); }catch(e){}
 try{ driveStartup(); }catch(e){}
