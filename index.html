@@ -6116,21 +6116,6 @@ function viewPayments(){
     return h;
   }
   ensureAtt();
-  /* مجموعات المدفوعات متقسمة حسب الأيام، والمجموعة اللي ليها يومين بتظهر تحت اليومين */
-  var payChip=function(g){
-    var dn=dueStudents(g.id).length;
-    return '<button class="chip'+(g.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+g.id+'">'+esc(g.name)+(dn?' <b style="color:var(--amber);margin-right:4px">'+ar(dn)+' مستحق</b>':'')+pausedBadge(g)+'</button>';
-  };
-  var payDaySections=WEEK_DAYS.map(function(d){
-    return {label:d.label, groups:todayFirstGroups().filter(function(g){return groupScheduleDays(g).indexOf(d.intl)>=0;})};
-  }).filter(function(sec){return sec.groups.length;});
-  var payNoDay=todayFirstGroups().filter(function(g){return !groupScheduleDays(g).length;});
-  if(payNoDay.length) payDaySections.push({label:"غير محدد اليوم",groups:payNoDay});
-  h += payDaySections.map(function(sec){
-    return '<div class="sec" style="margin-top:10px"><h2>'+esc(sec.label)+'</h2></div>'
-      + '<div class="chips">' + sec.groups.map(payChip).join("") + '</div>';
-  }).join("");
-
   var sts = studentsOf(sub.gid), due = dueStudents(sub.gid);
   var dueAmt = due.reduce(function(n,s){ return n + dueAmountOf(s); }, 0);
   var len = cycleLen(sub.gid);
@@ -6140,7 +6125,9 @@ function viewPayments(){
   var todayPays=(S.payments||[]).filter(function(p){ return String(p.date||'').slice(0,10)===TODAY; });
   var todaySum=todayPays.reduce(function(n,p){ return n+(Number(p.amount)||0); },0);
   function tile(l,v,col,sub2){return '<div class="kp" style="min-height:0;cursor:default;padding:9px 6px;text-align:center"><div class="kp-l" style="justify-content:center">'+l+'</div><div style="font-size:16px;font-weight:800;color:'+col+'">'+v+'</div>'+(sub2?'<div style="font-size:10px;color:var(--mut2);margin-top:2px">'+sub2+'</div>':'')+'</div>';}
-  h += '<div class="kps" style="grid-template-columns:repeat(2,1fr);gap:6px;margin:0 0 10px">'
+  /* المستحقين والمطلوب تحصيله في المقدمة، وبعدها المجموعات في قوائم منسدلة حسب الأيام */
+  h += '<div class="sec" style="margin-top:10px"><h2>مستحقين ومطلوب تحصيله</h2></div>'
+     + '<div class="kps" style="grid-template-columns:repeat(2,1fr);gap:6px;margin:0 0 10px">'
      + tile('مستحقين',ar(due.length)+' من '+ar(sts.length),due.length?'#fcd34d':'#7ee0b8')
      + tile('مطلوب تحصيله',money(dueAmt)+' ج',dueAmt>0?'#fcd34d':'#7ee0b8')
      + tile('المحصّل الشهر ده',money(collected)+' ج','#34d399')
@@ -6148,14 +6135,32 @@ function viewPayments(){
      + '</div>'
      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:12px;color:var(--mut2)">الدورة '+ar(len)+' حصص</span>'
      + '<button class="btn sm" data-act="late">'+ico("cash",15)+' متأخرين — كل المجموعات</button></div>';
+  var payChip=function(g){
+    var dn=dueStudents(g.id).length;
+    return '<button class="chip'+(g.id===sub.gid?" on":"")+'" data-act="pick-group" data-gid="'+g.id+'">'+esc(g.name)+(dn?' <b style="color:var(--amber);margin-right:4px">'+ar(dn)+' مستحق</b>':'')+pausedBadge(g)+'</button>';
+  };
+  var payDaySections=WEEK_DAYS.map(function(d){
+    return {label:d.label, groups:todayFirstGroups().filter(function(g){return groupScheduleDays(g).indexOf(d.intl)>=0;})};
+  }).filter(function(sec){return sec.groups.length;});
+  var payNoDay=todayFirstGroups().filter(function(g){return !groupScheduleDays(g).length;});
+  if(payNoDay.length) payDaySections.push({label:"غير محدد اليوم",groups:payNoDay});
+  h += '<div class="sec" style="margin-top:14px"><h2>المجموعات حسب الأيام</h2></div>';
+  h += payDaySections.map(function(sec){
+    var secDue=sec.groups.reduce(function(n,g){return n+dueStudents(g.id).length;},0);
+    var secOpen=sec.groups.some(function(g){return g.id===sub.gid;});
+    return '<details class="bk-acc" style="margin-top:8px"'+(secOpen?' open':'')+'><summary class="bk-h"><span class="bk-t">'+esc(sec.label)+'</span>'
+      + '<span style="font-size:12px;color:var(--mut2);font-weight:600">'+ar(sec.groups.length)+' مجموعة'+(secDue?' · <b style="color:var(--amber)">'+ar(secDue)+' مستحق</b>':'')+'</span>'
+      + '<span class="bk-c">'+ico('chev',16)+'</span></summary>'
+      + '<div class="bk-b"><div class="chips" style="padding-bottom:2px">' + sec.groups.map(payChip).join("") + '</div></div></details>';
+  }).join("");
 
   if(!sts.length){
     h += '<div class="card empty">المجموعة دي مفيش فيها طلبة.</div>';
     return h;
   }
-  /* الترتيب: المستحقين الأول، وبعدين الأكثر حضورًا (٨ حصص ثم ٧ ثم ٦ …) */
+  /* الترتيب: المستحقين الأول، وبعدين الأكثر حضورًا (٨ حصص ثم ٧ ثم ٦ …) — في قائمتين منسدلتين */
   var stsP = sts.slice().sort(payOrder);
-  h += '<div class="rows">' + stsP.map(function(st){
+  var payRow=function(st){
     var ci = cycleInfo(st), pr = priceOf(st), di = dueInfoOf(st);
     var pc = Math.min(100, Math.round(ci.shown/ci.len*100));
     var moneyTxt = ci.due
@@ -6171,16 +6176,31 @@ function viewPayments(){
       + '<div class="mini-bar" style="width:100%;margin-top:6px"><i style="width:'+pc+'%;background:'+(ci.due?"#fbbf24":"#34d399")+'"></i></div></div>'
       + pill
       + '</div>';
-  }).join("") + '</div>';
+  };
+  var dueIds={}; due.forEach(function(x){dueIds[x.id]=1;});
+  var dueRows=stsP.filter(function(st){return dueIds[st.id];});
+  var restRows=stsP.filter(function(st){return !dueIds[st.id];});
+  if(dueRows.length){
+    h += '<details class="bk-acc" open><summary class="bk-h"><span class="bk-t">المستحقين</span>'
+      + '<span style="font-size:12px;color:var(--amber);font-weight:700">'+ar(dueRows.length)+' طالب · مطلوب '+money(dueAmt)+' ج</span>'
+      + '<span class="bk-c">'+ico('chev',16)+'</span></summary>'
+      + '<div class="bk-b"><div class="rows">' + dueRows.map(payRow).join("") + '</div></div></details>';
+  }
+  if(restRows.length){
+    h += '<details class="bk-acc"><summary class="bk-h"><span class="bk-t">باقي الطلبة</span>'
+      + '<span style="font-size:12px;color:var(--mut2);font-weight:600">'+ar(restRows.length)+' طالب</span>'
+      + '<span class="bk-c">'+ico('chev',16)+'</span></summary>'
+      + '<div class="bk-b"><div class="rows">' + restRows.map(payRow).join("") + '</div></div></details>';
+  }
 
   var hist = (S.payments||[]).slice().sort(function(a,b){ return (a.date||"") < (b.date||"") ? 1 : -1; }).slice(0,12);
   if(hist.length){
-    h += '<div class="sec"><h2>آخر المدفوعات</h2></div><p class="pin-copy" style="margin:0 0 8px">اضغط على أي دفعة لتعديل المبلغ أو حذفها.</p><div class="rows">' + hist.map(function(p){
+    h += '<details class="bk-acc"><summary class="bk-h"><span class="bk-t">آخر المدفوعات</span><span style="font-size:12px;color:var(--mut2);font-weight:600">اضغط على أي دفعة لتعديلها أو حذفها</span><span class="bk-c">'+ico('chev',16)+'</span></summary><div class="bk-b"><div class="rows">' + hist.map(function(p){
       var st = studentById(p.studentId); if(!st) return "";
       return '<div class="row tappable" role="button" tabindex="0" data-act="edit-pay" data-pid="'+esc(p.id)+'"><div class="r-main"><div class="r-name" style="font-size:13.5px">'+esc(st.name)+'</div>'
         + '<div class="r-sub"><span>'+esc(dayShort(p.date))+'</span>'+(p.sessions? '<span class="dot"></span><span>'+sessMonths(p.sessions,p.len)+'</span>':'<span class="dot"></span><span>دفعة قديمة</span>')+'</div></div>'
         + '<span class="tag green">'+money(p.amount)+'</span></div>';
-    }).join("") + '</div>';
+    }).join("") + '</div></div></details>';
   }
   return h;
 }
