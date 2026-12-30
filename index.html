@@ -1145,7 +1145,7 @@ var CT_CLICK_KNOWN = [
   {id:'grade5-final-exams', title:'امتحانات المراجعة النهائية المجمعة — خامسة ابتدائي', grade:'خامسة ابتدائي', type:'termexam', url:'https://ahmedmashhout.github.io/Attendance-/grade5-final-exams.html'},
   {id:'grade6-final-exams', title:'امتحانات المراجعة النهائية المجمعة — سادسة ابتدائي', grade:'سادسة ابتدائي', type:'termexam', url:'https://ahmedmashhout.github.io/Attendance-/grade6-final-exams.html'},
   {id:'grade4-booklet-10-exams', title:'مذكرة ICT رابعة — 10 امتحانات شاملة (PDF)', grade:'رابعة ابتدائي', type:'booklet', url:'https://drive.google.com/file/d/1V-KCnAOPhlTqrTuhdDJ2NYedYPVid4Qg/view?usp=drivesdk'},
-  {id:'grade5-booklet-10-exams', title:'مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)', grade:'خامسة ابتدائي', type:'termexam', url:'https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view?usp=drivesdk'},
+  {id:'grade5-booklet-10-exams', title:'مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)', grade:'خامسة ابتدائي', type:'booklet', url:'https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view?usp=drivesdk'},
   {id:'grade6-booklet-10-exams', title:'مذكرة ICT سادسة — 10 امتحانات شاملة (PDF)', grade:'سادسة ابتدائي', type:'booklet', url:'https://drive.google.com/file/d/1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1/view?usp=drivesdk'},
   {id:'prep1-practical-review-booklet', title:'مذكرة مراجعة أسئلة العملي — أولى إعدادي', grade:'أولى إعدادي', type:'booklet', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf'},
   {id:'prep2-practical-review-booklet', title:'مذكرة مراجعة أسئلة العملي — تانية إعدادي', grade:'تانية إعدادي', type:'booklet', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf'},
@@ -1199,7 +1199,7 @@ var CT_CLICK_REGISTRY = [
   ["g4-booklet","grade4-booklet-10-exams","مذكرة ICT رابعة — 10 امتحانات شاملة (PDF)","رابعة ابتدائي","booklet","https://drive.google.com/file/d/1V-KCnAOPhlTqrTuhdDJ2NYedYPVid4Qg/view?usp=drivesdk"],
   ["g5-exams","grade5-final-exams","امتحانات المراجعة النهائية المجمعة — خامسة ابتدائي","خامسة ابتدائي","termexam","https://ahmedmashhout.github.io/Attendance-/grade5-final-exams.html"],
   ["g6-exams","grade6-final-exams","امتحانات المراجعة النهائية المجمعة — سادسة ابتدائي","سادسة ابتدائي","termexam","https://ahmedmashhout.github.io/Attendance-/grade6-final-exams.html"],
-  ["g5-booklet","grade5-booklet-10-exams","مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)","خامسة ابتدائي","termexam","https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view?usp=drivesdk"],
+  ["g5-booklet","grade5-booklet-10-exams","مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)","خامسة ابتدائي","booklet","https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view?usp=drivesdk"],
   ["g6-booklet","grade6-booklet-10-exams","مذكرة ICT سادسة — 10 امتحانات شاملة (PDF)","سادسة ابتدائي","booklet","https://drive.google.com/file/d/1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1/view?usp=drivesdk"],
   ["p1-review","prep1-practical-review-booklet","مذكرة مراجعة أسئلة العملي — أولى إعدادي","أولى إعدادي","booklet","https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf"],
   ["p2-review","prep2-practical-review-booklet","مذكرة مراجعة أسئلة العملي — تانية إعدادي","تانية إعدادي","booklet","https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf"],
@@ -1881,7 +1881,7 @@ function ctMigrateAnnouncements(){
 function ctMigrateBooklets(){
   var MIGS=[
     {id:'g4-booklet-10-handouts', grade:'رابعة ابتدائي', type:'booklet', title:'مذكرة ICT رابعة — 10 امتحانات شاملة (PDF)', file:'1V-KCnAOPhlTqrTuhdDJ2NYedYPVid4Qg', url:'https://drive.google.com/file/d/1V-KCnAOPhlTqrTuhdDJ2NYedYPVid4Qg/view?usp=drivesdk'},
-    {id:'g5-booklet-10-general-exams', grade:'خامسة ابتدائي', title:'مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)', file:'19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e', url:'https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view?usp=drivesdk'},
+    {id:'g5-booklet-10-general-exams', grade:'خامسة ابتدائي', type:'booklet', title:'مذكرة ICT خامسة — 10 امتحانات شاملة (PDF)', file:'19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e', url:'https://drive.google.com/file/d/19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e/view?usp=drivesdk'},
     {id:'g6-booklet-10-general-exams', grade:'سادسة ابتدائي', type:'booklet', title:'مذكرة ICT سادسة — 10 امتحانات شاملة (PDF)', file:'1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1', url:'https://drive.google.com/file/d/1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1/view?usp=drivesdk'}
   ];
   var todo=MIGS.filter(function(m){ return !ctMigDone(m.id); });
@@ -1904,6 +1904,21 @@ function ctMigrateGrade6BookletToHandouts(){
   var MIG='g6-booklet-to-handouts';
   if(ctMigDone(MIG)) return;
   var FILE='1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1';
+  var data=contentData(), changed=false;
+  data.items.forEach(function(x){
+    if(String(x.url||'').indexOf(FILE)>=0 && x.type!=='booklet'){ x.type='booklet'; changed=true; }
+  });
+  if(changed && !ctStore(data)) return;
+  ctMigMark(MIG);
+}
+/* ---------- ملزمة امتحانات خامسة في «ملزمات» ----------
+   نفس منطق سادسة: ملزمة خامسة (10 امتحانات PDF للطباعة) مكانها قسم
+   الملزمات مش الاختبارات العامة، عشان إعلانها يطلع بصياغة الطباعة
+   والحل على الورق. النقل مرة واحدة بنفس العنوان والرابط والحالة. */
+function ctMigrateGrade5BookletToHandouts(){
+  var MIG='g5-booklet-to-handouts';
+  if(ctMigDone(MIG)) return;
+  var FILE='19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e';
   var data=contentData(), changed=false;
   data.items.forEach(function(x){
     if(String(x.url||'').indexOf(FILE)>=0 && x.type!=='booklet'){ x.type='booklet'; changed=true; }
@@ -2099,7 +2114,7 @@ function ctPromoPracticalReview(x){
     return '🎯 العملي مش حفظ.. العملي خطوات على الشاشة!\n\n'
       + '📘 مذكرة مراجعة أسئلة العملي محلولة — أولى إعدادي\n'
       + '9 أسئلة عملية بالإجابة خطوة بخطوة، وجنب كل سؤال نافذة شبه الشاشة الحقيقية اللي هتشتغل عليها.\n\n'
-      + 'حمّل المذكرة من هنا:\n'
+      + 'نزّل المذكرة واطبعها وذاكرها من هنا:\n'
       + 'https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf\n\n'
       + 'وبعد ما تذاكر المذكرة، ادخل طبّق عملي بنفسك في الامتحان الأون لاين:\n'
       + 'https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html\n\n'
@@ -2110,7 +2125,7 @@ function ctPromoPracticalReview(x){
     return '🎯 العملي مش حفظ.. العملي كود بيتنفذ قدامك!\n\n'
       + '📘 مذكرة مراجعة أسئلة العملي محلولة — تانية إعدادي\n'
       + '8 أسئلة HTML وCSS بالإجابة، والكود مرتب سطر سطر.\n\n'
-      + 'حمّل المذكرة من هنا:\n'
+      + 'نزّل المذكرة واطبعها وذاكرها من هنا:\n'
       + 'https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf\n\n'
       + 'وبعد ما تذاكر المذكرة، ادخل طبّق عملي بنفسك في الامتحان الأون لاين:\n'
       + 'https://ahmedmashhout.github.io/ict-tests/prep2-practical-exam.html\n\n'
@@ -2124,7 +2139,7 @@ function ctPromoGrade4Revision(x){
   return '🎯 المراجعة النهائية ICT رابعة ابتدائي وصلت!\n\n'
     + '📘 ملخص المراجعة النهائية — رابعة ابتدائي\n'
     + 'المنهج كله في ملخص واحد: 12 درسًا، أهم النقاط والتعريفات والخلطات المشهورة في الامتحان، وبنفس مصطلحات الكتاب.\n\n'
-    + 'حمّل الملخص من هنا:\n'
+    + 'نزّل الملخص واطبعه وذاكره من هنا:\n'
     + 'https://ahmedmashhout.github.io/Attendance-/booklets/grade4-final-revision.pdf\n\n'
     + 'وبعد ما تذاكر الملخص، ادخل اختبر نفسك في 5 امتحانات بأسلوب المحافظات:\n'
     + 'https://ahmedmashhout.github.io/Attendance-/grade4-final-exams.html\n\n'
@@ -2132,16 +2147,41 @@ function ctPromoGrade4Revision(x){
     + ctPromoSign();
 }
 
-function ctPromoGrade4Booklet(x){
-  if(String(x.url||'').indexOf('1V-KCnAOPhlTqrTuhdDJ2NYedYPVid4Qg')<0) return '';
-  return '🎯 رابعة ابتدائي.. 10 امتحانات شاملة في مذكرة واحدة!\n\n'
-    + '📘 مذكرة ICT رابعة — 10 امتحانات شاملة (PDF)\n'
-    + 'امتحانات بأسلوب المحافظات على منهج الترم الأول كله، اطبعها وحلّها بإيدك زي الامتحان الحقيقي.\n\n'
-    + 'حمّل المذكرة من هنا:\n'
-    + 'https://drive.google.com/file/d/1V-KCnAOPhlTqrTuhdDJ2NYedYPVid4Qg/view?usp=drivesdk\n\n'
-    + 'وبعد ما تحلّها، ادخل اختبر نفسك أون لاين في 5 امتحانات المراجعة النهائية:\n'
-    + 'https://ahmedmashhout.github.io/Attendance-/grade4-final-exams.html\n\n'
-    + 'خلصت؟ ابعت سكرين شوت من شهادتك 📸\n\n'
+function ctPromoExamBooklet(x){
+  /* ملزمات الامتحانات PDF (رابعة/خامسة/سادسة): الطالب بينزّل ويطبع
+     ويحل على الورق، مش بيحل أون لاين، فالصياغة لازم تقول كده. */
+  var u=String(x.url||'');
+  var map=[
+    {file:'1V-KCnAOPhlTqrTuhdDJ2NYedYPVid4Qg', grade:'رابعة ابتدائي', short:'رابعة',
+     online:'https://ahmedmashhout.github.io/Attendance-/grade4-final-exams.html'},
+    {file:'19LGJhdYGiv_jccJSI5UPU4_bZSrR_C-e', grade:'خامسة ابتدائي', short:'خامسة',
+     online:'https://ahmedmashhout.github.io/Attendance-/grade5-final-exams.html'},
+    {file:'1BiA9tLhtb8SPDsdgz66NwyqWiHjpxbB1', grade:'سادسة ابتدائي', short:'سادسة',
+     online:'https://ahmedmashhout.github.io/Attendance-/grade6-final-exams.html'}
+  ];
+  for(var i=0;i<map.length;i++){
+    if(u.indexOf(map[i].file)<0) continue;
+    return '🎯 '+map[i].grade+'.. 10 امتحانات شاملة في مذكرة واحدة!\n\n'
+      + '📘 مذكرة ICT '+map[i].short+' — 10 امتحانات شاملة (PDF)\n'
+      + 'امتحانات بأسلوب المحافظات على منهج الترم الأول كله. نزّل المذكرة واطبعها وحلّها على الورق بإيدك زي الامتحان الحقيقي.\n\n'
+      + 'نزّل المذكرة واطبعها من هنا:\n'
+      + u+'\n\n'
+      + 'وبعد ما تحلّها على الورق، ادخل اختبر نفسك أون لاين في 5 امتحانات المراجعة النهائية:\n'
+      + map[i].online+'\n\n'
+      + 'خلصت؟ ابعت سكرين شوت من شهادتك 📸\n\n'
+      + ctPromoSign();
+  }
+  return '';
+}
+function ctPromoPrintableExam(x){
+  /* امتحان عملي مطبوع Word/PDF (مجلد Drive): للطباعة والحل على الورق */
+  var u=String(x.url||'');
+  if(u.indexOf('1EhSZdmrMxQiOie9Pq7cS6uf_L4aRFU2f')<0 && u.indexOf('1L3c1-qAbFlAh1d1DWEsJf104i3TkIMbM')<0) return '';
+  var title=String(x.title||'امتحان عملي مطبوع').trim();
+  return '🎯 '+title+'!\n\n'
+    + '📘 نسخة Word وPDF جاهزة للطباعة. نزّلها واطبعها وحلّها على الورق بإيدك زي الامتحان الحقيقي.\n\n'
+    + 'نزّل واطبع من هنا:\n'
+    + u+'\n\n'
     + ctPromoSign();
 }
 
@@ -2152,7 +2192,7 @@ function ctPromoGrade4FinalExams(x){
     + '📝 5 امتحانات مراجعة نهائية مفتوحة بأسلوب المحافظات على منهج الترم الأول كله، 100 سؤال والمجموع من 100، وشهادة باسمك ونجوم في الآخر.\n\n'
     + 'ادخل بالاسم والفصل بس، من غير رقم طالب:\n'
     + 'https://ahmedmashhout.github.io/Attendance-/grade4-final-exams.html\n\n'
-    + 'وحمّل ملخص المراجعة النهائية درس درس:\n'
+    + 'ونزّل ملخص المراجعة النهائية واطبعه وذاكره درس درس:\n'
     + 'https://ahmedmashhout.github.io/Attendance-/booklets/grade4-final-revision.pdf\n\n'
     + 'خلصت؟ ابعت سكرين شوت من شهادتك 📸\n\n'
     + ctPromoSign();
@@ -2173,13 +2213,15 @@ function ctPromoDefaultRaw(x, items){
   /* عنصر الإعلان نفسه: نصه هو الإعلان، زي ما هو */
   if(x.type==='ad' && String(x.text||'').trim()) return String(x.text);
   /* مذكرتا مراجعة العملي: رسالتاهما الترويجيتان الجاهزتان بالظبط */
+  var examBk=ctPromoExamBooklet(x);
+  if(examBk) return examBk;
+  var printable=ctPromoPrintableExam(x);
+  if(printable) return printable;
   if(x.type==='booklet'){
     var ready=ctPromoPracticalReview(x);
     if(ready) return ready;
     var rev=ctPromoGrade4Revision(x);
     if(rev) return rev;
-    var bk=ctPromoGrade4Booklet(x);
-    if(bk) return bk;
   }
   /* درس فيه إعلان نصي موجود أصلاً: يتعرض هو زي ما هو من غير تغيير.
      بنفضّل الإعلان اللي فيه رابط العنصر نفسه، وبعده أي إعلان في نفس الدرس. */
@@ -2199,8 +2241,8 @@ function ctPromoDefaultRaw(x, items){
   if(x.type==='booklet' || x.type==='pdf'){
     return '🎯 المذاكرة الصح تبدأ من هنا!\n\n'
       + '📘 '+title+(grade!=='عام'?' — '+grade:'')+'\n'
-      + 'ملزمة جاهزة للمذاكرة والمراجعة، حمّلها واشتغل عليها خطوة بخطوة.\n\n'
-      + 'حمّل الملزمة من هنا:\n'
+      + 'ملزمة جاهزة للطباعة: نزّلها واطبعها وحلّها على الورق بإيدك خطوة بخطوة.\n\n'
+      + 'نزّل الملزمة واطبعها من هنا:\n'
       + url+'\n\n'
       + ctPromoSign();
   }
@@ -2208,6 +2250,13 @@ function ctPromoDefaultRaw(x, items){
   if(g4ready) return g4ready;
   var finalReady=ctPromoFinalExams(x);
   if(finalReady) return finalReady;
+  if(x.type==='termexam' && (/\.pdf($|\?)/i.test(url) || url.indexOf('drive.google.com/file/')>=0)){
+    return '🎯 '+title+(grade!=='عام'?' — '+grade:'')+'!\n\n'
+      + '📘 ملزمة امتحانات PDF جاهزة للطباعة. نزّلها واطبعها وحلّها على الورق بإيدك زي الامتحان الحقيقي.\n\n'
+      + 'نزّل الملزمة واطبعها من هنا:\n'
+      + url+'\n\n'
+      + ctPromoSign();
+  }
   if(x.type==='termexam'){
     return '🚀 '+title+(grade!=='عام'?' — '+grade:'')+'!\n\n'
       + '✅ امتحان عام على الترم كله، اختبر نفسك واعرف مستواك\n'
@@ -2674,6 +2723,7 @@ ctMigrateRecent();
 ctMigrateAnnouncements();
 ctMigrateBooklets();
 ctMigrateGrade6BookletToHandouts();
+ctMigrateGrade5BookletToHandouts();
 ctMigratePrep1Practical();
 ctMigratePrep2Practical();
 ctMigratePracticalPrivate();
@@ -8298,7 +8348,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 30/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح + نشر حضور ودفع ولي الأمر تلقائيًا + مستحق الاشتراك بالحضور والغياب برّه الدورة + ملاحظة أكمل شهر ومستحق الدفع + عدّ الحصص الفاضلة لاستحقاق الدفع + تصليح مستحق الحضور وترتيب الأرقام وتنبيه ولي الأمر + نسخة احتياطية شاملة مشفرة على درايف + امتحانا المراجعة النهائية المجمعة خامسة وسادسة في الإدارة والمحتوى وإعلانهما + عدّاد ضغطات المذكرات والامتحانات + روابط عدّاد قصيرة وملزمة سادسة في ملزمات + مذكرة رابعة 10 امتحانات في ملزمات)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 30/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح + نشر حضور ودفع ولي الأمر تلقائيًا + مستحق الاشتراك بالحضور والغياب برّه الدورة + ملاحظة أكمل شهر ومستحق الدفع + عدّ الحصص الفاضلة لاستحقاق الدفع + تصليح مستحق الحضور وترتيب الأرقام وتنبيه ولي الأمر + نسخة احتياطية شاملة مشفرة على درايف + امتحانا المراجعة النهائية المجمعة خامسة وسادسة في الإدارة والمحتوى وإعلانهما + عدّاد ضغطات المذكرات والامتحانات + روابط عدّاد قصيرة وملزمة سادسة في ملزمات + مذكرة رابعة 10 امتحانات في ملزمات + إعلانات ملزمات الامتحانات للطباعة والحل على الورق وملزمة خامسة في ملزمات)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));

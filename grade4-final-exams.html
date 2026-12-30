@@ -194,6 +194,8 @@ body{background:#EFFAF8!important}
 .field input:focus{border-color:#0E7490!important;box-shadow:0 0 0 4px #CCFBF1!important}
 .start,.submit button{background:#0E7490!important}
 .start:hover,.submit button:hover{background:#0F766E!important}
+.retryBtn{background:#fff!important;color:#0F766E!important;box-shadow:inset 0 0 0 2px #14B8A6}
+.retryBtn:hover{background:#EFFAF8!important}
 .q{border-bottom-color:#BFE7E2!important}
 .qn{background:#052E3B!important;color:#5EEAD4!important}
 .tf button,.opt,.q select{border-color:#BFE7E2!important}
@@ -319,10 +321,13 @@ body{background:#EFFAF8!important}
           <div class="parts" id="resultParts"></div>
         </div>
         <div class="enc" id="resultEnc"></div>
+        <button type="button" class="start" id="nextBtnTop" style="margin-top:14px"></button>
+        <button type="button" class="start retryBtn" id="retryBtnTop" style="margin-top:10px"></button>
       </div>
       <div class="rev" id="resultReview"></div>
       <div class="card-b" style="padding-top:0">
-        <button type="button" class="start" id="nextBtn" style="margin-top:0"></button>
+        <button type="button" class="start retryBtn" id="retryBtn" style="margin-top:0"></button>
+        <button type="button" class="start" id="nextBtn" style="margin-top:10px"></button>
         <div class="ma-levels-line" dir="rtl">ابتدائي وإعدادي وثانوي — عام ولغات</div>
       </div>
     </div>
@@ -545,9 +550,15 @@ $("submitBtn").onclick=function(){
   });
   $("resultReview").innerHTML=h;
   $("nextBtn").textContent = cur<4 ? "ادخل الامتحان اللي بعده ⬅" : "شوف نتيجتك النهائية والشهادة 🏆";
+  $("nextBtnTop").textContent = $("nextBtn").textContent;
+  $("retryBtn").textContent = $("retryBtnTop").textContent = "↻ أعد حل الامتحان "+EXAMS[cur].n+" بس";
   show("resultBox"); progress();
 };
-$("nextBtn").onclick=function(){
+function retryCurrent(){
+  /* إعادة الامتحان الحالي بس: نفس cur، ودرجات اللي قبله محفوظة في scores */
+  renderExam();
+}
+function goNext(){
   if(cur<4){ cur++; renderExam(); return; }
   var total=scores.reduce(function(a,b){return a+b;},0);
   sendResult();
@@ -561,7 +572,11 @@ $("nextBtn").onclick=function(){
     return '<div'+(i===4?' style="grid-column:1 / -1"':'')+'><span>الامتحان '+(i+1)+'</span><b class="num">'+s+' / 20</b></div>';
   }).join("");
   show("finalBox"); progress();
-};
+}
+$("nextBtn").onclick=goNext;
+$("nextBtnTop").onclick=goNext;
+$("retryBtn").onclick=retryCurrent;
+$("retryBtnTop").onclick=retryCurrent;
 progress();
 </script>
 </body>
