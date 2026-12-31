@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Creating your website with the help of AI — إنشاء موقعك بمساعدة الذكاء الاصطناعي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:#effaf8;color:#0b2e3a;
+    font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,input{font:inherit}
+  button{cursor:pointer;min-height:44px}
+
+/* unified MA header (same as the other exams) */
+:root{--ma-navy:#052E3B;--ma-navy2:#0A4A5E;--ma-cyan:#14B8A6}
+#maHeader{position:fixed!important;top:0;left:0;right:0;z-index:1000;margin:0;background:radial-gradient(circle,rgba(103,232,249,.35) 1px,transparent 1.4px) 0 0/26px 26px,linear-gradient(180deg,#0A4A5E,#052E3B);border-bottom:1px solid #0A5E6E;box-shadow:0 10px 24px rgba(2,12,34,.28);font-family:'Segoe UI','Noto Sans','Noto Sans Arabic',Tahoma,system-ui,sans-serif}
+.ma-in{max-width:820px;margin:0 auto;padding:7px 10px 0}
+.ma-row{display:grid;grid-template-columns:50px 1fr 88px;align-items:start;gap:8px;direction:ltr}
+.ma-logo{width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid rgba(34,211,238,.55);display:block}
+.ma-mid{min-width:0;text-align:center}
+.ma-chip{display:inline-flex;padding:2px 14px;border-radius:999px;background:#06384A;border:1.5px solid rgba(34,211,238,.55);color:#5EEAD4;font-size:12.5px;font-weight:800;line-height:1.35;white-space:nowrap}
+.ma-title{color:#fff;font-weight:800;font-size:15.5px;line-height:1.18;margin-top:3px;overflow-wrap:break-word}
+.ma-sub{color:#5EEAD4;font-weight:800;font-size:13px;line-height:1.25;margin-top:1px}
+.ma-grade{color:#fff;font-weight:800;text-align:center;line-height:1.3;padding-top:3px;direction:rtl}
+.ma-grade .g1{font-size:12.5px}
+.ma-grade .g2{font-size:11.5px;white-space:nowrap;color:#e2e8f0}
+.ma-prep{margin-top:6px;background:rgba(10,36,80,.85);border:1.5px solid rgba(34,211,238,.4);border-radius:12px;display:grid!important;grid-template-columns:minmax(0,62%) minmax(0,38%);gap:0!important;align-items:center;padding:4px 10px!important;box-sizing:border-box}
+.ma-prep>div:first-child{min-width:0;padding-right:12px;box-sizing:border-box;overflow:hidden}
+.ma-prep-l{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#94a3b8;line-height:1.3}
+.ma-prep-n{color:#5EEAD4;font-weight:800;font-size:clamp(8.5px,2.45vw,10.5px)!important;letter-spacing:-.2px;white-space:nowrap;line-height:1.3}
+.ma-levels{min-width:0;margin:0!important;text-align:center;flex-shrink:0;border-left:1px solid rgba(34,211,238,.45);padding-left:10px;box-sizing:border-box;line-height:1.25}
+.ma-levels .l1{color:#fff;font-weight:800;font-size:clamp(9px,2.6vw,11px)!important;white-space:nowrap;line-height:1.25;text-align:center}
+.ma-levels .l2{color:#5EEAD4;font-weight:800;font-size:clamp(9px,2.6vw,11px)!important;white-space:nowrap;line-height:1.25;text-align:center}
+.ma-prog{background:rgba(7,26,61,.97);border-top:1px solid #0A5E6E;margin-top:7px;padding:6px 14px}
+.ma-prog-in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:9px}
+.ma-prog-lbl{color:#e2e8f0;font-size:13px;font-weight:800;display:flex;align-items:center;gap:7px;flex-shrink:0;line-height:1.3}
+.ma-dot{width:9px;height:9px;border-radius:50%;background:#14B8A6;display:inline-block}
+.ma-track{flex:1;min-width:0;height:9px;background:#1e293b;border-radius:999px;overflow:hidden;border:1px solid #0A5E6E}
+#progressFill{height:100%;width:0%;background:linear-gradient(90deg,#14B8A6,#0E7490);border-radius:999px;transition:width .3s}
+#progressPct{color:#5EEAD4;font-weight:800;font-size:12.5px;white-space:nowrap;flex-shrink:0}
+.ma-levels-line{grid-column:1/-1;width:100%;box-sizing:border-box;margin-top:10px;text-align:center;color:#0F766E;font-weight:800;font-size:12.5px;background:#CCFBF1;border:1px solid #BFE7E2;border-radius:10px;padding:7px 10px;clear:both}
+.ma-end{max-width:820px;margin:18px auto 26px;padding:14px;text-align:center;background:#052E3B;color:#fff;border-radius:16px;font-family:'Segoe UI','Noto Sans','Noto Sans Arabic',Tahoma,system-ui,sans-serif}
+.ma-end .n{color:#5EEAD4;font-weight:800;font-size:13px}
+.ma-end .s{font-size:12.5px;font-weight:800;margin-top:3px}
+.ma-end .lv{font-size:12.5px;font-weight:800;margin-top:6px;color:#e2e8f0}
+section{scroll-margin-top:calc(var(--ma-h,166px) + 8px)}
+@media(min-width:600px){.ma-title{font-size:18px}.ma-sub{font-size:15px}.ma-grade .g2{font-size:13px}.ma-prep-n{font-size:12px!important}.ma-levels .l1,.ma-levels .l2{font-size:12.5px!important}}
+@media(max-width:360px){.ma-row{grid-template-columns:44px 1fr 80px;gap:6px}.ma-logo{width:44px;height:44px}.ma-prep-n{font-size:10.5px}.ma-levels .l1,.ma-levels .l2{font-size:10.5px}.ma-levels{padding-left:8px}}
+
+
+#maHeader{position:fixed!important;top:0;left:0;right:0;z-index:1000;margin:0;background:radial-gradient(circle,rgba(103,232,249,.35) 1px,transparent 1.4px) 0 0/26px 26px,linear-gradient(180deg,#0A4A5E,#052E3B);border-bottom:1px solid #0A5E6E;box-shadow:0 10px 24px rgba(2,12,34,.28);font-family:'Segoe UI','Noto Sans','Noto Sans Arabic',Tahoma,system-ui,sans-serif}
+#progressFill{height:100%;width:0%;background:linear-gradient(90deg,#14B8A6,#0E7490);border-radius:999px;transition:width .3s}
+#maHeader{background:radial-gradient(circle,rgba(45,212,191,.30) 1px,transparent 1.4px) 0 0/26px 26px,linear-gradient(160deg,#03202E 0%,#06384A 62%,#0A5E6E 100%)!important;border-bottom:1px solid rgba(45,212,191,.55)!important;box-shadow:0 10px 24px rgba(3,32,46,.30)!important}
+#maHeader .ma-logo{border-color:#14B8A6!important}
+#maHeader .ma-chip{background:rgba(20,184,166,.18)!important;border-color:rgba(45,212,191,.65)!important;color:#99F6E4!important}
+#maHeader .ma-title{color:#fff!important}
+#maHeader .ma-sub{color:#2DD4BF!important}
+#maHeader .ma-grade{color:#fff!important;text-align:center!important}
+#maHeader .ma-grade .g1,#maHeader .ma-grade .g2{display:block!important;text-align:center!important;white-space:nowrap}
+#maHeader .ma-grade .g2{color:#CCFBF1!important}
+#maHeader .ma-prep{background:rgba(5,46,59,.42)!important;border-color:rgba(45,212,191,.55)!important}
+#maHeader .ma-prep-l{color:#BFE7E2!important}
+#maHeader .ma-prep-n{color:#5EEAD4!important}
+#maHeader .ma-levels{border-left:1px solid rgba(45,212,191,.55)!important;padding-left:12px!important;text-align:center!important}
+#maHeader .ma-levels .l1{color:#fff!important;text-align:center!important}
+#maHeader .ma-levels .l2{color:#99F6E4!important;text-align:center!important}
+#maHeader .ma-prog{background:#03202E!important;border-top:1px solid rgba(45,212,191,.40)!important}
+#maHeader .ma-prog-lbl{color:#CCFBF1!important}
+#maHeader .ma-dot{background:#14B8A6!important}
+#maHeader .ma-track{background:rgba(255,255,255,.16)!important;border-color:rgba(45,212,191,.40)!important}
+#progressFill,#maProgFill{background:linear-gradient(90deg,#14B8A6,#0E7490)!important}
+#maHeader,#stickyHeader{top:0!important;padding-top:env(safe-area-inset-top,0px)!important;overflow:visible!important}
+#maHeader .ma-in,#stickyHeader .mau-in{padding-top:7px!important}
+#maHeader .ma-row,#stickyHeader .mau-row{align-items:start!important}
+#maHeader .ma-grade,#stickyHeader .mau-grade{padding-top:3px!important;line-height:1.3!important;overflow:visible!important}
+#maHeader .ma-grade .g1,#stickyHeader .mau-grade .g1{font-size:11.5px!important;line-height:1.35!important;white-space:nowrap!important}
+#maHeader .ma-grade .g2,#stickyHeader .mau-grade .g2{font-size:11px!important;line-height:1.35!important;white-space:nowrap!important}
+#maHeader .ma-title,#stickyHeader .mau-title{line-height:1.25!important;overflow:visible!important}
+#maHeader .ma-sub,#stickyHeader .mau-ar{line-height:1.5!important;padding-bottom:2px!important;overflow:visible!important}
+#maHeader .ma-chip,#stickyHeader .mau-pill{line-height:1.35!important;overflow:visible!important}
+#maHeader .ma-sub2{color:#CCFBF1;font-weight:800;font-size:12.5px;line-height:1.3;margin-top:1px}
+/* compact header (Ahmed: header a bit wide, make it smaller) */
+#maHeader .ma-in{padding:5px 10px 0!important}
+#maHeader .ma-row{grid-template-columns:42px 1fr 82px!important;gap:7px!important}
+#maHeader .ma-logo{width:42px!important;height:42px!important}
+#maHeader .ma-chip{padding:1px 12px!important;font-size:11.5px!important;line-height:1.3!important}
+#maHeader .ma-title{font-size:13px!important;line-height:1.15!important;margin-top:2px!important}
+#maHeader .ma-sub{font-size:11px!important;line-height:1.3!important;padding-bottom:0!important}
+#maHeader .ma-sub2{font-size:11.5px!important;line-height:1.25!important;margin-top:0!important}
+#maHeader .ma-grade{padding-top:2px!important}
+#maHeader .ma-prep{margin-top:5px!important;padding:3px 10px!important;border-radius:10px!important}
+#maHeader .ma-prog{margin-top:5px!important;padding:4px 14px!important}
+#maHeader .ma-track{height:8px!important}
+/* header alignment fix (Ahmed: Arabic was left, English right, divider at far left) */
+#maHeader .ma-mid{text-align:center!important}
+#maHeader .ma-title,#maHeader .ma-sub,#maHeader .ma-sub2{text-align:center!important;margin-left:auto!important;margin-right:auto!important}
+#maHeader .ma-prep{direction:ltr!important}
+#maHeader .ma-prep>div:first-child{text-align:left!important}
+#maHeader .ma-prep-l,#maHeader .ma-prep-n{text-align:left!important}
+#maHeader .ma-levels{border-left:1px solid rgba(45,212,191,.55)!important;border-right:none!important;padding-left:12px!important;padding-right:0!important;text-align:center!important}
+body{padding-top:var(--ma-h,150px)}
+
+  /* ---------- Layout ---------- */
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 8px}
+  .step-head{text-align:center;margin:4px 0 16px}
+  .step-chip{
+    display:inline-block;background:#0e7490;color:#fff;font-weight:900;font-size:14px;
+    border-radius:999px;padding:4px 18px;box-shadow:0 6px 14px rgba(14,116,144,.3);
+  }
+  .step-head h2{margin:10px 0 0;font-size:clamp(24px,5.6vw,34px);font-weight:900;color:#06384a;line-height:1.35}
+  .step-head .en{direction:ltr;margin:2px 0 0;font-size:clamp(15px,4vw,19px);font-weight:800;color:#0e7490}
+  .grid{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+  @media(max-width:879px){.phone-col{order:-1}main{padding-top:12px}.step-head{margin-bottom:12px}}
+  @media(min-width:880px){
+    .grid{grid-template-columns:minmax(300px,1fr) 400px;gap:28px}
+    .phone-col{position:sticky;top:150px}
+  }
+  .card{
+    background:#fff;border:1.5px solid #bfe7e2;border-radius:20px;
+    padding:18px 18px 16px;box-shadow:0 10px 24px rgba(6,56,74,.07);margin-bottom:16px;
+  }
+  .card h3{margin:0 0 8px;font-size:19px;font-weight:900;color:#06384a;display:flex;align-items:center;gap:9px}
+  .card h3 .ic{
+    width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;
+    background:#e6f7f4;border:1.5px solid #bfe7e2;color:#0e7490;
+  }
+  .card p{margin:0;font-size:16.5px;line-height:1.95;color:#274b57;font-weight:600}
+  .card p .term{direction:ltr;display:inline-block;font-weight:800;color:#0a5e6e}
+  .task{
+    margin-top:12px;background:#effaf8;border:1.5px dashed #2dd4bf;border-radius:14px;
+    padding:12px 14px;font-size:16px;line-height:1.9;font-weight:800;color:#06384a;
+  }
+  .task .term{direction:ltr;display:inline-block;color:#0e7490}
+  .alert{
+    display:flex;gap:11px;background:#fff7e6;border:1.5px solid #f5c86b;border-radius:16px;
+    padding:14px 15px;margin-bottom:16px;box-shadow:0 8px 18px rgba(180,120,10,.08);
+  }
+  .alert .ic{flex:0 0 30px;width:36px;height:36px;border-radius:50%;background:#f59e0b;color:#fff;display:grid;place-items:center}
+  .alert b{display:block;font-size:16.5px;font-weight:900;color:#92400e;margin-bottom:2px}
+  .alert p{margin:0;font-size:15.5px;line-height:1.85;color:#6b4a12;font-weight:700}
+  .alert .term{direction:ltr;display:inline-block;font-weight:800}
+
+  /* step tracker */
+  .tracker{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+  .tracker li{
+    display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:14px;
+    border:1.5px solid #bfe7e2;background:#f7fdfc;font-size:15.5px;font-weight:800;color:#5b7d87;
+    transition:all .3s ease;
+  }
+  .tracker .n{
+    width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;
+    background:#e6f7f4;border:2px solid #bfe7e2;color:#0e7490;font-size:15px;font-weight:900;
+  }
+  .tracker li.active{border-color:#2dd4bf;background:#e9fbf7;color:#06384a;box-shadow:0 6px 14px rgba(45,212,191,.18)}
+  .tracker li.active .n{background:#0e7490;border-color:#0e7490;color:#fff}
+  .tracker li.done{color:#0a5e6e;border-color:#5eead4;background:#e9fbf7}
+  .tracker li.done .n{background:#14b8a6;border-color:#14b8a6;color:#fff}
+  .tracker .term{direction:ltr;display:inline-block}
+  .fill-demo{
+    width:100%;margin-top:14px;border:0;border-radius:14px;padding:13px 16px;
+    background:#0e7490;color:#fff;font-size:16.5px;font-weight:900;
+    box-shadow:0 10px 20px rgba(14,116,144,.32);transition:transform .15s ease,background .15s ease;
+  }
+  .fill-demo:active{transform:scale(.98)}
+  .fill-demo:hover{background:#0a5e6e}
+  .hint{margin:9px 0 0;text-align:center;font-size:13.5px;color:#5b7d87;font-weight:700;line-height:1.8}
+
+  /* ---------- Phone browser frame ---------- */
+  .phone-col{display:flex;flex-direction:column;align-items:center}
+  .phone{
+    width:min(400px,100%);background:#111;border-radius:44px;padding:11px;
+    box-shadow:0 30px 60px rgba(3,32,46,.35),0 0 0 2px #2b2b2e,inset 0 0 0 2px #000;
+  }
+  .screen{border-radius:35px;overflow:hidden;background:#f6f4f1;display:flex;flex-direction:column;min-height:640px;position:relative}
+  .browser-bar{
+    direction:ltr;background:#2c2c30;color:#fff;padding:12px 16px 11px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .browser-bar .dots{font-size:19px;letter-spacing:2px;color:#e8e8ea;line-height:1;padding-bottom:7px}
+  .url-pill{
+    flex:1;text-align:center;background:#5a5a5f;color:#fff;border-radius:999px;
+    padding:9px 10px;font-size:17px;font-weight:500;letter-spacing:.3px;
+    font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;
+  }
+  .share-ic{color:#fff;display:grid;place-items:center;width:30px}
+  .browser-bottom{
+    direction:ltr;margin-top:auto;background:#2c2c30;color:#d7d7da;
+    display:flex;align-items:center;justify-content:space-between;padding:11px 26px 16px;
+  }
+  .browser-bottom .bb{display:grid;place-items:center;width:34px;height:34px;color:#e8e8ea}
+  .browser-bottom .bb.dim{color:#8e8e93}
+  .browser-bottom .plus{background:#3a3a3f;border-radius:50%}
+  .tabs-count{border:2px solid #e8e8ea;border-radius:8px;width:26px;height:26px;display:grid;place-items:center;font-size:14px;font-weight:700}
+
+  /* ---------- Wegic sign-in screen (as in the photo) ---------- */
+  .wegic{
+    direction:ltr;flex:1;background:#f6f4f1;color:#141414;
+    font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+    padding:64px 19% 30px;position:relative;
+  }
+  .wegic h2{margin:0;font-size:29px;font-weight:700;letter-spacing:-.5px;color:#111}
+  .wegic .sub{margin:7px 0 0;font-size:15.5px;line-height:1.5;color:#222;max-width:300px}
+  .google-btn{
+    margin-top:38px;width:100%;display:flex;align-items:center;justify-content:center;gap:11px;
+    background:#fff;border:1px solid #e7e3de;border-radius:17px;padding:17px 14px;
+    font-size:15.5px;font-weight:700;color:#111;min-height:56px;white-space:nowrap;
+    box-shadow:0 2px 7px rgba(60,50,40,.07);transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .google-btn:active{transform:scale(.985)}
+  .google-btn:hover{box-shadow:0 5px 14px rgba(60,50,40,.13)}
+  .google-btn .g-badge{
+    width:30px;height:40px;border-radius:50%;background:#f4f1ec;display:grid;place-items:center;flex:0 0 36px;
+  }
+  .or-row{display:flex;align-items:center;gap:14px;margin:24px -8px 22px;color:#8a8580;font-size:14px}
+  .or-row::before,.or-row::after{content:"";flex:1;border-top:2px dotted #cfc9c2}
+  .field{position:relative;margin-bottom:15px}
+  .field .f-ic{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#6f6a64;display:grid;place-items:center;pointer-events:none}
+  .field input{
+    width:100%;border:1.5px solid transparent;background:#fff;border-radius:16px;
+    padding:15px 14px 15px 46px;font-size:16px;color:#111;outline:none;min-height:54px;
+    box-shadow:0 2px 7px rgba(60,50,40,.05);transition:border-color .15s ease,box-shadow .15s ease;
+    font-family:inherit;
+  }
+  .field input::placeholder{color:#b7b1aa}
+  .field input:focus{border-color:#111;box-shadow:0 4px 14px rgba(0,0,0,.10)}
+  .field.err input{border-color:#dc2626}
+  .field.ok input{border-color:#14b8a6}
+  .eye{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    width:42px;height:42px;min-height:42px;border:0;background:transparent;color:#8a8580;
+    display:grid;place-items:center;border-radius:50%;
+  }
+  .f-msg{display:none;direction:rtl;text-align:right;font-family:"Cairo",sans-serif;
+    font-size:14px;font-weight:800;color:#dc2626;margin:-6px 4px 12px;line-height:1.7}
+  .f-msg.show{display:block}
+  .forget{
+    display:block;margin:4px 2px 0 auto;background:none;border:0;padding:8px 2px;min-height:40px;
+    font-size:15px;color:#2b2b2b;font-family:inherit;
+  }
+  .login-btn{
+    margin-top:16px;width:100%;background:#000;color:#8f8f8f;border:0;border-radius:17px;
+    padding:16px 10px;font-size:16.5px;font-weight:600;min-height:58px;font-family:inherit;
+    transition:color .2s ease,transform .12s ease,box-shadow .2s ease;
+  }
+  .login-btn.ready{color:#fff;box-shadow:0 12px 24px rgba(0,0,0,.28)}
+  .login-btn:active{transform:scale(.985)}
+  .terms{margin:22px -18px 0;text-align:center;font-size:14.5px;line-height:1.55;color:#8a8580}
+  .terms a{color:#1b8fe0;text-decoration:none;font-weight:500}
+  .shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+
+  /* google picker overlay */
+  .picker{
+    position:absolute;inset:0;background:rgba(20,20,20,.45);z-index:5;
+    display:none;align-items:flex-end;direction:ltr;
+    font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;
+  }
+  .picker.show{display:flex}
+  .picker-sheet{
+    width:100%;background:#fff;border-radius:26px 26px 0 0;padding:22px 24px 26px;
+    animation:rise .3s ease;
+  }
+  @keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .picker-sheet h4{margin:0 0 3px;font-size:21px;font-weight:700;color:#111;text-align:center}
+  .picker-sheet .to{margin:0 0 16px;text-align:center;color:#6f6a64;font-size:15px}
+  .picker-sheet .to b{color:#1b8fe0;font-weight:600}
+  .acct{
+    width:100%;display:flex;align-items:center;gap:13px;text-align:left;
+    background:#fff;border:1.5px solid #e7e3de;border-radius:16px;padding:13px 15px;margin-bottom:11px;min-height:66px;
+  }
+  .acct:active{background:#f6f4f1}
+  .acct .ava{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:19px;font-weight:700}
+  .acct .nm{display:block;font-size:16.5px;font-weight:600;color:#111}
+  .acct .em{display:block;font-size:14px;color:#6f6a64}
+  .picker-note{direction:rtl;text-align:center;font-family:"Cairo",sans-serif;font-size:13.5px;font-weight:800;color:#92400e;background:#fff7e6;border:1px solid #f5c86b;border-radius:11px;padding:8px 10px;margin:2px 0 12px;line-height:1.75}
+  .picker-cancel{width:100%;background:#f1eee9;border:0;border-radius:14px;padding:14px;font-size:16.5px;font-weight:600;color:#111}
+
+  /* success */
+  .success{display:none;text-align:center;padding-top:34px}
+  .success.show{display:block;animation:rise .4s ease}
+  .check-ring{
+    width:96px;height:96px;margin:0 auto 20px;border-radius:50%;
+    background:#e7f8f3;border:3px solid #14b8a6;display:grid;place-items:center;color:#0d9488;
+    box-shadow:0 14px 30px rgba(20,184,166,.25);
+  }
+  .success h3{margin:0;font-size:25px;font-weight:700;color:#111;line-height:1.35}
+  .success .ar{font-family:"Cairo",sans-serif;direction:rtl;margin:14px 0 0;font-size:17.5px;font-weight:800;color:#0a5e6e;line-height:1.95}
+  .success .wait{
+    font-family:"Cairo",sans-serif;direction:rtl;margin:16px 0 0;background:#effaf8;
+    border:1.5px dashed #2dd4bf;border-radius:14px;padding:12px 14px;
+    font-size:15.5px;font-weight:800;color:#06384a;line-height:1.9;
+  }
+  .retry{
+    margin-top:20px;width:100%;background:#000;color:#fff;border:0;border-radius:16px;
+    padding:16px;font-size:17px;font-weight:600;font-family:inherit;min-height:58px;
+  }
+
+  /* start now / magic screen (book) */
+  .start-btn{margin-top:22px;width:100%;background:#000;color:#fff;border:0;border-radius:17px;padding:19px 14px;font-size:20px;font-weight:700;min-height:66px;font-family:inherit;box-shadow:0 12px 24px rgba(0,0,0,.28);transition:transform .12s ease}
+  .start-btn:active{transform:scale(.985)}
+  .wegic.magic-mode{background:#3d3d40;padding:0}
+  .magic{display:none;text-align:center}
+  .magic.show{display:block;animation:rise .4s ease}
+  .magic-top{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#333336;color:#fff;padding:14px 16px;font-size:14px}
+  .magic-top .brand{font-weight:800;font-style:italic}
+  .build-btn{background:#fff;color:#111;border:0;border-radius:12px;padding:11px 16px;font-size:14.5px;font-weight:700;font-family:inherit;min-height:46px;box-shadow:0 8px 18px rgba(0,0,0,.25);transition:transform .12s ease;white-space:nowrap}
+  .build-btn:active{transform:scale(.97)}
+  .magic-body{padding:54px 26px 34px}
+  .magic h3{margin:0;font-size:37px;font-weight:800;line-height:1.22;color:#fff;letter-spacing:-.5px}
+  .magic .magic-sub{margin:16px 0 0;font-size:14.5px;line-height:1.55;color:#d8d8da}
+  .chat-box{margin-top:30px;background:#fff;border-radius:16px;padding:15px;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  .chat-box .ph{color:#9a9a9e;font-size:14.5px;padding:2px 2px 22px;line-height:1.45}
+  .chat-row{display:flex;align-items:center;justify-content:space-between;color:#555;font-size:13px}
+  .chat-row .plus{width:34px;height:34px;border-radius:50%;background:#f1eee9;display:grid;place-items:center;font-size:20px;color:#333}
+  .magic .ar-note{font-family:"Cairo",sans-serif;direction:rtl;margin:24px 26px 30px;background:rgba(255,255,255,.08);border:1.5px dashed #2dd4bf;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:800;color:#ccfbf1;line-height:1.9;text-align:center}
+  .building{display:none;text-align:center;padding-top:40px}
+  .building.show{display:block;animation:rise .4s ease}
+  .spinner{width:74px;height:74px;margin:0 auto 20px;border-radius:50%;border:7px solid #e6f7f4;border-top-color:#14b8a6;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .phone-caption{margin:14px 0 4px;text-align:center;font-size:14px;font-weight:800;color:#5b7d87;line-height:1.85}
+  .phone-caption .term{direction:ltr;display:inline-block;color:#0e7490}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,90px);z-index:80;max-width:min(92vw,440px);
+    background:#03202e;color:#e0f7f3;border:1.5px solid #2dd4bf;border-radius:15px;
+    padding:13px 18px;font-size:15.5px;font-weight:800;line-height:1.8;text-align:center;
+    box-shadow:0 18px 36px rgba(3,32,46,.4);transition:transform .35s ease,opacity .3s ease,visibility .3s;
+    pointer-events:none;opacity:0;visibility:hidden;
+  }
+  .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+  footer{
+    margin-top:26px;color:#e0f7f3;text-align:center;
+    background:linear-gradient(135deg,#03202e,#06384a 60%,#0a5e6e);
+    border-top:3px solid #2dd4bf;padding:22px 16px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  footer .slogan{font-size:23px;font-weight:900;color:#2dd4bf;margin:0}
+  footer .who{direction:ltr;margin:7px 0 0;font-size:16px;font-weight:800;color:#fff}
+  footer .stages2{margin:5px 0 0;font-size:14.5px;font-weight:700;color:#c9f2ec;line-height:1.9}
+  @media(max-width:420px){
+    .wegic{padding:56px 17% 26px}
+    .wegic h2{font-size:28px}
+    .screen{min-height:600px}
+    .badge{font-size:12.5px;padding:5px 11px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<!-- header-unified-1 -->
+<div id="maHeader" data-header-unified="1" style="position:fixed;top:0;left:0;right:0;z-index:1000;margin:0">
+ <div class="ma-in">
+  <div class="ma-row">
+   <img class="ma-logo" src="data:image/webp;base64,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" alt="Mr Ahmed Mashhout">
+   <div class="ma-mid">
+    <span class="ma-chip">ICT Prep 2</span>
+    <div class="ma-title" dir="ltr">Creating your website with the help of AI</div>
+    <div class="ma-sub" dir="rtl">إنشاء موقعك بمساعدة الذكاء الاصطناعي</div>
+   </div>
+   <div class="ma-grade"><span class="g1">الصف</span><span class="g2">الثاني الإعدادي</span></div>
+  </div>
+  <div class="ma-prep">
+   <div><div class="ma-prep-l">Prepared by</div><div class="ma-prep-n">Mr Ahmed Mashhout Ict &amp; programming</div></div>
+   <div class="ma-levels" dir="rtl"><div class="l1">ابتدائي وإعدادي وثانوي</div><div class="l2">عام ولغات</div></div>
+  </div>
+ </div>
+ <div class="ma-prog"><div class="ma-prog-in" dir="ltr">
+  <div class="ma-prog-lbl" dir="rtl"><span class="ma-dot"></span><span id="progressLabel">الخطوة 1: إنشاء حساب على Wegic</span></div>
+  <div class="ma-track"><div id="progressFill" style="width:12%"></div></div>
+  <div id="progressPct">٪١٢</div>
+ </div></div>
+</div>
+
+<main>
+  <div class="step-head">
+    <span class="step-chip">الخطوة ١</span>
+    <h2>إنشاء حساب على Wegic</h2>
+    <p class="en">Create an Account on Wegic</p>
+  </div>
+
+  <div class="grid">
+    <section>
+      <div class="card">
+        <h3>
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          هنعمل إيه في الخطوة دي؟
+        </h3>
+        <p>
+          قبل ما نبني موقعنا، لازم نعمل حساب على موقع
+          <span class="term">Wegic</span>
+          عشان الموقع يحفظ شغلنا وأفكارنا وما تضيعش مننا.
+          الشاشة اللي قدامك دي محاكاة واقعية لشاشة
+          <span class="term">Sign in</span>
+          (تسجيل الدخول) في الموقع الحقيقي، وهتتفاعل معاها بنفسك خطوة خطوة.
+        </p>
+        <div class="task">
+          مهمتك يا بطل: أنشئ حسابك التجريبي دلوقتي، إما بالضغط على
+          <span class="term">Continue with Google</span>
+          أو بكتابة بريد إلكتروني وكلمة مرور تجريبية، وبعدين اضغط
+          <span class="term">Login / Sign up</span>،
+          وبعد إنشاء الحساب اضغط
+          <span class="term">Start Now</span>
+          وبعدين
+          <span class="term">Build Your Site</span>
+          زي خطوات الكتاب بالضبط.
+        </div>
+      </div>
+
+      <div class="alert" role="note">
+        <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+        <div>
+          <b>تنبيه أمان مهم</b>
+          <p>
+            دي محاكاة للتدريب بس، فما تكتبش كلمة مرورك الحقيقية أبدًا.
+            استخدم بريدًا وكلمة مرور تجريبية، زي
+            <span class="term">student@example.com</span>
+            وكلمة مرور من عندك للتجربة.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          امشِ معايا خطوة خطوة
+        </h3>
+        <ul class="tracker" id="tracker">
+          <li class="active" data-step="choose"><span class="n">1</span><span>اختر طريقة إنشاء الحساب: <span class="term">Google</span> أو البريد الإلكتروني</span></li>
+          <li data-step="fill"><span class="n">2</span><span>اكتب البريد التجريبي وكلمة المرور التجريبية</span></li>
+          <li data-step="submit"><span class="n">3</span><span>اضغط <span class="term">Login / Sign up</span> لإنشاء الحساب</span></li>
+          <li data-step="done"><span class="n">4</span><span>اتأكد إن الحساب اتعمل بنجاح</span></li>
+          <li data-step="start"><span class="n">5</span><span>اضغط <span class="term">Start Now</span> واتبع الخطوات</span></li>
+          <li data-step="build"><span class="n">6</span><span>اضغط <span class="term">Build Your Site</span> لبدء بناء الموقع</span></li>
+        </ul>
+        <button class="fill-demo" id="fillDemo" type="button">املأ لي بيانات تجريبية جاهزة</button>
+        <p class="hint">أو اكتب البيانات بنفسك في الشاشة، وده الأفضل عشان تتدرب بإيدك.</p>
+      </div>
+    </section>
+
+    <section class="phone-col" aria-label="محاكاة شاشة إنشاء حساب Wegic">
+      <div class="phone">
+        <div class="screen">
+          <div class="browser-bar">
+            <span class="dots">•••</span>
+            <span class="url-pill">wegic.ai</span>
+            <span class="share-ic" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M7 8l5-5 5 5"/><path d="M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>
+            </span>
+          </div>
+
+          <div class="wegic" id="wegicScreen">
+            <div id="signInForm">
+              <h2>Sign in</h2>
+              <p class="sub">Sign in so Kimmy can remember your ideas</p>
+
+              <button class="google-btn" id="googleBtn" type="button">
+                <span class="g-badge">
+                  <svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+                </span>
+                Continue with Google
+              </button>
+
+              <div class="or-row"><span>or</span></div>
+
+              <form id="accountForm" novalidate>
+                <div class="field" id="emailField">
+                  <span class="f-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg></span>
+                  <input id="email" type="email" inputmode="email" autocomplete="off" placeholder="Email" aria-label="Email">
+                </div>
+                <p class="f-msg" id="emailMsg"></p>
+
+                <div class="field" id="passField">
+                  <span class="f-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></span>
+                  <input id="password" type="password" autocomplete="off" placeholder="Password" aria-label="Password">
+                </div>
+                <p class="f-msg" id="passMsg"></p>
+
+                <button class="forget" id="forgetBtn" type="button">Forget Password?</button>
+
+                <button class="login-btn" id="loginBtn" type="submit">Login / Sign up</button>
+              </form>
+
+              <p class="terms">
+                By creating an account you<br>
+                agree with our<a href="#" data-terms="Terms of Service">Terms of Service</a>,<br>
+                <a href="#" data-terms="Privacy Policy">Privacy Policy</a>
+              </p>
+            </div>
+
+            <div class="success" id="successBox">
+              <div class="check-ring">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <h3>Account created<br>successfully</h3>
+              <p class="ar">أحسنت يا بطل! تم إنشاء حسابك التجريبي على Wegic بنجاح، وبكده أكملت إنشاء الحساب.</p>
+              <p class="wait">دلوقتي اضغط Start Now واتبع الخطوات، زي الكتاب بالضبط.</p>
+              <button class="start-btn" id="startNowBtn" type="button">Start Now</button>
+            </div>
+
+
+            <div class="magic" id="magicBox">
+              <div class="magic-top"><span class="brand">Wegic</span><span>🌐 English ▾</span><span>Log in</span><button class="build-btn" id="buildBtn" type="button">Build Your Site</button></div>
+              <div class="magic-body">
+                <h3>Magic Your Site<br>Chat by Chat</h3>
+                <p class="magic-sub">Hey, I’m Kimmy. Chat with me, share your website vision, and we’ll build it in minutes.</p>
+                <div class="chat-box">
+                  <div class="ph">Describe your website, e.g. a reading club for my school…</div>
+                  <div class="chat-row"><span class="plus">+</span><span>Build a Chat&nbsp;&nbsp;Build a Website</span><span>↑</span></div>
+                </div>
+              </div>
+              <p class="ar-note">دي شاشة الكتاب بالضبط: اضغط Build Your Site اللي فوق عشان نبدأ بناء موقعنا.</p>
+            </div>
+
+            <div class="building" id="buildingBox">
+              <div class="spinner"></div>
+              <h3 style="margin:0;font-size:25px;font-weight:700;color:#111">Building your site…</h3>
+              <p class="ar" style="font-family:'Cairo',sans-serif;direction:rtl;margin:14px 0 0;font-size:17.5px;font-weight:800;color:#0a5e6e;line-height:1.95">ممتاز يا بطل! ضغطت Build Your Site، وكده جاهزين نحدد نوع الموقع في الخطوة الجاية مع مستر أحمد.</p>
+              <button class="retry" id="retryBtn" type="button">Try again · جرّب مرة تانية</button>
+            </div>
+
+            <div class="picker" id="picker" role="dialog" aria-label="اختيار حساب Google التجريبي">
+              <div class="picker-sheet">
+                <h4>Choose an account</h4>
+                <p class="to">to continue to <b>wegic.ai</b></p>
+                <p class="picker-note">دي محاكاة للتدريب: اختر حسابًا تجريبيًا، وما تستخدمش حسابك الحقيقي هنا.</p>
+                <button class="acct" type="button" data-acct="Student Demo">
+                  <span class="ava" style="background:#0e7490">S</span>
+                  <span><span class="nm">Student Demo</span><span class="em">student@example.com</span></span>
+                </button>
+                <button class="acct" type="button" data-acct="ICT Student">
+                  <span class="ava" style="background:#14b8a6">I</span>
+                  <span><span class="nm">ICT Student</span><span class="em">ict.student@example.com</span></span>
+                </button>
+                <button class="picker-cancel" id="pickerCancel" type="button">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="browser-bottom" aria-hidden="true">
+            <span class="bb"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M18.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" fill="currentColor" stroke="none"/></svg></span>
+            <span class="bb"><span class="tabs-count">6</span></span>
+            <span class="bb plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            <span class="bb dim"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+            <span class="bb"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <p class="phone-caption">محاكاة واقعية لشاشة <span class="term">Sign in</span> في موقع <span class="term">wegic.ai</span> — جرّب بإيدك جوه الشاشة.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p class="slogan">افهم، طبّق، ابتكر</p>
+  <p class="who">Mr Ahmed Mashhout Ict &amp; Programming</p>
+  <p class="stages2">ابتدائي / إعدادي / ثانوي<br>عام ولغات</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var header=document.getElementById('maHeader');
+  function setH(){document.documentElement.style.setProperty('--ma-h',header.offsetHeight+'px');}
+  setH();window.addEventListener('resize',setH);setTimeout(setH,300);
+  var email=document.getElementById('email');
+  var password=document.getElementById('password');
+  var emailField=document.getElementById('emailField');
+  var passField=document.getElementById('passField');
+  var emailMsg=document.getElementById('emailMsg');
+  var passMsg=document.getElementById('passMsg');
+  var loginBtn=document.getElementById('loginBtn');
+  var picker=document.getElementById('picker');
+  var signInForm=document.getElementById('signInForm');
+  var successBox=document.getElementById('successBox');
+  var toast=document.getElementById('toast');
+  var toastTimer=null;
+  var done=false;
+
+
+  function showToast(text){
+    toast.textContent=text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},4200);
+  }
+  function setTracker(state){
+    var order=['choose','fill','submit','done','start','build'];
+    var idx=order.indexOf(state);
+    var items=document.querySelectorAll('#tracker li');
+    items.forEach(function(li,i){
+      li.classList.remove('active','done');
+      var n=li.querySelector('.n');
+      if(i<idx||state==='done'&&i<=idx){li.classList.add('done');n.textContent='✓';}
+      else if(i===idx){li.classList.add('active');n.textContent=String(i+1);}
+      else{n.textContent=String(i+1);}
+    });
+  }
+  function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());}
+  function refresh(){
+    var eOk=validEmail(email.value);
+    var pOk=password.value.length>=6;
+    emailField.classList.toggle('ok',eOk&&email.value.trim()!=='');
+    passField.classList.toggle('ok',pOk);
+    loginBtn.classList.toggle('ready',eOk&&pOk);
+    if(done)return;
+    if(email.value.trim()!==''||password.value!==''){
+      setTracker(eOk&&pOk?'submit':'fill');
+    }
+  }
+  function fieldError(field,msgEl,text){
+    field.classList.add('err');field.classList.remove('ok');
+    msgEl.textContent=text;msgEl.classList.add('show');
+    field.classList.remove('shake');void field.offsetWidth;field.classList.add('shake');
+  }
+  function clearError(field,msgEl){
+    field.classList.remove('err');msgEl.classList.remove('show');msgEl.textContent='';
+  }
+  email.addEventListener('input',function(){clearError(emailField,emailMsg);refresh();});
+  password.addEventListener('input',function(){clearError(passField,passMsg);refresh();});
+  email.addEventListener('focus',function(){if(!done)setTracker('fill');});
+  password.addEventListener('focus',function(){if(!done)setTracker('fill');});
+
+
+  document.getElementById('fillDemo').addEventListener('click',function(){
+    if(done){resetAll();}
+    email.value='student@example.com';
+    password.value='demo1234';
+    clearError(emailField,emailMsg);clearError(passField,passMsg);
+    refresh();
+    showToast('تم ملء بيانات تجريبية جاهزة. دلوقتي اضغط Login / Sign up عشان تنشئ الحساب.');
+    document.querySelector('.phone-col').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+
+  document.getElementById('googleBtn').addEventListener('click',function(){
+    if(!done)setTracker('fill');
+    picker.classList.add('show');
+  });
+  document.getElementById('pickerCancel').addEventListener('click',function(){
+    picker.classList.remove('show');
+    if(!done)setTracker('choose');
+    showToast('تمام، تقدر تنشئ الحساب بالبريد الإلكتروني التجريبي بدل Google.');
+  });
+  picker.addEventListener('click',function(ev){
+    if(ev.target===picker){picker.classList.remove('show');}
+  });
+  document.querySelectorAll('.acct').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      picker.classList.remove('show');
+      succeed('أحسنت يا بطل! سجلت دخولك بالحساب التجريبي '+btn.getAttribute('data-acct')+' وتم إنشاء حسابك على Wegic بنجاح، وبكده أكملت إنشاء الحساب.');
+    });
+  });
+
+  document.getElementById('forgetBtn').addEventListener('click',function(){
+    showToast('لو نسيت كلمة المرور في الموقع الحقيقي، الرابط ده بيبعتلك رسالة على بريدك عشان تعمل كلمة مرور جديدة. في التدريب ده اكتب كلمة مرور تجريبية جديدة وكمل.');
+  });
+  document.querySelectorAll('[data-terms]').forEach(function(a){
+    a.addEventListener('click',function(ev){
+      ev.preventDefault();
+      showToast('في الموقع الحقيقي، الضغط هنا بيفتح صفحة '+a.getAttribute('data-terms')+' عشان تقرأ الشروط قبل إنشاء الحساب.');
+    });
+  });
+
+  document.getElementById('accountForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var ok=true;
+    if(email.value.trim()===''){
+      fieldError(emailField,emailMsg,'اكتب البريد الإلكتروني التجريبي الأول، زي student@example.com');
+      ok=false;
+    }else if(!validEmail(email.value)){
+      fieldError(emailField,emailMsg,'البريد الإلكتروني مش مكتوب صح. اتأكد إنه فيه @ ونقطة، زي student@example.com');
+      ok=false;
+    }
+    if(password.value===''){
+      fieldError(passField,passMsg,'اكتب كلمة مرور تجريبية، وما تكتبش كلمة مرورك الحقيقية أبدًا.');
+      ok=false;
+    }else if(password.value.length<6){
+      fieldError(passField,passMsg,'كلمة المرور التجريبية لازم تكون 6 حروف أو أرقام على الأقل.');
+      ok=false;
+    }
+    if(!ok){
+      setTracker('fill');
+      showToast('راجع الخانات اللي عليها علامة حمراء وصححها، وبعدين حاول تاني.');
+      return;
+    }
+    loginBtn.textContent='Creating account…';
+    loginBtn.disabled=true;
+    setTimeout(function(){
+      loginBtn.textContent='Login / Sign up';
+      loginBtn.disabled=false;
+      succeed('أحسنت يا بطل! تم إنشاء حسابك التجريبي على Wegic بنجاح، وبكده أكملت إنشاء الحساب.');
+    },900);
+  });
+
+  function succeed(arText){
+    done=true;
+    signInForm.style.display='none';
+    successBox.classList.add('show');
+    successBox.querySelector('.ar').textContent=arText;
+    setTracker('start');
+    document.getElementById('progressFill').style.width='24%';
+    document.getElementById('progressPct').textContent='٪٢٤';
+    document.getElementById('progressLabel').textContent='الخطوة 2: اضغط Start Now ثم Build Your Site';
+    showToast('Account created successfully — دلوقتي اضغط Start Now.');
+    successBox.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  function resetAll(){
+    done=false;
+    signInForm.style.display='';
+    successBox.classList.remove('show');
+    document.getElementById('magicBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('magic-mode');
+    document.getElementById('buildingBox').classList.remove('show');
+    email.value='';password.value='';password.type='password';
+    clearError(emailField,emailMsg);clearError(passField,passMsg);
+    emailField.classList.remove('ok');passField.classList.remove('ok');
+    loginBtn.classList.remove('ready');
+    setTracker('choose');
+    document.getElementById('progressFill').style.width='12%';
+    document.getElementById('progressPct').textContent='٪١٢';
+    document.getElementById('progressLabel').textContent='الخطوة 1: إنشاء حساب على Wegic';
+  }
+
+  document.getElementById('startNowBtn').addEventListener('click',function(){
+    successBox.classList.remove('show');
+    document.getElementById('wegicScreen').classList.add('magic-mode');document.getElementById('magicBox').classList.add('show');
+    setTracker('build');
+    document.getElementById('progressFill').style.width='30%';
+    document.getElementById('progressPct').textContent='٪٣٠';
+    showToast('Magic Your Site Chat by Chat — دلوقتي اضغط Build Your Site.');
+    document.getElementById('magicBox').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  document.getElementById('buildBtn').addEventListener('click',function(){
+    document.getElementById('magicBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('magic-mode');
+    document.getElementById('buildingBox').classList.add('show');
+    setTracker('build');
+    document.querySelectorAll('#tracker li').forEach(function(li){li.classList.remove('active');li.classList.add('done');li.querySelector('.n').textContent='✓';});
+    document.getElementById('progressFill').style.width='36%';
+    document.getElementById('progressPct').textContent='٪٣٦';
+    document.getElementById('progressLabel').textContent='أكملت الخطوة 2: Start Now ثم Build Your Site ✓';
+    showToast('Build Your Site — أحسنت يا بطل، استنى الخطوة الجاية مع مستر أحمد.');
+    document.getElementById('buildingBox').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  document.getElementById('retryBtn').addEventListener('click',function(){
+    resetAll();
+    showToast('يلا جرّب مرة تانية بنفسك من الأول.');
+  });
+})();
+</script>
+</body>
+</html>
