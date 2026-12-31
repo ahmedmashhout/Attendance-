@@ -395,6 +395,55 @@ body{padding-top:var(--ma-h,150px)}
     .build-btn{padding:8px 9px;font-size:11.5px}
     .magic h3{font-size:29px}
   }
+
+  /* determine website type / Kimmy window (Ahmed's real Wegic screenshot) */
+  .wegic.type-mode{background:#f7f5f2;padding:0}
+  .kimmy{display:none;direction:ltr;text-align:left;color:#111;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;padding:18px 24px 14px;min-height:100%}
+  .kimmy.show{display:block;animation:rise .4s ease}
+  .kimmy-menu{width:44px;height:44px;border:1px solid #eee9e3;background:#fff;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 8px rgba(60,50,40,.06);color:#111;margin:0 0 28px -8px}
+  .kimmy h3{margin:0;font-size:34px;line-height:1.18;font-weight:750;letter-spacing:-1.1px;color:#111}
+  .kimmy .kimmy-intro{margin:18px 0 0;font-size:16.5px;line-height:1.42;color:#222;letter-spacing:-.15px}
+  .kimmy-options{position:relative;margin-top:4px;padding-right:92px;min-height:292px}
+  .kimmy-option{display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;text-align:left;padding:13px 2px;color:#111;font:inherit;font-size:17.5px;font-weight:500;letter-spacing:-.25px;cursor:pointer;border-radius:12px}
+  .kimmy-option svg{flex:0 0 25px}
+  .kimmy-option:hover,.kimmy-option.selected{background:#fff;box-shadow:0 3px 12px rgba(60,50,40,.07)}
+  .kimmy-character{position:absolute;right:2px;bottom:10px;width:82px;height:104px;filter:drop-shadow(0 8px 8px rgba(180,50,50,.16))}
+  .prompt-composer{margin-top:8px;background:#fff;border:1px solid #eee9e3;border-radius:24px;padding:17px 16px 13px;box-shadow:0 5px 18px rgba(60,50,40,.06);position:relative}
+  .prompt-composer textarea{width:100%;border:0;outline:0;resize:none;background:transparent;color:#111;font:inherit;font-size:14.5px;line-height:1.4;min-height:58px;padding:0 54px 0 0}
+  .prompt-composer textarea::placeholder{color:#aaa49d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prompt-tab{position:absolute;top:14px;right:14px;border:1px solid #e5e0da;background:#fff;color:#aaa49d;border-radius:9px;padding:4px 9px;font-size:13px;font-family:inherit}
+  .prompt-tools{display:flex;align-items:center;gap:12px;margin-top:2px}
+  .prompt-tool{width:42px;height:42px;border:0;background:transparent;color:#111;display:grid;place-items:center;border-radius:50%;font-size:28px;font-weight:300}
+  .prompt-send{margin-left:auto;width:50px;height:50px;border:1px solid #eee9e3;background:#fbfaf8;color:#aaa49d;border-radius:15px;display:grid;place-items:center;transition:all .2s}
+  .prompt-send.ready{background:#111;color:#fff;border-color:#111;box-shadow:0 8px 18px rgba(0,0,0,.2)}
+  .prompt-msg{display:none;direction:rtl;text-align:right;font-family:"Cairo",sans-serif;font-size:14px;font-weight:800;line-height:1.75;color:#b45309;background:#fff7e6;border:1px solid #f5c86b;border-radius:12px;padding:8px 11px;margin-top:10px}
+  .prompt-msg.show{display:block}
+  .kimmy-foot{display:flex;justify-content:space-between;gap:10px;margin-top:11px;color:#aaa49d;font-size:13.5px;white-space:nowrap}
+  .type-success{display:none;text-align:center;padding:38px 8px 24px}
+  .type-success.show{display:block;animation:rise .4s ease}
+  .type-success h3{font-size:28px;letter-spacing:-.6px}
+  .type-success .prompt-result{direction:ltr;text-align:left;background:#fff;border:1px solid #eee9e3;border-radius:17px;padding:15px 16px;margin-top:20px;font-size:16px;line-height:1.55;box-shadow:0 5px 16px rgba(60,50,40,.06)}
+  .type-success .ar{font-family:"Cairo",sans-serif;direction:rtl;margin:16px 0 0;font-size:17px;font-weight:800;color:#0a5e6e;line-height:1.95}
+  .type-success .wait{font-family:"Cairo",sans-serif;direction:rtl;margin:15px 0 0;background:#effaf8;border:1.5px dashed #2dd4bf;border-radius:14px;padding:12px 14px;font-size:15.5px;font-weight:800;color:#06384a;line-height:1.9}
+  .edit-prompt{margin-top:18px;width:100%;background:#000;color:#fff;border:0;border-radius:16px;padding:15px;font-size:16.5px;font-weight:650;font-family:inherit;min-height:56px}
+  @media(max-width:520px){
+    .kimmy{padding:16px 20px 13px}
+    .kimmy-menu{margin-bottom:24px}
+    .kimmy h3{font-size:31px}
+    .kimmy .kimmy-intro{font-size:15.8px}
+    .kimmy-options{padding-right:78px;min-height:282px}
+    .kimmy-option{font-size:16.5px;padding:12px 1px;gap:12px}
+    .kimmy-character{width:72px;height:92px;right:0}
+    .kimmy-foot{font-size:12.5px}
+  }
+  @media(max-width:360px){
+    .kimmy{padding-left:16px;padding-right:16px}
+    .kimmy h3{font-size:28px}
+    .kimmy-options{padding-right:64px}
+    .kimmy-option{font-size:15.5px;gap:9px}
+    .kimmy-character{width:60px;height:78px}
+    .kimmy-foot{font-size:11.5px}
+  }
   @media(prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
     html{scroll-behavior:auto}
@@ -429,14 +478,14 @@ body{padding-top:var(--ma-h,150px)}
 
 <main>
   <div class="step-head">
-    <span class="step-chip">الخطوة ١</span>
-    <h2>إنشاء حساب على Wegic</h2>
-    <p class="en">Create an Account on Wegic</p>
+    <span class="step-chip" id="stepChip">الخطوة ١</span>
+    <h2 id="stepTitle">إنشاء حساب على Wegic</h2>
+    <p class="en" id="stepSubtitle">Create an Account on Wegic</p>
   </div>
 
   <div class="grid">
     <section>
-      <div class="card">
+      <div class="card" id="explainCard">
         <h3>
           <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
           هنعمل إيه في الخطوة دي؟
@@ -462,7 +511,7 @@ body{padding-top:var(--ma-h,150px)}
         </div>
       </div>
 
-      <div class="alert" role="note">
+      <div class="alert" id="safetyAlert" role="note">
         <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
         <div>
           <b>تنبيه أمان مهم</b>
@@ -487,6 +536,9 @@ body{padding-top:var(--ma-h,150px)}
           <li data-step="done"><span class="n">4</span><span>اتأكد إن الحساب اتعمل بنجاح</span></li>
           <li data-step="start"><span class="n">5</span><span>اضغط <span class="term">Start Now</span> واتبع الخطوات</span></li>
           <li data-step="build"><span class="n">6</span><span>اضغط <span class="term">Build Your Site</span> لبدء بناء الموقع</span></li>
+          <li data-step="type" hidden><span class="n">7</span><span>حدّد نوع الموقع أو اختر من اختيارات <span class="term">Kimmy</span></span></li>
+          <li data-step="prompt" hidden><span class="n">8</span><span>اكتب أمر <span class="term">Prompt</span> واضح ومحدد في خانة الكتابة</span></li>
+          <li data-step="send" hidden><span class="n">9</span><span>اضغط سهم الإرسال عشان <span class="term">Kimmy</span> تبدأ</span></li>
         </ul>
         <button class="fill-demo" id="fillDemo" type="button">املأ لي بيانات تجريبية جاهزة</button>
         <p class="hint">أو اكتب البيانات بنفسك في الشاشة، وده الأفضل عشان تتدرب بإيدك.</p>
@@ -567,6 +619,84 @@ body{padding-top:var(--ma-h,150px)}
               <p class="ar-note">دي شاشة الكتاب بالضبط: اضغط Build Your Site اللي فوق عشان نبدأ بناء موقعنا.</p>
             </div>
 
+
+            <div class="kimmy" id="kimmyBox">
+              <div id="kimmyMain">
+                <button class="kimmy-menu" id="kimmyMenu" type="button" aria-label="القائمة">
+                  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+                <h3>👋 Good morning, Let’s<br>build your website.</h3>
+                <p class="kimmy-intro">I’m Kimmy, your website consultant, trusted by over a million users. Tell me your idea, and I’ll help you build and refine it.</p>
+
+                <div class="kimmy-options" aria-label="اختيارات نوع الموقع">
+                  <button class="kimmy-option" type="button" data-prompt="Create a website to showcase my school reading club, its activities, and reading recommendations.">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>
+                    Showcase my business
+                  </button>
+                  <button class="kimmy-option" type="button" data-prompt="Create a website for an ICT tutoring service to get more student clients and show lesson details.">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M7.5 17.5h6"/></svg>
+                    Get more clients
+                  </button>
+                  <button class="kimmy-option" type="button" data-prompt="Create a website to launch a new educational product for school students and explain its benefits.">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2M14 4c3-2 7-2 7-2s0 4-2 7l-8 8-5-5 8-8z"/><circle cx="15" cy="9" r="2"/></svg>
+                    Launch a product
+                  </button>
+                  <button class="kimmy-option" type="button" data-prompt="Create a website to promote a school technology event with its date, activities, and registration form.">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 1 11 5V5L7 10H3v1z"/><path d="M7 15v4a2 2 0 0 0 4 0v-3"/></svg>
+                    Promote an event
+                  </button>
+                  <button class="kimmy-option" type="button" data-prompt="Create a website to present my ICT projects, school work, and programming achievements.">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18M10 13v2h4v-2"/></svg>
+                    Present my work
+                  </button>
+                  <button class="kimmy-option" type="button" data-prompt="Create a website to sell educational products online with product pages and contact information.">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-1-1.8-1.5-3-1.5-2 0-3.5 1.1-3.5 2.6 0 3.8 7 2 7 5 0 1.5-1.6 2.6-3.7 2.6-1.4 0-2.7-.6-3.5-1.7M12 5v14"/></svg>
+                    Sell products
+                  </button>
+
+                  <svg class="kimmy-character" viewBox="0 0 82 104" role="img" aria-label="شخصية Kimmy الحمراء">
+                    <path d="M18 48c-8 3-13 10-14 19" fill="none" stroke="#e85d63" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M64 48c8 3 13 10 14 19" fill="none" stroke="#e85d63" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M31 76v18M52 76v18" stroke="#e85d63" stroke-width="9" stroke-linecap="round"/>
+                    <ellipse cx="29" cy="98" rx="10" ry="5" fill="#d94f57"/><ellipse cx="54" cy="98" rx="10" ry="5" fill="#d94f57"/>
+                    <rect x="13" y="8" width="56" height="70" rx="15" fill="#ef6a6e"/>
+                    <rect x="13" y="8" width="56" height="70" rx="15" fill="url(#kimmyShade)"/>
+                    <defs><linearGradient id="kimmyShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#9f2530" stop-opacity=".18"/></linearGradient></defs>
+                    <ellipse cx="32" cy="38" rx="8" ry="11" fill="#fff"/><ellipse cx="51" cy="38" rx="8" ry="11" fill="#fff"/>
+                    <circle cx="33" cy="40" r="4.2" fill="#161616"/><circle cx="50" cy="40" r="4.2" fill="#161616"/>
+                    <circle cx="34.5" cy="38.5" r="1.3" fill="#fff"/><circle cx="51.5" cy="38.5" r="1.3" fill="#fff"/>
+                  </svg>
+                </div>
+
+                <form class="prompt-composer" id="promptForm">
+                  <textarea id="promptInput" rows="2" placeholder="Create a website to launch a new pr..." aria-label="اكتب أمر Prompt للذكاء الاصطناعي"></textarea>
+                  <button class="prompt-tab" id="promptTab" type="button">Tab</button>
+                  <div class="prompt-tools">
+                    <button class="prompt-tool" id="promptPlus" type="button" aria-label="إضافة">+</button>
+                    <button class="prompt-tool" id="promptMic" type="button" aria-label="إدخال صوتي" style="margin-left:auto">
+                      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>
+                    </button>
+                    <button class="prompt-send" id="promptSend" type="submit" aria-label="إرسال الأمر">
+                      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                    </button>
+                  </div>
+                </form>
+                <p class="prompt-msg" id="promptMsg" role="status"></p>
+                <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 100</span></div>
+              </div>
+
+              <div class="type-success" id="typeSuccess">
+                <div class="check-ring">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                </div>
+                <h3>Great! Kimmy understood<br>your website type.</h3>
+                <div class="prompt-result" id="promptResult"></div>
+                <p class="ar">ممتاز يا بطل! حددت نوع الموقع وكتبت أمر Prompt واضح ومحدد، فالذكاء الاصطناعي فهم المطلوب.</p>
+                <p class="wait">استنى الخطوة الجاية مع مستر أحمد عشان نكمل بناء الموقع.</p>
+                <button class="edit-prompt" id="editPromptBtn" type="button">Edit Prompt · عدّل الأمر</button>
+              </div>
+            </div>
+
             <div class="building" id="buildingBox">
               <div class="spinner"></div>
               <h3 style="margin:0;font-size:25px;font-weight:700;color:#111">Building your site…</h3>
@@ -641,7 +771,7 @@ body{padding-top:var(--ma-h,150px)}
     toastTimer=setTimeout(function(){toast.classList.remove('show')},4200);
   }
   function setTracker(state){
-    var order=['choose','fill','submit','done','start','build'];
+    var order=['choose','fill','submit','done','start','build','type','prompt','send'];
     var idx=order.indexOf(state);
     var items=document.querySelectorAll('#tracker li');
     items.forEach(function(li,i){
@@ -679,6 +809,14 @@ body{padding-top:var(--ma-h,150px)}
 
 
   document.getElementById('fillDemo').addEventListener('click',function(){
+    if(document.getElementById('kimmyBox').classList.contains('show')){
+      var pi=document.getElementById('promptInput');
+      pi.value='Create a website for my school reading club with book recommendations, club activities, and a contact page.';
+      pi.dispatchEvent(new Event('input'));
+      document.querySelector('.phone-col').scrollIntoView({behavior:'smooth',block:'center'});
+      showToast('ده مثال Prompt واضح ومحدد. راجعه وعدّله، وبعدين اضغط سهم الإرسال.');
+      return;
+    }
     if(done){resetAll();}
     email.value='student@example.com';
     password.value='demo1234';
@@ -766,6 +904,17 @@ body{padding-top:var(--ma-h,150px)}
     successBox.classList.remove('show');
     document.getElementById('magicBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('magic-mode');
     document.getElementById('buildingBox').classList.remove('show');
+    document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');
+    document.getElementById('kimmyMain').style.display='';document.getElementById('typeSuccess').classList.remove('show');
+    document.getElementById('promptInput').value='';document.getElementById('promptSend').classList.remove('ready');
+    document.getElementById('promptMsg').classList.remove('show');
+    document.querySelectorAll('.kimmy-option').forEach(function(b){b.classList.remove('selected')});
+    document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"]').forEach(function(li){li.hidden=true});
+    document.getElementById('stepChip').textContent='الخطوة ١';
+    document.getElementById('stepTitle').removeAttribute('dir');document.getElementById('stepTitle').textContent='إنشاء حساب على Wegic';
+    document.getElementById('stepSubtitle').textContent='Create an Account on Wegic';
+    document.getElementById('safetyAlert').style.display='';
+    document.getElementById('fillDemo').textContent='املأ لي بيانات تجريبية جاهزة';
     email.value='';password.value='';password.type='password';
     clearError(emailField,emailMsg);clearError(passField,passMsg);
     emailField.classList.remove('ok');passField.classList.remove('ok');
@@ -785,17 +934,110 @@ body{padding-top:var(--ma-h,150px)}
     showToast('Magic Your Site Chat by Chat — دلوقتي اضغط Build Your Site.');
     document.getElementById('magicBox').scrollIntoView({behavior:'smooth',block:'center'});
   });
-  document.getElementById('buildBtn').addEventListener('click',function(){
-    document.getElementById('magicBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('magic-mode');
-    document.getElementById('buildingBox').classList.add('show');
-    setTracker('build');
-    document.querySelectorAll('#tracker li').forEach(function(li){li.classList.remove('active');li.classList.add('done');li.querySelector('.n').textContent='✓';});
-    document.getElementById('progressFill').style.width='36%';
-    document.getElementById('progressPct').textContent='٪٣٦';
-    document.getElementById('progressLabel').textContent='أكملت الخطوة 2: Start Now ثم Build Your Site ✓';
-    showToast('Build Your Site — أحسنت يا بطل، استنى الخطوة الجاية مع مستر أحمد.');
-    document.getElementById('buildingBox').scrollIntoView({behavior:'smooth',block:'center'});
+  function showTypeStep(){
+    document.getElementById('magicBox').classList.remove('show');
+    var screen=document.getElementById('wegicScreen');
+    screen.classList.remove('magic-mode');screen.classList.add('type-mode');
+    document.getElementById('kimmyBox').classList.add('show');
+    document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"]').forEach(function(li){li.hidden=false});
+    setTracker('type');
+    document.getElementById('stepChip').textContent='الخطوة ٢';
+    var title=document.getElementById('stepTitle');
+    title.setAttribute('dir','ltr');title.textContent='First: Determine the Type of Website';
+    document.getElementById('stepSubtitle').textContent='أولًا: حدّد نوع الموقع';
+    document.getElementById('explainCard').innerHTML=
+      '<h3><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>شرح الكتاب</h3>'+
+      '<p dir="ltr" style="text-align:left"><span class="term">Tell the AI what type of website you want to create. Be clear and specific to get the best results.</span></p>'+
+      '<p style="margin-top:8px">قول للذكاء الاصطناعي نوع الموقع اللي عايز تنشئه، وخلي كلامك واضح ومحدد عشان تحصل على أفضل نتيجة.</p>'+
+      '<div class="task">مهمتك يا بطل: في خانة الكتابة <span class="term">writing space</span> اكتب أمرًا للذكاء الاصطناعي <span class="term">Prompt</span> بنفسك، أو اختر واحدًا من اختيارات <span class="term">Kimmy</span> وبعدين عدّله وخليه واضح ومحدد، واضغط سهم الإرسال.</div>';
+    document.getElementById('safetyAlert').style.display='none';
+    document.getElementById('fillDemo').textContent='اكتب لي مثال Prompt واضح';
+    document.getElementById('progressFill').style.width='42%';
+    document.getElementById('progressPct').textContent='٪٤٢';
+    document.getElementById('progressLabel').textContent='الخطوة 2: حدّد نوع الموقع';
+    document.querySelector('.phone-caption').innerHTML='محاكاة واقعية لنافذة <span class="term">Kimmy</span> في موقع <span class="term">wegic.ai</span> — اكتب أمرك بنفسك جوه الشاشة.';
+    showToast('First: Determine the Type of Website — اكتب Prompt واضح ومحدد أو اختر من اختيارات Kimmy.');
+    document.getElementById('kimmyBox').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  document.getElementById('buildBtn').addEventListener('click',showTypeStep);
+
+  var promptInput=document.getElementById('promptInput');
+  var promptSend=document.getElementById('promptSend');
+  var promptMsg=document.getElementById('promptMsg');
+  function promptWords(){return promptInput.value.trim().split(/\s+/).filter(Boolean);}
+  function promptIsSpecific(){
+    var v=promptInput.value.trim().toLowerCase();
+    return v.length>=35&&promptWords().length>=7&&/(website|site|club|business|product|event|work|clients|sell|showcase|promote|launch|present)/.test(v);
+  }
+  function refreshPrompt(){
+    var has=promptInput.value.trim()!=='';
+    promptSend.classList.toggle('ready',has);
+    if(has)setTracker(promptIsSpecific()?'send':'prompt');
+  }
+  promptInput.addEventListener('input',function(){
+    promptMsg.classList.remove('show');
+    document.querySelectorAll('.kimmy-option').forEach(function(b){b.classList.remove('selected')});
+    refreshPrompt();
   });
+  promptInput.addEventListener('focus',function(){setTracker(promptInput.value.trim()&&promptIsSpecific()?'send':'prompt');});
+  document.querySelectorAll('.kimmy-option').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.kimmy-option').forEach(function(b){b.classList.remove('selected')});
+      btn.classList.add('selected');
+      promptInput.value=btn.getAttribute('data-prompt');
+      promptMsg.classList.remove('show');
+      refreshPrompt();
+      showToast('اخترت نوع الموقع. راجع الأمر وعدّله لو عايز، وبعدين اضغط سهم الإرسال.');
+      promptInput.focus();
+    });
+  });
+  document.getElementById('promptTab').addEventListener('click',function(){
+    if(promptInput.value.trim()===''){
+      promptInput.value='Create a website for my school reading club with book recommendations and club activities.';
+    }else if(!promptIsSpecific()){
+      promptInput.value=promptInput.value.trim().replace(/[.\s]+$/,'')+' for school students with clear pages and useful content.';
+    }
+    promptMsg.classList.remove('show');refreshPrompt();promptInput.focus();
+    showToast('Tab كمّل لك الأمر. اتأكد إنه واضح ومحدد قبل الإرسال.');
+  });
+  document.getElementById('promptPlus').addEventListener('click',function(){
+    showToast('زرار + في الموقع الحقيقي بيضيف صور أو ملفات تساعد Kimmy. في خطوة النهاردة ركّز على كتابة نوع الموقع بوضوح.');
+  });
+  document.getElementById('promptMic').addEventListener('click',function(){
+    showToast('الميكروفون في الموقع الحقيقي بيخليك تقول فكرتك بصوتك. في التدريب ده اكتب الأمر بإيدك عشان تتعلم صياغة Prompt واضح.');
+    promptInput.focus();
+  });
+  document.getElementById('kimmyMenu').addEventListener('click',function(){
+    showToast('دي قائمة Wegic. في خطوة النهاردة اختر نوع الموقع أو اكتب Prompt في خانة الكتابة.');
+  });
+  document.getElementById('promptForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    if(promptInput.value.trim()===''){
+      promptMsg.textContent='اكتب أمر Prompt الأول أو اختر واحدًا من اختيارات Kimmy، وخلي نوع الموقع واضح ومحدد.';
+      promptMsg.classList.add('show');setTracker('prompt');promptInput.focus();return;
+    }
+    if(!promptIsSpecific()){
+      promptMsg.textContent='الأمر قصير أو عام زيادة. خليه واضح ومحدد: اكتب نوع الموقع ولمين وإيه أهم محتوى فيه، زي: Create a website for my school reading club with book recommendations.';
+      promptMsg.classList.add('show');setTracker('prompt');promptInput.focus();return;
+    }
+    promptMsg.classList.remove('show');
+    document.getElementById('promptResult').textContent=promptInput.value.trim();
+    document.getElementById('kimmyMain').style.display='none';
+    document.getElementById('typeSuccess').classList.add('show');
+    setTracker('send');
+    document.querySelectorAll('#tracker li').forEach(function(li){if(!li.hidden){li.classList.remove('active');li.classList.add('done');li.querySelector('.n').textContent='✓';}});
+    document.getElementById('progressFill').style.width='48%';
+    document.getElementById('progressPct').textContent='٪٤٨';
+    document.getElementById('progressLabel').textContent='أكملت تحديد نوع الموقع وكتابة Prompt ✓';
+    showToast('Great! Kimmy understood your website type — ممتاز يا بطل.');
+    document.getElementById('typeSuccess').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  document.getElementById('editPromptBtn').addEventListener('click',function(){
+    document.getElementById('typeSuccess').classList.remove('show');
+    document.getElementById('kimmyMain').style.display='';
+    setTracker('prompt');refreshPrompt();promptInput.focus();
+  });
+
   document.getElementById('retryBtn').addEventListener('click',function(){
     resetAll();
     showToast('يلا جرّب مرة تانية بنفسك من الأول.');
