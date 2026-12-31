@@ -444,6 +444,15 @@ body{padding-top:var(--ma-h,150px)}
     .kimmy-character{width:60px;height:78px}
     .kimmy-foot{font-size:11.5px}
   }
+
+  .copy-prompt-card{display:none;width:min(400px,100%);margin-top:14px;background:#fff;border:1.5px solid #bfe7e2;border-radius:18px;padding:16px;box-shadow:0 10px 24px rgba(6,56,74,.08);text-align:right}
+  .copy-prompt-card.show{display:block;animation:rise .4s ease}
+  .copy-prompt-card h3{margin:0 0 6px;font-size:17.5px;font-weight:900;color:#06384a}
+  .copy-prompt-card .copy-help{margin:0 0 11px;font-size:14.5px;line-height:1.8;font-weight:700;color:#5b7d87}
+  .copy-prompt-text{direction:ltr;text-align:left;background:#effaf8;border:1.5px dashed #2dd4bf;border-radius:14px;padding:13px 14px;font-family:Arial,sans-serif;font-size:15.5px;line-height:1.65;color:#06384a;user-select:text}
+  .copy-prompt-btn{width:100%;margin-top:12px;border:0;border-radius:14px;padding:13px 16px;background:#0e7490;color:#fff;font-size:16.5px;font-weight:900;box-shadow:0 10px 20px rgba(14,116,144,.28);transition:transform .15s ease,background .15s ease}
+  .copy-prompt-btn:active{transform:scale(.98)}
+  .copy-prompt-btn.copied{background:#14b8a6}
   @media(prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
     html{scroll-behavior:auto}
@@ -731,6 +740,13 @@ body{padding-top:var(--ma-h,150px)}
           </div>
         </div>
       </div>
+
+      <div class="copy-prompt-card" id="copyPromptCard">
+        <h3>انسخ الأمر ده وحطه في خانة كتابة الأوامر</h3>
+        <p class="copy-help">اضغط زرار النسخ، وبعدين الصق النص في خانة كتابة الأوامر اللي فوق واضغط سهم الإرسال.</p>
+        <div class="copy-prompt-text" id="copyPromptText" dir="ltr">Create a website for my school reading club. It should be simple and attractive for a 13-year-old student. Name the club (School Read Club).</div>
+        <button class="copy-prompt-btn" id="copyPromptBtn" type="button">نسخ النص</button>
+      </div>
       <p class="phone-caption">محاكاة واقعية لشاشة <span class="term">Sign in</span> في موقع <span class="term">wegic.ai</span> — جرّب بإيدك جوه الشاشة.</p>
     </section>
   </div>
@@ -904,7 +920,7 @@ body{padding-top:var(--ma-h,150px)}
     successBox.classList.remove('show');
     document.getElementById('magicBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('magic-mode');
     document.getElementById('buildingBox').classList.remove('show');
-    document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');
+    document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');document.getElementById('copyPromptCard').classList.remove('show');
     document.getElementById('kimmyMain').style.display='';document.getElementById('typeSuccess').classList.remove('show');
     document.getElementById('promptInput').value='';document.getElementById('promptSend').classList.remove('ready');
     document.getElementById('promptMsg').classList.remove('show');
@@ -938,7 +954,7 @@ body{padding-top:var(--ma-h,150px)}
     document.getElementById('magicBox').classList.remove('show');
     var screen=document.getElementById('wegicScreen');
     screen.classList.remove('magic-mode');screen.classList.add('type-mode');
-    document.getElementById('kimmyBox').classList.add('show');
+    document.getElementById('kimmyBox').classList.add('show');document.getElementById('copyPromptCard').classList.add('show');
     document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"]').forEach(function(li){li.hidden=false});
     setTracker('type');
     document.getElementById('stepChip').textContent='الخطوة ٢';
@@ -1036,6 +1052,26 @@ body{padding-top:var(--ma-h,150px)}
     document.getElementById('typeSuccess').classList.remove('show');
     document.getElementById('kimmyMain').style.display='';
     setTracker('prompt');refreshPrompt();promptInput.focus();
+  });
+
+
+  document.getElementById('copyPromptBtn').addEventListener('click',function(){
+    var btn=this;var text=document.getElementById('copyPromptText').textContent.trim();
+    function copied(){
+      btn.textContent='تم النسخ ✓ الصقه في خانة الأوامر';btn.classList.add('copied');
+      showToast('تم نسخ الأمر. الصقه دلوقتي في خانة كتابة الأوامر واضغط سهم الإرسال.');
+      setTimeout(function(){btn.textContent='نسخ النص';btn.classList.remove('copied');},3500);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(copied).catch(function(){fallbackCopy();});
+    }else{fallbackCopy();}
+    function fallbackCopy(){
+      var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.focus();ta.select();
+      try{document.execCommand('copy');copied();}
+      catch(e){showToast('انسخ النص المحدد يدويًا وحطه في خانة كتابة الأوامر.');}
+      document.body.removeChild(ta);
+    }
   });
 
   document.getElementById('retryBtn').addEventListener('click',function(){
