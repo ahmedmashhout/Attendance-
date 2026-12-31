@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;overflow-x:hidden}
   body{
     margin:0;background:#effaf8;color:#0b2e3a;
     font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
@@ -119,7 +119,7 @@ body{padding-top:var(--ma-h,150px)}
   }
   .step-head h2{margin:10px 0 0;font-size:clamp(24px,5.6vw,34px);font-weight:900;color:#06384a;line-height:1.35}
   .step-head .en{direction:ltr;margin:2px 0 0;font-size:clamp(15px,4vw,19px);font-weight:800;color:#0e7490}
-  .grid{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}.grid>*{min-width:0}.phone-col{min-width:0}
   @media(max-width:879px){.phone-col{order:-1}main{padding-top:12px}.step-head{margin-bottom:12px}}
   @media(min-width:880px){
     .grid{grid-template-columns:minmax(300px,1fr) 400px;gap:28px}
@@ -478,6 +478,41 @@ body{padding-top:var(--ma-h,150px)}
     .confirm-action{font-size:15px}
   }
 
+
+  /* design patterns window (Ahmed's Wegic screenshot, book choices) */
+  .design{display:none;direction:ltr;text-align:left;color:#111;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;padding:14px 18px 12px;min-height:100%}
+  .design.show{display:block;animation:rise .4s ease}
+  .design-cards{display:flex;gap:14px;overflow-x:auto;max-width:100%;min-width:0;padding:2px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .design-card{flex:0 0 150px;scroll-snap-align:start;border:3px solid transparent;background:transparent;padding:0;font:inherit;cursor:pointer;text-align:left;border-radius:20px;transition:transform .15s ease}
+  .design-card:active{transform:scale(.98)}
+  .design-card.selected{border-color:#111}
+  .design-card.selected .mock{box-shadow:0 0 0 2px #fff,0 10px 22px rgba(0,0,0,.22)}
+  .mock{height:230px;border-radius:16px;overflow:hidden;position:relative;box-shadow:0 6px 16px rgba(60,50,40,.14);display:flex;flex-direction:column}
+  .mock .m-nav{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-size:8.5px;font-weight:700}
+  .mock .m-hero{padding:10px;font-weight:900;line-height:1.12}
+  .mock .m-book{margin:2px 10px;border-radius:8px;padding:8px;font-size:9px;font-weight:800;line-height:1.35}
+  .mock .m-lines{margin:8px 10px;display:grid;gap:5px}
+  .mock .m-lines i{display:block;height:6px;border-radius:3px;background:rgba(120,120,120,.35)}
+  .mock .m-btn{margin:auto 10px 10px;border-radius:999px;padding:6px;text-align:center;font-size:9px;font-weight:800}
+  .mock-modern{background:#f4f7fb;color:#0f172a}.mock-modern .m-hero{font-size:19px;color:#06384a}.mock-modern .m-book{background:#fff;border:1px solid #dce5f2}.mock-modern .m-btn{background:#0e7490;color:#fff}
+  .mock-playful{background:linear-gradient(160deg,#2563eb 55%,#facc15 55.2%);color:#111}.mock-playful .m-hero{font-size:20px;background:#facc15;margin:0 10px;border-radius:10px}.mock-playful .m-book{background:#fff}.mock-playful .m-btn{background:#ec4899;color:#fff}
+  .mock-professional{background:#101828;color:#f8fafc}.mock-professional .m-hero{font-size:19px}.mock-professional .m-hero b{color:#a3e635}.mock-professional .m-book{background:#7c3aed;color:#fff}.mock-professional .m-btn{background:#facc15;color:#111}
+  .mock-creative{background:linear-gradient(150deg,#fdf4ff,#ccfbf1);color:#3b0764}.mock-creative .m-hero{font-size:19px;transform:rotate(-2deg)}.mock-creative .m-book{background:#fff;border:2px dashed #a855f7;transform:rotate(1.5deg)}.mock-creative .m-btn{background:#a855f7;color:#fff}
+  .design-label{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:15.5px;font-weight:600;color:#333;white-space:nowrap}
+  .design-label .num{background:#eceae6;color:#777;border-radius:7px;padding:2px 8px;font-size:14px;font-weight:700}
+  .design-card.selected .design-label{color:#111;font-weight:800}
+  .design-card.selected .design-label .num{background:#111;color:#fff}
+  .design-bubble{background:#f1efec;border-radius:22px;border-bottom-left-radius:6px;padding:24px 22px 20px;margin:14px 10px 0 24px;font-size:17.5px;line-height:1.5;letter-spacing:-.2px}
+  .design-bubble p{margin:0}
+  .design-bubble ol{margin:18px 0 4px;padding-left:26px}
+  .design-bubble li{margin:0 0 15px;padding-left:3px}
+  .design-bubble li:last-child{margin-bottom:0}
+  .design-chosen{display:none;margin-top:16px;background:#effaf8;border:1.5px solid #2dd4bf;border-radius:16px;padding:14px 16px;font-family:"Cairo",sans-serif;direction:rtl;text-align:right;font-size:15.5px;font-weight:800;color:#06384a;line-height:1.9}
+  .design-chosen.show{display:block;animation:rise .35s ease}
+  .design .kimmy-foot{margin-top:11px}.design .confirm-top{gap:7px}.design .confirm-logo{width:36px;height:36px;flex-basis:36px;font-size:20px}.design .confirm-project{font-size:15.5px}.design .confirm-login{font-size:12.5px;padding:8px 10px}
+  @media(max-width:520px){.design{padding:12px 14px}.design-bubble{margin:12px 4px 0 16px;padding:21px 18px 18px;font-size:16.5px}.design-card{flex-basis:142px}.mock{height:218px}}
+  @media(max-width:360px){.design-bubble{font-size:15.5px;margin-left:8px}.design-card{flex-basis:132px}.mock{height:205px}}
+
   .copy-prompt-card{display:none;width:min(400px,100%);margin-top:14px;background:#fff;border:1.5px solid #bfe7e2;border-radius:18px;padding:16px;box-shadow:0 10px 24px rgba(6,56,74,.08);text-align:right}
   .copy-prompt-card.show{display:block;animation:rise .4s ease}
   .copy-prompt-card h3{margin:0 0 6px;font-size:17.5px;font-weight:900;color:#06384a}
@@ -589,6 +624,8 @@ body{padding-top:var(--ma-h,150px)}
           <li data-step="prompt" hidden><span class="n">8</span><span>اكتب أمر <span class="term">Prompt</span> واضح ومحدد في خانة الكتابة</span></li>
           <li data-step="send" hidden><span class="n">9</span><span>اضغط سهم الإرسال عشان <span class="term">Kimmy</span> تبدأ</span></li>
           <li data-step="confirm" hidden><span class="n">10</span><span>راجع ملخص المشروع واضغط <span class="term">Looks great, continue!</span> لو تمام</span></li>
+          <li data-step="design" hidden><span class="n">11</span><span>اختر نمط التصميم <span class="term">Design Pattern</span> من اختيارات الكتاب</span></li>
+          <li data-step="designSend" hidden><span class="n">12</span><span>ابعت اختيارك لـ <span class="term">Kimmy</span> بسهم الإرسال</span></li>
         </ul>
         <button class="fill-demo" id="fillDemo" type="button">املأ لي بيانات تجريبية جاهزة</button>
         <p class="hint">أو اكتب البيانات بنفسك في الشاشة، وده الأفضل عشان تتدرب بإيدك.</p>
@@ -772,6 +809,81 @@ body{padding-top:var(--ma-h,150px)}
                 <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 96</span></div>
               </div>
 
+
+              <div class="design" id="designBox">
+                <div class="confirm-top">
+                  <span class="confirm-logo">w</span>
+                  <span class="confirm-project">School Read Club</span>
+                  <button class="confirm-login" id="designLogin" type="button">Log in / Sign up</button>
+                </div>
+                <div class="design-cards" aria-label="اختيارات أنماط التصميم من الكتاب">
+                  <button class="design-card" type="button" data-design="Modern" data-desc="Simple and elegant" aria-label="اختيار تصميم Modern">
+                    <span class="mock mock-modern">
+                      <span class="m-nav"><span>School Read Club</span><span>☰</span></span>
+                      <span class="m-hero">Read.<br>Review.<br>Connect.</span>
+                      <span class="m-book">📚 Book of the Week<br>The Lightning Thief</span>
+                      <span class="m-lines"><i></i><i style="width:75%"></i><i style="width:55%"></i></span>
+                      <span class="m-btn">Join the Club</span>
+                    </span>
+                    <span class="design-label"><span class="num">1</span>Modern</span>
+                  </button>
+                  <button class="design-card" type="button" data-design="Playful" data-desc="Bright colors and animated elements" aria-label="اختيار تصميم Playful">
+                    <span class="mock mock-playful">
+                      <span class="m-nav"><span>School Read Club</span><span>☰</span></span>
+                      <span class="m-hero">Books bring<br>us together! 🎉</span>
+                      <span class="m-book">⭐ Reading Challenge<br>Read 5 books this month</span>
+                      <span class="m-lines"><i></i><i style="width:75%"></i><i style="width:55%"></i></span>
+                      <span class="m-btn">Start Reading</span>
+                    </span>
+                    <span class="design-label"><span class="num">2</span>Playful</span>
+                  </button>
+                  <button class="design-card" type="button" data-design="Professional" data-desc="Elegant and calm" aria-label="اختيار تصميم Professional">
+                    <span class="mock mock-professional">
+                      <span class="m-nav"><span>School Read Club</span><span>☰</span></span>
+                      <span class="m-hero">READ.<br>SHARE.<br><b>GROW.</b></span>
+                      <span class="m-book">THE HATE U GIVE<br>Reviews Wall</span>
+                      <span class="m-lines"><i></i><i style="width:75%"></i><i style="width:55%"></i></span>
+                      <span class="m-btn">Explore Reviews</span>
+                    </span>
+                    <span class="design-label"><span class="num">3</span>Professional</span>
+                  </button>
+                  <button class="design-card" type="button" data-design="Creative" data-desc="Untraditional and distinctive" aria-label="اختيار تصميم Creative">
+                    <span class="mock mock-creative">
+                      <span class="m-nav"><span>School Read Club</span><span>☰</span></span>
+                      <span class="m-hero">Imagine.<br>Create.<br>Read. ✨</span>
+                      <span class="m-book">🎨 My Reading Wall<br>Share your ideas</span>
+                      <span class="m-lines"><i></i><i style="width:75%"></i><i style="width:55%"></i></span>
+                      <span class="m-btn">Be Creative</span>
+                    </span>
+                    <span class="design-label"><span class="num">4</span>Creative</span>
+                  </button>
+                </div>
+                <div class="design-bubble">
+                  <p>Here are 4 <b>Design Patterns</b> for <b>School Read Club</b>:</p>
+                  <ol>
+                    <li><b>Modern:</b> Simple and elegant</li>
+                    <li><b>Playful:</b> Bright colors and animated elements</li>
+                    <li><b>Professional:</b> Elegant and calm</li>
+                    <li><b>Creative:</b> Untraditional and distinctive</li>
+                  </ol>
+                </div>
+                <div class="design-chosen" id="designChosen" role="status"></div>
+                <form class="prompt-composer confirm-composer" id="designForm">
+                  <textarea id="designInput" rows="2" placeholder="Reply or describe what you&rsquo;d like to change" aria-label="اكتب اختيار التصميم"></textarea>
+                  <div class="prompt-tools">
+                    <button class="prompt-tool" id="designPlus" type="button" aria-label="إضافة">+</button>
+                    <button class="prompt-tool" id="designMic" type="button" aria-label="إدخال صوتي" style="margin-left:auto">
+                      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>
+                    </button>
+                    <button class="prompt-send" id="designSend" type="submit" aria-label="إرسال اختيار التصميم">
+                      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                    </button>
+                  </div>
+                </form>
+                <p class="prompt-msg" id="designMsg" role="status"></p>
+                <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 92</span></div>
+              </div>
+
               <div class="type-success" id="typeSuccess">
                 <div class="check-ring">
                   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
@@ -873,7 +985,7 @@ body{padding-top:var(--ma-h,150px)}
     toastTimer=setTimeout(function(){toast.classList.remove('show')},4200);
   }
   function setTracker(state){
-    var order=['choose','fill','submit','done','start','build','type','prompt','send'];
+    var order=['choose','fill','submit','done','start','build','type','prompt','send','confirm','design','designSend'];
     var idx=order.indexOf(state);
     var items=document.querySelectorAll('#tracker li');
     items.forEach(function(li,i){
@@ -1007,11 +1119,11 @@ body{padding-top:var(--ma-h,150px)}
     document.getElementById('magicBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('magic-mode');
     document.getElementById('buildingBox').classList.remove('show');
     document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');document.getElementById('copyPromptCard').classList.remove('show');document.getElementById('importantNote').classList.remove('show');
-    document.getElementById('kimmyMain').style.display='';document.getElementById('typeSuccess').classList.remove('show');document.getElementById('confirmBox').classList.remove('show');document.getElementById('replyInput').value='';document.getElementById('replySend').classList.remove('ready');document.getElementById('replyMsg').classList.remove('show');
+    document.getElementById('kimmyMain').style.display='';document.getElementById('typeSuccess').classList.remove('show');document.getElementById('confirmBox').classList.remove('show');document.getElementById('designBox').classList.remove('show');document.getElementById('designInput').value='';document.getElementById('designSend').classList.remove('ready');document.getElementById('designMsg').classList.remove('show');document.getElementById('designChosen').classList.remove('show');document.querySelectorAll('.design-card').forEach(function(c){c.classList.remove('selected')});document.getElementById('replyInput').value='';document.getElementById('replySend').classList.remove('ready');document.getElementById('replyMsg').classList.remove('show');
     document.getElementById('promptInput').value='';document.getElementById('promptSend').classList.remove('ready');
     document.getElementById('promptMsg').classList.remove('show');
     document.querySelectorAll('.kimmy-option').forEach(function(b){b.classList.remove('selected')});
-    document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"],#tracker li[data-step="confirm"]').forEach(function(li){li.hidden=true});
+    document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"],#tracker li[data-step="confirm"],#tracker li[data-step="design"],#tracker li[data-step="designSend"]').forEach(function(li){li.hidden=true});
     document.getElementById('stepChip').textContent='الخطوة ١';
     document.getElementById('stepTitle').removeAttribute('dir');document.getElementById('stepTitle').textContent='إنشاء حساب على Wegic';
     document.getElementById('stepSubtitle').textContent='Create an Account on Wegic';
@@ -1166,13 +1278,25 @@ body{padding-top:var(--ma-h,150px)}
   });
   document.getElementById('confirmContinue').addEventListener('click',function(){
     document.getElementById('confirmBox').classList.remove('show');
-    document.getElementById('typeSuccess').classList.add('show');
-    document.querySelectorAll('#tracker li').forEach(function(li){if(!li.hidden){li.classList.remove('active');li.classList.add('done');li.querySelector('.n').textContent='✓';}});
-    document.getElementById('progressFill').style.width='60%';
-    document.getElementById('progressPct').textContent='٪٦٠';
-    document.getElementById('progressLabel').textContent='أكملت تأكيد ملخص المشروع ✓';
-    showToast('Looks great, continue! — ممتاز يا بطل، أكدت ملخص المشروع.');
-    document.getElementById('typeSuccess').scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('designBox').classList.add('show');
+    document.querySelectorAll('#tracker li[data-step="design"],#tracker li[data-step="designSend"]').forEach(function(li){li.hidden=false});
+    setTracker('design');
+    document.getElementById('stepChip').textContent='الخطوة ٣';
+    var title=document.getElementById('stepTitle');
+    title.setAttribute('dir','ltr');title.textContent='Second: Choosing the Design and Colors';
+    document.getElementById('stepSubtitle').textContent='ثانيًا: اختيار التصميم والألوان';
+    document.getElementById('explainCard').innerHTML=
+      '<h3><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>شرح الكتاب</h3>'+
+      '<p>دلوقتي هنختار نمط التصميم <span class="term">Design Pattern</span> المناسب لموقعنا من اختيارات الكتاب الأربعة: <span class="term">Modern</span> بسيط وأنيق، <span class="term">Playful</span> ألوان زاهية وعناصر متحركة، <span class="term">Professional</span> أنيق وهادئ، <span class="term">Creative</span> غير تقليدي ومميز. وافتكر إن ألوان الموقع تكون من لونين لتلاتة متناسقين بس.</p>'+
+      '<div class="task">مهمتك يا بطل: بص على بطاقات التصميم في نافذة <span class="term">Kimmy</span>، واضغط على النمط اللي يعجبك، وبعدين ابعت اختيارك بسهم الإرسال.</div>';
+    document.getElementById('copyPromptCard').classList.remove('show');
+    document.getElementById('importantNote').classList.remove('show');
+    document.getElementById('progressFill').style.width='66%';
+    document.getElementById('progressPct').textContent='٪٦٦';
+    document.getElementById('progressLabel').textContent='الخطوة 3: اختيار التصميم والألوان';
+    document.querySelector('.phone-caption').innerHTML='محاكاة واقعية لنافذة اختيار التصميم في موقع <span class="term">wegic.ai</span> — اختر نمطك بنفسك جوه الشاشة.';
+    showToast('Second: Choosing the Design and Colors — اختر نمط التصميم اللي يعجبك من الأربعة.');
+    document.getElementById('designBox').scrollIntoView({behavior:'smooth',block:'center'});
   });
   document.getElementById('confirmAdjust').addEventListener('click',function(){
     showToast('اكتب التعديل اللي عايزه في خانة الرد تحت، وبعدين اضغط سهم الإرسال.');
@@ -1200,6 +1324,66 @@ body{padding-top:var(--ma-h,150px)}
     replyInput.value='';replySend.classList.remove('ready');
     promptInput.focus();
     document.getElementById('kimmyMain').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+
+
+  var designInput=document.getElementById('designInput');
+  var designSend=document.getElementById('designSend');
+  var designMsg=document.getElementById('designMsg');
+  var chosenDesign='';
+  function selectDesign(card,announce){
+    document.querySelectorAll('.design-card').forEach(function(c){c.classList.remove('selected')});
+    card.classList.add('selected');
+    chosenDesign=card.getAttribute('data-design');
+    designInput.value='I choose the '+chosenDesign+' design pattern: '+card.getAttribute('data-desc')+'.';
+    designMsg.classList.remove('show');
+    designSend.classList.add('ready');
+    setTracker('designSend');
+    if(announce)showToast('اخترت تصميم '+chosenDesign+'. دلوقتي اضغط سهم الإرسال عشان تبعته لـ Kimmy.');
+  }
+  document.querySelectorAll('.design-card').forEach(function(card){
+    card.addEventListener('click',function(){selectDesign(card,true);});
+  });
+  designInput.addEventListener('input',function(){
+    designMsg.classList.remove('show');
+    designSend.classList.toggle('ready',designInput.value.trim()!=='');
+  });
+  designInput.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();document.getElementById('designForm').requestSubmit();}
+  });
+  document.getElementById('designLogin').addEventListener('click',function(){
+    showToast('إنت مسجل حسابك التجريبي أصلًا يا بطل. اختر نمط التصميم وكمل.');
+  });
+  document.getElementById('designPlus').addEventListener('click',function(){
+    showToast('زرار + في الموقع الحقيقي بيضيف صور أو ملفات تساعد Kimmy. في خطوة النهاردة اختر نمط التصميم.');
+  });
+  document.getElementById('designMic').addEventListener('click',function(){
+    showToast('الميكروفون في الموقع الحقيقي بيخليك تقول اختيارك بصوتك. في التدريب ده اضغط بطاقة التصميم أو اكتبه.');
+    designInput.focus();
+  });
+  document.getElementById('designForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var v=designInput.value.trim();
+    var names=['Modern','Playful','Professional','Creative'];
+    var found='';
+    names.forEach(function(n){if(v.toLowerCase().indexOf(n.toLowerCase())!==-1)found=n;});
+    if(!found){
+      designMsg.textContent='اختر نمط تصميم من الأربعة الأول: Modern أو Playful أو Professional أو Creative، بالضغط على بطاقته أو كتابة اسمه.';
+      designMsg.classList.add('show');setTracker('design');designInput.focus();return;
+    }
+    if(found!==chosenDesign){
+      document.querySelectorAll('.design-card').forEach(function(c){if(c.getAttribute('data-design')===found)selectDesign(c,false);});
+    }
+    designMsg.classList.remove('show');
+    var chosen=document.getElementById('designChosen');
+    chosen.innerHTML='🎉 ممتاز يا بطل! اخترت تصميم <span class="term">'+found+'</span> لموقع School Read Club. استنى الخطوة الجاية مع مستر أحمد عشان نكمل بناء الموقع.';
+    chosen.classList.add('show');
+    document.querySelectorAll('#tracker li').forEach(function(li){if(!li.hidden){li.classList.remove('active');li.classList.add('done');li.querySelector('.n').textContent='✓';}});
+    document.getElementById('progressFill').style.width='72%';
+    document.getElementById('progressPct').textContent='٪٧٢';
+    document.getElementById('progressLabel').textContent='اخترت نمط التصميم '+found+' ✓';
+    showToast('Great choice! اخترت تصميم '+found+' لموقعك.');
+    chosen.scrollIntoView({behavior:'smooth',block:'center'});
   });
 
   document.getElementById('copyPromptBtn').addEventListener('click',function(){
