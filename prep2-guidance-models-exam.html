@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>الثاني الإعدادي • النماذج الاسترشادية وتقييمات الوزارة • ICT Prep 2 Guidance Models</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{overflow-x:clip;max-width:100%;margin:0;background:linear-gradient(180deg,#EFFAF8 0%,#0A4A5E 100%);color:#0f172a;
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6;-webkit-tap-highlight-color:transparent;min-height:100vh}
+.en{direction:ltr;text-align:left;unicode-bidi:isolate}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button,input,textarea{font-family:inherit}
+
+/* header */
+.top{position:sticky;top:0;z-index:40;background:rgba(15,23,42,.95);backdrop-filter:blur(10px);border-bottom:1px solid #1e293b;padding:12px 14px}
+.top-in{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.badge{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#14B8A6,#0F766E);display:grid;place-items:center;flex:none;box-shadow:0 4px 14px rgba(20,184,166,.35)}
+.badge svg{width:22px;height:22px}
+.hd{flex:1;min-width:0}
+.hd h1{margin:0;font-size:14.5px;font-weight:800;color:#fff;line-height:1.35}
+.hd .sub{font-size:11px;color:#5EEAD4;font-weight:700;margin-top:2px}
+.pill{background:#052E3B;border:1px solid #0F766E;color:#5EEAD4;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.prog{margin-top:10px;display:flex;align-items:center;gap:9px;max-width:780px;margin-inline:auto}
+.prog .bar{flex:1;height:9px;border-radius:999px;background:#1e293b;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2DD4BF,#0F766E);transition:width .35s ease}
+.prog .c{font-size:11px;font-weight:900;color:#2DD4BF}
+
+/* layout */
+.wrap{max-width:780px;margin:0 auto;padding:18px 12px 46px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:24px;overflow:hidden;box-shadow:0 20px 45px -28px rgba(0,0,0,.85);margin-bottom:18px}
+.card-h{background:linear-gradient(135deg,#052E3B,#0A4A5E 45%,#0F766E);color:#fff;padding:18px 20px}
+.card-h h2{margin:0;font-size:18.5px;font-weight:900;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.card-h h2 .en{font-size:13px;color:#5EEAD4;font-weight:800;background:rgba(255,255,255,.08);padding:2px 9px;border-radius:999px}
+.card-h p{margin:5px 0 0;font-size:12px;color:#99F6E4;font-weight:700}
+.card-b{padding:16px}
+
+/* gate */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media (min-width:560px){.grid2{grid-template-columns:repeat(3,1fr)}}
+.mk{border:1px solid #e2e8f0;background:#f8fafc;border-radius:16px;padding:11px 8px;text-align:center}
+.mk.hi{border-color:#99F6E4;background:#EFFAF8}
+.mk .t{font-size:11px;font-weight:800;color:#475569;line-height:1.35}
+.mk.hi .t{color:#0F766E}
+.mk .v{font-size:17px;font-weight:900;margin-top:3px;color:#0f172a}
+.mk.hi .v{color:#0F766E}
+.field{margin-top:14px}
+.field label{display:block;font-size:12.5px;font-weight:800;color:#334155;margin-bottom:6px}
+.field input{width:100%;border:2px solid #e2e8f0;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:800;color:#0f172a;background:#fff;transition:all .2s}
+.field input:focus{outline:0;border-color:#0F766E;box-shadow:0 0 0 4px #CCFBF1}
+.field input.bad{border-color:#e11d48;background:#fff1f2}
+.start{width:100%;margin-top:16px;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#0F766E,#0F766E);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 8px 20px -8px rgba(15,118,110,.6);transition:transform .15s}
+.start:active{transform:scale(.98)}
+.start svg{width:18px;height:18px}
+.hint{font-size:11.5px;font-weight:700;color:#64748b;text-align:center;margin-top:10px}
+
+/* questions - English first, Arabic explanation below */
+.q{padding:16px 14px;border-bottom:1px solid #f1f5f9}
+.q:last-child{border-bottom:0}
+.q-h{display:flex;gap:11px;align-items:flex-start;direction:ltr}
+.qn{width:34px;height:34px;border-radius:11px;background:#0f172a;color:#5EEAD4;font-size:12px;font-weight:900;display:grid;place-items:center;flex:none;box-shadow:0 4px 10px -4px rgba(15,23,42,.5)}
+.q-t{flex:1;min-width:0}
+.q-en{font-size:15px;font-weight:800;color:#0f172a;line-height:1.55;margin:0}
+.q-ar{font-size:13px;font-weight:700;color:#475569;line-height:1.75;margin:6px 0 0;direction:rtl;text-align:right;background:#f8fafc;border-right:3px solid #14B8A6;padding:6px 10px;border-radius:6px 0 0 6px}
+.q-mark{display:inline-block;background:#EFFAF8;color:#0F766E;border:1px solid #99F6E4;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;margin-inline-start:6px}
+
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;direction:ltr}
+.tf button{min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:2px solid #e2e8f0;border-radius:14px;font-size:14.5px;font-weight:900;color:#1e293b;cursor:pointer;transition:all .18s}
+.tf button:hover{border-color:#94a3b8}
+.tf button .ar{font-size:12px;color:#64748b;font-weight:700}
+.tf button.t.on{border-color:#0F766E;background:#EFFAF8;color:#0F766E;box-shadow:0 0 0 3px #CCFBF1}
+.tf button.f.on{border-color:#e11d48;background:#fff1f2;color:#9f1239;box-shadow:0 0 0 3px #ffe4e6}
+
+.opts{display:grid;gap:9px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:12px;text-align:left;cursor:pointer;direction:ltr;transition:all .18s}
+.opt:hover{border-color:#94a3b8;background:#f8fafc}
+.opt .k{width:26px;height:26px;border-radius:8px;background:#f1f5f9;color:#334155;font-size:12.5px;font-weight:900;display:grid;place-items:center;flex:none;text-transform:uppercase}
+.opt>span:not(.k){flex:1;min-width:0}
+.opt .oe{display:block;font-size:13.5px;font-weight:800;color:#1e293b}
+.opt .oa{display:block;font-size:12px;font-weight:700;color:#64748b;margin-top:3px;direction:rtl;text-align:right}
+.opt.on{border-color:#0F766E;background:#EFFAF8;box-shadow:0 0 0 3px #CCFBF1}
+.opt.on .k{background:#0F766E;color:#fff}
+
+/* essay & short questions */
+.essay-box{margin-top:12px;direction:rtl;text-align:right}
+.essay-ta{width:100%;min-height:96px;resize:vertical;border:2px solid #e2e8f0;border-radius:14px;padding:12px;font-size:14px;font-weight:700;color:#0f172a;background:#f8fafc;line-height:1.7;transition:all .2s}
+.essay-ta:focus{outline:0;border-color:#0F766E;background:#fff;box-shadow:0 0 0 4px #CCFBF1}
+.short-ta{min-height:0 !important;height:48px !important;padding:10px 14px !important;resize:none}
+.essay-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:11.5px;font-weight:700;color:#64748b}
+
+/* NEW INTERACTIVE TASK: Smart System Control Panel */
+.ctrl-intro{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#EFFAF8,#f0fdf4);border:1px solid #99F6E4;border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.ctrl-intro .av{font-size:32px;line-height:1;flex:none}
+.ctrl-intro .ie{font-size:13px;font-weight:800;color:#0F766E;margin:0;direction:ltr;text-align:left}
+.ctrl-intro .ia{font-size:12px;font-weight:700;color:#0F766E;margin:3px 0 0;direction:rtl;text-align:right}
+
+.mission-list{display:grid;gap:12px}
+.mission{background:#f8fafc;border:2px solid #e2e8f0;border-radius:18px;padding:14px;transition:all .25s ease}
+.mission.solved{background:#EFFAF8;border-color:#14B8A6;box-shadow:0 8px 20px -12px rgba(20,184,166,.45)}
+.mission.solved-late{background:#fffbeb;border-color:#f59e0b}
+.m-top{display:flex;gap:10px;align-items:flex-start;direction:ltr}
+.m-num{width:30px;height:30px;border-radius:10px;background:#0f172a;color:#5EEAD4;font-size:12px;font-weight:900;display:grid;place-items:center;flex:none}
+.mission.solved .m-num{background:#0F766E;color:#fff}
+.mission.solved-late .m-num{background:#d97706;color:#fff}
+.m-txt{flex:1;min-width:0}
+.m-en{font-size:14px;font-weight:800;color:#0f172a;margin:0;line-height:1.45}
+.m-ar{font-size:12.5px;font-weight:700;color:#475569;margin:4px 0 0;direction:rtl;text-align:right}
+.m-status{font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.m-status.wait{background:#e2e8f0;color:#475569}
+.m-status.ok{background:#0F766E;color:#fff}
+.m-status.late{background:#d97706;color:#fff}
+
+.m-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;direction:ltr}
+.m-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 6px;background:#fff;border:2px solid #cbd5e1;border-radius:14px;cursor:pointer;transition:all .18s;color:#1e293b}
+.m-btn:hover:not(:disabled){border-color:#0F766E;background:#f0fdf4;transform:translateY(-2px)}
+.m-btn .ico{font-size:20px;line-height:1}
+.m-btn .en-lbl{font-size:12.5px;font-weight:900}
+.m-btn .ar-lbl{font-size:10.5px;font-weight:700;color:#64748b}
+.m-btn.correct{border-color:#0F766E;background:#0F766E;color:#fff;box-shadow:0 6px 14px -4px rgba(15,118,110,.5)}
+.m-btn.correct .ar-lbl{color:#CCFBF1}
+.m-btn.wrong-try{border-color:#e11d48;background:#fff1f2;color:#9f1239;animation:shake .35s ease}
+.m-btn:disabled{cursor:default;opacity:.65}
+.m-btn.correct:disabled{opacity:1}
+
+.m-fb{margin:10px 0 0;font-size:12px;font-weight:800;border-radius:10px;padding:8px 11px;line-height:1.65;direction:rtl;text-align:right}
+.m-fb.ok{background:#CCFBF1;color:#0F766E}
+.m-fb.no{background:#ffe4e6;color:#9f1239}
+.m-fb.late{background:#fef3c7;color:#92400e}
+
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%,60%{transform:translateX(-5px)}
+  40%,80%{transform:translateX(5px)}
+}
+
+/* form send status */
+.gfs{margin:12px 0 0;border-radius:14px;padding:10px 12px;font-size:12px;font-weight:800;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;text-align:start}
+.gfs svg{width:16px;height:16px;flex:0 0 16px;margin-top:2px}
+.gfs.ok{background:#EFFAF8;color:#0F766E;border-color:#99F6E4}
+.gfs.bad{background:#fff1f2;color:#9f1239;border-color:#fecdd3}
+.gfs .sub{display:block;font-size:11px;font-weight:700;margin-top:3px}
+.gfs #gf-retry{margin-top:8px;border:0;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:900;color:#fff;background:#9f1239;cursor:pointer}
+
+/* submit */
+.submit{background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:18px;text-align:center;box-shadow:0 18px 40px -30px rgba(0,0,0,.9)}
+.submit button{width:100%;border:0;border-radius:16px;padding:16px;font-size:16.5px;font-weight:900;color:#fff;background:linear-gradient(180deg,#0F766E,#0F766E);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 8px 20px -8px rgba(15,118,110,.6)}
+.submit button svg{width:18px;height:18px}
+.submit .n{display:block;font-size:11.5px;font-weight:700;color:#64748b;margin-top:9px}
+
+/* confirm modal */
+.cf{position:fixed;inset:0;background:rgba(15,23,42,.72);display:grid;place-items:center;z-index:90;padding:16px}
+.cf-box{background:#fff;border-radius:20px;padding:20px;max-width:410px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.cf-box h3{margin:0 0 8px;font-size:17.5px;color:#0f172a}
+.cf-lead,.cf-note{font-size:13px;color:#475569;margin:6px 0}
+.cf-box ul{padding-inline-start:18px;font-size:12.5px;color:#334155}
+.cf-act{display:flex;gap:8px;margin-top:15px}
+.cf-act button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:800;cursor:pointer}
+#cf-go{background:#0F766E;color:#fff}
+#cf-back{background:#e2e8f0;color:#0f172a}
+
+/* result */
+#result{display:none}
+#result.on{display:block}
+.res-top{background:linear-gradient(135deg,#0F766E,#0A4A5E 55%,#052E3B);color:#fff;padding:24px 18px;text-align:center}
+.res-top .aw{width:58px;height:58px;border-radius:50%;background:#ffffff1a;display:grid;place-items:center;margin:0 auto 10px}
+.res-top .aw svg{width:30px;height:30px;color:#5EEAD4}
+.res-top h2{margin:0;font-size:21px;font-weight:900}
+.res-top p{margin:4px 0 0;font-size:12.5px;color:#99F6E4;font-weight:700}
+.res-name{font-size:18px;font-weight:900;text-align:center;margin-top:14px}
+.res-sub{font-size:12.5px;font-weight:700;color:#64748b;text-align:center}
+.score{margin:14px auto 0;max-width:380px;border:2px solid #99F6E4;border-radius:20px;padding:16px;text-align:center;background:#f0fdf4}
+.score .l{font-size:11px;font-weight:900;color:#0F766E;letter-spacing:1px}
+.score .big{font-size:42px;font-weight:900;color:#0F766E;line-height:1.1}
+.score .big small{font-size:16px;color:#64748b}
+.score .pc{font-size:12.5px;font-weight:800;color:#334155}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.parts div{background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:7px}
+.parts span{display:block;font-size:10.5px;color:#64748b;font-weight:800}
+.parts b{font-size:13.5px;font-weight:900;color:#0f172a;display:block}
+.retry-btn{display:inline-block;margin-top:16px;border:0;border-radius:14px;padding:12px 24px;background:#0f172a;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+
+/* review */
+.rev{padding:16px}
+.rev h3{margin:0 0 4px;font-size:16.5px;font-weight:900}
+.rev .lead{font-size:12px;font-weight:700;color:#64748b;margin:0 0 12px}
+.wrong{border:1px solid #fecdd3;background:#fff5f6;border-radius:16px;padding:13px;margin-bottom:10px}
+.wrong.essay-rev{border-color:#BFE7E2;background:#EFFAF8}
+.wrong.essay-rev .tag{background:#0F766E}
+.wrong .tag{display:inline-block;background:#9f1239;color:#fff;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+.wrong .qq{font-size:13.5px;font-weight:800;color:#0f172a;margin:0;direction:ltr;text-align:left}
+.wrong .qa{font-size:12px;font-weight:700;color:#475569;margin:3px 0 0}
+.wrong .line{font-size:12px;font-weight:800;margin-top:8px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.wrong .line .lb{color:#64748b;flex:none}
+.wrong .mine{color:#9f1239;text-decoration:line-through}
+.wrong .mine-plain{color:#0f172a}
+.wrong .ok{color:#0F766E}
+.wrong .why{font-size:12px;font-weight:700;color:#334155;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.7}
+.perfect{background:#EFFAF8;border:1px solid #99F6E4;border-radius:16px;padding:14px;text-align:center;font-size:13.5px;font-weight:900;color:#0F766E}
+footer{text-align:center;font-size:11.5px;font-weight:700;color:#94a3b8;padding:6px 12px 24px}
+footer b{color:#2DD4BF}
+</style>
+
+<style id="ma-identity-css">
+:root{--ma-navy:#052E3B;--ma-navy2:#0A4A5E;--ma-cyan:#14B8A6}
+header.top,.hero,.topbar{display:none!important}
+body{padding-top:var(--ma-h,150px)!important;background:#eef4fb!important}
+#maHeader{position:fixed;top:0;left:0;right:0;z-index:1000;margin:0;background-color:#06204a;background-image:radial-gradient(rgba(94,234,212,.35) 1px,transparent 1.4px),linear-gradient(180deg,#082a5e,#051a3d);background-size:26px 26px,100% 100%;border-bottom:1px solid #0A5E6E;box-shadow:0 10px 24px rgba(3,32,46,.28);font-family:inherit}
+.ma-in{max-width:820px;margin:0 auto;padding:7px 10px 0}
+.ma-row{display:grid;grid-template-columns:48px minmax(0,1fr) 86px;align-items:start;gap:6px}
+.ma-logo{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(45,212,191,.65);margin-top:2px}
+.ma-center{text-align:center;min-width:0}
+.ma-chip{display:inline-flex;padding:1px 14px;border-radius:999px;background:#06384A;border:1.5px solid rgba(45,212,191,.75);color:#14B8A6;font-size:12px;font-weight:800;line-height:1.35;white-space:nowrap}
+.ma-title{color:#fff;font-weight:800;font-size:15px;line-height:1.18;margin-top:2px;text-align:center}
+.ma-sub{color:#14B8A6;font-weight:800;font-size:12.5px;line-height:1.25;margin-top:1px;text-align:center}
+.ma-grade{text-align:center;color:#fff;padding-top:1px}
+.ma-grade .g1{display:block;font-weight:800;font-size:12px;line-height:1.3}
+.ma-grade .g2{display:block;font-weight:800;font-size:12px;line-height:1.3;white-space:nowrap}
+.ma-prep{margin-top:6px;background:rgba(5,46,59,.92);border:1px solid rgba(45,212,191,.45);border-radius:12px;padding:4px 12px;display:flex;align-items:center;gap:12px}
+.ma-prep-l{font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:800;color:#cbd5e1;line-height:1.3}
+.ma-prep-n{color:#CCFBF1;font-weight:800;font-size:10.5px;line-height:1.3;white-space:nowrap}
+.ma-levels{text-align:center;flex-shrink:0;border-left:1px solid rgba(45,212,191,.45);padding-left:12px;line-height:1.3;margin-left:auto}
+.ma-levels .l1{color:#fff;font-weight:800;font-size:11px;white-space:nowrap}
+.ma-levels .l2{color:#14B8A6;font-weight:800;font-size:11px}
+.ma-prog{border-top:1px solid rgba(45,212,191,.35);margin-top:6px;padding:5px 12px 6px;background:rgba(5,26,61,.55)}
+.ma-prog-in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.ma-prog-lbl{color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.ma-dot{width:8px;height:8px;border-radius:50%;background:#14B8A6;display:inline-block}
+.ma-track{flex:1;min-width:0;height:10px;background:#0b2a52;border-radius:999px;overflow:hidden;border:1px solid rgba(45,212,191,.4)}
+#maProgFill{height:100%;width:0%;background:linear-gradient(90deg,#14B8A6,#0E7490);border-radius:999px;transition:width .3s}
+#maProgCnt{color:#5EEAD4;font-weight:800;font-size:12px;white-space:nowrap;flex-shrink:0}
+.ma-levels-line{margin-top:10px;text-align:center;color:#0F766E;font-weight:800;font-size:12px;background:#CCFBF1;border:1px solid #BFE7E2;border-radius:10px;padding:6px 10px}
+.ma-end{max-width:820px;margin:18px auto 26px;padding:14px;text-align:center;background:#052E3B;color:#fff;border-radius:16px}
+.ma-end .n{color:#5EEAD4;font-weight:800;font-size:13px}
+.ma-end .s{font-size:12px;font-weight:800;margin-top:3px}
+.ma-end .lv{font-size:12px;font-weight:800;margin-top:6px;color:#e2e8f0}
+#maAfter{max-width:820px;margin:0 auto;padding:0 14px}
+#maAfter #who{position:static;color:#334155;font-size:13px;font-weight:700;padding:10px 2px 0}
+#maAfter #who b{color:#0F766E}
+.who-bar{position:static!important}
+#qnav{position:sticky;top:var(--ma-h,150px);z-index:900;background:#fff;border-radius:0 0 14px 14px;box-shadow:0 8px 18px rgba(3,32,46,.12)}
+.card-h,.sec-head,.gate-hero{background:linear-gradient(135deg,#03202E,#052E3B 55%,#0F766E)!important;color:#fff!important}
+.card-h h2,.sec-head h2,.gate-hero h2{color:#fff!important}
+.card-h p,.sec-head .ar,.gate-hero p{color:#99F6E4!important}
+.who-bar{background:#052E3B!important;border-color:#0A5E6E!important}
+.who-bar b{color:#5EEAD4!important}
+section{scroll-margin-top:calc(var(--ma-h,150px) + 8px)}
+@media(min-width:600px){.ma-row{grid-template-columns:72px minmax(0,1fr) 130px}.ma-logo{width:68px;height:68px}.ma-chip{font-size:13px;padding:2px 18px}.ma-title{font-size:21px}.ma-sub{font-size:16px}.ma-grade .g1{font-size:15px}.ma-grade .g2{font-size:16px}.ma-prep-n{font-size:12px}.ma-levels .l1,.ma-levels .l2{font-size:12.5px}}
+</style>
+<style id="prep-strip-fix">
+/* prep-strip-fix-1: grid columns, divider clear of text (ref IMG_7037) */
+.ma-prep,.mau-prep{display:grid!important;grid-template-columns:minmax(0,62%) minmax(0,38%);gap:0!important;align-items:center;padding:4px 10px!important;box-sizing:border-box}
+.ma-prep>div:first-child,.mau-prep>div:first-child{min-width:0;padding-right:12px;box-sizing:border-box;overflow:hidden}
+.ma-prep-n,.mau-prep-n{font-size:clamp(8.5px,2.45vw,10.5px)!important;letter-spacing:-.2px;white-space:nowrap;line-height:1.3}
+.ma-prep-l,.mau-prep-l{line-height:1.3}
+.ma-levels,.mau-levels{min-width:0;margin:0!important;border-left:1px solid rgba(45,212,191,.45);padding-left:10px;box-sizing:border-box;text-align:center;line-height:1.25}
+.ma-levels .l1,.ma-levels .l2,.mau-levels .l1,.mau-levels .l2{font-size:clamp(9px,2.6vw,11px)!important;white-space:nowrap;line-height:1.25;text-align:center}
+@media(min-width:600px){.ma-prep-n,.mau-prep-n{font-size:12px!important}.ma-levels .l1,.ma-levels .l2,.mau-levels .l1,.mau-levels .l2{font-size:12.5px!important}}
+</style>
+<style id="teal-tech-alt2">
+/* teal-tech-alt2: header layout unchanged, colors only */
+#maHeader,#stickyHeader{background:radial-gradient(circle,rgba(45,212,191,.30) 1px,transparent 1.4px) 0 0/26px 26px,linear-gradient(160deg,#03202E 0%,#06384A 62%,#0A5E6E 100%)!important;border-bottom:1px solid rgba(45,212,191,.55)!important;box-shadow:0 10px 24px rgba(3,32,46,.30)!important}
+.ma-logo,.mau-logo{border-color:#14B8A6!important}
+.ma-chip,.mau-pill{background:rgba(20,184,166,.18)!important;border-color:rgba(45,212,191,.65)!important;color:#99F6E4!important}
+.ma-title,.mau-title{color:#fff!important}
+.ma-sub,.mau-ar{color:#2DD4BF!important}
+.ma-grade,.mau-grade{color:#fff!important;text-align:center!important}
+.ma-grade .g1,.ma-grade .g2,.mau-grade .g1,.mau-grade .g2{display:block!important;text-align:center!important;white-space:nowrap}
+.ma-grade .g2,.mau-grade .g2{color:#CCFBF1!important}
+.ma-prep,.mau-prep{background:rgba(5,46,59,.42)!important;border-color:rgba(45,212,191,.55)!important}
+.ma-prep-l,.mau-prep-l{color:#BFE7E2!important}
+.ma-prep-n,.mau-prep-n{color:#5EEAD4!important}
+.ma-prep-n *, .mau-prep-n *{font-size:inherit!important}
+.ma-levels,.mau-levels{border-left:1px solid rgba(45,212,191,.55)!important;padding-left:12px!important;text-align:center!important}
+.ma-levels .l1,.mau-levels .l1{color:#fff!important;text-align:center!important}
+.ma-levels .l2,.mau-levels .l2{color:#99F6E4!important;text-align:center!important}
+.ma-prog,.mau-prog{background:#03202E!important;border-top:1px solid rgba(45,212,191,.40)!important}
+.ma-prog-lbl,.mau-prog-lbl{color:#CCFBF1!important}
+.ma-dot,.mau-dot{background:#14B8A6!important}
+.ma-track,.mau-track{background:rgba(255,255,255,.16)!important;border-color:rgba(45,212,191,.40)!important}
+#progressBarFill,#maProgFill,.mau-fill,.ma-fill{background:linear-gradient(90deg,#14B8A6,#0E7490)!important}
+#progressCounter,#maProgCnt,.mau-cnt{color:#5EEAD4!important}
+.mau-marks{background:rgba(20,184,166,.18)!important;border-color:rgba(45,212,191,.55)!important;color:#99F6E4!important}
+.ma-end,.mau-end{background:linear-gradient(160deg,#03202E,#06384A 62%,#0A5E6E)!important}
+.ma-end .n,.mau-end .n{color:#5EEAD4!important}.ma-end .lv,.mau-end .lv{color:#CCFBF1!important}
+.ma-levels-line,.mau-reg-levels{color:#0F766E!important;background:#EFFAF8!important;border-color:#BFE7E2!important}
+/* teal-tech-alt2: body */
+:root{--em:#0F766E!important;--em-d:#0F766E!important;--em-l:#EFFAF8!important;--em-b:#BFE7E2!important;--mint:#2DD4BF!important;--blue:#0E7490!important;--blue-soft:#CCFBF1!important;--ma-navy:#052E3B!important;--ma-navy2:#0A4A5E!important;--ma-cyan:#14B8A6!important}
+body{background:#EFFAF8!important;color:#0F172A!important}
+.sec-head .no{background:#14B8A6!important;color:#03202E!important}
+.stu .tot,.q-done{background:#EFFAF8!important;border-color:#BFE7E2!important;color:#0F766E!important}
+.cf-lead{color:#0F766E!important}
+#cf-go{background:#0E7490!important}
+.term:focus{border-color:#0E7490!important;box-shadow:0 0 0 4px #CCFBF1!important}
+.card,.submit,.panel,.qcard{border-color:#BFE7E2!important;box-shadow:0 4px 16px rgba(5,46,59,.08)!important}
+body .card-h,body .ch,body .card-head,body .gate-head,body .sec-head,body .gate-hero{background:linear-gradient(135deg,#052E3B,#0A4A5E)!important;color:#fff!important}
+.card-h h2 .en,.ch h2 .en{color:#5EEAD4!important}.card-h p,.ch p,.sec-head .ar,.gate-hero p{color:#BFE7E2!important}
+.mk,.chips .chip,.mini,.brk>div{border-color:#BFE7E2!important;background:#fff!important}
+.mk.hi,.chips .chip.g,.mini.em,.brk>div.hi{border-color:#BFE7E2!important;background:#EFFAF8!important}
+.mk .mk-ic,.chips .chip .mk-ic,.mini .mk-ic,.brk>div .mk-ic,.mk-ic{width:24px;height:24px;display:block;margin:0 auto 5px}
+.mk .t,.mini-t,.brk>div span{color:#475569!important}.mk.hi .t,.mini.em .mini-t{color:#0F766E!important}
+.mk .v,.mk.hi .v,.chips .chip b,.mini-v,.brk>div b{color:#0F766E!important}
+.field input,.fld input,input.t,textarea.e,.ti{border-color:#BFE7E2!important}
+.field input:focus,.fld input:focus,input.t:focus,textarea.e:focus,.ti:focus{border-color:#0E7490!important;box-shadow:0 0 0 4px #CCFBF1!important;outline-color:#CCFBF1!important}
+.start,.submit button,#app button.btn,.panel .btn,.gate-body .btn,#btn-start{background:#0E7490!important}
+.start:hover,.submit button:hover,#app button.btn:hover,#btn-start:hover{background:#0F766E!important}
+button.ghost{color:#0E7490!important;border-color:#0E7490!important;background:#fff!important}
+code{background:#CCFBF1!important;color:#0A5E6E!important}
+.keys{background:#052E3B!important}.keys button{background:#0A4A5E!important}.keys button:active{background:#0E7490!important}
+.ed textarea{background:#03202E!important}
+.browser{border-color:#BFE7E2!important}.browser .bar{background:#EFFAF8!important}
+.status.wait{background:#CCFBF1!important;color:#0A5E6E!important}
+.q{border-bottom-color:#BFE7E2!important}
+.qn{background:#052E3B!important;color:#5EEAD4!important}
+.tf button,.opt,.o,.q select{border-color:#BFE7E2!important}
+.tf button.t.on,.o.sel{border-color:#0F766E!important;background:#EFFAF8!important;color:#0F766E!important}
+.opt.on{border-color:#0F766E!important;background:#EFFAF8!important}
+.opt.on .k{background:#0E7490!important}
+#app .opt:hover{background:#EFFAF8!important}
+#app .opt:has(input:checked){border-color:#0F766E!important;background:#EFFAF8!important;box-shadow:0 0 0 3px #CCFBF1!important}
+#app .opt input{accent-color:#0E7490!important}
+.q select:focus{border-color:#0E7490!important;box-shadow:0 0 0 4px #CCFBF1!important}
+.wordbox{background:#EFFAF8!important;border:2px solid #BFE7E2!important}
+.wordbox span{border-color:#BFE7E2!important;color:#0F172A!important}
+.res-top{background:linear-gradient(135deg,#052E3B,#0A4A5E)!important}
+.res-top .aw svg{color:#5EEAD4!important}.res-top p{color:#BFE7E2!important}
+.score,.scorebox{border-color:#BFE7E2!important;background:#EFFAF8!important}
+.score .l,.score .big,.big-score{color:#0F766E!important}
+.parts div{border-color:#BFE7E2!important}
+.cert-invite .pg{color:#0F766E!important}
+h2.part,.part{border-left-color:#14B8A6!important;color:#052E3B!important}
+h2.part small,h2.part .pts{color:#0F766E!important}
+.badge,.total-pill,.mark-pill,.pct-badge{background:#EFFAF8!important;color:#0F766E!important;border-color:#14B8A6!important}
+.status.ok{background:#EFFAF8!important;color:#0F766E!important}
+.pill,.tot,.marks,.task-badge,.timerpill{border-color:rgba(45,212,191,.55)!important}
+.tot,.marks{background:#06384A!important;color:#99F6E4!important}
+.bar i,#prog-bar{background:linear-gradient(90deg,#14B8A6,#0E7490)!important}
+
+
+
+/* header-portrait-fix: old dimensions, nothing clipped at top, grade clear of chip */
+#maHeader,#stickyHeader{top:0!important;padding-top:env(safe-area-inset-top,0px)!important;overflow:visible!important}
+#maHeader .ma-in,#stickyHeader .mau-in{padding-top:7px!important}
+#maHeader .ma-row,#stickyHeader .mau-row{align-items:start!important}
+#maHeader .ma-grade,#stickyHeader .mau-grade{padding-top:3px!important;line-height:1.3!important;overflow:visible!important}
+#maHeader .ma-grade .g1,#stickyHeader .mau-grade .g1{font-size:11.5px!important;line-height:1.35!important;white-space:nowrap!important}
+#maHeader .ma-grade .g2,#stickyHeader .mau-grade .g2{font-size:11px!important;line-height:1.35!important;white-space:nowrap!important}
+#maHeader .ma-title,#stickyHeader .mau-title{line-height:1.25!important;overflow:visible!important}
+#maHeader .ma-sub,#stickyHeader .mau-ar{line-height:1.5!important;padding-bottom:2px!important;overflow:visible!important}
+#maHeader .ma-chip,#stickyHeader .mau-pill{line-height:1.35!important;overflow:visible!important}
+</style>
+<style>
+.codewrap{margin-top:12px;direction:ltr;text-align:left}
+.ed{border:1.5px solid #0A5E6E;border-radius:14px 14px 0 0;overflow:hidden;background:#0B2239}
+.ed .bar{background:#052E3B;color:#99F6E4;font-size:12px;font-weight:800;padding:7px 12px;display:flex;gap:8px;align-items:center}
+.ed .bar i{width:10px;height:10px;border-radius:50%;background:#fb7185;display:inline-block}
+.ed .bar i:nth-child(2){background:#fbbf24}.ed .bar i:nth-child(3){background:#34d399}
+.ed .bar .tab{background:#0B2239;color:#5EEAD4;border-radius:8px 8px 0 0;padding:3px 12px;margin-left:6px;font-family:ui-monospace,Consolas,monospace}
+.ed textarea{width:100%;min-height:210px;resize:vertical;background:#0B2239;color:#E6FFFA;border:0;padding:13px;font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace;font-size:16px;line-height:1.55;direction:ltr;text-align:left;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.ed textarea:focus{outline:2px solid #14B8A6;outline-offset:-2px}
+.browser{border:1.5px solid #BFE7E2;border-top:0;border-radius:0 0 14px 14px;overflow:hidden;background:#fff}
+.browser .bar{background:#EFFAF8;padding:7px 10px;display:flex;gap:6px;align-items:center;font-size:12px;color:#0F766E;font-weight:700}
+.browser .bar i{width:10px;height:10px;border-radius:50%;background:#fb7185;display:inline-block}
+.browser .bar i:nth-child(2){background:#fbbf24}.browser .bar i:nth-child(3){background:#34d399}
+.browser .addr{flex:1;background:#fff;border:1px solid #CCFBF1;border-radius:999px;padding:3px 12px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.browser iframe{border:0;width:100%;min-height:230px;background:#fff;display:block}
+.checks{margin-top:10px;display:grid;gap:6px;direction:rtl;text-align:right}
+.checks div{font-size:12.5px;font-weight:800;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 11px}
+.checks div.ok{color:#0F766E;background:#EFFAF8;border-color:#99F6E4}
+.sec-note{font-size:12.5px;font-weight:700;color:#475569;line-height:1.8;padding:12px 14px 0}
+</style></head><body>
+<div id="maHeader" style="position:fixed;top:0;left:0;right:0;z-index:1000;margin:0">
+ <div class="ma-in">
+  <div class="ma-row">
+   <img class="ma-logo" src="data:image/webp;base64,UklGRmobAABXRUJQVlA4IF4bAAAwZACdASrAAMAAPmEokEYkIiGhK5Mc2IAMCUAZZUPrP+t3fX8/z0bn/qPKh3l/Hf7Pz6ef/OP/yfWb+ofYO56HmI/cn9qveJ9If939QD+m/yX1sP+17OXoAeXX7MP+A87jMWO4P/Efkv2THr72q0D/5T9y/yH91/aT8s/u7/L/7rwx+WX+R6gv5P/O/8T+XfDLbh5gvt59a/4P5s+dx/F/mN7sfZj/je4B/Mf6X/m/zb/s3PXfdf+p7AP82/sv+v/w/49fTX/W/+r/SegP9E/zX/f/zPwHfzH+4/8v7mPBp6OyG2suc6f9zPmAteoFyL1Q2xxipeZlnWlyX1rUGjgyXicT2bz36PdBk1Aa6wyp8UA1wGgIRGWt4+mTWFlWyKwRTr77FCi4Lz3RfK439d8s1MKUO1rRgype+m8GqNgwV7PdzeXYw+DCtFw/KPI945zIM59mf3PpkGwt4VOHpYnzDzAiMQN9IDPKK0vMEspMYlSaQ2oRucK9tLc6rGfzRjnn43goyvyFTmvB64wlaI6TjMk2kjbl5OxcO7K3J8HydSfxCbU0WeNa0eS/auPUdzQ9hbIdFxvmN45yXHWGo7ax+zWYA+3s0PRRhlC0TVMNuj/K/vAfDtfW7EWM6AWYLnmwyl6x2JtwpCeCCuuWO/EC20CviItNO6fxgds16PjuFCXucKuJcIdZ22pYPwIfquEgu2nxLisPXhPXZ2WzmiVK8YYntmbP5EH+Y4LOgWeuzGwnUGCFcsf9h1HB3DZbj6GgbwKtV4xcuwhT2uVxhd+gIssk5ZeBg/vU98384jfkgXJ29Xdk8FSbMXZggXqOEW1s0rGMeL1R/f4R8LL+YCdvxyh+En/DMRmO0CFK+pv1igF94JmxYT0/eEZk5bM8fTBDdI/WZiFpzBYTauUiRc1/EgQOriqJgsHR16EHO4sH7f1HD/jiCQ6uoK2XACjDBDu9f2y5ZhUWn/LTDNAf7ULSFCa41uyMIniUV3cVTzfv4IcDomaVcj500112lFhgZIML2UlaPavhzmWHmvfhrY9Bm7Jdpsfn7BQIGMYmLLDTvMXnWs9zQC1r0LAA/vPnfVWAysC6mSh4xIYF0RMVAM1QO+KRxkUAbhKgB4zbIWN5NMw5XVgJyxMT/j4YucE2pEGGsW2TvEijn1oxRVAsWCIHZ8irT+G8lQyat7zl567j4ba2umqCogw4dfxkEHqM/KXBFPXq97vW9oKfjCCoRrvrzSvH+r/jGq9BH3643J2CtsdJ4qAyyeBxwf0Dgq9vBGricp/Cfs9y4MP3nEjo7abpHftG3nuyUr6Mpf0qYxLxsZqe/4NaL8Z33pBp/+Lx/7wkdJDo1BAEr0auAd43Erlt41KqOfBOZ0e3lkXiwP5N8228PyfpNyCFLlAkI2CJ/x7KWwESIel6DOj1MGXUxKXZaSg++tO+c2VMEONG8aQMPB0Vb47evj/fAwrGh8DNOARLiWvlK2ch1rhzcIZ7qJQuKVPsrDTmRt/tqmHwJUkbOs64nbA09Bt1l7gVoIPVQjohMFFvMyrSvJpc/lZOxxDQiuMvnM7loAOBDY/+cnHO/4mODoifvyG6wNAu9bhmk9Nn98VLYWixmmTfx4j/0wH/HSnD3PP2pricpAvQgmdh8yB5l9FxLZPVyelrH6UyrlqQVJ19jr72w0REsBnyvgA46WCw7kFFaX+GBRSkUnsr6etLcP2EwACWHEAsz8n9w5IOYOeKl/I/oyZ8cncP01Nalq51Q4ZDkTdLHw9OoTG+NSHDV0nlU4EAO61EGzQ4PTJaZ1uFxjOgQ170YZcsc8IbIWbBqqj46YMIgk9lgrDph573gFi+QDRHeGw7qMRwavB2R33ssArHm2uRG8pi/PQqVwONTom5jFgS9e3mXuCqytG/o9Nj42tZ7HjTcpXuYXee6lggkwFwK4knM7bIaoJmKn0PtRtYtXVU9G3EPxYH6ncCiixCHcx8aeZeK5CLqVhtuJeDWaBp4+KJ9NXRK74+SpdxpffbXNfRyjOxXw4j5DD4mJVOg9vkzCc5XBsFyF3jakyq19uABBONk97qoqn4K0G5kLtUg/4Kj7eLN1JsTRE1l0P+bx6Vrbyo58W+MP9HY6ipIQzvI/Yb6g1pBbbVpKq0H82aGS/e+f5VX1DRSH1umInjv+ayrnLLx1hVbXRg0tTroOqOIpuEfF0AIlTCsCymgjdhxAO+4BwCvoPsm2IXkOS3JRQ1kRG6IOCz0m2+s3yp5NaLoN8vtOUYvHF63Z++0j5yOxYTExGYsJQhfDQjXurF5KxDWcz4/TyFWQvqZG6AAYuGPeJvjfHoiLDAmpaCFpRvtJxmDEE5o92kI/LSuj4b1YWIO9Wao0RYrtMWFlbwtcrvxLJ7mCiO8peedkTxPxObzijPOEnLY79+CoGV7mIeZw5m3QrawyjIFRwwEbjSX3BjMa9VLqmab20vaMcARgBCRq1QkgFU3hKEpa8UgYrGzRHiX6GTL7sJGdD/eTj8vr2HyT6U0H5P6k7swLIp9qdH1h1HqjMwznGM1sPvNZvBTirkvH9F6hk07ika52eIRAQzM34ApBoY7boNawTPxHgg3ag0znhbOlG+EPcPq1CXeYZCWtcCkYqjYObqIRxT08y7ALx/o8mY7aHn5Lx/gfnHNsH0hmjQbfgJrEeyxhGatQPrQfFgZmknwYm+v0Uozdu6WAbKJtqS0K6V0T+pJcz/NMJwvIGghNNqAwcRfF6l1TQAkAlsG6yNATIANqSjXs/bKkjH1vwr7Q44AaleRkf9ZOs/2N5DjtOqcoEdmw3JJaSaJ1RlLN9wNZJD7Z6Lcy/iP04dykBwvkOreWZMpTSgh8VYf4cp8z5yzoIC7i4Ibw+gKnJ5oJ5LgGj/LdZuG/5p/xNySxV/ou9KTu93ydqeatqV0bFBV2XTtlLBDgl32bbjkhc/roSltc4dBiCEA6sjSG8a4ALhm9knGhYtnpWptwsap1Wpl7KlLAcjL56+1Pmog01ZDousOx3LiRBFkwciyUzglPuCh9P6rxyL4eU4SCuvTla5hXJFsVlj/Sj0X0eWbY49uhhLF+1VK8cU7v9sO4h+bC9wP5h9020ubnPrYP3gnbIRpD9bbEVo39vR3fTffmeDP6IZAQAq9qyYVkFRRQbxBJq2Y0c8l/falFp39amySHIj0b+oXL/Z2yx+bOzFhFJgYJuUZ+e6TI+hLNUtVc4NLELgK+rPX7J7gOea/1Jk3UtmVFAF99ollNQgpgby/GDdFdMUfpWTFdEefCFQIicB2rSaipNj+/J8xYmNO1fWgvWhrH3wJTftB+8Ez1KAnykJtmEnKLqyoAtHrZ0Z9/cY/2oTt92nkMPPc4UyiD9/Dfy5h+9Cx6uD0zhSdV4YqauCeZZBVn+vaBB9tQ/3aTJMd3pVJO6gQPlhxuuOwyj2CFIZg90ie9dEeEZJzPkLXEaFWBUufOoZaKGL+6QygzIVElmYiUrjsMhdQ0qPs88kQqnIh4UswXQoJRoP3aBMWaM2HED6dKl53Xti2QGKdHHp1FYcrs1NyzWwNNcEHpunifcA+p/iTsQFcGMtZrAyUsNOo3zqxlAMkwkEmnf54gByxqlCqmfCWC17CKNC4Ae3e5HvG5eyBFBxLzFzxXMqhqdRdyyComCBm6yZPwfYLCc0PDQWbH3jdAcopf2F8VqKw8kvA6ja06oONJH6jvfgPOc5cHRpAt3PKWK5bTWXKdJBEDsqV/2a7o2Fn1V0EZYb8WsIS+fl0D3zQmlT8TU2Y5XWWRqoKdsGyNr07cwZU8Xtcrfp1kK3MvlasFGozHcHjAwWenL4MrEM53PS0ieeypkZpd+TYotLoJvqiTMy3S/kIGxjp6bm1mS2s6F38NAUCVwdWGI88DyeHHbpLZGEEEZr/Qq9SU3NmyI3MOnTxxYTkm5KVo/mp0Ilrf7+Gs0yRQaHBsE+z2tW31GsPc1IwH0M+Aqd2sQcYA/82WIBXOIQ6cDd29HOlfwCQE+21UHsMBs5zozK2VX6ybNxy9SH0DaZFybY2pg7ZjMBV6H9RDlrK6k95hCywzGpSBsKdl4dLarXe9rJZ/0rsl6VS2HsSNgNl4Xeh+UbdeYD7CZuCp1KF7oSD4yh0Fp9f5OxBLRzMOZzhvDzjF90liGngZbDFWEqeg21RJzU2n0H2eR7NtJ6AVjUEMCW4PSVyuMf/mFE1/PacbI0VXkXfhWdbqQn4sKEGT9hEqF+gAKTQzo5zKCEvazVksJX2yLc+YvoG1qapGWcpX9ZJMu16OLD6erNPr945BQoRpmCE9p/3HDYs+/dLkGrhHyMI42M3xapznmvy08k3vhK6qF2NF0/Sy200CxY2XNe8ioViF720IE6py+uANPklk7N0crd+DYFPBadpXA4gveuHYSbbEjSn1LVg3MW61pbMQK0fu52Se4ac60on9NIvEkGvcpp1Vvl/adVIPVfP0JQfoZuxmj/d+Uhd02MQ4uXI+P02WTVqD8RlKxpMjBfl5RxtVCpTxeTdjHnHmA2J/pXh5FTMgsmnSTCuKPpMiqu9mXUzftmlvS50l7D1upYfoqjndBPEtRYieetNyRJof/F4J1ygMh2nnxvl6NO65Kuwq4a10bSfyCe+GNDorzKbp+4+hroCOHVHxADHDy8TUhyvEEZFZHatqQ9KtOZbMdvWO4yau/U2yn3/f4aA8iCm/k41RirUSmjKrT4ajV/DP5JBvRhpteGHHiaOoUm2WXyBd6Gl/iRdI6pHqwYmpH8MymrdH+x7HMdPvmRP21UWN5MQVUQVLgOwCIxxQhinFFZ6Nx3i6q8wDrIOi3Tda3p72LLPCVDsTcqph/wyqUpulinpBrxUzMSgOP/INE+DMg3iT0ABZzqUmv3RLPhl+JY647hYpXGWe6r6RKoFOKs40c0wzTjtalVs0KNxLovxGWMhZrIuFUEHCJJIKrREpSeV1CWg0pitbXBixAey6jR18aixY3qDqiS7PwxosEOT5jTstrZxytoopBgnbu3wtu6buFk2JahS2C8l3gSHdUQhMLFNF2OkOqS7ecLX4eo3qWhXdX3bDnTJy5nLs4bFMUWiy6IF9vAuTKhYsQkK7EPHx4ysrOfZzM8rmKa9r3mOCnBudL5JLOxzNKD0DqmlrkafFxqcfRx6mCIo4fyydoiw6LWKaEXGnMVShEFFGYj2IRikc8I3JX4NFd0mqO3h7XTD5PEjTGfHOE4xW2MtGGbtOpzg2JaA7l168ulVmoPJiYnAtLLfUKrkxfV0DrcxHbQsVAIIg7sApKXO1/jRaFkGrpT9vuYKVtuGUHQAomfCCgBp9in5MNXYZaxPYZHVbg+oNzNNITuX+0TvQg/MfHVM/uGMJXXHBRwFRpzfQY7Ul6Ui6eqjrGC3+KjR1+Tjyzw368EoleSXFQ7O7kX7fQ009EatPUiJW6KJlqU+LTQGGBBmm/loSl12P9JSUsnpZdkmDcZNLjDMftAXMhxBRZaeyEw6xNZVdv0EechwSXPJO8VG43HA34iZLTNSbM2Sk5WIX/4Appsbv6WoBOQwZbMksYT0Z8AoWv577MiXC9vWTowQnczd/a5y0VLMLS0Qr8BEaCF8t+aCr43WMygc++50XHro1NUgKtXWFSUeNh31w7f4aK0q2L2s+/mTrjqFowd1eyh35b364erCI7hPRp+BqE+x4Ecx9kyPnjJkkvt3OroWBX7zlpk67w9UxCrlag6yjec/fYsr9r4p3/KVJhlVFRFb7Whb1oTbb8RElCYlpU+996a8g2D6lNpOSaXNiNvboVMBIjv5p2bX2kE3DMBY1nMN8cET5sPEaqT37HVZuvOs+aQlkPfZ7oCnDxgrJz7OaFJ+NEoqLqJZCiapbLB5b5jFe9grh67gRta5xgjbz5yXfgJR8uZMgYyxrjHpqukQCufBiap7pP80FXxX9gXS/2K0FkSDhBwRHfeGQoHiQwMb01lv4ls6NIj1emnqLQeDIvBbO/MCDkZgPmoWg+UkP/7iRH/T8zBDlff7sJS7ISiaqvDOtt8bf4ISDlNzmGZmFIzfSlwwLSrU9adBQPx/LBx+VqHrU/DNP4PX/z8GJSKvea7yzXww2NQT0d3/6hA5R9y00UbQFIO3E1uZx841J6hmWpBJjd47pkmVbtbM82Wssb05gIoLW9QTL/8N7J6A3Gvt+hK1+0eTVwauoLU92UUGFr8vHkdWFk2oRBUrAodwY0h4viWHX3TP2OdGPiCqjl8+1oy/7P2vw3RsoFHbd5JCKTMZVFs3syfeZa2LSEpUaEtk7fZcS8wH0b4vveOmDGFGhPS2eCSV7w5egGruIEzaJY2ZQsFmrKMgLSXCmSPdePW9K9cVFnmAQsP4u6VL3JALIwKdggwSKIkOjL0F5CSBxjLnDLn/zt1cNgdVpgO2By3qLL/VXI+/JmtA67wE64qd3sVdafUL5n4OsfnQ+4Frj9vvnWM4yqCMd3TET5D3I//+h1n0EsY2+uez9BBLxP4TTibGABNUcloEe3+6EoC/EaciC7la+Um+I1g1tXNIBy96OZDX05tBrbzDMcOtiFJkVBEhhoDiq8GPfiWbnYA7Ya4L2gG+zseTntcrA6ffI6hdDnTkEw3/0gniZUIWr/y7AkCZptYRKRhgeAlaCmL3eE2TZmDEkecKmnqBpMoa+1iKbvpWsU8Rg7ZN/1O9mqL9yhth4ZD6xjF2QWn6GtK5niS2oGFlJ/d3S3VpTEA8G8N7sHn4tcxRib19wLShJe6s0MVxvi5RVJENStRd9ixIV6Nr4tG28L3rrZUlzzmMzmdW6S7AIXCD/v3rjEk2QMnmXpnCP4QoreX0nfRti444vAAMWpTSFfS8GUqux8RpnmT2a85VGM8m1TY4NZmdUNZYmeY6z5R2ewRDcaqiLT9OO4DRPSf5Bmw/O5l8d14ti5dN6evN//kjexrhre8qNwoVTZMbbhUdhK16ToI2cVbAj1BuO2XINkAX8JUbJMofxN8eo7qsas5kiVoLoI44atbK5JNJ0SFheMWDNTrJrE5jcVbFvi//mgeeec5jDpphIsCGNUruLybhjJciEZs3ry7z+kS7k4Zxizkg1/ljwK3H+2o3nV1fD4FpVBNSZspXEIXe0zvZ+jFpqc2xH7M+NipIGpxsrc0nqufoF/3JeZyAFrQm6paddBjWzckWL9vG2WD0IlV0cMBSIEWIHp9KV1zGvBYST/WL9u+yu77oQLNf+1SnUDni5uayog/CcVAvGKSK2sE67hFngs7gL1gBZv0jkjs2wBESya7Ca47tTbdtYX3dCU4WfF635AerUMy1qXYxP7MeVdmglGLOHhweXZVJUpbXypJjb3IEDU2afD5vNJoS1eEc48z2RoYFZ4EABHT5fbUMFCC1OFme8SqwxsrIUQWcMyouiREjXufE+jt/ERpDFYJe2JyWeSybiXIav+Ksz6RdYwfAj/6x0JhUvC9EOnyP7qX98qMBNeBz0n3i/9wRtPnb/KHsQ2wSgc42eE2MpoMbdTGoFc+kZWmkg5S8GnXz/sQ4aPGT+G/7d1R3qpZ7/E+Dwg4/mykkHafkQG5OV0OvVyKcXKsZYRnHrcqs5mpi1oKs4Ky4+t7DxmlMYXJZ9sFO+SloJp45eCSXpmKytg169lRdRfcpReyUF5i8H6qW2NSgK9hPbv8id9/3nyHIqDg2OUvDbDii08LghGsKg66uvHIXeuJeoufYXNsnNLx66iRXlAKD3lw6B1KAkr/UdQxrM9A8BArEPd27sPoBlpK+hEtpsaSuX0/2Bz8SuTJvepfrUn6erxs+v4geVWywSmw9y4J+uy/wuKrrPVz2ZPJXcH9laA4e8I3C3As/KusKj7iOEr9jjCpaUZLCAi8Uq4MNEf3dkTPCcn6Q69QOEu1cn5O1SC7W70zIwPYZV0UYk46GrqxXZUD8FbgBFP04QznKsiez749ZoMtqVP93sITvBkkfIbN2Ikhw/q8exxPH8rGi6L0TkKslBUDTyuVyhZGAkj5/mSzVOUNf4zZssflfKL7nVs3ZOb47PVE360pJJWhrwlZF00kGmMAyxOWw2o13jDEivmMrQmXdWRf5F2SoiFF/hnKYJVOpssSPWcTmOuD22wghoLMNI6zphsBEITKNLF5yIIGALB0eQf3fHGv1amUEEEy68hMs4IYY0Aox32azCxqkcSoYNTTze9RDgVp4/P5gJzDGwAjEuCNfxVnKLOj7vBi5ZutFaGkkz3hKCxQa2ZwBoLoW6coKvynEd5LdgB0DB9iCW4VqZh6mvprRPlhP68pZDMKxO3ikdpyAKZxWKdu+PPMOIkZhgcsuz9IJdNRw8ZBr+i5MLHFJNXej4oALz6dMiWhQxapp60rGSzUBeqSH0y3KzsYBCkqZSC5gZbMMhWQzV28rEhLkatEWOHQ8OgDzHQmJG2si0KRjvPrVivLWO3atHofIOjiglCv6Sk50vt0ZjYqQcofQMepsmHiJYB4av8uWe83N9HYaRW/I0EEW5j76ZU/XXIbaflggwEpVMKJz5QBKjpq82sprr5sj0PrSwEnZ/4ejvZ3X9PoCHE18/0ACL9eGlM527A+b+zAYvmmRfHTvj8X89Nb19jtjsn0ac+R4ks552ZDb7u8H0NWsXYFLlzWtd7IRu7h6VKhRa3VvO/7u4X2ymyIJRPMrRGuQoOXrK48JgX0YduyFE25sNU7WemsqBPkImaGM5pbebYwsD4sz1bl00KghqTu8jPvJiOEQlC91G+JC2xWNSd2DlLDQrisosu6QUPEdmNSvdxM/dxmpEOWGeuafGxeMflidjBxVxyeRO/sq8G6XDzrgyqz67hHd4iJu1XA19WvDrqYR7PeJ6tUjh3biAvNqpmLhnZB8weNf5h9aFFR8RHGPT2DzyrS/JScRiUPSNdKKgsOjXXpv1yf05fPY4FP0Q/QfneyckxdGRlPaZCvGP4YreOWBZ6cK5wh8cLN8vFKD0jldZRxaYtKgfThTypZl2lrFQsuURUuFP74l6C5yAsnW2ZeSTPHKA8IjesCEyycNjmNtUw4FGjhtlFaoZN3TvQ8FpHWgkQ5NlyxadOKRjqSFLdDnfE2NvEFXUUnwt7LwOxXq5NBsgM8CUUiskjKoHzDzHG1yKw+RwHCajmuNzANmxAeL0DD3YroeDznhNzaWJdOrQ/9oAp3w+UE81YlEpU3VNtTNCYtAwzXD5f4mJ52eCE4kTlgjl+s8LviJx3gPrPpkYLz1wVf/YL+64mc3pdiUbdlgkGqFjOcTeidx2Vsrc8jBlgZYkdJyY57TVLkJhNT13xwmIvhtfa1F3207Y8wxPDVVZaSm/Ke8W7XU+DrpV4oIZKuGqwMeYNAZFkACpHgAAAA" alt="شعار Mr Ahmed Mashhout Ict &amp; programming" width="46" height="46">
+   <div class="ma-center">
+    <div class="ma-chip" dir="ltr">Prep 2 • ICT</div>
+    <div class="ma-title" dir="ltr">Guidance Models &amp; Ministry Assessments</div>
+    <div class="ma-sub">النماذج الاسترشادية وتقييمات الوزارة — الترم الأول</div>
+   </div>
+   <div class="ma-grade"><span class="g1">الصف الثاني</span><span class="g2">الإعدادي</span></div>
+  </div>
+  <div class="ma-prep" dir="ltr">
+   <div style="min-width:0;flex:1"><div class="ma-prep-l">Prepared by</div><div class="ma-prep-n">Mr Ahmed Mashhout Ict &amp; programming</div></div>
+   <div class="ma-levels" dir="rtl"><div class="l1">ابتدائي وإعدادي وثانوي</div><div class="l2">عام ولغات</div></div>
+  </div>
+ </div>
+ <div class="ma-prog"><div class="ma-prog-in" dir="ltr">
+  <div class="ma-prog-lbl"><span class="ma-dot"></span><span>Progress:</span></div>
+  <div class="ma-track"><div id="maProgFill"></div></div>
+  <div id="maProgCnt">0 / 0</div>
+ </div></div>
+</div>
+
+<div id="maAfter"><div hidden><i id="prog-bar"></i><span id="prog-done">0</span><span id="prog-total">0</span></div></div>
+<main class="wrap" id="exam">
+<section class="card" id="gate">
+    <div class="card-h">
+      <h2><svg class="mk-ic" viewBox="0 0 24 24" fill="none" stroke="#14B8A6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px;display:inline-block;vertical-align:-4px;margin-inline-end:6px"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="m9 14 2 2 4-4"/></svg>بيانات الطالب <span class="en">Student Information</span></h2>
+      <p>مطلوبة لبدء الاختبار وإظهار درجتك في النهاية</p>
+    </div>
+    <div class="card-b">
+      <div class="grid2">
+        <div class="mk"><svg class="mk-ic" viewBox="0 0 24 24" fill="none" stroke="#14B8A6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="m9 14 2 2 4-4"/></svg><div class="t">صح وخطأ<br><span class="en" style="font-size:10px">True / False</span></div><div class="v num">10</div></div>
+        <div class="mk"><svg class="mk-ic" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><div class="t">اختيار من متعدد<br><span class="en" style="font-size:10px">Multiple Choice</span></div><div class="v num">10</div></div>
+        <div class="mk"><svg class="mk-ic" viewBox="0 0 24 24" fill="none" stroke="#14B8A6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><div class="t">تقييمات الوزارة<br><span class="en" style="font-size:10px">Ministry Assessments</span></div><div class="v num" id="mk-ministry">0</div></div></div>
+        <div class="mk"><svg class="mk-ic" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/><path d="m5 5 14 14"/></svg><div class="t">نافذة كود HTML<br><span class="en" style="font-size:10px">HTML Code Window</span></div><div class="v num">5</div></div>
+        <div class="mk hi"><svg class="mk-ic" viewBox="0 0 24 24" fill="none" stroke="#14B8A6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><div class="t">أسئلة مقالية<br><span class="en" style="font-size:10px">Essay Questions</span></div><div class="v num">10</div></div>
+        <div class="mk hi"><svg class="mk-ic" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="m10 8 4 2-4 2z"/></svg><div class="t">نافذة كود CSS<br><span class="en" style="font-size:10px">CSS Code Window</span></div><div class="v num">5</div></div>
+      </div>
+
+      <div class="field">
+        <label for="s-name">اسم الطالب بالكامل <span class="en" style="font-weight:700;color:#64748b">(Full Name)</span> *</label>
+        <input type="text" id="s-name" placeholder="اكتب اسمك بالكامل" autocomplete="name" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="s-num">رقم الطالب <span class="en" style="font-weight:700;color:#64748b">(Student Number)</span> *</label>
+        <input type="text" id="s-num" inputmode="numeric" placeholder="اكتب رقم الطالب" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="gate-msg" style="display:none;margin-top:10px;border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:800;background:#fff1f2;color:#9f1239;border:1px solid #fecdd3"></div>
+
+      <button type="button" class="start" id="btn-start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l14 8-14 8z"/></svg>
+        ابدأ الاختبار <span class="en" style="font-size:12px;opacity:.9">Start</span>
+      </button>
+      <div class="hint">الاسم ورقم الطالب مطلوبين قبل بدء الأسئلة. الرقم لازم يكون من أرقام المستر.</div>
+    </div>
+  </section>
+
+  
+<div id="exam-body" hidden>
+<div id="parts"></div>
+<div class="submit">
+<button type="button" id="btn-submit">سلّم الاختبار <span class="en" style="font-size:12px;opacity:.9">Submit</span></button>
+<span class="n">بعد التسليم تظهر درجتك فورًا مع مراجعة الأخطاء والإجابات النموذجية.</span>
+</div>
+</div>
+</main>
+<section class="wrap" id="result">
+<div class="card">
+<div class="res-top"><h2>تم تسليم الاختبار</h2><p id="res-enc">أحسنت! دي نتيجتك في امتحان النماذج الاسترشادية وتقييمات الوزارة</p></div>
+<div class="card-b" style="text-align:center">
+<div class="res-name" id="res-name">—</div>
+<div class="score"><div class="l">TOTAL SCORE</div>
+<div class="big num"><span id="res-score">0</span> <small>/ <span id="res-max">40</span></small></div>
+<div class="pc">النسبة <span class="num" id="res-pct">0%</span></div>
+<div class="parts">
+<div><span>صح وخطأ</span><b class="num" id="res-tf">0 / 10</b></div>
+<div><span>اختيار من متعدد</span><b class="num" id="res-mcq">0 / 10</b></div>
+<div><span>تقييمات الوزارة</span><b class="num" id="res-ministry">0 / 0</b></div>
+<div><span>الأسئلة المقالية</span><b class="num" id="res-essay">0 / 10</b></div>
+<div><span>نافذة كود HTML</span><b class="num" id="res-html">0 / 5</b></div>
+<div><span>نافذة كود CSS</span><b class="num" id="res-css">0 / 5</b></div>
+</div></div>
+<div class="gfs" id="gfs"><span id="gfs-tx">جارٍ إرسال الدرجة…</span></div>
+<button type="button" class="retry-btn" id="btn-retry">🔄 إعادة الاختبار</button>
+</div>
+<div class="rev" id="review"><h3>مراجعة الإجابات <span class="en" style="font-size:12px;color:#64748b">Review &amp; Model Answers</span></h3>
+<p class="lead" id="rev-lead"></p><div id="rev-items"></div></div>
+</div>
+</section>
+
+<script>
+const TF=[{"a": true, "ar": "يساعد الذكاء الاصطناعي (AI) في إدارة الطاقة في المنازل الذكية عن طريق تحليل أنماط الاستخدام وتوفير الطاقة.", "en": "AI helps manage energy in smart homes by analyzing usage patterns and saving energy.", "id": "tf1", "why": "من النماذج الاسترشادية: AI يحلل أنماط الاستخدام فيوفر الطاقة في المنزل الذكي."}, {"a": false, "ar": "تعتبر الوظيفة الرئيسية للذكاء الاصطناعي هي نقل البيانات فقط.", "en": "The main function of Artificial Intelligence is only to transfer data.", "id": "tf2", "why": "نقل البيانات وظيفة IoT، أما AI فيحلل البيانات ويتخذ القرار."}, {"a": true, "ar": "إنشاء قصة وهمية أو سيناريو خادع للحصول على معلوماتك الشخصية على الإنترنت من أساليب الهندسة الاجتماعية.", "en": "Creating a fake story or a deceptive scenario to get your personal information online is a Social Engineering method.", "id": "tf3", "why": "الهندسة الاجتماعية تستهدف خداع الإنسان للحصول على معلوماته."}, {"a": false, "ar": "تعطيل موقع الويب أو خدمة الإنترنت عن طريق إرسال كميات هائلة من الطلبات يسمى الاستدراج (Baiting).", "en": "Disabling a website or an internet service by sending huge amounts of requests is called Baiting.", "id": "tf4", "why": "ده هجوم حجب الخدمة الموزعة DDoS، أما الاستدراج Baiting فهو خداع المستخدم بعرض مغرٍ."}, {"a": true, "ar": "البيانات شبه الهيكلية (Semi-Structured Data) هي مزيج من البيانات الهيكلية وغير الهيكلية، مثل رسائل البريد الإلكتروني.", "en": "Semi-Structured Data is a mix of Structured Data and Unstructured Data, such as e-mail messages.", "id": "tf5", "why": "رسائل البريد الإلكتروني مثال الكتاب على البيانات شبه الهيكلية."}, {"a": false, "ar": "تبدأ مراحل معالجة البيانات الضخمة بتنظيف البيانات أولًا قبل تجميعها وتخزينها.", "en": "The stages of processing Big Data start with cleaning the data first, before collecting and storing it.", "id": "tf6", "why": "الترتيب: التجميع ثم التخزين ثم التنظيف ثم التحليل ثم استخلاص المعلومات."}, {"a": false, "ar": "لا تحتاج نماذج معالجة اللغة الطبيعية (NLP) مثل GPT إلى مجموعات بيانات نصية ضخمة لتعلم وفهم اللغة البشرية.", "en": "Natural Language Processing (NLP) models, such as GPT, do not need huge text datasets to learn and understand human language.", "id": "tf7", "why": "نماذج NLP تتعلم من مجموعات نصية ضخمة جدًا لفهم اللغة البشرية وتوليدها."}, {"a": false, "ar": "يُقصد بـ «سهولة التنقل» (Navigation) أن المستخدم يستطيع الوصول إلى ما يبحث عنه ببطء وحذر.", "en": "Ease of Navigation means that the user reaches what he is looking for slowly and carefully.", "id": "tf8", "why": "سهولة التنقل تعني الوصول لما يبحث عنه المستخدم بسهولة وسرعة."}, {"a": true, "ar": "تم إنشاء لغة CSS لتسهيل تنسيق صفحات الويب وفصل التنسيق عن المحتوى.", "en": "CSS was created to make formatting web pages easier and to separate formatting from content.", "id": "tf9", "why": "CSS تفصل التنسيق عن المحتوى، فتسهل التعديل والتحميل."}, {"a": true, "ar": "الـ prompt هو الأمر النصي الذي تعطيه للذكاء الاصطناعي ليفهم طلبك.", "en": "The prompt is the text command that you give to Artificial Intelligence so it understands your request.", "id": "tf10", "why": "في Wegic.ai تكتب prompt نصي فيفهم الذكاء الاصطناعي طلبك ويبني الموقع."}], MCQ=[{"a": 1, "ar": "يُطلق على الأنظمة التي تجمع بين AI وIoT وRobotics اسم ........................", "en": "The systems that combine AI, IoT and Robotics are called ........................", "id": "mc1", "opts": [{"ar": "الأنظمة التقليدية.", "en": "Traditional Systems."}, {"ar": "الأنظمة الذكية المترابطة.", "en": "Interconnected Smart Systems."}, {"ar": "الأنظمة اليدوية.", "en": "Manual Systems."}, {"ar": "الأنظمة الميكانيكية.", "en": "Mechanical Systems."}], "why": "الأنظمة الذكية المترابطة تجمع AI وIoT وRobotics معًا."}, {"a": 1, "ar": "ما هو الهدف الأساسي من هجمات الحرمان من الخدمة الموزعة (DDoS)؟", "en": "What is the main goal of Distributed Denial of Service (DDoS) attacks?", "id": "mc2", "opts": [{"ar": "سرقة بيانات المستخدمين.", "en": "Stealing users' data."}, {"ar": "تعطيل موقع ويب أو خدمة عبر الإنترنت.", "en": "Disabling a website or an online service."}, {"ar": "نشر معلومات كاذبة.", "en": "Spreading false information."}, {"ar": "التجسس على اتصالات المستخدمين.", "en": "Spying on users' communications."}], "why": "هدف DDoS تعطيل الموقع أو الخدمة بإغراقها بالطلبات."}, {"a": 3, "ar": "تُسمى الروبوتات المستخدمة في هجمات DDoS ........................", "en": "The robots used in DDoS attacks are called ........................", "id": "mc3", "opts": [{"ar": "برامج ذكاء اصطناعي متطور.", "en": "Advanced AI programs."}, {"ar": "أجهزة كمبيوتر فائقة السرعة.", "en": "Super-fast computers."}, {"ar": "مجموعة من الخوادم الآمنة.", "en": "A group of secure servers."}, {"ar": "شبكة من الأجهزة المخترقة التي يتم التحكم فيها عن بعد (Botnets).", "en": "A network of hacked devices controlled remotely (Botnets)."}], "why": "Botnets شبكة أجهزة مخترقة يتحكم فيها المهاجم عن بعد."}, {"a": 3, "ar": "أي من الخصائص الخمسة (5Vs) للبيانات الضخمة تشير إلى موثوقية البيانات وجودتها؟", "en": "Which of the five characteristics (5Vs) of Big Data refers to the reliability and quality of data?", "id": "mc4", "opts": [{"ar": "الحجم (Volume)", "en": "Volume"}, {"ar": "السرعة (Velocity)", "en": "Velocity"}, {"ar": "القيمة (Value)", "en": "Value"}, {"ar": "الصحة (Veracity)", "en": "Veracity"}], "why": "الصحة Veracity تشير إلى موثوقية البيانات وجودتها."}, {"a": 2, "ar": "ما هي أول مرحلة من مراحل معالجة البيانات الضخمة؟", "en": "What is the first stage of processing Big Data?", "id": "mc5", "opts": [{"ar": "تخزين البيانات.", "en": "Storing the data."}, {"ar": "تنظيف البيانات.", "en": "Cleaning the data."}, {"ar": "تجميع البيانات الضخمة.", "en": "Collecting Big Data."}, {"ar": "تحليل البيانات.", "en": "Analyzing the data."}], "why": "أول مرحلة هي تجميع البيانات الضخمة."}, {"a": 1, "ar": "أي تطبيق من تطبيقات الذكاء الاصطناعي المتقدمة يعتمد على مجموعات ضخمة من الصور والفيديوهات للتدريب؟", "en": "Which advanced AI application depends on huge sets of images and videos for training?", "id": "mc6", "opts": [{"ar": "معالجة اللغة الطبيعية (NLP).", "en": "Natural Language Processing (NLP)."}, {"ar": "الرؤية الحاسوبية (Computer Vision).", "en": "Computer Vision."}, {"ar": "تجميع البيانات الضخمة.", "en": "Collecting Big Data."}, {"ar": "أتمتة المهام.", "en": "Task Automation."}], "why": "الرؤية الحاسوبية تعتمد على مجموعات ضخمة من الصور والفيديوهات، مثل التعرف على الوجوه."}, {"a": 1, "ar": "ما المقصود بمبدأ «سهولة التنقل» (Navigation) في تصميم تجربة المستخدم؟", "en": "What does the principle of Ease of Navigation mean in User Experience (UX) design?", "id": "mc7", "opts": [{"ar": "أن تكون الألوان زاهية ومبهجة في جميع الصفحات.", "en": "The colors are bright and cheerful on all pages."}, {"ar": "أن يتمكن المستخدم من الوصول بسهولة وسرعة إلى ما يبحث عنه.", "en": "The user can reach what he is looking for easily and quickly."}, {"ar": "أن يحتوي الموقع على أكبر عدد ممكن من الصفحات.", "en": "The website has the largest possible number of pages."}, {"ar": "أن تختلف أماكن القوائم في كل صفحة لتجربة جديدة.", "en": "Menu places change on every page for a new experience."}], "why": "سهولة التنقل: الوصول لما يبحث عنه المستخدم بسهولة وسرعة."}, {"a": 0, "ar": "الصيغة العامة لكود CSS ........................", "en": "The general syntax of CSS code is ........................", "id": "mc8", "opts": [{"ar": "selector { property: value; }", "en": "selector { property: value; }"}, {"ar": "value { property: selector; }", "en": "value { property: selector; }"}, {"ar": "property { value: selector; }", "en": "property { value: selector; }"}, {"ar": "selector { property; }", "en": "selector { property; }"}], "why": "الصيغة العامة: selector { property: value; }"}, {"a": 0, "ar": "الملف الذي يُخزَّن به كود HTML الخاص بصفحة بيانات المدرسة هو:", "en": "The file in which the HTML code of the school data page is stored is:", "id": "mc9", "opts": [{"ar": "School.htm", "en": "School.htm"}, {"ar": "Student.htm", "en": "Student.htm"}, {"ar": "Style.css", "en": "Style.css"}, {"ar": "project", "en": "project"}], "why": "صفحة بيانات المدرسة تُخزن في School.htm، وStyle.css ملف التنسيق."}, {"a": 1, "ar": "ما الذي جعل إنشاء المواقع الإلكترونية أسهل بكثير في الوقت الحالي؟", "en": "What made creating websites much easier nowadays?", "id": "mc10", "opts": [{"ar": "زيادة عدد المبرمجين.", "en": "The increase in the number of programmers."}, {"ar": "استخدام تقنيات الذكاء الاصطناعي.", "en": "Using Artificial Intelligence technologies."}, {"ar": "انخفاض أسعار أجهزة الكمبيوتر.", "en": "The decrease in computer prices."}, {"ar": "اختفاء لغات البرمجة.", "en": "The disappearance of programming languages."}], "why": "أدوات الذكاء الاصطناعي مثل Wegic.ai جعلت إنشاء المواقع أسهل بأوامر نصية."}], MINISTRY=[{"a": 0, "ar": "(الأسبوع 1) من التحديات الكبرى التي تواجه تطبيق الأنظمة الذكية على نطاق واسع ........................", "en": "(Week 1) One of the major challenges facing the widespread implementation of smart systems is ........................", "id": "min1", "opts": [{"ar": "التكلفة العالية واحتياجات الصيانة.", "en": "High cost and maintenance requirements."}, {"ar": "زيادة السرعة.", "en": "Increased speed."}, {"ar": "تقليل الكفاءة.", "en": "Reduced efficiency."}, {"ar": "عدم الحاجة إليها.", "en": "No need for them."}], "why": "من تقييم الأسبوع الأول: التكلفة العالية واحتياجات الصيانة من أكبر التحديات."}, {"a": 2, "ar": "(الأسبوع 2) الدور الرئيسي لأجهزة الاستشعار في IoT هو ........................", "en": "(Week 2) The primary role of sensors in IoT is ........................", "id": "min2", "opts": [{"ar": "إرسال رسائل نصية.", "en": "Sending text messages."}, {"ar": "إصلاح الشبكات.", "en": "Repairing networks."}, {"ar": "جمع البيانات وربطها.", "en": "Collecting and linking data."}, {"ar": "تشغيل الأجهزة يدويًا.", "en": "Manually operating devices."}], "why": "من تقييم الأسبوع الثاني: المستشعرات تجمع البيانات وتربطها."}, {"a": 1, "ar": "(الأسبوع 3) أي مما يلي يُعتبر مثالًا على برنامج الفدية (Ransomware)؟", "en": "(Week 3) Which of the following is an example of ransomware?", "id": "min3", "opts": [{"ar": "برنامج يقوم بعرض إعلانات مزعجة.", "en": "A program that displays annoying ads."}, {"ar": "برنامج يقوم بتشفير ملفاتك ويطلب فدية لفك تشفيرها.", "en": "A program that encrypts your files and demands a ransom to decrypt them."}, {"ar": "برنامج يقوم بتنظيف الملفات المؤقتة على جهازك.", "en": "A program that cleans temporary files on your device."}, {"ar": "برنامج يساعدك على تنظيم ملفاتك.", "en": "A program that helps you organize your files."}], "why": "من تقييم الأسبوع الثالث: برامج الفدية تشفر الملفات وتطلب فدية."}, {"a": 2, "ar": "(الأسبوع 4) يعني مصطلح التحديثات الأمنية ........................", "en": "(Week 4) The term \"security updates\" means ........................", "id": "min4", "opts": [{"ar": "تغيير شكل نظام التشغيل.", "en": "Changing the appearance of the operating system."}, {"ar": "إضافة ميزات جديدة للبرنامج.", "en": "Adding new features to the software."}, {"ar": "إصلاح الثغرات الأمنية في البرامج والأجهزة.", "en": "Fixing security vulnerabilities in software and hardware."}, {"ar": "تسريع عمل التطبيقات.", "en": "Speeding up application performance."}], "why": "من تقييم الأسبوع الرابع: التحديثات الأمنية تصلح الثغرات الأمنية."}, {"a": 2, "ar": "(الأسبوع 5) يعد ........................ من أنواع البيانات الضخمة.", "en": "(Week 5) ........................ is one of the types of big data.", "id": "min5", "opts": [{"ar": "البيانات الهندسية.", "en": "Engineering data."}, {"ar": "البيانات الشكلية.", "en": "Formal data."}, {"ar": "البيانات الهيكلية.", "en": "Structured data."}, {"ar": "البيانات المحورية.", "en": "Pivot data."}], "why": "من تقييم الأسبوع الخامس: البيانات الهيكلية من أنواع البيانات الضخمة."}, {"a": 3, "ar": "(الأسبوع 6) أي من الاستخدامات التالية للبيانات الضخمة يعتمد على فهم سلوك العملاء وتحسين التوصيات باستخدام تحليلات متقدمة؟", "en": "(Week 6) Which of the following uses of big data relies on understanding customer behavior and improving recommendations using advanced analytics?", "id": "min6", "opts": [{"ar": "الذكاء الاصطناعي.", "en": "Artificial intelligence."}, {"ar": "التعلم الآلي والعميق.", "en": "Machine learning and deep learning."}, {"ar": "مراقبة الشبكات والأمن السيبراني.", "en": "Network monitoring and cybersecurity."}, {"ar": "التجارة الإلكترونية.", "en": "E-commerce."}], "why": "من تقييم الأسبوع السادس: التجارة الإلكترونية تفهم سلوك العملاء وتحسن التوصيات."}, {"a": 3, "ar": "(الأسبوع 7) تساعد البيانات الضخمة خوارزميات التعلم الآلي على أتمتة المهام في مجالات مثل: ........................", "en": "(Week 7) Big data helps machine learning algorithms automate tasks in fields such as ........................", "id": "min7", "opts": [{"ar": "خدمة العملاء.", "en": "Customer Service."}, {"ar": "الخدمات اللوجستية.", "en": "Logistics."}, {"ar": "الخدمات المالية.", "en": "Financial Services."}, {"ar": "جميع ما سبق.", "en": "All of the above."}], "why": "من تقييم الأسبوع السابع: أتمتة المهام في خدمة العملاء واللوجستيات والخدمات المالية."}, {"a": 3, "ar": "(الأسبوع 8) ما المقصود بمبدأ «التناسق» (Consistency) في تصميم الواجهة؟", "en": "(Week 8) What is meant by the principle of \"Consistency\" in interface design?", "id": "min8", "opts": [{"ar": "أن تتغير أشكال الأزرار والألوان في كل صفحة.", "en": "The shapes of buttons and colors change on every page."}, {"ar": "أن يتم عرض العناصر بشكل عشوائي لجذب الانتباه.", "en": "Elements are displayed randomly to attract attention."}, {"ar": "أن يكون هناك اختلاف في تصميم الصفحات لكسر الملل.", "en": "There is variation in page design to break boredom."}, {"ar": "أن تُحافظ الواجهة على نفس الأسلوب والشكل للأزرار والعناصر في كل الصفحات.", "en": "The interface maintains the same style and appearance for buttons and elements on all pages."}], "why": "من تقييم الأسبوع الثامن: التناسق الحفاظ على نفس الأسلوب والشكل في كل الصفحات."}, {"a": 1, "ar": "(الأسبوع 9) أي مما يلي يعتبر مبدأً أساسيًا في تصميم واجهة المستخدم (UI)؟", "en": "(Week 9) Which of the following is considered a basic principle in UI design?", "id": "min9", "opts": [{"ar": "جعل جميع الأزرار بنفس الحجم والشكل.", "en": "Making all buttons the same size and shape."}, {"ar": "اختيار ألوان متناسقة مريحة للعين.", "en": "Choosing harmonious colors that are easy on the eyes."}, {"ar": "توفير طرق متعددة لإنجاز نفس المهمة.", "en": "Providing multiple ways to accomplish the same task."}, {"ar": "التأكد من أن النصوص غير قابلة للقراءة.", "en": "Ensuring that texts are unreadable."}], "why": "من تقييم الأسبوع التاسع: اختيار ألوان متناسقة مريحة للعين مبدأ أساسي في UI."}, {"a": 1, "ar": "(الأسبوع 10) من فوائد لغة CSS ........................", "en": "(Week 10) One of the benefits of the CSS language is ........................", "id": "min10", "opts": [{"ar": "التكلفة الزائدة.", "en": "Excessive cost."}, {"ar": "سهولة التعديل والتحميل.", "en": "Ease of modification and loading."}, {"ar": "مظهر غير مناسب للصفحة.", "en": "Inappropriate appearance for the page."}, {"ar": "عدم القدرة على التحكم في الألوان والخطوط.", "en": "Inability to control colors and fonts."}], "why": "من تقييم الأسبوع العاشر: من فوائد CSS سهولة التعديل والتحميل."}, {"a": 3, "ar": "(الأسبوع 11) من الطرق التي يمكن من خلالها إدراج تنسيقات CSS لكود HTML ........................", "en": "(Week 11) One of the ways through which CSS formats can be incorporated into HTML code is ........................", "id": "min11", "opts": [{"ar": "Selector", "en": "Selector"}, {"ar": "Responsive", "en": "Responsive"}, {"ar": "Href", "en": "Href"}, {"ar": "External CSS", "en": "External CSS"}], "why": "من تقييم الأسبوع الحادي عشر: External CSS طريقة لإدراج تنسيقات CSS."}, {"a": 1, "ar": "(الأسبوع 12) الوسم `<h2>Basic Information</h2>` يمثل ........................", "en": "(Week 12) The tag `<h2>Basic Information</h2>` represents ........................", "id": "min12", "opts": [{"ar": "عنوانًا رئيسيًا للصفحة", "en": "a main heading of the page"}, {"ar": "عنوانًا فرعيًا للصفحة", "en": "a sub-heading of the page"}, {"ar": "الجزء السفلي من الصفحة", "en": "the bottom part of the page"}, {"ar": "لا شيء في الصفحة", "en": "nothing on the page"}], "why": "من تقييم الأسبوع الثاني عشر: h2 عنوان فرعي، والعنوان الرئيسي h1."}, {"a": 3, "ar": "(الأسبوع 13) الكود `header { padding: 10px; }` ........................", "en": "(Week 13) The code `header { padding: 10px; }` ........................", "id": "min13", "opts": [{"ar": "يوسّط الحاوية أفقيًا داخل الصفحة", "en": "centres the container horizontally inside the page"}, {"ar": "يجعل عرض الحاوية 8% من عرض الصفحة", "en": "makes the container width 8% of the page width"}, {"ar": "ينسق الشريط العلوي الذي يحمل عنوان الحاوية", "en": "formats the top bar that holds the container title"}, {"ar": "يضيف مسافة داخلية 10 بكسل حول المحتوى", "en": "adds an inner space of 10 pixels around the content"}], "why": "من تقييم الأسبوع الثالث عشر: padding مسافة داخلية حول المحتوى."}, {"a": 0, "ar": "(الأسبوع 14) الأوامر النصية التي نكتبها لأداة ذكاء اصطناعي لإنشاء موقع تسمى ........................", "en": "(Week 14) The text commands we write to an AI tool to create a website are called ........................", "id": "min14", "opts": [{"ar": "prompt", "en": "prompt"}, {"ar": "word", "en": "word"}, {"ar": "key", "en": "key"}, {"ar": "paragraph", "en": "paragraph"}], "why": "من تقييم الأسبوع الرابع عشر: الأمر النصي للذكاء الاصطناعي اسمه prompt."}, {"a": 3, "ar": "(الأسبوع 15) ........................ منصة سهلة تعتمد على الذكاء الاصطناعي لإنشاء المواقع ويمكن استخدامها من الهاتف المحمول.", "en": "(Week 15) ........................ is an easy platform that relies on AI to generate websites and can be used from a mobile phone.", "id": "min15", "opts": [{"ar": "Microsoft Word", "en": "Microsoft Word"}, {"ar": "Windows", "en": "Windows"}, {"ar": "Data sheet", "en": "Data sheet"}, {"ar": "Jimdo Dolphin", "en": "Jimdo Dolphin"}], "why": "من تقييم الأسبوع الخامس عشر: Jimdo Dolphin منصة تعتمد على الذكاء الاصطناعي لإنشاء المواقع."}], ESSAY=[{"ar": "ما الفرق الجوهري بين أساليب الهندسة الاجتماعية والهجمات التقنية التقليدية من حيث آلية الاستهداف؟", "en": "What is the essential difference between Social Engineering methods and traditional technical attacks in the way they target?", "id": "es1", "keywords": ["human", "people", "deceiv", "trick", "بشر", "إنسان", "انسان", "خداع", "يخدع", "ثغرات", "أجهزة", "اجهزة", "technical", "تقني"], "marks": 2, "model": "الهندسة الاجتماعية تستهدف العنصر البشري بخداعه لكشف معلومات سرية، أما الهجمات التقنية التقليدية فتستغل ثغرات الأجهزة والأنظمة."}, {"ar": "اشرح مفهوم «البيانات شبه الهيكلية» (Semi-Structured Data)، موضحًا كيف تجمع بين خصائص البيانات الهيكلية وغير الهيكلية، مع مثال.", "en": "Explain the concept of Semi-Structured Data, showing how it combines the characteristics of Structured and Unstructured Data, with an example.", "id": "es2", "keywords": ["email", "e-mail", "بريد", "هيكلية", "مزيج", "mix", "structured"], "marks": 2, "model": "هي مزيج من البيانات الهيكلية وغير الهيكلية؛ مثال رسائل البريد الإلكتروني: لها هيكل (المرسل والعنوان والتاريخ) ومحتوى نصي غير منظم."}, {"ar": "ما الفائدة من دمج تقنيات الذكاء الاصطناعي مع البيانات الضخمة؟", "en": "What is the benefit of combining Artificial Intelligence technologies with Big Data?", "id": "es3", "keywords": ["learn", "train", "يتعلم", "تعلم", "تدريب", "يعالج", "قيمة", "value", "raw"], "marks": 2, "model": "البيانات الضخمة هي المادة الخام التي يتعلم منها الذكاء الاصطناعي، وهو يعالجها ويحللها ويستخلص القيمة والقرارات منها."}, {"ar": "عرّف مبدأ «سهولة التنقل» (Navigation) في تصميم تجربة المستخدم، واشرح أهميته في مساعدة المستخدمين للوصول إلى ما يبحثون عنه.", "en": "Define the principle of Ease of Navigation in User Experience (UX) design, and explain its importance in helping users reach what they are looking for.", "id": "es4", "keywords": ["easily", "quickly", "سهولة", "سرعة", "بسرعة", "يصل", "الوصول", "وقت", "جهد"], "marks": 2, "model": "هو وصول المستخدم إلى ما يبحث عنه بسهولة وسرعة ودون عناء، وأهميته أنه يوفر وقته وجهده ويجعله راضيًا عن الموقع أو التطبيق."}, {"ar": "وضّح الفرق بين لغة HTML وCSS من حيث وظيفتهما في بناء الهيكل والتنسيق البصري.", "en": "Explain the difference between HTML and CSS in their function in building the structure and the visual formatting.", "id": "es5", "keywords": ["structure", "content", "هيكل", "محتوى", "تنسيق", "مظهر", "ألوان", "الوان", "format", "appearance", "color"], "marks": 2, "model": "HTML لغة ترميز تصف محتوى صفحة الويب وهيكلها (عناوين وفقرات وصور)، أما CSS فتنسق مظهرها من ألوان وخطوط وأحجام ومسافات."}];
+const MAX=40+MINISTRY.length;
+const FORM={action:"https://docs.google.com/forms/d/e/1FAIpQLSfQFb-U2nz_2sNTHi-N3_drY64c5XQPzaEHx3WlJ2WPyEqyNw/formResponse",name:"entry.1711770417",num:"entry.48028192",score:"entry.1221656229"};
+const CHECKNUM_URL="https://script.google.com/macros/s/AKfycbwdXZMzi5pAfxbH0uSDeOEho9fcmfru8nUW-KiOkhKH24bvqlQl4VcBGFTKwWONNIHg/exec";
+const state={started:false,submitted:false,name:'',num:'',tf:{},mcq:{},ministry:{},essay:{}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code style="direction:ltr;unicode-bidi:isolate;background:#CCFBF1;color:#0A5E6E;padding:1px 6px;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.92em">$1</code>');
+function sectionHtml(title,en,body,marks){return '<section class="card"><div class="card-h"><h2>'+title+' <span class="en">'+en+'</span></h2><p>'+marks+'</p></div>'+body+'</section>';}
+function qHead(n,q,mark){return '<div class="q-h"><div class="qn num">'+n+'</div><div class="q-t"><p class="q-en" dir="ltr">'+fmt(q.en)+(mark?'<span class="q-mark num">'+mark+'</span>':'')+'</p><p class="q-ar">'+fmt(q.ar)+'</p></div></div>';}
+function tfHtml(q,i){return '<div class="q" id="w-'+q.id+'">'+qHead(i+1,q,'1')+'<div class="tf"><button type="button" data-tf="'+q.id+'" data-v="1" class="t"><span>True</span><span class="ar">صح</span></button><button type="button" data-tf="'+q.id+'" data-v="0" class="f"><span>False</span><span class="ar">خطأ</span></button></div></div>';}
+function mcqHtml(q,i,prefix){const keys=['a','b','c','d'];return '<div class="q" id="w-'+q.id+'">'+qHead(i+1,q,'1')+'<div class="opts">'+q.opts.map((o,j)=>'<button type="button" class="opt" data-'+prefix+'="'+q.id+'" data-v="'+j+'"><span class="k">'+keys[j]+'</span><span><span class="oe">'+fmt(o.en)+'</span><span class="oa">'+fmt(o.ar)+'</span></span></button>').join('')+'</div></div>';}
+function essayHtml(q,i){return '<div class="q" id="w-'+q.id+'">'+qHead(i+1,q,q.marks)+'<div class="essay-box"><textarea class="essay-ta" data-essay="'+q.id+'" placeholder="اكتب إجابتك هنا (عربي أو إنجليزي)..."></textarea></div></div>';}
+const HTML_STARTER='<!DOCTYPE html>\n<html>\n<head>\n  <title></title>\n</head>\n<body>\n\n</body>\n</html>';
+const CSS_BODY='<h1>My School</h1><p>Welcome to our school website.</p>';
+const CSS_STARTER='body {\n  \n}\n\nh1 {\n  \n}\n\np {\n  \n}';
+function codeHtml(kind){
+ if(kind==='html'){
+  const q={en:'In the code window, build the school page: write the page title `My School` inside `<title>`, a main heading `<h1>` with the school name, a paragraph `<p>` about the school, and a `<footer>` with the copyright symbol `&copy;`. Watch the live preview.',ar:'في نافذة الكود ابنِ صفحة المدرسة: اكتب عنوان الصفحة My School داخل وسم title، وعنوانًا رئيسيًا h1 باسم المدرسة، وفقرة p عن المدرسة، وجزءًا سفليًا footer فيه رمز حقوق النشر. وشوف المعاينة الحية.'};
+  return '<div class="q" id="w-code-html">'+qHead(1,q,'5')+'<div class="codewrap"><div class="ed"><div class="bar"><i></i><i></i><i></i><span class="tab">School.htm</span></div><textarea id="ed-html" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="HTML code editor">'+esc(HTML_STARTER)+'</textarea></div><div class="browser"><div class="bar"><i></i><i></i><i></i><span class="addr">School.htm</span></div><iframe id="pv-html" title="Live preview"></iframe></div></div><div class="checks" id="checks-html"></div></div>';
+ }
+ const q={en:'In the CSS code window, format the page: give `body` a background color, give `h1` a color and a font size, and make the paragraph `p` text centered. Use the general syntax `selector { property: value; }` and watch the live preview.',ar:'في نافذة كود CSS نسّق الصفحة: ادّي body لون خلفية، وادّي h1 لونًا وحجم خط، وخلّي نص الفقرة p في المنتصف. استخدم الصيغة العامة selector { property: value; } وشوف المعاينة الحية.'};
+ return '<div class="q" id="w-code-css">'+qHead(2,q,'5')+'<div class="codewrap"><div class="ed"><div class="bar"><i></i><i></i><i></i><span class="tab">Style.css</span></div><textarea id="ed-css" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="CSS code editor">'+esc(CSS_STARTER)+'</textarea></div><div class="browser"><div class="bar"><i></i><i></i><i></i><span class="addr">School.htm + Style.css</span></div><iframe id="pv-css" title="Live preview"></iframe></div></div><div class="checks" id="checks-css"></div></div>';
+}
+function normCode(s){return String(s||'').replace(/[\u201c\u201d]/g,'"').replace(/[\u2018\u2019]/g,"'");}
+function htmlDoc(){return normCode($('ed-html')?$('ed-html').value:'');}
+function cssCode(){return normCode($('ed-css')?$('ed-css').value:'');}
+function parseDoc(html){try{return new DOMParser().parseFromString(html,'text/html');}catch(e){return null;}}
+function htmlChecks(){
+ const code=htmlDoc(), d=parseDoc(code);
+ const title=d?d.querySelector('title'):null;
+ const h1=d?d.querySelector('h1'):null;
+ const p=d?d.querySelector('p'):null;
+ const footer=d?d.querySelector('footer'):null;
+ return [
+  {ok:!!(title&&title.textContent.trim().length>=3),label:'عنوان الصفحة مكتوب داخل title ويظهر في تبويب المتصفح'},
+  {ok:!!(h1&&h1.textContent.trim().length>=3),label:'العنوان الرئيسي h1 مكتوب باسم المدرسة'},
+  {ok:!!(p&&p.textContent.trim().length>=5),label:'فقرة p مكتوبة عن المدرسة'},
+  {ok:!!footer,label:'الجزء السفلي footer موجود في الصفحة'},
+  {ok:/(&copy;|©)/.test(code),label:'رمز حقوق النشر &copy; موجود'}];
+}
+function cssRules(code){
+ const rules={};
+ const re=/([^{}]+)\{([^{}]*)\}/g; let m;
+ while((m=re.exec(code))!==null){
+  const decls={};
+  m[2].split(';').forEach(part=>{const i=part.indexOf(':');if(i>0)decls[part.slice(0,i).trim().toLowerCase()]=part.slice(i+1).trim().toLowerCase().replace(/!important/g,'').trim();});
+  m[1].split(',').forEach(sel=>{sel=sel.trim().toLowerCase();if(sel)rules[sel]=Object.assign({},rules[sel]||{},decls);});
+ }
+ return rules;
+}
+function cssChecks(){
+ const code=cssCode(), r=cssRules(code);
+ const body=r['body']||{}, h1=r['h1']||{}, p=r['p']||{};
+ const bg=body['background-color']||body['background']||'';
+ const fs=h1['font-size']||'';
+ let fsOk=false; const fm=fs.match(/^([0-9.]+)(px|em|rem|%)$/);
+ if(fm){const v=parseFloat(fm[1]);fsOk=(fm[2]==='px'&&v>=28)||((fm[2]==='em'||fm[2]==='rem')&&v>=1.6)||(fm[2]==='%'&&v>=160);}
+ if(['large','x-large','xx-large'].includes(fs))fsOk=true;
+ return [
+  {ok:!!bg&&bg!=='transparent'&&bg!=='none',label:'لون خلفية الصفحة body اتغيّر'},
+  {ok:!!h1['color'],label:'لون العنوان h1 اتغيّر'},
+  {ok:fsOk,label:'حجم خط العنوان h1 كبير وواضح (font-size)'},
+  {ok:(p['text-align']||'')==='center',label:'نص الفقرة p في المنتصف (text-align: center)'},
+  {ok:/[a-z-]+\s*\{[^}]*[a-z-]+\s*:\s*[^;}]+;?[^}]*\}/i.test(code),label:'الصيغة العامة selector { property: value; } مكتوبة صح'}];
+}
+function renderChecks(){
+ const hc=htmlChecks(), cc=cssChecks();
+ const put=(id,list)=>{const el=$(id);if(el)el.innerHTML=list.map(c=>'<div class="'+(c.ok?'ok':'')+'">'+(c.ok?'✅ ':'⬜ ')+esc(c.label)+'</div>').join('');};
+ put('checks-html',hc); put('checks-css',cc);
+ return {html:hc.filter(c=>c.ok).length,css:cc.filter(c=>c.ok).length};
+}
+function updatePreview(){
+ const ph=$('pv-html'), pc=$('pv-css');
+ if(ph)ph.srcdoc=htmlDoc();
+ if(pc)pc.srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+cssCode().replace(/<\//g,'<\\/')+'</style></head><body style="font-family:Arial,sans-serif;padding:18px">'+CSS_BODY+'</body></html>';
+ renderChecks(); updateProgress();
+}
+function answeredCount(){
+ let n=Object.keys(state.tf).length+Object.keys(state.mcq).length+Object.keys(state.ministry).length;
+ n+=ESSAY.filter(q=>(state.essay[q.id]||'').trim()).length;
+ const c=renderChecks(); if(c.html>0)n++; if(c.css>0)n++;
+ return n;
+}
+function totalQuestions(){return TF.length+MCQ.length+MINISTRY.length+ESSAY.length+2;}
+function updateProgress(){
+ const done=answeredCount(), total=totalQuestions();
+ const bar=$('maProgFill'), cnt=$('maProgCnt');
+ if(bar)bar.style.width=(total?Math.round(done/total*100):0)+'%';
+ if(cnt)cnt.textContent=done+' / '+total;
+ const pb=$('prog-bar'); if(pb)pb.style.width=(total?Math.round(done/total*100):0)+'%';
+ const pd=$('prog-done'),pt=$('prog-total'); if(pd)pd.textContent=done; if(pt)pt.textContent=total;
+}
+function renderExam(){
+ let h='';
+ h+=sectionHtml('صح وخطأ','True / False',TF.map(tfHtml).join(''),'10 درجات — من النماذج الاسترشادية');
+ h+=sectionHtml('اختيار من متعدد','Multiple Choice',MCQ.map((q,i)=>mcqHtml(q,i,'mcq')).join(''),'10 درجات — من النماذج الاسترشادية');
+ if(MINISTRY.length)h+=sectionHtml('تقييمات الوزارة الأسبوعية','Ministry Weekly Assessments','<p class="sec-note">أسئلة تقييمات الوزارة بالإنجليزي حتى الأسبوع 15، وتحتها الترجمة بالعربي.</p>'+MINISTRY.map((q,i)=>mcqHtml(q,i,'ministry')).join(''),MINISTRY.length+' درجة');
+ h+=sectionHtml('أسئلة مقالية قصيرة','Short Essay Questions',ESSAY.map(essayHtml).join(''),'10 درجات — درجتين لكل سؤال');
+ h+=sectionHtml('نافذة الكود التفاعلية','Interactive Code Window',codeHtml('html')+codeHtml('css'),'10 درجات — HTML وCSS بمعاينة حية');
+ $('parts').innerHTML=h;
+ const mk=$('mk-ministry'); if(mk)mk.textContent=MINISTRY.length;
+ updatePreview();
+}
+document.addEventListener('click',function(e){
+ const t=e.target.closest('[data-tf],[data-mcq],[data-ministry]'); if(!t)return;
+ if(t.dataset.tf){state.tf[t.dataset.tf]=t.dataset.v==='1';document.querySelectorAll('[data-tf="'+t.dataset.tf+'"]').forEach(b=>b.classList.toggle('on',b===t));}
+ if(t.dataset.mcq){state.mcq[t.dataset.mcq]=Number(t.dataset.v);document.querySelectorAll('[data-mcq="'+t.dataset.mcq+'"]').forEach(b=>b.classList.toggle('on',b===t));}
+ if(t.dataset.ministry){state.ministry[t.dataset.ministry]=Number(t.dataset.v);document.querySelectorAll('[data-ministry="'+t.dataset.ministry+'"]').forEach(b=>b.classList.toggle('on',b===t));}
+ updateProgress();
+});
+document.addEventListener('input',function(e){
+ if(e.target.dataset&&e.target.dataset.essay){state.essay[e.target.dataset.essay]=e.target.value;updateProgress();}
+ if(e.target.id==='ed-html'||e.target.id==='ed-css')updatePreview();
+});
+function digitsOnly(s){return String(s||'').replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0)).replace(/\s+/g,'');}
+async function checkNumber(num){
+ try{const res=await fetch(CHECKNUM_URL+"?action=checknum&num="+encodeURIComponent(num),{cache:'no-store'});const data=await res.json();
+  if(res.ok&&data&&data.ok===true&&typeof data.found==='boolean')return{ok:true,found:data.found};
+  return{ok:false};}catch(e){return{ok:false};}
+}
+function gateShow(html,tone){const b=$('gate-msg');if(!b)return;b.style.display='block';b.style.background=tone==='bad'?'#fff1f2':'#fffbeb';b.style.color=tone==='bad'?'#9f1239':'#92400e';b.style.border='1px solid '+(tone==='bad'?'#fecdd3':'#fde68a');b.innerHTML=html;}
+async function startExam(){
+ const nameEl=$('s-name'),numEl=$('s-num');
+ const name=(nameEl.value||'').trim().replace(/\s+/g,' '), num=digitsOnly(numEl.value||'');
+ nameEl.classList.remove('bad');numEl.classList.remove('bad');$('gate-msg').style.display='none';
+ if(name.length<3||!/^\d{2,8}$/.test(num)){
+  (name.length<3?nameEl:numEl).classList.add('bad');
+  gateShow('اكتب اسمك ورقم الطالب الأول للدخول للامتحان.','bad');return;}
+ const btn=$('btn-start');if(btn.disabled)return;const old=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span>بيتحقق من رقمك…</span>';
+ let res=await checkNumber(num); if(!res.ok)res=await checkNumber(num);
+ btn.disabled=false;btn.innerHTML=old;
+ if(!res.ok){gateShow('مش عارفين نتأكد من رقمك دلوقتي. اضغط «ابدأ الاختبار» تاني بعد لحظة.','warn');return;}
+ if(!res.found){numEl.classList.add('bad');gateShow('الرقم ده مش موجود في قايمة الأستاذ. راجع رقمك أو اسأل أ. أحمد.','bad');return;}
+ state.name=name;state.num=num;state.started=true;
+ $('gate').hidden=true;$('exam-body').hidden=false;window.scrollTo({top:0,behavior:'smooth'});updatePreview();
+}
+function essayScore(q){
+ const ans=(state.essay[q.id]||'').trim().toLowerCase(); if(!ans)return 0;
+ const hits=q.keywords.filter(k=>ans.includes(k.toLowerCase())).length;
+ if(hits>=2)return q.marks; if(hits===1||ans.length>=12)return Math.max(1,q.marks-1); return 0;
+}
+function scoreAll(){
+ const tf=TF.filter(q=>state.tf[q.id]===q.a).length;
+ const mcq=MCQ.filter(q=>state.mcq[q.id]===q.a).length;
+ const ministry=MINISTRY.filter(q=>state.ministry[q.id]===q.a).length;
+ const essay=ESSAY.reduce((s,q)=>s+essayScore(q),0);
+ const code=renderChecks();
+ return {tf,mcq,ministry,essay,html:code.html,css:code.css,total:tf+mcq+ministry+essay+code.html+code.css};
+}
+function submitExam(){
+ if(!state.started||state.submitted)return;
+ const miss=[];
+ TF.forEach(q=>{if(state.tf[q.id]===undefined)miss.push(q.id);});
+ MCQ.forEach(q=>{if(state.mcq[q.id]===undefined)miss.push(q.id);});
+ MINISTRY.forEach(q=>{if(state.ministry[q.id]===undefined)miss.push(q.id);});
+ if(miss.length){const el=$('w-'+miss[0]);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+  alert('فيه سؤال لسه ما اتجاوبش. جاوب على كل أسئلة صح/خطأ والاختيار من متعدد وتقييمات الوزارة قبل التسليم.');return;}
+ finishExam();
+}
+let gfBusy=false,gfDone=false,gfLast='',gfAttempt=0;
+function setGF(kind,html){const b=$('gfs');b.className='gfs'+(kind==='ok'?' ok':kind==='bad'?' bad':'');$('gfs-tx').innerHTML=html;}
+function sendScore(scoreText){
+ if(gfBusy||gfDone)return; gfBusy=true;gfLast=scoreText;const attempt=++gfAttempt;
+ const body=new URLSearchParams();body.set(FORM.name,state.name);body.set(FORM.num,state.num);body.set(FORM.score,scoreText);body.set('pageHistory','0');
+ setGF('wait','جارٍ إرسال الدرجة…');
+ let ok=false;const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+ const timer=setTimeout(()=>{if(ctrl)ctrl.abort();},40000);
+ const opts={method:'POST',mode:'no-cors',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body.toString()};
+ if(ctrl)opts.signal=ctrl.signal;
+ fetch(FORM.action,opts).then(()=>{ok=true;}).catch(()=>{ok=false;}).then(()=>{
+  clearTimeout(timer);if(attempt!==gfAttempt)return;gfBusy=false;
+  if(ok){gfDone=true;setGF('ok','تم التسجيل ✓<span class="sub">درجتك وصلت للمدرس. لو حبيت تتأكد، خد صورة من الشاشة دي.</span>');}
+  else setGF('bad','الاتصال بطيء والإرسال ما اتأكدش<span class="sub">إجاباتك محفوظة زي ما هي. اضغط إعادة الإرسال، ولو لسه ما وصلش خد صورة من الشاشة دي وابتعتها للمدرس.</span><button type="button" id="gf-retry">إعادة الإرسال</button>');
+ });
+}
+document.addEventListener('click',function(e){if(e.target.id==='gf-retry')sendScore(gfLast);});
+function encouragement(pct){
+ if(pct>=90)return 'ما شاء الله يا بطل! إنت جاهز للامتحان، كمل بنفس المستوى 💪';
+ if(pct>=75)return 'أحسنت! مستواك قوي، راجع الأخطاء اللي تحت وهتوصل للدرجة النهائية.';
+ if(pct>=50)return 'كويس يا بطل، راجع الإجابات النموذجية وحاول مرة كمان وهتتحسن.';
+ return 'ما تستسلمش يا بطل، راجع الدروس والإجابات النموذجية وحاول مرة كمان.';
+}
+function finishExam(){
+ state.submitted=true;
+ const sc=scoreAll(), pct=MAX?Math.round(sc.total/MAX*100):0;
+ $('exam').style.display='none';
+ const r=$('result');r.classList.add('on');
+ $('res-name').textContent=state.name;
+ $('res-enc').textContent=encouragement(pct);
+ $('res-score').textContent=sc.total;$('res-max').textContent=MAX;$('res-pct').textContent=pct+'%';
+ $('res-tf').textContent=sc.tf+' / '+TF.length;
+ $('res-mcq').textContent=sc.mcq+' / '+MCQ.length;
+ $('res-ministry').textContent=sc.ministry+' / '+MINISTRY.length;
+ $('res-essay').textContent=sc.essay+' / 10';
+ $('res-html').textContent=sc.html+' / 5';
+ $('res-css').textContent=sc.css+' / 5';
+ renderReview(sc);
+ window.scrollTo({top:0,behavior:'smooth'});
+ sendScore(sc.total+' / '+MAX);
+}
+function renderReview(sc){
+ const out=[];
+ TF.forEach((q,i)=>{if(state.tf[q.id]===q.a)return;
+  out.push('<div class="wrong"><span class="tag">صح وخطأ • س'+(i+1)+'</span><p class="qq">'+fmt(q.en)+'</p><p class="qa">'+fmt(q.ar)+'</p><div class="line"><span class="lb">إجابتك:</span><span class="mine">'+(state.tf[q.id]===undefined?'لم تجب':state.tf[q.id]?'صح / True':'خطأ / False')+'</span></div><div class="line"><span class="lb">الصحيح:</span><span class="ok">'+(q.a?'صح / True':'خطأ / False')+'</span></div><div class="why">'+esc(q.why)+'</div></div>');});
+ const mcqRev=(list,store,label)=>list.forEach((q,i)=>{if(store[q.id]===q.a)return;
+  const mine=store[q.id]===undefined?'لم تجب':q.opts[store[q.id]].en;
+  out.push('<div class="wrong"><span class="tag">'+label+' • س'+(i+1)+'</span><p class="qq">'+fmt(q.en)+'</p><p class="qa">'+fmt(q.ar)+'</p><div class="line"><span class="lb">إجابتك:</span><span class="mine">'+fmt(mine)+'</span></div><div class="line"><span class="lb">الصحيح:</span><span class="ok">'+fmt(q.opts[q.a].en)+' — '+fmt(q.opts[q.a].ar)+'</span></div>'+(q.why?'<div class="why">'+esc(q.why)+'</div>':'')+'</div>');});
+ mcqRev(MCQ,state.mcq,'اختيار من متعدد');
+ mcqRev(MINISTRY,state.ministry,'تقييمات الوزارة');
+ ESSAY.forEach((q,i)=>{const s=essayScore(q);
+  out.push('<div class="wrong essay-rev"><span class="tag">مقالي • س'+(i+1)+' • درجتك '+s+' / '+q.marks+'</span><p class="qq">'+fmt(q.en)+'</p><p class="qa">'+fmt(q.ar)+'</p><div class="line"><span class="lb">إجابتك:</span><span class="mine-plain">'+esc((state.essay[q.id]||'').trim()||'لم تجب')+'</span></div><div class="why"><b>الإجابة النموذجية:</b> '+esc(q.model)+'</div></div>');});
+ const hc=htmlChecks(),cc=cssChecks();
+ const codeRev=(list,label)=>{const bad=list.filter(c=>!c.ok);if(!bad.length)return;
+  out.push('<div class="wrong"><span class="tag">'+label+'</span><div class="why">اللي ناقص: '+bad.map(c=>esc(c.label)).join(' • ')+'</div></div>');};
+ codeRev(hc,'نافذة كود HTML');codeRev(cc,'نافذة كود CSS');
+ $('rev-lead').textContent='درجتك '+sc.total+' من '+MAX+'. راجع أخطاءك والإجابات النموذجية تحت.';
+ $('rev-items').innerHTML=out.length?out.join(''):'<div class="perfect">ما شاء الله — كل الإجابات صحيحة ✓</div>';
+}
+$('btn-start').addEventListener('click',startExam);
+$('btn-submit').addEventListener('click',submitExam);
+$('btn-retry').addEventListener('click',()=>location.reload());
+renderExam();
+</script>
+<script id="ma-identity-js">
+(function(){
+ var hdr=document.getElementById('maHeader'),after=document.getElementById('maAfter');
+ function setH(){if(hdr)document.documentElement.style.setProperty('--ma-h',hdr.offsetHeight+'px');}
+ setH();window.addEventListener('resize',setH);setTimeout(setH,300);
+ ['qnav','who'].forEach(function(id){var el=document.getElementById(id);if(el&&after&&!after.contains(el))after.appendChild(el);});
+ function levelsLine(){var d=document.createElement('div');d.className='ma-levels-line';d.textContent='ابتدائي وإعدادي وثانوي — عام ولغات';return d;}
+ function addReg(){
+   if(document.querySelector('.ma-reg-levels'))return true;
+   var inp=document.querySelector('#s-num,#num,#studentNumber');
+   if(!inp)return false;
+   var host=inp.closest('.field,.fld,label.f')||inp.parentElement;
+   if(!host||!host.parentElement)return false;
+   var d=levelsLine();d.classList.add('ma-reg-levels');
+   host.parentElement.insertBefore(d,host.nextSibling);return true;
+ }
+ function addResult(){
+   var r=document.querySelector('#result,.panel.res');
+   if(r&&!r.querySelector('.ma-res-levels')){var d=levelsLine();d.classList.add('ma-res-levels');r.appendChild(d);}
+ }
+ function sync(){
+   var fill=document.getElementById('maProgFill'),cnt=document.getElementById('maProgCnt');
+   var bar=document.getElementById('prog-bar')||document.getElementById('progressBarFill');
+   var done=document.getElementById('prog-done'),total=document.getElementById('prog-total'),pc=document.getElementById('progressCounter');
+   if(bar&&bar.style&&bar.style.width){fill.style.width=bar.style.width;}
+   if(done&&total){cnt.textContent=done.textContent.trim()+' / '+total.textContent.trim();}
+   else if(pc){cnt.textContent=pc.textContent.trim();}
+   else{
+     var qs=document.querySelectorAll('.q');var ans=0;
+     qs.forEach(function(q){if(q.querySelector('input[type=radio]:checked'))ans++;else{var t=q.querySelector('textarea,input[type=text]');if(t&&t.value.trim())ans++;}});
+     if(qs.length){cnt.textContent=ans+' / '+qs.length;fill.style.width=(ans/qs.length*100)+'%';}else{cnt.textContent='';fill.style.width='0%';}
+   }
+   addReg();addResult();
+ }
+ sync();setInterval(sync,500);
+ document.addEventListener('input',sync);document.addEventListener('change',sync);
+})();
+</script></body></html>

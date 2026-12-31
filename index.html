@@ -1166,7 +1166,8 @@ var CT_CLICK_KNOWN = [
   {id:'prep1-practical-review-booklet', title:'مذكرة مراجعة أسئلة العملي — أولى إعدادي', grade:'أولى إعدادي', type:'booklet', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep1-practical-review.pdf'},
   {id:'prep2-practical-review-booklet', title:'مذكرة مراجعة أسئلة العملي — تانية إعدادي', grade:'تانية إعدادي', type:'booklet', url:'https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf'},
   {id:'prep1-practical-exam-online', title:'الامتحان العملي الأون لاين — أولى إعدادي', grade:'أولى إعدادي', type:'exam', url:'https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html'},
-  {id:'prep2-practical-exam-online', title:'الامتحان العملي الأون لاين — تانية إعدادي', grade:'تانية إعدادي', type:'exam', url:'https://ahmedmashhout.github.io/ict-tests/prep2-practical-exam.html'}
+  {id:'prep2-practical-exam-online', title:'الامتحان العملي الأون لاين — تانية إعدادي', grade:'تانية إعدادي', type:'exam', url:'https://ahmedmashhout.github.io/ict-tests/prep2-practical-exam.html'},
+  {id:'prep2-guidance-models-exam', title:'النماذج الاسترشادية وتقييمات الوزارة — تانية إعدادي', grade:'تانية إعدادي', type:'termexam', url:'https://ahmedmashhout.github.io/Attendance-/prep2-guidance-models-exam.html'}
 ];
 function ctClickNormUrl(url){
   var u = String(url || '').trim();
@@ -1221,6 +1222,7 @@ var CT_CLICK_REGISTRY = [
   ["p2-review","prep2-practical-review-booklet","مذكرة مراجعة أسئلة العملي — تانية إعدادي","تانية إعدادي","booklet","https://ahmedmashhout.github.io/Attendance-/booklets/prep2-practical-review.pdf"],
   ["p1-practical","prep1-practical-exam-online","الامتحان العملي الأون لاين — أولى إعدادي","أولى إعدادي","exam","https://ahmedmashhout.github.io/prep1-tests/prep1-practical-exam.html"],
   ["p2-practical","prep2-practical-exam-online","الامتحان العملي الأون لاين — تانية إعدادي","تانية إعدادي","exam","https://ahmedmashhout.github.io/ict-tests/prep2-practical-exam.html"],
+  ["p2-guidance","prep2-guidance-models-exam","النماذج الاسترشادية وتقييمات الوزارة — تانية إعدادي","تانية إعدادي","termexam","https://ahmedmashhout.github.io/Attendance-/prep2-guidance-models-exam.html"],
   ["ct-qjmbvn","ct-qjmbvn","أجهزة الكمبيوتر ومكوناتها Computer Devices and Their Components — الوحدة الأولى · الدرس الثاني","رابعة ابتدائي","exam","https://ahmedmashhout.github.io/grade4-tests/grade4-unit1-lesson2.html"],
   ["ct-qpjm3l","ct-qpjm3l","أدوات الاستكشاف العلمي Tools of Scientific Exploration","رابعة ابتدائي","exam","https://ahmedmashhout.github.io/grade4-tests/index.html"],
   ["ct-o1lrju","ct-o1lrju","عمليات البحث على الإنترنت Internet Search Processes","رابعة ابتدائي","exam","https://ahmedmashhout.github.io/grade4-tests/lesson3.html"],
@@ -2880,6 +2882,52 @@ function ctMigratePrep2WegicPromoAd(){
   ctMigMark(MIG);
 }
 
+
+/* ---------- امتحان النماذج الاسترشادية وتقييمات الوزارة — تانية إعدادي ---------- */
+var GUIDANCE_EXAM={grade:'تانية إعدادي',name:'تانية إعدادي — النماذج الاسترشادية وتقييمات الوزارة',
+ form:"تانية إعدادي - النماذج الاسترشادية - ICT Prep 2 Guidance Models",
+ title:'النماذج الاسترشادية وتقييمات الوزارة — تانية إعدادي',
+ examId:'ex_prep2_guidance_models',max:55,
+ url:"https://ahmedmashhout.github.io/Attendance-/prep2-guidance-models-exam.html",
+ migId:'prep2-guidance-models-exam',promo:"🚀تحدّي النماذج الاسترشادية وتقييمات الوزارة للصف الثاني الإعدادي!\n\n‏ICT Prep 2 | Guidance Models & Ministry Assessments\nتقدر تجيب الدرجة النهائية في أسئلة النماذج الاسترشادية وتقييمات الوزارة حتى الأسبوع 15؟ \n💻📱\n\n✅ اختبار أونلاين + محاكاة «نافذة كود HTML وCSS بمعاينة حية»\n✅ من الموبايل أو الكمبيوتر، ودرجتك بتظهر وتُرسل تلقائياً\n\n1️⃣ ادخل من هنا:\nhttps://ahmedmashhout.github.io/Attendance-/prep2-guidance-models-exam.html\n2️⃣ اكتب اسمك ورقمك صح قبل ما تبدأ، ولو مش عارف رقمك اطلبه من المستر.\n3️⃣ خلصت؟ ابعت سكرين شوت نتيجتك هنا 📸\n\n💡 افهم، طبّق، ابتكر\n‏ᴍʀ ᴀʜᴍᴇᴅ ᴍᴀꜱʜʜᴏᴜᴛ ɪᴄᴛ & ᴘʀᴏɢʀᴀᴍᴍɪɴɴɢ\nابتدائي/إعدادي/ثانوى/عام ولغات"};
+function ctMigratePrep2GuidanceExam(){
+  var MIG=GUIDANCE_EXAM.migId;
+  if(ctMigDone(MIG)) return;
+  var data=contentData(), changed=false, now=Date.now();
+  var exists=data.items.some(function(x){ return String(x.url||'').trim().toLowerCase()===GUIDANCE_EXAM.url.toLowerCase(); });
+  if(!exists){
+    data.items.push({id:uid('ct'),grade:GUIDANCE_EXAM.grade,term:'1',lesson:'',type:'termexam',
+      title:GUIDANCE_EXAM.title,url:GUIDANCE_EXAM.url,text:'',promo:GUIDANCE_EXAM.promo,students:true,at:now});
+    changed=true;
+  }
+  if(changed && !ctStore(data)) return;
+  ctMigMark(MIG);
+}
+function ensureGuidanceExamRow(){
+  try{
+    var st=S.settings||(S.settings={});
+    if(st.guidanceExamRow==='v1') return;
+    var list=(S.examClasses||[]).slice();
+    var reviewBefore=JSON.stringify(S.review||{});
+    var row=list.filter(function(c){ return dedupeName(c&&c.form)===dedupeName(GUIDANCE_EXAM.form); })[0];
+    if(!row){
+      row={id:uid('class-'),name:GUIDANCE_EXAM.name,form:GUIDANCE_EXAM.form,sheetId:'',sheetTab:'',headers:[],rows:[],importedAt:'',syncedAt:''};
+      list.push(row);
+    }
+    var rec=rvRec(row.id);
+    if(!rec.title) rec.title=GUIDANCE_EXAM.title;
+    if(!(Number(rec.max)>0)) rec.max=GUIDANCE_EXAM.max;
+    if(!rec.examId) rec.examId=GUIDANCE_EXAM.examId;
+    var before=S.examClasses;
+    S.examClasses=list; st.guidanceExamRow='v1';
+    if(!saveState()){
+      S.examClasses=before;
+      try{ S.review=JSON.parse(reviewBefore); }catch(e){}
+      delete st.guidanceExamRow;
+    }
+  }catch(e){}
+}
+
 contentInit();
 ctMigrate();
 ctMigrateLessons();
@@ -2901,6 +2949,7 @@ ctMigratePrep2AiWebsite();
 ctMigratePrep2WegicPractical();
 ctMigratePrep2WegicGate();
 ctMigratePrep2WegicPromoAd();
+ctMigratePrep2GuidanceExam();
 document.addEventListener("input", function(e){
   if(e.target && e.target.id==="ctq"){
     CTQ=e.target.value;
@@ -10959,6 +11008,7 @@ function guestPrep1PracticalMigrate(){
 /* =======================  بدء  ======================= */
 ensureExamAddons();
 ensureFinalExamsRows();
+ensureGuidanceExamRow();
 try{ cycleFixMigrate(); }catch(e){}
 try{ guestYoussefMigrate(); }catch(e){}
 try{ guestPrep1PracticalMigrate(); }catch(e){}
