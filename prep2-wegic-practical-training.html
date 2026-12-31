@@ -691,6 +691,18 @@ body{padding-top:var(--ma-h,150px)}
     .about-hero h4{font-size:31px}
   }
 
+  /* ---------- Stage 4: Adding Content to Each Page ---------- */
+  .content-added{display:none;margin-top:18px;background:rgba(46,163,232,.12);border:1.5px solid #2ea3e8;border-radius:16px;padding:16px 18px;position:relative;z-index:1;max-width:100%;overflow-wrap:break-word}
+  .content-added.show{display:block;animation:rise .45s ease}
+  .content-added .badge{display:inline-block;background:#2ea3e8;color:#fff;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:850;margin-bottom:10px}
+  .content-added h5{margin:0 0 8px;font-size:19px;font-weight:850;color:#fff;line-height:1.4}
+  .content-added p{margin:0 0 8px;font-size:15px;line-height:1.7;color:#eef6fb}
+  .content-added p:last-child{margin-bottom:0}
+  .content-success{display:none;background:#effaf8;border:1.5px solid #2dd4bf;border-radius:16px;padding:14px 16px;margin:4px 4px 12px;font-family:"Cairo",sans-serif;direction:rtl;text-align:right;font-size:15px;font-weight:800;color:#06384a;line-height:1.85;max-width:100%;overflow-wrap:break-word}
+  .content-success.show{display:block;animation:rise .4s ease}
+  #contentNextBtn{display:none}
+  #contentNextBtn.show{display:block}
+
   /* ---------- Mobile portrait fix (Ahmed: design not fitting portrait phone) ---------- */
   html,body{overflow-x:hidden;max-width:100%}
   @supports (overflow:clip){html,body{overflow-x:clip}}
@@ -890,6 +902,55 @@ body{padding-top:var(--ma-h,150px)}
     .blog-article h6{font-size:17.5px}
   }
 
+  /* ---------- Realism polish: CSS shadows, gradients, motion (Ahmed) ---------- */
+  @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes popIn{0%{opacity:0;transform:scale(.97) translateY(8px)}100%{opacity:1;transform:none}}
+  @keyframes shine{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  .site{box-shadow:0 24px 48px rgba(3,32,46,.28),0 4px 14px rgba(3,32,46,.14),inset 0 1px 0 rgba(255,255,255,.35);border-radius:28px}
+  .site-top{background:linear-gradient(180deg,rgba(255,255,255,.10),transparent);border-bottom:1px solid var(--line)}
+  .site-logo{box-shadow:0 6px 14px rgba(3,32,46,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+  .site-join{box-shadow:0 8px 18px rgba(3,32,46,.25);transition:transform .15s ease,box-shadow .15s ease}
+  .site-join:active{transform:scale(.96)}
+  .site-tab{transition:all .18s ease;box-shadow:0 2px 6px rgba(3,32,46,.06)}
+  .site-tab.active{box-shadow:0 8px 18px rgba(3,32,46,.28);transform:translateY(-1px)}
+  .site-page.active{animation:pageIn .4s ease}
+  .site-hero{position:relative;overflow:hidden;box-shadow:0 16px 34px rgba(3,32,46,.22),inset 0 1px 0 rgba(255,255,255,.45)}
+  .site-hero::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-70px;top:-90px;background:radial-gradient(circle,rgba(255,255,255,.45),transparent 68%);pointer-events:none}
+  .site-hero::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;left:-60px;bottom:-90px;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%);pointer-events:none}
+  .site-hero>*{position:relative;z-index:1}
+  .site-cta{box-shadow:0 10px 22px rgba(3,32,46,.30);transition:transform .15s ease}
+  .site-cta:active{transform:scale(.96)}
+  .stat,.feat-card,.act-card,.blog-post,.recent-box{box-shadow:0 10px 24px rgba(3,32,46,.10),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .18s ease,box-shadow .18s ease}
+  .feat-card:hover,.act-card:hover,.blog-post:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(3,32,46,.16)}
+  .stat b{text-shadow:0 2px 8px rgba(3,32,46,.18)}
+  .about-wrap{background:linear-gradient(155deg,#45454a,#262627 55%,#171718);box-shadow:0 20px 42px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.16)}
+  .about-photo{transform:rotate(-1.2deg);box-shadow:0 18px 36px rgba(0,0,0,.45)}
+  .about-stats .st b{text-shadow:0 3px 12px rgba(247,201,72,.45)}
+  .content-added{background:linear-gradient(150deg,rgba(46,163,232,.30),rgba(46,163,232,.10) 60%,rgba(20,184,166,.16));border-color:rgba(125,211,252,.85);box-shadow:0 16px 36px rgba(14,116,144,.38),inset 0 1px 0 rgba(255,255,255,.35);backdrop-filter:blur(3px)}
+  .content-added.show{animation:popIn .5s ease}
+  .content-added .badge{background:linear-gradient(90deg,#0e7490,#14b8a6,#2ea3e8);background-size:200% 100%;animation:shine 4s ease infinite;box-shadow:0 6px 16px rgba(14,116,144,.45)}
+  .content-success{background:linear-gradient(140deg,#effaf8,#dcf7ef);box-shadow:0 12px 28px rgba(20,184,166,.24)}
+  .pages-bubble,.confirm-bubble,.design-bubble{box-shadow:0 10px 26px rgba(60,50,40,.10),inset 0 1px 0 rgba(255,255,255,.7)}
+  .prompt-composer{transition:box-shadow .2s ease,border-color .2s ease}
+  .prompt-composer:focus-within{border-color:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.28),0 14px 30px rgba(6,56,74,.16)}
+  .prompt-send.ready{box-shadow:0 10px 22px rgba(0,0,0,.30)}
+  .copy-prompt-card{background:linear-gradient(160deg,#ffffff,#effaf8);box-shadow:0 16px 36px rgba(6,56,74,.16)}
+  .copy-prompt-btn{background:linear-gradient(90deg,#0a5e6e,#0e7490,#14b8a6)}
+  .important-note{box-shadow:0 14px 32px rgba(180,83,9,.16)}
+  .design-next-btn{background:linear-gradient(90deg,#0a5e6e,#0e7490,#14b8a6);box-shadow:0 12px 26px rgba(14,116,144,.38);transition:transform .15s ease}
+  .design-next-btn:active{transform:scale(.98)}
+  .blog-wrap{box-shadow:0 16px 36px rgba(11,59,94,.18)}
+  .discover{box-shadow:0 18px 40px rgba(80,70,40,.20),inset 0 1px 0 rgba(255,255,255,.7)}
+  .cover-item img,.css-cover{transition:transform .2s ease,box-shadow .2s ease}
+  .cover-item:hover img,.cover-item:hover .css-cover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 16px 30px rgba(60,50,20,.36)}
+  .cat-item .box{box-shadow:0 8px 20px rgba(80,70,40,.14)}
+  .contact-wrap .c-item .ic{box-shadow:0 8px 18px rgba(3,32,46,.16)}
+  .social-row button{box-shadow:0 6px 16px rgba(3,32,46,.16);transition:transform .15s ease}
+  .social-row button:active{transform:scale(.92)}
+  .send-card{box-shadow:0 22px 44px rgba(3,32,46,.24)}
+  .send-btn{box-shadow:0 10px 22px rgba(3,32,46,.26);transition:transform .15s ease}
+  .send-btn:active{transform:scale(.96)}
+
 </style>
 </head>
 <body>
@@ -986,6 +1047,8 @@ body{padding-top:var(--ma-h,150px)}
           <li data-step="designSend" hidden><span class="n">12</span><span>ابعت اختيارك لـ <span class="term">Kimmy</span> بسهم الإرسال</span></li>
           <li data-step="pagesPrompt" hidden><span class="n">13</span><span>انسخ أمر الصفحات الأساسية والصقه في <span class="term">Prompt</span></span></li>
           <li data-step="pagesTabs" hidden><span class="n">14</span><span>افتح تبويبات موقعك وجرّب كل صفحة بنفسك</span></li>
+          <li data-step="contentPrompt" hidden><span class="n">15</span><span>انسخ أمر إضافة المحتوى والصقه في <span class="term">Prompt</span></span></li>
+          <li data-step="contentDone" hidden><span class="n">16</span><span>شوف المحتوى اللي ظهر في صفحة <span class="term">About Us</span></span></li>
         </ul>
         <button class="fill-demo" id="fillDemo" type="button">املأ لي بيانات تجريبية جاهزة</button>
         <p class="hint">أو اكتب البيانات بنفسك في الشاشة، وده الأفضل عشان تتدرب بإيدك.</p>
@@ -1280,6 +1343,29 @@ body{padding-top:var(--ma-h,150px)}
                   <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 88</span></div>
                 </div>
 
+                <div id="contentPromptBox" style="display:none">
+                  <div class="pages-bubble">
+                    <p>Now let&rsquo;s add <b>content</b> to each page. In the writing space, type a command for the AI (<b>Prompt</b>):</p>
+                    <p class="ar">دلوقتي هنضيف المحتوى لكل صفحة. انسخ الأمر اللي تحت الشاشة والصقه في خانة كتابة الأوامر، وبعدين اضغط سهم الإرسال عشان المحتوى يظهر في صفحة About Us.</p>
+                  </div>
+                  <form class="prompt-composer confirm-composer" id="contentForm">
+                    <textarea id="contentInput" rows="3" placeholder="Type a command for AI…" aria-label="اكتب أمر إضافة المحتوى لصفحة About Us"></textarea>
+                    <div class="prompt-tools">
+                      <button class="prompt-tool" id="contentPlus" type="button" aria-label="إضافة">+</button>
+                      <button class="prompt-tool" id="contentMic" type="button" aria-label="إدخال صوتي" style="margin-left:auto">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+                      </button>
+                      <button class="prompt-send" id="contentSend" type="submit" aria-label="إرسال أمر إضافة المحتوى">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                      </button>
+                    </div>
+                  </form>
+                  <p class="prompt-msg" id="contentMsg" role="status"></p>
+                  <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 80</span></div>
+                </div>
+
+                <div class="content-success" id="contentSuccess" role="status">🎉 ممتاز يا بطل! ظهر المحتوى اللي كتبته بالأمر <span class="term">Prompt</span> في صفحة <span class="term">About Us</span> تحت. اقراه بنفسك، ولو عايز تعدّله أو تحسّنه تقدر تعمل كده بعدين.</div>
+
                 <div class="site theme-modern" id="siteBox" aria-label="معاينة موقع School Read Club بالصفحات الأساسية">
                   <div class="site-top">
                     <span class="site-logo">w</span>
@@ -1323,6 +1409,12 @@ body{padding-top:var(--ma-h,150px)}
                       <div class="about-cols">
                         <p>School Read Club is a reading project by students, for students. We believe that a good book can change the way we think, so we meet every week to share book reviews, recommend reads, and join discussions that spark important conversations.</p>
                         <div class="about-photo" aria-hidden="true">📚 📖<span class="cap">مكتبة النادي — كتب وأفكار وأصدقاء</span></div>
+                      </div>
+                      <div class="content-added" id="aboutAddedContent">
+                        <span class="badge">✨ New content added by AI</span>
+                        <h5>About Our Book Club</h5>
+                        <p>This site is for my school&rsquo;s book club.</p>
+                        <p>We are a group of students who are interested in reading and meet weekly to discuss the books we are reading.</p>
                       </div>
                       <span class="coin c1" aria-hidden="true"></span><span class="coin c2" aria-hidden="true"></span>
                       <div class="about-stats">
@@ -1484,6 +1576,7 @@ body{padding-top:var(--ma-h,150px)}
                   </section>
                 </div>
                 <div class="kimmy-foot" id="pagesFoot" style="display:none"><span>Sign in to unlock more features.</span><span>Credits left: 84</span></div>
+                <button class="design-next-btn" id="contentNextBtn" type="button">التالي: Fourth: Adding Content to Each Page ←</button>
               </div>
 
               <div class="playful-preview" id="playfulPreview" role="dialog" aria-modal="true" aria-label="معاينة تصميم Playful الكامل" hidden>
@@ -1589,6 +1682,11 @@ body{padding-top:var(--ma-h,150px)}
           </ul>
         </div>
       </div>
+      <div class="important-note" id="contentNote">
+        <h3>⭐ ملاحظة مهمة · Important Note</h3>
+        <div class="note-en" dir="ltr">Don&rsquo;t worry if the text suggested by the AI isn&rsquo;t perfect; you can modify and improve it later.</div>
+        <p class="note-ar">لا تقلق إذا لم يكن النص المقترح من الذكاء الاصطناعي مثاليًّا؛ يمكنك تعديله وتحسينه لاحقًا.</p>
+      </div>
       <button class="reset-training-btn" id="resetTrainingBtn" type="button">↻ Reset · ابدأ التدريب من الأول</button>
       <p class="phone-caption">محاكاة واقعية لشاشة <span class="term">Sign in</span> في موقع <span class="term">wegic.ai</span> — جرّب بإيدك جوه الشاشة.</p>
     </section>
@@ -1632,7 +1730,7 @@ body{padding-top:var(--ma-h,150px)}
     toastTimer=setTimeout(function(){toast.classList.remove('show')},4200);
   }
   function setTracker(state){
-    var order=['choose','fill','submit','done','start','build','type','prompt','send','confirm','design','designSend','pagesPrompt','pagesTabs'];
+    var order=['choose','fill','submit','done','start','build','type','prompt','send','confirm','design','designSend','pagesPrompt','pagesTabs','contentPrompt','contentDone'];
     var idx=order.indexOf(state);
     var items=document.querySelectorAll('#tracker li');
     items.forEach(function(li,i){
@@ -1670,6 +1768,14 @@ body{padding-top:var(--ma-h,150px)}
 
 
   document.getElementById('fillDemo').addEventListener('click',function(){
+    if(document.getElementById('contentPromptBox').style.display!=='none'&&document.getElementById('pagesBox').classList.contains('show')){
+      var cti=document.getElementById('contentInput');
+      cti.value="Add an 'About Us' page explaining that this site is for my school's book club. We are a group of students who are interested in reading and meet weekly to discuss the books we are reading.";
+      cti.dispatchEvent(new Event('input'));
+      document.querySelector('.phone-col').scrollIntoView({behavior:'smooth',block:'center'});
+      showToast('ده أمر إضافة المحتوى. اضغط سهم الإرسال عشان المحتوى يظهر في صفحة About Us.');
+      return;
+    }
     if(document.getElementById('pagesBox').classList.contains('show')&&document.getElementById('pagesPromptBox').style.display!=='none'){
       var pgi=document.getElementById('pagesInput');
       pgi.value="Add a home page, an 'About Us' page, a 'Our Activities' page, and a 'Contact Us' page.";
@@ -1773,12 +1879,12 @@ body{padding-top:var(--ma-h,150px)}
     successBox.classList.remove('show');
     document.getElementById('magicBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('magic-mode');
     document.getElementById('buildingBox').classList.remove('show');
-    document.getElementById('pagesBox').classList.remove('show');document.getElementById('siteBox').classList.remove('show');document.getElementById('pagesPromptBox').style.display='';document.getElementById('pagesFoot').style.display='none';document.getElementById('pagesInput').value='';document.getElementById('pagesSend').classList.remove('ready');document.getElementById('pagesMsg').classList.remove('show');document.getElementById('designInput').value='';document.getElementById('designChosen').classList.remove('show');document.querySelectorAll('.design-card').forEach(function(c){c.classList.remove('selected')});chosenDesign='';document.getElementById('copyPromptText').textContent=initialCopyText;document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');document.getElementById('copyPromptCard').classList.remove('show');document.getElementById('importantNote').classList.remove('show');document.getElementById('colorsNote').classList.remove('show');
+    document.getElementById('pagesBox').classList.remove('show');document.getElementById('siteBox').classList.remove('show');document.getElementById('pagesPromptBox').style.display='';document.getElementById('pagesFoot').style.display='none';document.getElementById('pagesInput').value='';document.getElementById('pagesSend').classList.remove('ready');document.getElementById('pagesMsg').classList.remove('show');document.getElementById('designInput').value='';document.getElementById('designChosen').classList.remove('show');document.querySelectorAll('.design-card').forEach(function(c){c.classList.remove('selected')});chosenDesign='';document.getElementById('copyPromptText').textContent=initialCopyText;document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');document.getElementById('copyPromptCard').classList.remove('show');document.getElementById('importantNote').classList.remove('show');document.getElementById('colorsNote').classList.remove('show');document.getElementById('contentNote').classList.remove('show');document.getElementById('contentPromptBox').style.display='none';document.getElementById('contentSuccess').classList.remove('show');document.getElementById('aboutAddedContent').classList.remove('show');document.getElementById('contentNextBtn').classList.remove('show');document.getElementById('contentInput').value='';document.getElementById('contentSend').classList.remove('ready');document.getElementById('contentMsg').classList.remove('show');
     document.getElementById('kimmyMain').style.display='';document.getElementById('typeSuccess').classList.remove('show');document.getElementById('confirmBox').classList.remove('show');document.getElementById('designBox').classList.remove('show');closePlayfulPreview(false);closeModernPreview(false);closeProfessionalPreview(false);closeCreativePreview(false);document.getElementById('designInput').value='';document.getElementById('designSend').classList.remove('ready');document.getElementById('designMsg').classList.remove('show');document.getElementById('designChosen').classList.remove('show');document.querySelectorAll('.design-card').forEach(function(c){c.classList.remove('selected')});document.getElementById('replyInput').value='';document.getElementById('replySend').classList.remove('ready');document.getElementById('replyMsg').classList.remove('show');
     document.getElementById('promptInput').value='';document.getElementById('promptSend').classList.remove('ready');
     document.getElementById('promptMsg').classList.remove('show');
     document.querySelectorAll('.kimmy-option').forEach(function(b){b.classList.remove('selected')});
-    document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"],#tracker li[data-step="confirm"],#tracker li[data-step="design"],#tracker li[data-step="designSend"],#tracker li[data-step="pagesPrompt"],#tracker li[data-step="pagesTabs"]').forEach(function(li){li.hidden=true});
+    document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"],#tracker li[data-step="confirm"],#tracker li[data-step="design"],#tracker li[data-step="designSend"],#tracker li[data-step="pagesPrompt"],#tracker li[data-step="pagesTabs"],#tracker li[data-step="contentPrompt"],#tracker li[data-step="contentDone"]').forEach(function(li){li.hidden=true});
     document.getElementById('stepChip').textContent='الخطوة ١';
     document.getElementById('stepTitle').removeAttribute('dir');document.getElementById('stepTitle').textContent='إنشاء حساب على Wegic';
     document.getElementById('stepSubtitle').textContent='Create an Account on Wegic';
@@ -2195,8 +2301,9 @@ body{padding-top:var(--ma-h,150px)}
     openSitePage('home');
     setTracker('pagesTabs');
     document.getElementById('copyPromptCard').classList.remove('show');
-    document.getElementById('progressFill').style.width='92%';
-    document.getElementById('progressPct').textContent='٪٩٢';
+    document.getElementById('contentNextBtn').classList.add('show');
+    document.getElementById('progressFill').style.width='84%';
+    document.getElementById('progressPct').textContent='٪٨٤';
     document.getElementById('progressLabel').textContent='ظهرت تبويبات موقعك ✓ جرّب كل تبويب';
     document.querySelector('.phone-caption').innerHTML='دي معاينة موقعك بالتصميم اللي اخترته — افتح تبويبات <span class="term">Home</span> و<span class="term">About Us</span> و<span class="term">Image Gallery</span> و<span class="term">Contact Us</span> بنفسك.';
     showToast('🎉 ممتاز يا بطل! ظهرت تبويبات موقعك. افتح كل تبويب وجرّبه بنفسك.');
@@ -2240,6 +2347,94 @@ body{padding-top:var(--ma-h,150px)}
     msg.textContent='🎉 تم إرسال رسالتك بنجاح يا '+name+'! كده جرّبت نموذج التواصل Contact Form بنفسك.';
     msg.classList.add('show');
     showToast('Message sent successfully — أحسنت يا بطل!');
+  });
+
+  /* ---------- Stage 4: Adding Content to Each Page ---------- */
+  var contentInput=document.getElementById('contentInput');
+  var contentSend=document.getElementById('contentSend');
+  var contentMsg=document.getElementById('contentMsg');
+  var CONTENT_PROMPT="Add an 'About Us' page explaining that this site is for my school's book club. We are a group of students who are interested in reading and meet weekly to discuss the books we are reading.";
+  function showContentStep(){
+    document.getElementById('siteBox').classList.remove('show');
+    document.getElementById('pagesFoot').style.display='none';
+    document.getElementById('contentNextBtn').classList.remove('show');
+    document.getElementById('contentSuccess').classList.remove('show');
+    document.getElementById('contentPromptBox').style.display='';
+    document.querySelectorAll('#tracker li[data-step="contentPrompt"],#tracker li[data-step="contentDone"]').forEach(function(li){li.hidden=false});
+    setTracker('contentPrompt');
+    document.getElementById('stepChip').textContent='الخطوة ٥';
+    var title=document.getElementById('stepTitle');
+    title.setAttribute('dir','ltr');title.textContent='Fourth: Adding Content to Each Page';
+    document.getElementById('stepSubtitle').textContent='رابعًا: إضافة المحتوى لكل صفحة';
+    document.getElementById('explainCard').innerHTML=
+      '<h3><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>رابعًا: إضافة المحتوى لكل صفحة</h3>'+
+      '<p dir="ltr" style="text-align:left"><span class="term">In the writing space, type a command for the AI (Prompt).</span></p>'+
+      '<p style="margin-top:8px">في خانة الكتابة، اكتب أمرًا موجهًا للذكاء الاصطناعي (<span class="term">Prompt</span>) يشرح محتوى الصفحة، والذكاء الاصطناعي هيكتب المحتوى ويضيفه في الصفحة.</p>'+
+      '<div class="task">مهمتك يا بطل: انسخ الأمر اللي تحت الشاشة والصقه في خانة كتابة الأوامر <span class="term">Prompt</span>، وبعدين اضغط سهم الإرسال عشان المحتوى يظهر في صفحة <span class="term">About Us</span>.</div>';
+    document.getElementById('copyPromptText').textContent=CONTENT_PROMPT;
+    document.querySelector('#copyPromptCard h3').textContent='انسخ الأمر ده وحطه في خانة كتابة الأوامر';
+    document.getElementById('copyPromptCard').classList.add('show');
+    document.getElementById('importantNote').classList.remove('show');
+    document.getElementById('colorsNote').classList.remove('show');
+    document.getElementById('contentNote').classList.add('show');
+    document.getElementById('fillDemo').textContent='اكتب لي أمر إضافة المحتوى';
+    document.getElementById('progressFill').style.width='90%';
+    document.getElementById('progressPct').textContent='٪٩٠';
+    document.getElementById('progressLabel').textContent='الخطوة 5: إضافة المحتوى لكل صفحة';
+    document.querySelector('.phone-caption').innerHTML='محاكاة واقعية لنافذة <span class="term">Kimmy</span> في موقع <span class="term">wegic.ai</span> — الصق الأمر وشوف المحتوى بيظهر في صفحتك.';
+    showToast('Fourth: Adding Content to Each Page — انسخ الأمر والصقه في خانة الأوامر واضغط سهم الإرسال.');
+    document.getElementById('contentPromptBox').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  document.getElementById('contentNextBtn').addEventListener('click',showContentStep);
+  contentInput.addEventListener('input',function(){
+    contentMsg.classList.remove('show');
+    contentSend.classList.toggle('ready',contentInput.value.trim()!=='');
+  });
+  contentInput.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();document.getElementById('contentForm').requestSubmit();}
+  });
+  document.getElementById('contentPlus').addEventListener('click',function(){
+    showToast('زرار + في الموقع الحقيقي بيضيف صور أو ملفات تساعد Kimmy. في خطوة النهاردة الصق أمر إضافة المحتوى.');
+  });
+  document.getElementById('contentMic').addEventListener('click',function(){
+    showToast('الميكروفون في الموقع الحقيقي بيخليك تقول الأمر بصوتك. في التدريب ده الصقه بإيدك.');
+    contentInput.focus();
+  });
+  document.getElementById('contentForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var v=contentInput.value.trim().toLowerCase();
+    if(v===''){
+      contentMsg.textContent='انسخ الأمر اللي تحت الشاشة والصقه هنا الأول، وبعدين اضغط سهم الإرسال.';
+      contentMsg.classList.add('show');contentInput.focus();return;
+    }
+    var missing=[];
+    if(v.indexOf('about')===-1)missing.push('About Us');
+    if(v.indexOf('book club')===-1&&v.indexOf('reading')===-1)missing.push('book club / reading');
+    if(v.indexOf('weekly')===-1&&v.indexOf('discuss')===-1)missing.push('meet weekly to discuss');
+    if(missing.length){
+      contentMsg.textContent='الأمر ناقص: '+missing.join(' و ')+'. انسخ الأمر الكامل اللي تحت الشاشة والصقه زي ما هو.';
+      contentMsg.classList.add('show');contentInput.focus();return;
+    }
+    contentMsg.classList.remove('show');
+    var theme=(chosenDesign||'Modern').toLowerCase();
+    var site=document.getElementById('siteBox');
+    site.className='site show theme-'+theme;
+    document.getElementById('contentPromptBox').style.display='none';
+    document.getElementById('contentSuccess').classList.add('show');
+    document.getElementById('aboutAddedContent').classList.add('show');
+    document.getElementById('pagesFoot').style.display='';
+    openSitePage('about');
+    setTracker('contentDone');
+    document.querySelector('#tracker li[data-step="contentDone"]').classList.remove('active');
+    document.querySelector('#tracker li[data-step="contentDone"]').classList.add('done');
+    document.querySelector('#tracker li[data-step="contentDone"] .n').textContent='✓';
+    document.getElementById('copyPromptCard').classList.remove('show');
+    document.getElementById('progressFill').style.width='96%';
+    document.getElementById('progressPct').textContent='٪٩٦';
+    document.getElementById('progressLabel').textContent='ظهر المحتوى في صفحة About Us ✓';
+    document.querySelector('.phone-caption').innerHTML='دي صفحة <span class="term">About Us</span> في موقعك بعد إضافة المحتوى — اقرا المحتوى الجديد بنفسك.';
+    showToast('🎉 ممتاز يا بطل! ظهر المحتوى في صفحة About Us.');
+    document.getElementById('contentSuccess').scrollIntoView({behavior:'smooth',block:'center'});
   });
 
   document.addEventListener('click',function(ev){if(ev.target&&ev.target.id==='designNextBtn'){showPagesStep(chosenDesign||'Modern');}});
