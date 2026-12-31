@@ -533,6 +533,10 @@ body{padding-top:var(--ma-h,150px)}
   .important-note h3{margin:0 0 10px;font-size:17.5px;font-weight:900;color:#92400e}
   .important-note .note-en{direction:ltr;text-align:left;font-family:Arial,sans-serif;font-size:16px;font-weight:700;line-height:1.65;color:#06384a;background:#fff;border:1px solid #f3d492;border-radius:13px;padding:12px 13px}
   .important-note .note-ar{margin:11px 0 0;font-size:15.5px;font-weight:800;line-height:1.9;color:#5b4636}
+  .important-note .note-en ul{margin:6px 0 0;padding-left:20px}
+  .important-note .note-en li{margin-top:4px}
+  .important-note .note-ar ul{margin:4px 0 0;padding-right:20px}
+  .important-note .note-ar li{margin-top:2px}
   .reset-training-btn{width:min(400px,100%);margin-top:14px;border:2px solid #0e7490;border-radius:15px;padding:13px 16px;background:#fff;color:#0a5e6e;font-family:inherit;font-size:16.5px;font-weight:900;box-shadow:0 8px 18px rgba(6,56,74,.08);transition:transform .15s ease,background .15s ease}
   .reset-training-btn:active{transform:scale(.98);background:#effaf8}
   @media(prefers-reduced-motion:reduce){
@@ -977,6 +981,23 @@ body{padding-top:var(--ma-h,150px)}
         <div class="note-en" dir="ltr">The text commands given to the AI tool to build the website are called &quot;prompts&quot;.</div>
         <p class="note-ar">تُسمَّى الأوامر النصية التي تُكتب في أداة الذكاء الاصطناعي لبناء الموقع بـ (Prompts).</p>
       </div>
+      <div class="important-note" id="colorsNote">
+        <h3>⭐ ملاحظة مهمة · NOTES</h3>
+        <div class="note-en" dir="ltr">
+          <b>NOTES:</b>
+          <ul>
+            <li>Choose 2-3 colors maximum that harmonize with each other.</li>
+            <li>Clashing colors can make your site difficult to read and visually distracting!</li>
+          </ul>
+        </div>
+        <div class="note-ar">
+          <b>ملاحظات:</b>
+          <ul>
+            <li>اختر من 2-3 ألوان كحد أقصى تكون منسجمة مع بعضها.</li>
+            <li>الألوان المتضاربة قد تجعل موقعك صعب القراءة ومُشتت بصريًّا!</li>
+          </ul>
+        </div>
+      </div>
       <button class="reset-training-btn" id="resetTrainingBtn" type="button">↻ Reset · ابدأ التدريب من الأول</button>
       <p class="phone-caption">محاكاة واقعية لشاشة <span class="term">Sign in</span> في موقع <span class="term">wegic.ai</span> — جرّب بإيدك جوه الشاشة.</p>
     </section>
@@ -1153,7 +1174,7 @@ body{padding-top:var(--ma-h,150px)}
     successBox.classList.remove('show');
     document.getElementById('magicBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('magic-mode');
     document.getElementById('buildingBox').classList.remove('show');
-    document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');document.getElementById('copyPromptCard').classList.remove('show');document.getElementById('importantNote').classList.remove('show');
+    document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');document.getElementById('copyPromptCard').classList.remove('show');document.getElementById('importantNote').classList.remove('show');document.getElementById('colorsNote').classList.remove('show');
     document.getElementById('kimmyMain').style.display='';document.getElementById('typeSuccess').classList.remove('show');document.getElementById('confirmBox').classList.remove('show');document.getElementById('designBox').classList.remove('show');closePlayfulPreview(false);closeModernPreview(false);closeProfessionalPreview(false);closeCreativePreview(false);document.getElementById('designInput').value='';document.getElementById('designSend').classList.remove('ready');document.getElementById('designMsg').classList.remove('show');document.getElementById('designChosen').classList.remove('show');document.querySelectorAll('.design-card').forEach(function(c){c.classList.remove('selected')});document.getElementById('replyInput').value='';document.getElementById('replySend').classList.remove('ready');document.getElementById('replyMsg').classList.remove('show');
     document.getElementById('promptInput').value='';document.getElementById('promptSend').classList.remove('ready');
     document.getElementById('promptMsg').classList.remove('show');
@@ -1192,7 +1213,7 @@ body{padding-top:var(--ma-h,150px)}
     document.getElementById('magicBox').classList.remove('show');
     var screen=document.getElementById('wegicScreen');
     screen.classList.remove('magic-mode');screen.classList.add('type-mode');
-    document.getElementById('kimmyBox').classList.add('show');document.getElementById('copyPromptCard').classList.add('show');document.getElementById('importantNote').classList.add('show');
+    document.getElementById('kimmyBox').classList.add('show');document.getElementById('copyPromptCard').classList.add('show');document.getElementById('importantNote').classList.add('show');document.getElementById('colorsNote').classList.remove('show');
     document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"]').forEach(function(li){li.hidden=false});
     setTracker('type');
     document.getElementById('stepChip').textContent='الخطوة ٢';
@@ -1326,6 +1347,7 @@ body{padding-top:var(--ma-h,150px)}
       '<div class="task">مهمتك يا بطل: بص على بطاقات التصميم في نافذة <span class="term">Kimmy</span>، واضغط على النمط اللي يعجبك، وبعدين ابعت اختيارك بسهم الإرسال.</div>';
     document.getElementById('copyPromptCard').classList.remove('show');
     document.getElementById('importantNote').classList.remove('show');
+    document.getElementById('colorsNote').classList.add('show');
     document.getElementById('progressFill').style.width='66%';
     document.getElementById('progressPct').textContent='٪٦٦';
     document.getElementById('progressLabel').textContent='الخطوة 3: اختيار التصميم والألوان';
