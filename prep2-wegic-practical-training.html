@@ -453,6 +453,13 @@ body{padding-top:var(--ma-h,150px)}
   .copy-prompt-btn{width:100%;margin-top:12px;border:0;border-radius:14px;padding:13px 16px;background:#0e7490;color:#fff;font-size:16.5px;font-weight:900;box-shadow:0 10px 20px rgba(14,116,144,.28);transition:transform .15s ease,background .15s ease}
   .copy-prompt-btn:active{transform:scale(.98)}
   .copy-prompt-btn.copied{background:#14b8a6}
+  .important-note{display:none;width:min(400px,100%);margin-top:14px;background:#fff8e6;border:1.5px solid #f5c86b;border-radius:18px;padding:16px;box-shadow:0 10px 24px rgba(180,83,9,.10);text-align:right}
+  .important-note.show{display:block;animation:rise .4s ease}
+  .important-note h3{margin:0 0 10px;font-size:17.5px;font-weight:900;color:#92400e}
+  .important-note .note-en{direction:ltr;text-align:left;font-family:Arial,sans-serif;font-size:16px;font-weight:700;line-height:1.65;color:#06384a;background:#fff;border:1px solid #f3d492;border-radius:13px;padding:12px 13px}
+  .important-note .note-ar{margin:11px 0 0;font-size:15.5px;font-weight:800;line-height:1.9;color:#5b4636}
+  .reset-training-btn{width:min(400px,100%);margin-top:14px;border:2px solid #0e7490;border-radius:15px;padding:13px 16px;background:#fff;color:#0a5e6e;font-family:inherit;font-size:16.5px;font-weight:900;box-shadow:0 8px 18px rgba(6,56,74,.08);transition:transform .15s ease,background .15s ease}
+  .reset-training-btn:active{transform:scale(.98);background:#effaf8}
   @media(prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
     html{scroll-behavior:auto}
@@ -747,6 +754,12 @@ body{padding-top:var(--ma-h,150px)}
         <div class="copy-prompt-text" id="copyPromptText" dir="ltr">Create a website for my school reading club. It should be simple and attractive for a 13-year-old student. Name the club (School Read Club).</div>
         <button class="copy-prompt-btn" id="copyPromptBtn" type="button">نسخ النص</button>
       </div>
+      <div class="important-note" id="importantNote">
+        <h3>⭐ ملاحظة مهمة · Important Note</h3>
+        <div class="note-en" dir="ltr">The text commands given to the AI tool to build the website are called &quot;prompts&quot;.</div>
+        <p class="note-ar">تُسمَّى الأوامر النصية التي تُكتب في أداة الذكاء الاصطناعي لبناء الموقع بـ (Prompts).</p>
+      </div>
+      <button class="reset-training-btn" id="resetTrainingBtn" type="button">↻ Reset · ابدأ التدريب من الأول</button>
       <p class="phone-caption">محاكاة واقعية لشاشة <span class="term">Sign in</span> في موقع <span class="term">wegic.ai</span> — جرّب بإيدك جوه الشاشة.</p>
     </section>
   </div>
@@ -777,6 +790,8 @@ body{padding-top:var(--ma-h,150px)}
   var successBox=document.getElementById('successBox');
   var toast=document.getElementById('toast');
   var toastTimer=null;
+  var initialExplain=document.getElementById('explainCard').innerHTML;
+  var initialCaption=document.querySelector('.phone-caption').innerHTML;
   var done=false;
 
 
@@ -920,7 +935,7 @@ body{padding-top:var(--ma-h,150px)}
     successBox.classList.remove('show');
     document.getElementById('magicBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('magic-mode');
     document.getElementById('buildingBox').classList.remove('show');
-    document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');document.getElementById('copyPromptCard').classList.remove('show');
+    document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');document.getElementById('copyPromptCard').classList.remove('show');document.getElementById('importantNote').classList.remove('show');
     document.getElementById('kimmyMain').style.display='';document.getElementById('typeSuccess').classList.remove('show');
     document.getElementById('promptInput').value='';document.getElementById('promptSend').classList.remove('ready');
     document.getElementById('promptMsg').classList.remove('show');
@@ -930,6 +945,11 @@ body{padding-top:var(--ma-h,150px)}
     document.getElementById('stepTitle').removeAttribute('dir');document.getElementById('stepTitle').textContent='إنشاء حساب على Wegic';
     document.getElementById('stepSubtitle').textContent='Create an Account on Wegic';
     document.getElementById('safetyAlert').style.display='';
+    document.getElementById('explainCard').innerHTML=initialExplain;
+    document.querySelector('.phone-caption').innerHTML=initialCaption;
+    picker.classList.remove('show');
+    loginBtn.disabled=false;loginBtn.textContent='Login / Sign up';
+    var cpBtn=document.getElementById('copyPromptBtn');cpBtn.textContent='نسخ النص';cpBtn.classList.remove('copied');
     document.getElementById('fillDemo').textContent='املأ لي بيانات تجريبية جاهزة';
     email.value='';password.value='';password.type='password';
     clearError(emailField,emailMsg);clearError(passField,passMsg);
@@ -954,7 +974,7 @@ body{padding-top:var(--ma-h,150px)}
     document.getElementById('magicBox').classList.remove('show');
     var screen=document.getElementById('wegicScreen');
     screen.classList.remove('magic-mode');screen.classList.add('type-mode');
-    document.getElementById('kimmyBox').classList.add('show');document.getElementById('copyPromptCard').classList.add('show');
+    document.getElementById('kimmyBox').classList.add('show');document.getElementById('copyPromptCard').classList.add('show');document.getElementById('importantNote').classList.add('show');
     document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"]').forEach(function(li){li.hidden=false});
     setTracker('type');
     document.getElementById('stepChip').textContent='الخطوة ٢';
@@ -1072,6 +1092,12 @@ body{padding-top:var(--ma-h,150px)}
       catch(e){showToast('انسخ النص المحدد يدويًا وحطه في خانة كتابة الأوامر.');}
       document.body.removeChild(ta);
     }
+  });
+
+  document.getElementById('resetTrainingBtn').addEventListener('click',function(){
+    resetAll();
+    showToast('رجعنا لأول التدريب. يلا ابدأ من إنشاء الحساب من جديد.');
+    document.querySelector('.phone-col').scrollIntoView({behavior:'smooth',block:'center'});
   });
 
   document.getElementById('retryBtn').addEventListener('click',function(){
