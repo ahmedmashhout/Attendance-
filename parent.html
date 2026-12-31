@@ -984,7 +984,7 @@ function render(d){
   /* منطق الاشتراك بالحضور: سعر الحصة = الاشتراك ÷ حصص الدورة،
      والمستحق لحد دلوقتي = الحصص اللي حضرها فعلًا × سعر الحصة.
      الغياب ما بيتحسبش من الدورة ولا في المستحق. */
-  var cycleFee = 0, sessionPrice = 0, accrued = 0, cyclePaid = 0, remainingDue = 0, prepaid = 0;
+  var cycleFee = 0, sessionPrice = 0, accrued = 0, cyclePaid = 0, remainingDue = 0, prepaid = 0, effAttended = attendedShown;
   if(pay && n0(pay.total) > 0){
     var _feeExp = [pay.cycleFee, st.cycleFee, pay.fee, st.fee];
     for(var fi=0; fi<_feeExp.length; fi++){ if(hasNum(_feeExp[fi]) && Number(_feeExp[fi]) > 0){ cycleFee = Number(_feeExp[fi]); break; } }
@@ -995,6 +995,7 @@ function render(d){
     sessionPrice = cycleLen > 0 ? cycleFee / cycleLen : 0;
     var _extra = (cycleDone !== null && cycleDone > cycleLen) ? (cycleDone - cycleLen) : 0;
     var _effAttended = Math.min(attendedShown, cycleLen) + _extra;
+    effAttended = _effAttended;
     accrued = Math.round(_effAttended * sessionPrice);
     var _paidTotal = n0(pay.paid);
     var _explicitAccruedOk = hasNum(pay.cycleAccrued) &&
@@ -1145,7 +1146,7 @@ function render(d){
       payHtml += '<div><span class="near-badge">باقي حصة حضور واحدة وتخلص الدورة</span></div>';
     }
     payHtml += '<div class="answer-sub">المستحق لحد دلوقتي ' + numHtml(money(accrued)) + ' من ' + numHtml(money(tot)) + ' جنيه'
-      + '<br>حضر ' + numHtml(attendedShown) + ' ' + sess(attendedShown) + ' × ' + numHtml(money(sessionPrice)) + ' جنيه للحصة'
+      + '<br>حضر ' + numHtml(effAttended) + ' ' + sess(effAttended) + ' × ' + numHtml(money(sessionPrice)) + ' جنيه للحصة'
       + ' · المدفوع ' + numHtml(money(paid)) + ' جنيه'
       + '<br>' + (rest > 0 ? ('المتبقي المستحق ' + numHtml(money(rest)) + ' جنيه')
                 : (prepaid > 0 ? ('مفيش متبقي مستحق · دافع مقدم ' + numHtml(money(prepaid)) + ' جنيه') : 'مفيش متبقي مستحق ✓'))
