@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Creating Your Website with AI | شرح تفاعلي — Prep 2</title>
+<style>
+:root{--deep:#03202e;--deep2:#06384a;--teal:#0a5e6e;--btn:#0e7490;--mint:#2dd4bf;--mint2:#5eead4;--bg:#effaf8;--card:#fff;--border:#bfe7e2;--ink:#0f2b33;--muted:#52707a;--good:#0f766e;--bad:#b91c1c;--site:#0e7490;--site2:#14b8a6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#dff3f0,var(--bg) 320px);color:var(--ink)}
+header{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,var(--deep),var(--deep2) 60%,var(--teal));color:#fff;padding:10px 14px 12px;box-shadow:0 4px 18px rgba(3,32,46,.25)}
+.hwrap{max-width:1180px;margin:auto;display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:2px solid var(--mint);background:radial-gradient(circle at 35% 30%,#0e7490,var(--deep));display:grid;place-items:center;font-weight:900;font-size:19px;letter-spacing:.5px}
+.logo small{display:block;font-size:7.5px;font-weight:700;color:var(--mint2);text-align:center;margin-top:-3px}
+.htitle{flex:1;min-width:0}.htitle .pill{display:inline-block;background:rgba(45,212,191,.18);border:1px solid rgba(94,234,212,.55);color:#ccfbf1;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700}
+.htitle h1{margin:3px 0 0;font-size:clamp(17px,3.4vw,25px);line-height:1.25;direction:ltr;text-align:right}
+.htitle p{margin:1px 0 0;color:#c8ece7;font-size:13.5px}
+.hscore{text-align:center;background:rgba(255,255,255,.09);border:1px solid rgba(94,234,212,.4);border-radius:14px;padding:6px 12px;min-width:76px}
+.hscore b{font-size:20px;display:block;line-height:1}.hscore span{font-size:11px;color:#c8ece7}
+.progress{max-width:1180px;margin:9px auto 0;height:7px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),#99f6e4);border-radius:99px;transition:width .5s}
+main{max-width:1180px;margin:auto;padding:16px 12px 40px}
+.intro{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(6,56,74,.08);margin-bottom:14px}
+.intro h2{margin:0 0 6px;font-size:21px}.intro p{margin:0;color:var(--muted);line-height:1.9}
+.intro .en{font-weight:800;color:var(--teal)}
+.layout{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:920px){.layout{grid-template-columns:minmax(360px,5fr) 7fr;align-items:start}.previewCol{position:sticky;top:118px}}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:0 8px 24px rgba(6,56,74,.08);overflow:hidden}
+.panelHead{background:linear-gradient(135deg,var(--deep2),var(--teal));color:#fff;padding:11px 16px;display:flex;align-items:center;gap:9px}
+.panelHead b{font-size:16px}.panelHead small{color:#c8ece7;display:block;font-size:12px}
+.dots{margin-inline-start:auto;display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#f87171}.dots i:nth-child(2){background:#fbbf24}.dots i:nth-child(3){background:#34d399}
+.stepBody{padding:16px}
+.stepNo{display:inline-block;background:#ccfbf1;color:var(--good);font-weight:800;border-radius:999px;padding:2px 12px;font-size:12.5px}
+.stepBody h2{margin:8px 0 2px;font-size:21px;direction:ltr;text-align:right;line-height:1.35}
+.stepBody h3{margin:0 0 8px;font-size:16px;color:var(--teal);font-weight:700}
+.stepBody p{line-height:1.95;color:#33565f;margin:8px 0}
+.term{font-weight:800;color:var(--teal);direction:ltr;unicode-bidi:isolate}
+.chat{background:#f2faf9;border:1px solid var(--border);border-radius:16px;padding:12px;margin:12px 0;max-height:230px;overflow:auto}
+.msg{max-width:88%;padding:9px 12px;border-radius:15px;margin:7px 0;line-height:1.8;font-size:14.5px;animation:pop .35s}
+.msg.ai{background:#fff;border:1px solid var(--border);border-bottom-right-radius:4px}
+.msg.me{background:var(--btn);color:#fff;margin-inline-start:auto;border-bottom-left-radius:4px;direction:ltr;text-align:left}
+.msg .who{font-size:11px;font-weight:800;opacity:.75;display:block}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.choices{display:grid;gap:9px;margin:12px 0}
+.choice{border:2px solid var(--border);background:#fff;border-radius:14px;padding:11px 13px;text-align:right;font:inherit;cursor:pointer;line-height:1.7;transition:.15s;width:100%}
+.choice:hover{border-color:var(--mint);transform:translateY(-1px)}
+.choice.sel{border-color:var(--btn);background:#ecfeff;box-shadow:0 0 0 3px rgba(45,212,191,.25)}
+.choice.right{border-color:var(--good);background:#ecfdf5}
+.choice.wrong{border-color:#fca5a5;background:#fef2f2}
+.choice b{direction:ltr;unicode-bidi:isolate}
+.choice small{display:block;color:var(--muted)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.sw{width:52px;height:52px;border-radius:15px;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.18);cursor:pointer;position:relative}
+.sw.sel{outline:3px solid var(--deep2);transform:scale(1.07)}
+.promptBox{display:flex;gap:8px;margin:12px 0}
+.promptBox input{flex:1;border:2px solid var(--border);border-radius:13px;padding:11px 12px;font:inherit;direction:ltr;text-align:left;min-width:0}
+.promptBox input:focus{outline:none;border-color:var(--mint)}
+.btn{border:0;border-radius:13px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer;background:var(--btn);color:#fff;transition:.15s}
+.btn:hover{background:var(--teal)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--border)}
+.btn.big{width:100%;padding:14px;font-size:17px;margin-top:12px}
+.navRow{display:flex;gap:9px;margin-top:14px}.navRow .btn{flex:1}
+.feedback{display:none;border-radius:14px;padding:11px 13px;line-height:1.85;margin:12px 0;font-size:14.5px}
+.feedback.show{display:block;animation:pop .3s}
+.feedback.ok{background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46}
+.feedback.no{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.feedback.info{background:#ecfeff;border:1px solid #a5f3fc;color:#155e63}
+.quiz{border:2px dashed #99f6e4;background:#f0fdfa;border-radius:16px;padding:13px;margin:14px 0}
+.quiz b.q{display:block;line-height:1.85;margin-bottom:9px}
+.browserBar{display:flex;align-items:center;gap:8px;background:#e6f4f2;padding:8px 12px;border-bottom:1px solid var(--border);direction:ltr}
+.browserBar .url{flex:1;background:#fff;border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.liveDot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+.site{min-height:520px;background:#fff;transition:.4s}
+.siteEmpty{min-height:520px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:30px;background:repeating-linear-gradient(45deg,#f7fcfb,#f7fcfb 14px,#f0f9f7 14px,#f0f9f7 28px)}
+.siteEmpty .big{font-size:52px}.siteEmpty p{line-height:1.9}
+.siteNav{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid #e5e7eb;direction:ltr;flex-wrap:wrap}
+.siteNav .brand{font-weight:900;color:var(--site);font-size:18px}
+.siteNav a{color:#475569;text-decoration:none;font-size:13.5px;font-weight:600;cursor:pointer}
+.siteNav a.on{color:var(--site);border-bottom:3px solid var(--site2);padding-bottom:3px}
+.hero{padding:34px 22px;text-align:center;color:#fff;background:linear-gradient(135deg,var(--site),var(--site2));transition:.4s}
+.hero h2{margin:0 0 8px;font-size:clamp(24px,4.5vw,36px);direction:ltr}
+.hero p{margin:0 auto 16px;max-width:520px;line-height:1.8;opacity:.95}
+.hero .cta{background:#fff;color:var(--site);border:0;border-radius:999px;padding:10px 24px;font:inherit;font-weight:900;cursor:pointer}
+.siteSec{padding:20px 22px;direction:ltr;text-align:left}
+.siteSec h3{margin:0 0 12px;color:var(--site);font-size:19px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.miniCard{border:1px solid #e5e7eb;border-radius:15px;padding:14px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.miniCard .ic{font-size:26px}.miniCard b{display:block;margin:6px 0 4px}.miniCard p{margin:0;color:#64748b;font-size:13px;line-height:1.65}
+.galGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.galGrid figure,.galMasonry figure{margin:0;border-radius:13px;overflow:hidden;position:relative}
+.ph{height:104px;display:grid;place-items:center;font-size:40px;color:#fff}
+figcaption{position:absolute;inset-inline:0;bottom:0;background:rgba(3,32,46,.62);color:#fff;font-size:11.5px;padding:3px 8px}
+.galMasonry{columns:3;column-gap:9px}.galMasonry figure{break-inside:avoid;margin-bottom:9px}
+.slideshow{position:relative;border-radius:16px;overflow:hidden}
+.slideshow .ph{height:230px;font-size:74px;transition:.4s}
+.slideBtns{display:flex;gap:8px;justify-content:center;margin-top:9px;direction:ltr}
+.slideBtns button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 16px;font:inherit;cursor:pointer;font-weight:700}
+.lightboxGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.lightboxGrid figure{margin:0;border-radius:13px;overflow:hidden;cursor:zoom-in;position:relative}
+.lbOverlay{position:fixed;inset:0;background:rgba(3,32,46,.88);z-index:90;display:none;place-items:center;padding:22px}
+.lbOverlay.show{display:grid}
+.lbOverlay .ph{width:min(640px,92vw);height:min(430px,70vh);border-radius:20px;font-size:110px}
+.lbOverlay button{position:absolute;top:18px;inset-inline-end:18px;background:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:19px;cursor:pointer}
+.contactForm{display:grid;gap:9px;max-width:430px}
+.contactForm input,.contactForm textarea{border:1.5px solid #dbe4ea;border-radius:11px;padding:10px 12px;font:inherit;width:100%}
+.contactForm button{background:var(--site);color:#fff;border:0;border-radius:11px;padding:11px;font:inherit;font-weight:800;cursor:pointer}
+.siteFoot{background:var(--deep);color:#c8ece7;text-align:center;padding:15px;font-size:13px;direction:ltr;line-height:1.8}
+.building{display:none;align-items:center;gap:9px;background:#ecfeff;border:1px solid #a5f3fc;color:#155e63;border-radius:13px;padding:9px 13px;margin:12px 0;font-weight:700}
+.building.show{display:flex}
+.spinner{width:19px;height:19px;border:3px solid #a5f3fc;border-top-color:var(--btn);border-radius:50%;animation:spin .7s linear infinite;flex:0 0 19px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.final{display:none;text-align:center;padding:26px 18px}
+.final.show{display:block;animation:pop .4s}
+.final .trophy{font-size:64px}.final h2{margin:6px 0}.final p{line-height:1.95;color:var(--muted)}
+.stars{font-size:34px;letter-spacing:5px;color:#f59e0b}
+footer{text-align:center;color:var(--muted);padding:8px 14px 34px;line-height:1.9}
+footer b{color:var(--teal)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden;display:none}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg);opacity:.15}}
+@media(max-width:560px){.hscore{min-width:62px;padding:5px 8px}.logo{width:44px;height:44px;flex-basis:44px}.site{min-height:440px}.siteEmpty{min-height:440px}.galGrid,.lightboxGrid{grid-template-columns:repeat(2,1fr)}.galMasonry{columns:2}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="logo"><div>MA<small>ICT</small></div></div>
+    <div class="htitle">
+      <span class="pill">ICT Prep 2 · تانية إعدادي</span>
+      <h1>Creating Your Website with the Help of Artificial Intelligence</h1>
+      <p>إنشاء موقعك بمساعدة الذكاء الاصطناعي — شرح تفاعلي خطوة بخطوة</p>
+    </div>
+    <div class="hscore"><b id="scoreNum">0</b><span>نقطة ⭐</span></div>
+  </div>
+  <div class="progress"><i id="progBar"></i></div>
+</header>
+
+<main>
+  <section class="intro">
+    <h2>🌐 موقع كامل… من غير ما تكتب سطر كود واحد!</h2>
+    <p>في الدرس ده هتبني موقع <span class="en">School Read Club</span> بنفسك على شاشة شبه أداة الذكاء الاصطناعي الحقيقية، بنفس خطوات الكتاب بالضبط. اكتب الأمر <span class="en">Prompt</span>، وشوف الموقع بيتبني ويتغير قدامك في نافذة المعاينة <span class="en">Preview</span> مع كل خطوة. جاوب الأسئلة الصغيرة واجمع النقط!</p>
+  </section>
+
+  <div class="layout">
+    <section class="panel" aria-label="خطوات الدرس">
+      <div class="panelHead"><div><b>🤖 Wegic.ai — مساعد بناء المواقع</b><small>خانة الأمر والمحادثة · Prompt &amp; Chat</small></div><div class="dots"><i></i><i></i><i></i></div></div>
+      <div class="stepBody" id="stepBody"></div>
+    </section>
+
+    <section class="panel previewCol" aria-label="معاينة الموقع">
+      <div class="panelHead"><div><b>👁️ معاينة الموقع</b><small>Website Preview — بيتغير مع كل خطوة</small></div><div class="dots"><i></i><i></i><i></i></div></div>
+      <div class="browserBar"><span class="liveDot"></span><span class="url" id="siteUrl">about:blank — لسه ما بدأناش</span><span>🔒</span></div>
+      <div id="siteBox"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <b>💡 افهم، طبّق، ابتكر</b><br>
+  ᴍʀ ᴀʜᴍᴇᴅ ᴍᴀꜱʜʜᴏᴜᴛ ɪᴄᴛ &amp; ᴘʀᴏɢʀᴀᴍᴍɪɴɢ<br>
+  ابتدائي/إعدادي/ثانوى/عام ولغات
+</footer>
+
+<div class="lbOverlay" id="lbOverlay"><button type="button" id="lbClose" aria-label="إغلاق">✕</button><div class="ph" id="lbPh">📚</div></div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+"use strict";
+var state={step:0,score:0,answered:{},site:{started:false,name:"",type:"",pattern:"Modern",colors:["#0e7490","#14b8a6"],pages:[],content:false,gallery:"",contact:false,edited:false,published:false,page:"Home"},slide:0};
+var TOTAL=11;
+var PHOTOS=[["📚","linear-gradient(135deg,#0e7490,#22d3ee)","Reading Corner"],["🌍","linear-gradient(135deg,#7c3aed,#db2777)","Story Worlds"],["✍️","linear-gradient(135deg,#d97706,#f59e0b)","Young Writers"],["🎭","linear-gradient(135deg,#be185d,#fb7185)","Drama Day"],["🔭","linear-gradient(135deg,#1e3a8a,#38bdf8)","Science Books"],["🏆","linear-gradient(135deg,#15803d,#4ade80)","Reading Champions"]];
+var chatLog=[{who:"ai",text:"أهلًا بيك يا بطل! 👋 أنا مساعدك الذكي. النهاردة هنبني موقع نادي القراءة المدرسي مع بعض، خطوة خطوة زي الكتاب بالضبط."}];
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function addScore(n){state.score+=n;$("scoreNum").textContent=state.score}
+function say(who,text){chatLog.push({who:who,text:text});renderChat()}
+function renderChat(){var c=$("chat");if(!c)return;c.innerHTML=chatLog.map(function(m){return '<div class="msg '+m.who+'"><span class="who">'+(m.who==="ai"?"🤖 المساعد الذكي":"🧑‍🎓 أنت")+'</span>'+esc(m.text)+'</div>'}).join("");c.scrollTop=c.scrollHeight}
+function feedback(kind,html){var f=$("feedback");if(!f)return;f.className="feedback show "+kind;f.innerHTML=html}
+function building(text,cb){var b=$("building");if(b){b.className="building show";b.innerHTML='<span class="spinner"></span>'+esc(text)}setTimeout(function(){if(b)b.className="building";cb&&cb()},850)}
+
+function galleryHTML(kind){
+  if(kind==="Grid")return '<div class="galGrid">'+PHOTOS.map(function(p){return '<figure><div class="ph" style="background:'+p[1]+'">'+p[0]+'</div><figcaption>'+p[2]+'</figcaption></figure>'}).join("")+'</div>';
+  if(kind==="Masonry"){var hs=[150,92,128,86,142,104];return '<div class="galMasonry">'+PHOTOS.map(function(p,i){return '<figure><div class="ph" style="height:'+hs[i]+'px;background:'+p[1]+'">'+p[0]+'</div><figcaption>'+p[2]+'</figcaption></figure>'}).join("")+'</div>'}
+  if(kind==="Slideshow"){var p=PHOTOS[state.slide%PHOTOS.length];return '<div class="slideshow"><div class="ph" style="background:'+p[1]+'">'+p[0]+'</div><figcaption>'+p[2]+' — '+(state.slide%PHOTOS.length+1)+' / '+PHOTOS.length+'</figcaption></div><div class="slideBtns"><button type="button" onclick="slideMove(-1)">◀ Prev</button><button type="button" onclick="slideMove(1)">Next ▶</button></div>'}
+  if(kind==="Lightbox")return '<div class="lightboxGrid">'+PHOTOS.map(function(p,i){return '<figure onclick="openLB('+i+')"><div class="ph" style="background:'+p[1]+'">'+p[0]+'</div><figcaption>🔍 '+p[2]+'</figcaption></figure>'}).join("")+'</div><p style="color:#64748b;font-size:13px">👆 Click any photo to enlarge it — اضغط أي صورة عشان تكبر</p>';
+  return "";
+}
+function slideMove(d){state.slide=(state.slide+d+PHOTOS.length)%PHOTOS.length;renderSite()}
+function openLB(i){var p=PHOTOS[i];var ph=$("lbPh");ph.textContent=p[0];ph.style.background=p[1];$("lbOverlay").className="lbOverlay show"}
+$("lbClose").onclick=function(){$("lbOverlay").className="lbOverlay"};
+$("lbOverlay").onclick=function(e){if(e.target===this)this.className="lbOverlay"};
+
+function renderSite(){
+  var s=state.site,box=$("siteBox");
+  document.documentElement.style.setProperty("--site",s.colors[0]);
+  document.documentElement.style.setProperty("--site2",s.colors[1]);
+  if(!s.started){$("siteUrl").textContent="about:blank — لسه ما بدأناش";box.innerHTML='<div class="siteEmpty"><div><div class="big">🌐</div><p><b>Your website will appear here</b><br>موقعك هيظهر هنا ويتبني قدامك خطوة خطوة</p></div></div>';return}
+  $("siteUrl").textContent=s.published?"https://school-read-club.wegic.ai ✔ Published":"wegic.ai/app — Preview معاينة";
+  var pages=s.pages.length?s.pages:["Home"];
+  var nav=pages.map(function(p){return '<a class="'+(s.page===p?"on":"")+'" onclick="goPage(\''+p+'\')">'+p+'</a>'}).join("");
+  var body="";
+  if(s.page==="Home"||pages.indexOf(s.page)<0){
+    body='<div class="hero"><h2>'+esc(s.name||"School Read Club")+'</h2><p>'+(s.content?"Welcome to our school reading club! Discover amazing books, share reviews, and join weekly reading challenges.":"Your website is being built… اكتب الأمر وشوف الموقع بيظهر")+'</p><button class="cta" type="button" onclick="goPage(\''+(pages[1]||"Home")+'\')">Start Reading 📖</button></div>';
+    if(s.content)body+='<div class="siteSec"><h3>⭐ Featured Books</h3><div class="cards"><div class="miniCard"><span class="ic">🚀</span><b>Space Adventure</b><p>Book of the week — chosen by our readers.</p></div><div class="miniCard"><span class="ic">🐉</span><b>Dragon Tales</b><p>Fantasy stories everyone is talking about.</p></div><div class="miniCard"><span class="ic">🔬</span><b>Young Scientists</b><p>Fun experiments and amazing facts.</p></div></div></div>';
+  }else if(s.page==="About Us"){
+    body='<div class="siteSec"><h3>ℹ️ About Us</h3><p style="line-height:1.85;color:#475569">We are students who love reading! Our club meets every week to discuss books, write reviews, and recommend stories to our friends.</p><div class="cards"><div class="miniCard"><span class="ic">👥</span><b>120 Members</b><p>Readers from all grades.</p></div><div class="miniCard"><span class="ic">📅</span><b>Weekly Meetings</b><p>Every Thursday in the library.</p></div></div></div>';
+  }else if(s.page==="Blog/Articles"){
+    body='<div class="siteSec"><h3>📝 Blog / Articles</h3><div class="cards"><div class="miniCard"><span class="ic">✍️</span><b>Why Reading Matters</b><p>Educational articles by our members.</p></div><div class="miniCard"><span class="ic">⭐</span><b>Book Reviews</b><p>Honest reviews of the books we read.</p></div><div class="miniCard"><span class="ic">💡</span><b>Reading Recommendations</b><p>Not sure what to read next? Start here.</p></div></div></div>';
+  }else if(s.page==="Image Gallery"){
+    body='<div class="siteSec"><h3>🖼️ Image Gallery — '+(s.gallery||"")+' Gallery</h3>'+galleryHTML(s.gallery||"Grid")+'</div>';
+  }else if(s.page==="Contact Us"){
+    body='<div class="siteSec"><h3>✉️ Contact Us</h3>'+(s.contact?'<form class="contactForm" onsubmit="return sendMsg(event)"><input required placeholder="Your name"><input required type="email" placeholder="Your email"><textarea required rows="3" placeholder="Your message"></textarea><button type="submit">Send Message</button></form><p style="color:#64748b;font-size:13px;margin-top:12px">📧 readclub@school.edu &nbsp;·&nbsp; 📱 Social Media Links &nbsp;·&nbsp; 🔳 QR Code</p>':'<p style="color:#64748b">Contact form is coming in its step…</p>')+'</div>';
+  }
+  if(s.gallery&&s.page!=="Image Gallery"&&pages.indexOf("Image Gallery")>=0&&s.stepGalleryHome){
+    body+='<div class="siteSec"><h3>🖼️ Image Gallery — '+s.gallery+' Gallery</h3>'+galleryHTML(s.gallery)+'</div>';
+  }
+  box.innerHTML='<div class="site"><nav class="siteNav"><span class="brand">📚 '+esc(s.name||"My Website")+'</span>'+nav+'</nav>'+body+'<div class="siteFoot">'+esc(s.name||"School Read Club")+' · Made with Artificial Intelligence 🤖<br>'+(s.published?"✔ Published online — الموقع منشور أون لاين":"Preview only — معاينة بس، لسه ما اتنشرش")+'</div></div>';
+}
+function goPage(p){state.site.page=p;renderSite()}
+function sendMsg(e){e.preventDefault();alert("✅ Message sent! — وصلت رسالتك، شكرًا لتواصلك مع نادي القراءة.");e.target.reset();return false}
+
+function quizHTML(id,q,opts){
+  return '<div class="quiz"><b class="q">🧠 سؤال سريع: '+q+'</b><div class="choices" style="margin:0">'+opts.map(function(o,i){return '<button type="button" class="choice" id="q-'+id+'-'+i+'" onclick="answerQuiz(\''+id+'\','+i+')"><b>'+o[0]+'</b><small>'+o[1]+'</small></button>'}).join("")+'</div><div class="feedback" id="qf-'+id+'"></div></div>';
+}
+var QUIZ={
+  q1:{right:1,why:"الكتاب بيقول: قبل ما تبدأ اكتب أفكارك — نوع الموقع، 2–3 ألوان، سمة الموقع Theme، والصفحات المطلوبة."},
+  q2:{right:0,why:"الأوامر النصية اللي بتكتبها للذكاء الاصطناعي اسمها Prompts، وكل ما كانت واضحة ومحددة كانت النتيجة أحسن."},
+  q3:{right:2,why:"الكتاب بيقول يُفضّل اسم الموقع يكون بالإنجليزي، ونوع المحتوى Content Type زي المقالات التعليمية ومراجعات الكتب."},
+  q4:{right:1,why:"أنماط التصميم Design Patterns في الكتاب: Modern وPlayful وProfessional وCreative، وبحد أقصى 2–3 ألوان متناسقة."},
+  q5:{right:0,why:"الصفحات الأساسية في الكتاب: Home وAbout Us وBlog/Articles وImage Gallery وContact Us."},
+  q6:{right:2,why:"أنواع المعرض في الكتاب: Grid وSlideshow وMasonry وLightbox، والصور الافتراضية تقدر تستبدلها بصورك."},
+  q7:{right:1,why:"الأمان أولًا: ما تشاركش غير معلومات تواصل آمنة وبموافقة المعلم أو ولي الأمر."},
+  q8:{right:0,why:"نصايح الكتاب لموقع ناجح: Simplicity البساطة، Mobile-friendly شغال على الموبايل، Privacy & Security الخصوصية والأمان، Constant Updates التحديث المستمر."}
+};
+function answerQuiz(id,i){
+  if(state.answered[id])return;
+  var q=QUIZ[id],f=$("qf-"+id);
+  if(i===q.right){state.answered[id]=true;addScore(10);$("q-"+id+"-"+i).className="choice right";f.className="feedback show ok";f.innerHTML="✅ <b>إجابة صح! +10 نقط.</b> "+q.why}
+  else{$("q-"+id+"-"+i).className="choice wrong";f.className="feedback show no";f.innerHTML="❌ مش دي يا بطل، جرّب تاني — الغلطة اللي بتصلّحها ما بتنقّصش منك حاجة."}
+}
+
+function navHTML(nextLabel,canNext){
+  return '<div class="navRow">'+(state.step>0?'<button type="button" class="btn ghost" onclick="goStep('+(state.step-1)+')">⬅ السابق</button>':"")+'<button type="button" class="btn" id="nextBtn" '+(canNext?"":"disabled")+' onclick="goStep('+(state.step+1)+')">'+nextLabel+'</button></div>';
+}
+function enableNext(){var b=$("nextBtn");if(b)b.disabled=false}
+function goStep(n){state.step=Math.max(0,Math.min(TOTAL-1,n));renderStep();window.scrollTo({top:0,behavior:"smooth"})}
+
+var STEPS=[
+{en:"Before You Start: Write Your Ideas",ar:"قبل ما تبدأ: اكتب أفكارك",html:function(){return '<p>الكتاب بيبدأ بخطوة ذكية: قبل ما تفتح أي أداة، اكتب أفكارك على ورقة. اختر أفكار موقع <span class="term">School Read Club</span>:</p>'
+  +'<div class="choices" id="ideaChoices">'
+  +'<button type="button" class="choice" onclick="pickIdea(this)"><b>Type of Website</b> — نوع الموقع<small>موقع لنادي القراءة المدرسي لطالب عنده 13 سنة</small></button>'
+  +'<button type="button" class="choice" onclick="pickIdea(this)"><b>2–3 Colors</b> — لونين أو تلاتة<small>ألوان متناسقة للموقع</small></button>'
+  +'<button type="button" class="choice" onclick="pickIdea(this)"><b>Theme</b> — سمة الموقع<small>شكل وروح الموقع العامة</small></button>'
+  +'<button type="button" class="choice" onclick="pickIdea(this)"><b>Pages</b> — الصفحات المطلوبة<small>الصفحات اللي الموقع محتاجها</small></button></div>'
+  +'<div class="feedback" id="feedback"></div>'
+  +quizHTML("q1","إيه أول حاجة تعملها قبل إنشاء الموقع؟",[["Buy a computer","تشتري كمبيوتر جديد"],["Write your ideas","تكتب أفكارك: النوع والألوان والسمة والصفحات"],["Publish the website","تنشر الموقع على طول"]])
+  +navHTML("الخطوة اللي بعدها ➡",false)}},
+{en:"Steps to Create a Website Using Wegic.ai",ar:"خطوات إنشاء موقع باستخدام Wegic.ai",html:function(){return '<p>الكتاب بيستخدم أداة <span class="term">Wegic.ai</span> لأنها سهلة وفيها خطة مجانية <span class="term">Free Plan</span>، وبيقارنها بأداة <span class="term">Jimdo Dolphin</span>. يلا نبدأ زي الكتاب:</p>'
+  +'<div class="choices"><button type="button" class="choice" onclick="wegicStep(this,1)"><b>1. wegic.ai/app</b><small>ادخل على موقع الأداة</small></button>'
+  +'<button type="button" class="choice" onclick="wegicStep(this,2)"><b>2. Create an account</b><small>اعمل حساب بسيط بالإيميل</small></button>'
+  +'<button type="button" class="choice" onclick="wegicStep(this,3)"><b>3. Start Now</b><small>اضغط واتبع الخطوات</small></button>'
+  +'<button type="button" class="choice" onclick="wegicStep(this,4)"><b>4. Build Your Site</b><small>اضغط عشان البناء يبدأ</small></button></div>'
+  +'<div class="building" id="building"></div><div class="feedback" id="feedback"></div>'
+  +navHTML("الخطوة اللي بعدها ➡",false)}},
+{en:"First: Determine the Type of Website",ar:"أولًا: حدد نوع الموقع",html:function(){return '<p>قول للذكاء الاصطناعي نوع الموقع بوضوح وتحديد، واكتب الأمر في خانة الكتابة. الأوامر النصية دي اسمها <span class="term">Prompts</span>. جرّب تكتب أمر الكتاب بنفسك أو اضغط إرسال:</p>'
+  +'<div class="promptBox"><input id="promptInput" value="Create a website for a School Read Club for a 13-year-old student" aria-label="Prompt"><button type="button" class="btn" onclick="sendPrompt()">Send ➤</button></div>'
+  +'<div class="building" id="building"></div><div class="feedback" id="feedback"></div>'
+  +quizHTML("q2","الأوامر النصية اللي بتكتبها للذكاء الاصطناعي اسمها إيه؟",[["Prompts","أوامر نصية واضحة ومحددة"],["Passwords","كلمات سر"],["Pictures","صور"]])
+  +navHTML("الخطوة اللي بعدها ➡",false)}},
+{en:"The Website Name & Content Type",ar:"اسم الموقع ونوع المحتوى",html:function(){return '<p>الأداة هتطلب منك <span class="term">The Website Name</span> ويُفضّل يكون بالإنجليزي، و<span class="term">The Content Type</span> نوع المحتوى. اختر زي مثال الكتاب:</p>'
+  +'<div class="choices"><button type="button" class="choice" onclick="pickName(this)"><b>School Read Club</b><small>اسم الموقع بالإنجليزي زي ما الكتاب بيقول</small></button></div>'
+  +'<div class="choices"><button type="button" class="choice" onclick="pickContent(this)"><b>Educational articles, book reviews &amp; reading recommendations</b><small>مقالات تعليمية ومراجعات كتب وتوصيات قراءة</small></button></div>'
+  +'<p>وتقدر تعمل <span class="term">Preview</span> معاينة للموقع وانت بتكتب الأوامر: نافذة لكتابة الأوامر، ونافذة للمحادثة، ونافذة لمعاينة التنفيذ — زي الشاشة اللي قدامك بالضبط! 👀</p>'
+  +'<div class="building" id="building"></div><div class="feedback" id="feedback"></div>'
+  +quizHTML("q3","اسم الموقع يُفضّل يكون بإيه؟",[["Numbers only","أرقام بس"],["Secret code","كود سري"],["English","بالإنجليزي"]])
+  +navHTML("الخطوة اللي بعدها ➡",false)}},
+{en:"Second: Choosing the Design and Colors",ar:"ثانيًا: اختيار التصميم والألوان",html:function(){return '<p>أنماط التصميم <span class="term">Design Patterns</span> في الكتاب أربعة. اختر نمط وشوف الموقع بيتغير، وبعدين اختر لونين أو تلاتة متناسقين بحد أقصى <span class="term">2–3 Colors</span>:</p>'
+  +'<div class="choices" id="patternChoices">'+["Modern|عصري وبسيط","Playful|مرح ومليان حيوية","Professional|احترافي ورسمي","Creative|إبداعي ومختلف"].map(function(p){var a=p.split("|");return '<button type="button" class="choice'+(state.site.pattern===a[0]?" sel":"")+'" onclick="pickPattern(this,\''+a[0]+'\')"><b>'+a[0]+'</b><small>'+a[1]+'</small></button>'}).join("")+'</div>'
+  +'<p><b>اختر ألوان الموقع:</b></p><div class="swatches">'
+  +'<button type="button" class="sw" style="background:linear-gradient(135deg,#0e7490,#14b8a6)" aria-label="Teal" onclick="pickColors(this,\'#0e7490\',\'#14b8a6\')"></button>'
+  +'<button type="button" class="sw" style="background:linear-gradient(135deg,#7c3aed,#db2777)" aria-label="Purple pink" onclick="pickColors(this,\'#7c3aed\',\'#db2777\')"></button>'
+  +'<button type="button" class="sw" style="background:linear-gradient(135deg,#1d4ed8,#38bdf8)" aria-label="Blue" onclick="pickColors(this,\'#1d4ed8\',\'#38bdf8\')"></button>'
+  +'<button type="button" class="sw" style="background:linear-gradient(135deg,#b45309,#f59e0b)" aria-label="Orange" onclick="pickColors(this,\'#b45309\',\'#f59e0b\')"></button>'
+  +'<button type="button" class="sw" style="background:linear-gradient(135deg,#15803d,#4ade80)" aria-label="Green" onclick="pickColors(this,\'#15803d\',\'#4ade80\')"></button></div>'
+  +'<div class="feedback" id="feedback"></div>'
+  +quizHTML("q4","أقصى عدد ألوان متناسقة للموقع حسب الكتاب؟",[["10 colors","عشرة ألوان"],["2–3 colors","لونين أو تلاتة"],["One color only","لون واحد بس"]])
+  +navHTML("الخطوة اللي بعدها ➡",true)}},
+{en:"Third: Adding Basic Pages",ar:"ثالثًا: إضافة الصفحات الأساسية",html:function(){return '<p>ضيف الصفحات المقترحة في الكتاب واحدة ورا التانية، وشوفها بتظهر في شريط الموقع فوق:</p>'
+  +'<div class="choices" id="pageChoices">'+[["Home","الصفحة الرئيسية"],["About Us","من نحن"],["Blog/Articles","المدونة والمقالات"],["Image Gallery","معرض الصور"],["Contact Us","اتصل بنا"]].map(function(p){return '<button type="button" class="choice'+(state.site.pages.indexOf(p[0])>=0?" sel":"")+'" onclick="addPage(this,\''+p[0]+'\')"><b>'+p[0]+'</b><small>'+p[1]+'</small></button>'}).join("")+'</div>'
+  +'<div class="building" id="building"></div><div class="feedback" id="feedback"></div>'
+  +quizHTML("q5","أي مجموعة هي الصفحات الأساسية في الكتاب؟",[["Home, About Us, Blog/Articles, Image Gallery, Contact Us","الخمس صفحات المقترحة"],["Games, Videos, Music","ألعاب وفيديو وموسيقى"],["Login only","تسجيل دخول بس"]])
+  +navHTML("الخطوة اللي بعدها ➡",state.site.pages.length>=5)}},
+{en:"Fourth: Adding Content to Each Page",ar:"رابعًا: إضافة محتوى كل صفحة",html:function(){return '<p>تضيف محتوى كل صفحة بأمر <span class="term">Prompt</span>، ولو النص المقترح مش كامل تقدر تعدّله وتحسّنه بعدين. ابعت الأمر ده:</p>'
+  +'<div class="promptBox"><input id="promptInput" value="Add educational articles, book reviews and reading recommendations to the pages" aria-label="Prompt"><button type="button" class="btn" onclick="sendContentPrompt()">Send ➤</button></div>'
+  +'<div class="building" id="building"></div><div class="feedback" id="feedback"></div>'
+  +navHTML("الخطوة اللي بعدها ➡",state.site.content)}},
+{en:"Fifth: Adding an Image Gallery",ar:"خامسًا: إضافة معرض صور",html:function(){return '<p>أنواع المعرض في الكتاب أربعة. جرّب كل نوع بنفسك وشوف شكله بيتغير في المعاينة، والصور الافتراضية تقدر تستبدلها بصورك:</p>'
+  +'<div class="choices" id="galChoices">'+[["Grid","شبكة صور مرتبة في صفوف وأعمدة"],["Slideshow","عرض متحرك صورة ورا التانية"],["Masonry","صور بأحجام مختلفة زي الطوب"],["Lightbox","الصورة تكبر عند الضغط عليها"]].map(function(g){return '<button type="button" class="choice'+(state.site.gallery===g[0]?" sel":"")+'" onclick="pickGallery(this,\''+g[0]+'\')"><b>'+g[0]+' Gallery</b><small>'+g[1]+'</small></button>'}).join("")+'</div>'
+  +'<div class="feedback" id="feedback"></div>'
+  +quizHTML("q6","أي نوع معرض بيكبّر الصورة عند الضغط عليها؟",[["Grid Gallery","شبكة"],["Masonry Gallery","أحجام مختلفة"],["Lightbox Gallery","تكبير عند الضغط"]])
+  +navHTML("الخطوة اللي بعدها ➡",!!state.site.gallery)}},
+{en:"Sixth: Adding Contact Form and Contact Information",ar:"سادسًا: إضافة نموذج التواصل ومعلومات الاتصال",html:function(){return '<p>ضيف نموذج تواصل <span class="term">Contact Form</span>، وإيميل بموافقة المعلم أو ولي الأمر، وروابط <span class="term">Social Media Links</span>، ورمز <span class="term">QR Code</span>:</p>'
+  +'<button type="button" class="btn big" onclick="addContact(this)">✉️ Add Contact Form — ضيف نموذج التواصل</button>'
+  +'<div class="building" id="building"></div>'
+  +'<div class="feedback show info" style="margin-top:12px">🛡️ <b>تنبيه الأمان من الكتاب:</b> ما تشاركش غير معلومات تواصل آمنة، وبموافقة المعلم أو ولي الأمر. Never share personal information without permission.</div>'
+  +'<div class="feedback" id="feedback"></div>'
+  +quizHTML("q7","قبل ما تحط إيميلك على الموقع لازم إيه؟",[["Share it everywhere","تنشره في كل حتة"],["Teacher or parent permission","موافقة المعلم أو ولي الأمر"],["Write your home address","تكتب عنوان بيتك"]])
+  +navHTML("الخطوة اللي بعدها ➡",state.site.contact)}},
+{en:"Customize and Edit Your Website",ar:"تخصيص وتعديل موقعك",html:function(){return '<p>دلوقتي حط لمستك: عدّل النصوص، غيّر الألوان والخطوط، واستبدل الصور الافتراضية بصور شخصية بإذن المعلم. جرّب تعديل عنوان الموقع:</p>'
+  +'<div class="choices"><button type="button" class="choice" onclick="editSite(this,\'title\')"><b>Edit the text</b><small>عدّل النصوص — جرّب عنوان ترحيبي جديد</small></button>'
+  +'<button type="button" class="choice" onclick="editSite(this,\'font\')"><b>Change colors &amp; fonts</b><small>غيّر الألوان والخطوط</small></button>'
+  +'<button type="button" class="choice" onclick="editSite(this,\'photo\')"><b>Replace default photos</b><small>استبدل الصور الافتراضية بصورك بإذن المعلم</small></button></div>'
+  +'<div class="feedback" id="feedback"></div>'
+  +navHTML("الخطوة الأخيرة ➡",state.site.edited)}},
+{en:"Final Website: Publish!",ar:"الموقع النهائي: انشر!",html:function(){return '<p>موقعك بقى جاهز للنشر أون لاين <span class="term">Publish</span>. وقبل ما تنشر، افتكر نصايح الكتاب لموقع ناجح:</p>'
+  +'<div class="choices"><div class="choice"><b>Simplicity</b><small>البساطة</small></div><div class="choice"><b>Mobile-friendly</b><small>شغال كويس على الموبايل</small></div><div class="choice"><b>Privacy &amp; Security</b><small>الخصوصية والأمان</small></div><div class="choice"><b>Constant Updates</b><small>التحديث المستمر</small></div></div>'
+  +quizHTML("q8","أي واحدة من نصايح الكتاب لموقع ناجح؟",[["Simplicity &amp; Mobile-friendly","البساطة والتوافق مع الموبايل"],["Share personal data","مشاركة البيانات الشخصية"],["Never update","ما تحدّثش أبدًا"]])
+  +'<button type="button" class="btn big" id="publishBtn" onclick="publishSite()">🚀 Publish — انشر الموقع</button>'
+  +'<div class="building" id="building"></div><div class="feedback" id="feedback"></div>'
+  +'<div class="final" id="finalBox"></div>'}}
+];
+
+var ideasPicked=0;
+function pickIdea(el){if(el.className.indexOf("sel")>=0)return;el.className="choice sel";ideasPicked++;if(ideasPicked>=4){feedback("ok","✅ <b>برافو!</b> أفكارك جاهزة: نوع الموقع، الألوان، السمة، والصفحات. كده البداية صح.");say("ai","أفكارك جاهزة يا بطل ✅ يلا نفتح Wegic.ai ونبدأ البناء.");enableNext()}}
+var wegicDone=0;
+function wegicStep(el,n){if(el.className.indexOf("sel")>=0)return;if(n!==wegicDone+1){feedback("no","⚠️ امشِ بالترتيب زي الكتاب: الخطوة "+(wegicDone+1)+" الأول.");return}el.className="choice sel";wegicDone=n;
+  if(n===4){building("جاري فتح Wegic.ai وبدء البناء…",function(){state.site.started=true;renderSite();feedback("ok","✅ <b>بدأ البناء!</b> شوف نافذة المعاينة على الشمال/تحت — الموقع هيتبني فيها خطوة خطوة.");say("ai","أهلًا بيك في Wegic.ai 🎉 اضغطت Build Your Site، ودلوقتي حدد نوع الموقع بأمر واضح.");enableNext()})}}
+function sendPrompt(){var v=$("promptInput").value.trim();if(v.length<10){feedback("no","⚠️ اكتب أمر واضح ومحدد — كل ما كان الـ Prompt واضح، النتيجة تبقى أحسن.");return}
+  say("me",v);building("الذكاء الاصطناعي بيبني الموقع…",function(){state.site.started=true;state.site.type=v;if(!state.site.pages.length)state.site.pages=["Home"];renderSite();feedback("ok","✅ <b>الموقع بدأ يظهر في المعاينة!</b> ده شغل الـ Prompt الواضح والمحدد.");say("ai","تمام! فهمت نوع الموقع: School Read Club 📚 دلوقتي اختر اسم الموقع ونوع المحتوى.");enableNext()})}
+var namePicked=false,contentPicked=false;
+function checkNameContent(){if(namePicked&&contentPicked){feedback("ok","✅ <b>اسم الموقع ونوع المحتوى جاهزين</b>، والمعاينة اتحدثت قدامك.");enableNext()}}
+function pickName(el){el.className="choice sel";namePicked=true;state.site.name="School Read Club";renderSite();say("ai","اسم جميل: School Read Club 📚");checkNameContent()}
+function pickContent(el){el.className="choice sel";contentPicked=true;say("ai","نوع المحتوى: مقالات تعليمية ومراجعات كتب وتوصيات قراءة ✍️");checkNameContent()}
+function pickPattern(el,p){var cs=document.querySelectorAll("#patternChoices .choice");for(var i=0;i<cs.length;i++)cs[i].className="choice";el.className="choice sel";state.site.pattern=p;feedback("info","🎨 اخترت نمط <b>"+p+"</b>. جرّب الأنماط التانية وشوف الفرق، وبعدين اختر الألوان.");say("ai","نمط التصميم بقى "+p+" 🎨")}
+function pickColors(el,c1,c2){var ss=document.querySelectorAll(".sw");for(var i=0;i<ss.length;i++)ss[i].className="sw";el.className="sw sel";state.site.colors=[c1,c2];renderSite();feedback("ok","✅ <b>الألوان اتغيرت في المعاينة!</b> لونين أو تلاتة متناسقين بس، زي الكتاب بالضبط.");enableNext()}
+function addPage(el,p){if(state.site.pages.indexOf(p)>=0)return;el.className="choice sel";building("جاري إضافة صفحة "+p+"…",function(){state.site.pages.push(p);state.site.page=p;renderSite();say("ai","اتضافت صفحة "+p+" ✅");if(state.site.pages.length>=5){feedback("ok","✅ <b>الخمس صفحات الأساسية جاهزين</b> زي الكتاب: Home وAbout Us وBlog/Articles وImage Gallery وContact Us. دوس عليهم في المعاينة وجرّبهم!");enableNext()}else feedback("info","اتضافت <b>"+p+"</b> — فاضل "+(5-state.site.pages.length)+" صفحات.")})}
+function sendContentPrompt(){var v=$("promptInput").value.trim();if(v.length<10){feedback("no","⚠️ اكتب أمر واضح للمحتوى.");return}say("me",v);building("جاري إضافة المحتوى لكل صفحة…",function(){state.site.content=true;state.site.page="Home";renderSite();feedback("ok","✅ <b>المحتوى اتضاف!</b> شوف الصفحة الرئيسية والمقالات في المعاينة. ولو نص مش كامل، تقدر تعدّله وتحسّنه بعدين.");say("ai","المحتوى جاهز ✍️ دلوقتي ضيف معرض الصور وجرّب أنواعه الأربعة.");enableNext()})}
+function pickGallery(el,g){var cs=document.querySelectorAll("#galChoices .choice");for(var i=0;i<cs.length;i++)cs[i].className="choice";el.className="choice sel";state.site.gallery=g;state.site.page="Image Gallery";state.site.stepGalleryHome=false;renderSite();
+  var desc={Grid:"شبكة مرتبة",Slideshow:"عرض متحرك — دوس Next وPrev",Masonry:"أحجام مختلفة",Lightbox:"اضغط أي صورة عشان تكبر"}[g];
+  feedback("info","🖼️ ده <b>"+g+" Gallery</b> — "+desc+". جرّب الأنواع الأربعة كلها قبل ما تكمل!");enableNext()}
+function addContact(el){building("جاري إضافة نموذج التواصل…",function(){state.site.contact=true;state.site.page="Contact Us";renderSite();feedback("ok","✅ <b>نموذج التواصل جاهز</b> في صفحة Contact Us — جرّب تبعت رسالة! وافتكر: معلومات آمنة بس وبموافقة.");say("ai","نموذج التواصل اتضاف ✉️ وبأمان كامل.");enableNext()})}
+function editSite(el,kind){el.className="choice sel";state.site.edited=true;
+  if(kind==="title"){state.site.page="Home";renderSite();var h=document.querySelector(".hero p");if(h)h.textContent="✨ Welcome, readers! Your next great adventure starts here — أهلًا بالقرّاء، مغامرتك الجاية تبدأ من هنا!";feedback("ok","✅ <b>عدّلت النص</b> — شوف العنوان الترحيبي الجديد في المعاينة.")}
+  else if(kind==="font"){state.site.colors=["#7c3aed","#db2777"];renderSite();feedback("ok","✅ <b>غيّرت الألوان والخطوط</b> — الموقع خد شخصية جديدة.")}
+  else{feedback("ok","✅ <b>استبدلت الصور الافتراضية بصورك</b> — وبإذن المعلم زي الكتاب ما بيقول.")}
+  say("ai","لمستك ظهرت على الموقع ✨");enableNext()}
+function publishSite(){building("جاري نشر الموقع أون لاين…",function(){state.site.published=true;state.site.page="Home";renderSite();
+  var stars=state.score>=70?"★★★":state.score>=40?"★★☆":"★☆☆";
+  var msg=state.score>=70?"🏆 ممتاز يا بطل! بنيت موقع كامل بالذكاء الاصطناعي خطوة خطوة زي الكتاب بالضبط.":state.score>=40?"🌟 أحسنت! موقعك اتنشر، وكل ما تراجع الخطوات هتبقى أسرع وأدق.":"🌱 بداية حقيقية، ما توقفش! راجع الخطوات وجرّب تاني وهتجمع نقط أكتر.";
+  var fb=$("finalBox");fb.className="final show";fb.innerHTML='<div class="trophy">🏆</div><div class="stars">'+stars+'</div><h2>🎉 موقعك اتنشر!</h2><p><b>School Read Club</b> بقى أون لاين على:<br><span dir="ltr">https://school-read-club.wegic.ai</span></p><p>نتيجتك: <b>'+state.score+' نقطة</b> ⭐</p><p>'+msg+'</p><p><b>💡 افهم، طبّق، ابتكر</b> — جرّب تبني موقعك الحقيقي بنفس الخطوات، واستنى امتحان الدرس على المنصة.</p><button type="button" class="btn" onclick="location.reload()">↻ العب واتعلم من الأول</button>';
+  say("ai","🎉 مبروك! موقع School Read Club اتنشر أون لاين. افهم، طبّق، ابتكر!");
+  confetti();fb.scrollIntoView({behavior:"smooth"})})}
+function confetti(){var c=$("confetti");c.style.display="block";var colors=["#2dd4bf","#0e7490","#f59e0b","#db2777","#38bdf8"];var h="";for(var i=0;i<70;i++){h+='<i style="left:'+(Math.random()*100)+'%;background:'+colors[i%colors.length]+';animation-delay:'+(Math.random()*0.7)+'s"></i>'}c.innerHTML=h;setTimeout(function(){c.style.display="none";c.innerHTML=""},3800)}
+
+function renderStep(){
+  var s=STEPS[state.step];
+  $("progBar").style.width=((state.step+1)/TOTAL*100)+"%";
+  $("stepBody").innerHTML='<span class="stepNo">الخطوة '+(state.step+1)+' من '+TOTAL+'</span><h2>'+s.en+'</h2><h3>'+s.ar+'</h3>'
+    +'<div class="chat" id="chat"></div>'+s.html();
+  renderChat();renderSite();
+}
+renderStep();
+</script>
+</body>
+</html>
