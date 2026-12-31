@@ -951,6 +951,93 @@ body{padding-top:var(--ma-h,150px)}
   .send-btn{box-shadow:0 10px 22px rgba(3,32,46,.26);transition:transform .15s ease}
   .send-btn:active{transform:scale(.96)}
 
+
+  /* ---------- Stage 5: Adding an Image Gallery ---------- */
+  #galleryNextBtn,#contactNextBtn{display:none}
+  #galleryNextBtn.show,#contactNextBtn.show{display:block}
+  .gtype-cards{display:flex;gap:14px;overflow-x:auto;max-width:100%;min-width:0;padding:2px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .gtype-card{flex:0 0 150px;scroll-snap-align:start;border:3px solid transparent;background:transparent;padding:0;font:inherit;cursor:pointer;text-align:left;border-radius:20px;transition:transform .15s ease}
+  .gtype-card:active{transform:scale(.98)}
+  .gtype-card.selected{border-color:#111}
+  .gtype-card.selected .gmock{box-shadow:0 0 0 2px #fff,0 10px 22px rgba(0,0,0,.22)}
+  .gmock{height:196px;border-radius:16px;overflow:hidden;position:relative;background:linear-gradient(180deg,#f8f2e4,#f3ecdb);box-shadow:0 6px 16px rgba(60,50,20,.16);padding:12px}
+  .gmock .gt{font-size:11px;font-weight:900;color:#4a463c;margin-bottom:9px;letter-spacing:.3px}
+  .gmock .tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .gmock .tiles i{display:block;height:52px;border-radius:7px;box-shadow:inset 0 0 0 1.5px rgba(212,175,55,.65),0 4px 10px rgba(60,50,20,.22)}
+  .gmock .tiles i:nth-child(1){background:linear-gradient(160deg,#7a1020,#3d0a14)}
+  .gmock .tiles i:nth-child(2){background:linear-gradient(160deg,#7dd3fc,#1d4ed8)}
+  .gmock .tiles i:nth-child(3){background:linear-gradient(160deg,#14532d,#052e16)}
+  .gmock .tiles i:nth-child(4){background:linear-gradient(160deg,#4a2c14,#2e1a0b)}
+  .gmock-slide .big{height:118px;border-radius:9px;background:linear-gradient(160deg,#7a1020,#3d0a14);display:grid;place-items:center;color:#f3d27a;font-size:34px;box-shadow:inset 0 0 0 1.5px rgba(212,175,55,.7),0 8px 18px rgba(60,50,20,.3)}
+  .gmock-slide .dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+  .gmock-slide .dots i{width:8px;height:8px;border-radius:50%;background:#d8cdb2}
+  .gmock-slide .dots i.on{background:#0e7490;width:20px;border-radius:99px}
+  .gmock-masonry .tiles{grid-template-columns:1fr 1fr;align-items:start}
+  .gmock-masonry .tiles i:nth-child(1){height:86px}
+  .gmock-masonry .tiles i:nth-child(2){height:52px}
+  .gmock-masonry .tiles i:nth-child(3){height:52px;margin-top:-27px}
+  .gmock-masonry .tiles i:nth-child(4){height:86px}
+  .gmock-light .zoom{position:absolute;right:16px;bottom:16px;width:40px;height:40px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:19px;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+  .gallery-switch{display:none;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .gallery-switch.show{display:flex}
+  .gallery-switch button{flex:1 1 auto;border:1.5px solid #d8cdb2;background:#fff;color:#4a463c;border-radius:999px;padding:9px 10px;font:inherit;font-size:12.5px;font-weight:850;min-height:42px;transition:all .18s ease}
+  .gallery-switch button.active{background:linear-gradient(90deg,#0a5e6e,#0e7490,#14b8a6);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(14,116,144,.35)}
+  .gallery-mode-hint{display:none;font-family:"Cairo",sans-serif;direction:rtl;text-align:right;font-size:13.5px;font-weight:800;color:#0a5e6e;line-height:1.8;margin:0 0 12px}
+  .gallery-mode-hint.show{display:block}
+  #coverRow{transition:all .3s ease}
+  #coverRow.mode-masonry{display:block;columns:2;column-gap:12px}
+  #coverRow.mode-masonry .cover-item{display:inline-block;width:100%;margin:0 0 16px;break-inside:avoid}
+  #coverRow.mode-masonry .cover-item:nth-child(2n) img,#coverRow.mode-masonry .cover-item:nth-child(2n) .css-cover{aspect-ratio:3/3.4}
+  #coverRow.mode-masonry .cover-item:nth-child(3n) img,#coverRow.mode-masonry .cover-item:nth-child(3n) .css-cover{aspect-ratio:1/1.05}
+  #coverRow.mode-masonry .cover-item:nth-child(4n) img,#coverRow.mode-masonry .cover-item:nth-child(4n) .css-cover{aspect-ratio:3/4.4}
+  #coverRow.mode-slideshow{display:block}
+  #coverRow.mode-slideshow .cover-item{display:none}
+  #coverRow.mode-slideshow .cover-item.slide-active{display:block;animation:popIn .5s ease}
+  #coverRow.mode-slideshow .cover-item img,#coverRow.mode-slideshow .cover-item .css-cover{width:min(230px,78%);margin:0 auto;aspect-ratio:2/3}
+  #coverRow.mode-slideshow .cover-item .t{font-size:16px;justify-content:center;min-height:0;margin-top:12px}
+  #coverRow.mode-slideshow .cover-item .a{font-size:13px}
+  #coverRow.mode-lightbox .cover-item{cursor:zoom-in;position:relative}
+  #coverRow.mode-lightbox .cover-item::before{content:"🔍";position:absolute;top:7px;right:7px;z-index:2;width:32px;height:32px;border-radius:50%;background:rgba(17,17,17,.85);color:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+  .slide-controls{display:none;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+  .slide-controls.show{display:flex}
+  .slide-controls>button{width:44px;height:44px;border-radius:50%;border:1.5px solid #d8cdb2;background:#fff;color:#0a5e6e;font-size:20px;font-weight:900;display:grid;place-items:center;box-shadow:0 6px 14px rgba(60,50,20,.14)}
+  .slide-controls>button:active{transform:scale(.94)}
+  .slide-dots{display:flex;gap:6px;align-items:center}
+  .slide-dots i{width:8px;height:8px;border-radius:50%;background:#d8cdb2;transition:all .25s ease}
+  .slide-dots i.on{background:#0e7490;width:22px;border-radius:99px}
+  .lightbox{display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,32,46,.9);direction:ltr;padding:18px;overflow:auto;-webkit-overflow-scrolling:touch}
+  .lightbox.show{display:block;animation:rise .3s ease}
+  .lightbox-inner{position:relative;width:min(420px,100%);margin:0 auto;background:linear-gradient(180deg,#f8f2e4,#fff);border-radius:24px;padding:20px 20px 24px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.5);animation:popIn .4s ease}
+  .lightbox-inner img,.lightbox-inner .css-cover{width:min(280px,86%);height:auto;aspect-ratio:2/3;margin:8px auto 0;border-radius:10px}
+  .lightbox-inner h6{margin:16px 0 4px;font-family:"Cairo",sans-serif;font-size:20px;font-weight:900;color:#33302a}
+  .lightbox-inner p{margin:0;font-family:"Cairo",sans-serif;font-size:14.5px;font-weight:800;color:#8a8271}
+  .lightbox-close{position:absolute;top:12px;right:12px;height:36px;padding:0 16px;border:0;border-radius:999px;background:#111;color:#fff;font-family:inherit;font-size:14px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+  body.lightbox-open{overflow:hidden}
+  /* ---------- Stage 6: Adding Contact Form and Contact Information ---------- */
+  .contact-added-badge{display:none;margin:12px auto 0;background:linear-gradient(90deg,#0e7490,#14b8a6,#2ea3e8);background-size:200% 100%;animation:shine 4s ease infinite;color:#fff;border-radius:999px;padding:6px 16px;font-size:13px;font-weight:850;box-shadow:0 8px 20px rgba(14,116,144,.45);width:fit-content}
+  .contact-added-badge.show{display:block}
+  .send-card.highlight{box-shadow:0 0 0 3px #2dd4bf,0 22px 44px rgba(3,32,46,.3);animation:popIn .55s ease}
+  @media(max-width:430px){.gtype-card{flex-basis:140px}.gmock{height:186px}.gallery-switch button{font-size:11.5px;padding:8px 7px}}
+  @media(max-width:360px){.gtype-card{flex-basis:130px}}
+
+
+  /* ---------- Customize and Edit Your Website ---------- */
+  .gmock .gt{display:block}
+  #customizeNextBtn,#colorsNextBtn{display:none}
+  #customizeNextBtn.show,#colorsNextBtn.show{display:block}
+  .site.editing [data-editable]{outline:2px dashed #14b8a6;outline-offset:4px;border-radius:8px;cursor:text;transition:outline-color .2s ease,background .2s ease}
+  .site.editing [data-editable]:focus{outline:2.5px solid #0e7490;background:rgba(45,212,191,.14)}
+  .site.customized{background:var(--custom-bg,#f5f5dc)!important;font-family:var(--custom-font,inherit)}
+  .site.customized .site-page{background:var(--custom-bg,#f5f5dc)}
+  .site.customized .site-hero h4{color:var(--custom-title,#90ee90)!important}
+  .site.customized .site-hero h4 .hl{color:var(--custom-title,#90ee90)!important}
+  .site.customized .site-name{color:var(--custom-title-dark,#2e7d32)}
+  .combo-row{display:none;flex-wrap:wrap;gap:8px;margin:4px 4px 12px}
+  .combo-row.show{display:flex}
+  .combo-row button{flex:1 1 44%;border:1.5px solid #d8cdb2;background:#fff;color:#4a463c;border-radius:14px;padding:10px 8px;font:inherit;font-size:12.5px;font-weight:850;min-height:46px;transition:all .18s ease}
+  .combo-row button .sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-inline-end:5px;border:1px solid rgba(0,0,0,.18)}
+  .combo-row button.active{border-color:#0e7490;box-shadow:0 8px 18px rgba(14,116,144,.28);transform:translateY(-1px)}
+
 </style>
 </head>
 <body>
@@ -1049,6 +1136,12 @@ body{padding-top:var(--ma-h,150px)}
           <li data-step="pagesTabs" hidden><span class="n">14</span><span>افتح تبويبات موقعك وجرّب كل صفحة بنفسك</span></li>
           <li data-step="contentPrompt" hidden><span class="n">15</span><span>انسخ أمر إضافة المحتوى والصقه في <span class="term">Prompt</span></span></li>
           <li data-step="contentDone" hidden><span class="n">16</span><span>شوف المحتوى اللي ظهر في صفحة <span class="term">About Us</span></span></li>
+          <li data-step="galleryPrompt" hidden><span class="n">17</span><span>انسخ أمر معرض الصور والصقه في <span class="term">Prompt</span></span></li>
+          <li data-step="galleryTypes" hidden><span class="n">18</span><span>اختر نوع المعرض <span class="term">Gallery Type</span> وجرّب الأنواع الأربعة</span></li>
+          <li data-step="contactPrompt" hidden><span class="n">19</span><span>انسخ أمر نموذج التواصل والصقه في <span class="term">Prompt</span></span></li>
+          <li data-step="contactDone" hidden><span class="n">20</span><span>جرّب نموذج التواصل في صفحة <span class="term">Contact Us</span></span></li>
+          <li data-step="customizeText" hidden><span class="n">21</span><span>اضغط على أي نص في الموقع وعدّله بنفسك</span></li>
+          <li data-step="customizeColors" hidden><span class="n">22</span><span>غيّر الألوان والخطوط بأمر <span class="term">Prompt</span> وجرّب تركيبات مختلفة</span></li>
         </ul>
         <button class="fill-demo" id="fillDemo" type="button">املأ لي بيانات تجريبية جاهزة</button>
         <p class="hint">أو اكتب البيانات بنفسك في الشاشة، وده الأفضل عشان تتدرب بإيدك.</p>
@@ -1364,7 +1457,129 @@ body{padding-top:var(--ma-h,150px)}
                   <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 80</span></div>
                 </div>
 
+                
+                <div id="galleryPromptBox" style="display:none">
+                  <div class="pages-bubble">
+                    <p>Now let&rsquo;s add an <b>image gallery</b> to your website. In the writing space, type a command for the AI (<b>Prompt</b>):</p>
+                    <p class="ar">دلوقتي هنضيف معرض صور لموقعك. انسخ الأمر اللي تحت الشاشة والصقه في خانة كتابة الأوامر، وبعدين اضغط سهم الإرسال.</p>
+                  </div>
+                  <form class="prompt-composer confirm-composer" id="galleryForm">
+                    <textarea id="galleryInput" rows="4" placeholder="Type a command for AI…" aria-label="اكتب أمر إضافة معرض الصور"></textarea>
+                    <div class="prompt-tools">
+                      <button class="prompt-tool" id="galleryPlus" type="button" aria-label="إضافة">+</button>
+                      <button class="prompt-tool" id="galleryMic" type="button" aria-label="إدخال صوتي" style="margin-left:auto">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+                      </button>
+                      <button class="prompt-send" id="gallerySend" type="submit" aria-label="إرسال أمر معرض الصور">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                      </button>
+                    </div>
+                  </form>
+                  <p class="prompt-msg" id="galleryPromptMsg" role="status"></p>
+                  <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 76</span></div>
+                </div>
+
+                <div id="galleryTypesBox" style="display:none">
+                  <div class="gtype-cards" aria-label="اختيارات أنواع معرض الصور من الكتاب">
+                    <button class="gtype-card" type="button" data-gtype="grid" data-name="Grid Gallery" data-desc="Equal-sized images arranged in a grid" aria-label="اختيار Grid Gallery">
+                      <span class="gmock"><span class="gt">🖼️ IMAGE GALLERY</span><span class="tiles"><i></i><i></i><i></i><i></i></span></span>
+                      <span class="design-label"><span class="num">1</span>Grid Gallery</span>
+                    </button>
+                    <button class="gtype-card" type="button" data-gtype="slideshow" data-name="Slideshow" data-desc="Animated images appear one after the other" aria-label="اختيار Slideshow">
+                      <span class="gmock gmock-slide"><span class="gt">🖼️ IMAGE GALLERY</span><span class="big">📚</span><span class="dots"><i class="on"></i><i></i><i></i><i></i></span></span>
+                      <span class="design-label"><span class="num">2</span>Slideshow</span>
+                    </button>
+                    <button class="gtype-card" type="button" data-gtype="masonry" data-name="Masonry Gallery" data-desc="Images of different sizes arranged in a grid" aria-label="اختيار Masonry Gallery">
+                      <span class="gmock gmock-masonry"><span class="gt">🖼️ IMAGE GALLERY</span><span class="tiles"><i></i><i></i><i></i><i></i></span></span>
+                      <span class="design-label"><span class="num">3</span>Masonry Gallery</span>
+                    </button>
+                    <button class="gtype-card" type="button" data-gtype="lightbox" data-name="Lightbox Gallery" data-desc="Opens in a large format on click" aria-label="اختيار Lightbox Gallery">
+                      <span class="gmock gmock-light"><span class="gt">🖼️ IMAGE GALLERY</span><span class="tiles"><i></i><i></i><i></i><i></i></span><span class="zoom">🔍</span></span>
+                      <span class="design-label"><span class="num">4</span>Lightbox Gallery</span>
+                    </button>
+                  </div>
+                  <div class="pages-bubble">
+                    <p><b>Available Gallery types:</b></p>
+                    <ul>
+                      <li><b>Grid Gallery:</b> Equal-sized images arranged in a grid</li>
+                      <li><b>Slideshow:</b> Animated images appear one after the other</li>
+                      <li><b>Masonry Gallery:</b> Images of different sizes arranged in a grid</li>
+                      <li><b>Lightbox Gallery:</b> Opens in a large format on click</li>
+                    </ul>
+                    <p class="ar">اضغط على نوع المعرض اللي يعجبك، وبعدين ابعت اختيارك بسهم الإرسال عشان شكل عرض أغلفة الكتب يتغير فعلًا.</p>
+                  </div>
+                  <form class="prompt-composer confirm-composer" id="galleryTypeForm">
+                    <textarea id="galleryTypeInput" rows="2" placeholder="Reply or describe what you&rsquo;d like to change" aria-label="اكتب اختيار نوع المعرض"></textarea>
+                    <div class="prompt-tools">
+                      <button class="prompt-tool" id="galleryTypePlus" type="button" aria-label="إضافة">+</button>
+                      <button class="prompt-tool" id="galleryTypeMic" type="button" aria-label="إدخال صوتي" style="margin-left:auto">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+                      </button>
+                      <button class="prompt-send" id="galleryTypeSend" type="submit" aria-label="إرسال اختيار نوع المعرض">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                      </button>
+                    </div>
+                  </form>
+                  <p class="prompt-msg" id="galleryTypeMsg" role="status"></p>
+                  <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 72</span></div>
+                </div>
+
+                <div id="contactPromptBox" style="display:none">
+                  <div class="pages-bubble">
+                    <p>It is important that your website visitors can contact you. Let&rsquo;s add a way to contact you. In the writing space, type a command for the AI (<b>Prompt</b>):</p>
+                    <p class="ar">مهم إن زوار موقعك يقدروا يتواصلوا معاك، يلا نضيف طريقة للتواصل. انسخ الأمر اللي تحت الشاشة والصقه في خانة كتابة الأوامر، وبعدين اضغط سهم الإرسال.</p>
+                  </div>
+                  <form class="prompt-composer confirm-composer" id="contactForm">
+                    <textarea id="contactInput" rows="4" placeholder="Type a command for AI…" aria-label="اكتب أمر إضافة نموذج التواصل"></textarea>
+                    <div class="prompt-tools">
+                      <button class="prompt-tool" id="contactPlus" type="button" aria-label="إضافة">+</button>
+                      <button class="prompt-tool" id="contactMic" type="button" aria-label="إدخال صوتي" style="margin-left:auto">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+                      </button>
+                      <button class="prompt-send" id="contactSend" type="submit" aria-label="إرسال أمر نموذج التواصل">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                      </button>
+                    </div>
+                  </form>
+                  <p class="prompt-msg" id="contactMsg" role="status"></p>
+                  <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 68</span></div>
+                </div>
+
+                
+                <div id="colorsPromptBox" style="display:none">
+                  <div class="pages-bubble">
+                    <p>Now change the <b>colors and fonts</b>. Try different color combinations. In the writing space, type a command for the AI (<b>Prompt</b>):</p>
+                    <p class="ar">دلوقتي غيّر الألوان والخطوط وجرّب تركيبات ألوان مختلفة. انسخ الأمر اللي تحت الشاشة والصقه في خانة كتابة الأوامر، وبعدين اضغط سهم الإرسال وشوف أثره على صفحة الويب.</p>
+                  </div>
+                  <form class="prompt-composer confirm-composer" id="colorsForm">
+                    <textarea id="colorsInput" rows="3" placeholder="Type a command for AI…" aria-label="اكتب أمر تغيير الألوان والخطوط"></textarea>
+                    <div class="prompt-tools">
+                      <button class="prompt-tool" id="colorsPlus" type="button" aria-label="إضافة">+</button>
+                      <button class="prompt-tool" id="colorsMic" type="button" aria-label="إدخال صوتي" style="margin-left:auto">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+                      </button>
+                      <button class="prompt-send" id="colorsSend" type="submit" aria-label="إرسال أمر تغيير الألوان">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                      </button>
+                    </div>
+                  </form>
+                  <p class="prompt-msg" id="colorsMsg" role="status"></p>
+                  <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 64</span></div>
+                </div>
+
                 <div class="content-success" id="contentSuccess" role="status">🎉 ممتاز يا بطل! ظهر المحتوى اللي كتبته بالأمر <span class="term">Prompt</span> في صفحة <span class="term">About Us</span> تحت. اقراه بنفسك، ولو عايز تعدّله أو تحسّنه تقدر تعمل كده بعدين.</div>
+
+                <div class="content-success" id="gallerySuccess" role="status">🎉 ممتاز يا بطل! اتطبّق نوع المعرض <span class="term" id="gallerySuccessType">Grid Gallery</span> على أغلفة الكتب تحت. جرّب الأنواع الأربعة من الأزرار اللي فوق المعرض وشوف شكل العرض بيتغير إزاي.</div>
+                <div class="content-success" id="contactSuccess" role="status">🎉 ممتاز يا بطل! ظهر نموذج التواصل <span class="term">Contact Form</span> في صفحة <span class="term">Contact Us</span> تحت، مع إيميل النادي ومواعيد الاجتماعات. املا النموذج بنفسك واضغط <span class="term">Send</span> عشان تجربه فعليًا.</div>
+
+                <div class="content-success" id="customizeSuccess" role="status">🎉 ممتاز يا بطل! عدّلت النص بنفسك، ودي لمستك الشخصية على موقعك. دلوقتي اضغط زرار تغيير الألوان والخطوط تحت.</div>
+                <div class="content-success" id="colorsSuccess" role="status">🎉 ممتاز يا بطل! اتغيّر لون العنوان للأخضر الفاتح <span class="term">light green</span> وخلفية الصفحة للبيج <span class="term">beige</span> فعليًا تحت. جرّب تركيبات ألوان وخطوط تانية من الأزرار.</div>
+                <div class="combo-row" id="comboRow" aria-label="تركيبات الألوان والخطوط">
+                  <button type="button" data-combo="greenBeige"><span class="sw" style="background:#90ee90"></span>Light Green + Beige</button>
+                  <button type="button" data-combo="tealCream"><span class="sw" style="background:#14b8a6"></span>Teal + Cream</button>
+                  <button type="button" data-combo="purpleLavender"><span class="sw" style="background:#a855f7"></span>Purple + Lavender</button>
+                  <button type="button" data-combo="navyGold"><span class="sw" style="background:#c9a227"></span>Navy + Gold</button>
+                </div>
 
                 <div class="site theme-modern" id="siteBox" aria-label="معاينة موقع School Read Club بالصفحات الأساسية">
                   <div class="site-top">
@@ -1383,11 +1598,11 @@ body{padding-top:var(--ma-h,150px)}
 
                   <section class="site-page active" data-panel="home">
                     <div class="site-hero">
-                      <h4>Read. Review.<br><span class="hl">Connect.</span></h4>
-                      <p>Welcome to School Read Club — a place for middle school readers to share books, ideas, and inspiring conversations.</p>
+                      <h4 data-editable>Read. Review.<br><span class="hl">Connect.</span></h4>
+                      <p data-editable id="editableWelcome">Welcome to School Read Club — a place for middle school readers to share books, ideas, and inspiring conversations.</p>
                       <button class="site-cta" type="button" data-goto="activities">Join the Discussion →</button>
                     </div>
-                    <p class="lead">This is our <b>Home</b> page: an overview of the club and a warm welcome for every visitor who loves reading.</p>
+                    <p class="lead" data-editable>This is our <b>Home</b> page: an overview of the club and a warm welcome for every visitor who loves reading.</p>
                     <div class="stat-row">
                       <div class="stat"><b>200+</b><span>Students reading together</span></div>
                       <div class="stat"><b>350</b><span>Books reviewed</span></div>
@@ -1491,6 +1706,13 @@ body{padding-top:var(--ma-h,150px)}
                           <input id="gallerySearch" type="search" placeholder="Find a book…" aria-label="ابحث عن كتاب">
                           <button type="button" id="gallerySearchBtn">Search</button>
                         </div>
+                        <div class="gallery-switch" id="gallerySwitch" aria-label="أنواع معرض الصور">
+                          <button type="button" data-gmode="grid">▦ Grid Gallery</button>
+                          <button type="button" data-gmode="slideshow">▶ Slideshow</button>
+                          <button type="button" data-gmode="masonry">▤ Masonry Gallery</button>
+                          <button type="button" data-gmode="lightbox">🔍 Lightbox Gallery</button>
+                        </div>
+                        <p class="gallery-mode-hint" id="galleryModeHint"></p>
                         <div class="disc-sec"><h6>Book Recommendation</h6><span>View all ›</span></div>
                         <div class="cover-row" id="coverRow">
                           <div class="cover-item" data-title="فضل العلم آداب طالب العلم">
@@ -1522,6 +1744,11 @@ body{padding-top:var(--ma-h,150px)}
                             <div class="t">منهاج السنة النبوية</div><div class="a">ابن تيمية رحمه الله</div>
                           </div>
                         </div>
+                        <div class="slide-controls" id="slideControls">
+                          <button type="button" id="slidePrev" aria-label="الصورة اللي قبلها">‹</button>
+                          <span class="slide-dots" id="slideDots"></span>
+                          <button type="button" id="slideNext" aria-label="الصورة اللي بعدها">›</button>
+                        </div>
                         <p class="prompt-msg" id="galleryMsg" role="status"></p>
                         <div class="disc-sec"><h6>Book Category</h6><span>▦</span></div>
                         <div class="cat-row">
@@ -1540,6 +1767,7 @@ body{padding-top:var(--ma-h,150px)}
                       <div class="contact-head">
                         <h4>Contact Us</h4>
                         <p>Ways to contact you — send us a message and join School Read Club, a place for middle school readers to share books and ideas.</p>
+                        <span class="contact-added-badge" id="contactAddedBadge">✨ New contact form added by AI</span>
                       </div>
                       <div class="contact-cols">
                         <div>
@@ -1547,6 +1775,7 @@ body{padding-top:var(--ma-h,150px)}
                             <div class="c-item"><span class="ic">📍</span><div><b>Address</b><span>School Library, Reading Club Room<br>Main School Building</span></div></div>
                             <div class="c-item"><span class="ic">📞</span><div><b>Phone</b><span>0102 155 2958</span></div></div>
                             <div class="c-item"><span class="ic">✉️</span><div><b>Email</b><span>school.read.club@example.com</span></div></div>
+                            <div class="c-item"><span class="ic">🕐</span><div><b>Meeting Times</b><span>Every Thursday after school<br>School Library, Reading Club Room</span></div></div>
                           </div>
                           <div class="social-row" aria-label="روابط التواصل الاجتماعي">
                             <button type="button" data-social="Facebook" aria-label="فيسبوك">f</button>
@@ -1561,6 +1790,8 @@ body{padding-top:var(--ma-h,150px)}
                           <input id="sendName" type="text" autocomplete="off" placeholder="Your name">
                           <label for="sendEmail">Email</label>
                           <input id="sendEmail" type="email" autocomplete="off" placeholder="Your email">
+                          <label for="sendGrade">Grade / Class</label>
+                          <input id="sendGrade" type="text" autocomplete="off" placeholder="e.g. Prep 2">
                           <label for="sendText">Type Your Message…</label>
                           <textarea id="sendText" rows="2" placeholder="I want to join the reading club…"></textarea>
                           <button class="send-btn" type="submit">Send</button>
@@ -1577,6 +1808,18 @@ body{padding-top:var(--ma-h,150px)}
                 </div>
                 <div class="kimmy-foot" id="pagesFoot" style="display:none"><span>Sign in to unlock more features.</span><span>Credits left: 84</span></div>
                 <button class="design-next-btn" id="contentNextBtn" type="button">التالي: Fourth: Adding Content to Each Page ←</button>
+                <button class="design-next-btn" id="galleryNextBtn" type="button">التالي: Fifth: Adding an Image Gallery ←</button>
+                <button class="design-next-btn" id="contactNextBtn" type="button">التالي: Sixth: Adding Contact Form and Contact Information ←</button>
+                <button class="design-next-btn" id="customizeNextBtn" type="button">التالي: Customize and Edit Your Website ←</button>
+                <button class="design-next-btn" id="colorsNextBtn" type="button">التالي: تغيير الألوان والخطوط ←</button>
+                <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="عرض الغلاف بحجم كبير" hidden>
+                  <div class="lightbox-inner">
+                    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="إغلاق العرض الكبير">رجوع</button>
+                    <div id="lightboxArt"></div>
+                    <h6 id="lightboxTitle"></h6>
+                    <p id="lightboxAuthor"></p>
+                  </div>
+                </div>
               </div>
 
               <div class="playful-preview" id="playfulPreview" role="dialog" aria-modal="true" aria-label="معاينة تصميم Playful الكامل" hidden>
@@ -1730,7 +1973,7 @@ body{padding-top:var(--ma-h,150px)}
     toastTimer=setTimeout(function(){toast.classList.remove('show')},4200);
   }
   function setTracker(state){
-    var order=['choose','fill','submit','done','start','build','type','prompt','send','confirm','design','designSend','pagesPrompt','pagesTabs','contentPrompt','contentDone'];
+    var order=['choose','fill','submit','done','start','build','type','prompt','send','confirm','design','designSend','pagesPrompt','pagesTabs','contentPrompt','contentDone','galleryPrompt','galleryTypes','contactPrompt','contactDone','customizeText','customizeColors'];
     var idx=order.indexOf(state);
     var items=document.querySelectorAll('#tracker li');
     items.forEach(function(li,i){
@@ -1768,6 +2011,39 @@ body{padding-top:var(--ma-h,150px)}
 
 
   document.getElementById('fillDemo').addEventListener('click',function(){
+    if(document.getElementById('colorsPromptBox').style.display!=='none'&&document.getElementById('pagesBox').classList.contains('show')){
+      var cli=document.getElementById('colorsInput');
+      cli.value='Change the title color to light green and the background color to beige.';
+      cli.dispatchEvent(new Event('input'));
+      document.querySelector('.phone-col').scrollIntoView({behavior:'smooth',block:'center'});
+      showToast('ده أمر تغيير الألوان. اضغط سهم الإرسال عشان لون العنوان والخلفية يتغيروا فعليًا.');
+      return;
+    }
+    if(document.getElementById('siteBox').classList.contains('editing')){
+      var ew=document.getElementById('editableWelcome');
+      ew.textContent='This text has been modified to be more engaging and suitable for middle school students.';
+      ew.dispatchEvent(new Event('input',{bubbles:true}));
+      ew.dispatchEvent(new Event('blur'));
+      document.querySelector('.phone-col').scrollIntoView({behavior:'smooth',block:'center'});
+      showToast('اتعدّل النص. دلوقتي اضغط زرار تغيير الألوان والخطوط.');
+      return;
+    }
+    if(document.getElementById('contactPromptBox').style.display!=='none'&&document.getElementById('pagesBox').classList.contains('show')){
+      var coi=document.getElementById('contactInput');
+      coi.value="Add a contact form on a separate page called 'Contact Us' so that those interested in joining the club can submit their applications. Also include contact information such as the club's email address and meeting times.";
+      coi.dispatchEvent(new Event('input'));
+      document.querySelector('.phone-col').scrollIntoView({behavior:'smooth',block:'center'});
+      showToast('ده أمر إضافة نموذج التواصل. اضغط سهم الإرسال عشان النموذج يظهر في صفحة Contact Us.');
+      return;
+    }
+    if(document.getElementById('galleryPromptBox').style.display!=='none'&&document.getElementById('pagesBox').classList.contains('show')){
+      var gai=document.getElementById('galleryInput');
+      gai.value="I'm adding a photo section where I can display photos of club events and book covers we've read. I want to display the photos in a nice grid format that allows visitors to click on the image to view it larger.";
+      gai.dispatchEvent(new Event('input'));
+      document.querySelector('.phone-col').scrollIntoView({behavior:'smooth',block:'center'});
+      showToast('ده أمر إضافة معرض الصور. اضغط سهم الإرسال عشان تختار نوع المعرض.');
+      return;
+    }
     if(document.getElementById('contentPromptBox').style.display!=='none'&&document.getElementById('pagesBox').classList.contains('show')){
       var cti=document.getElementById('contentInput');
       cti.value="Add an 'About Us' page explaining that this site is for my school's book club. We are a group of students who are interested in reading and meet weekly to discuss the books we are reading.";
@@ -1880,11 +2156,13 @@ body{padding-top:var(--ma-h,150px)}
     document.getElementById('magicBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('magic-mode');
     document.getElementById('buildingBox').classList.remove('show');
     document.getElementById('pagesBox').classList.remove('show');document.getElementById('siteBox').classList.remove('show');document.getElementById('pagesPromptBox').style.display='';document.getElementById('pagesFoot').style.display='none';document.getElementById('pagesInput').value='';document.getElementById('pagesSend').classList.remove('ready');document.getElementById('pagesMsg').classList.remove('show');document.getElementById('designInput').value='';document.getElementById('designChosen').classList.remove('show');document.querySelectorAll('.design-card').forEach(function(c){c.classList.remove('selected')});chosenDesign='';document.getElementById('copyPromptText').textContent=initialCopyText;document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');document.getElementById('copyPromptCard').classList.remove('show');document.getElementById('importantNote').classList.remove('show');document.getElementById('colorsNote').classList.remove('show');document.getElementById('contentNote').classList.remove('show');document.getElementById('contentPromptBox').style.display='none';document.getElementById('contentSuccess').classList.remove('show');document.getElementById('aboutAddedContent').classList.remove('show');document.getElementById('contentNextBtn').classList.remove('show');document.getElementById('contentInput').value='';document.getElementById('contentSend').classList.remove('ready');document.getElementById('contentMsg').classList.remove('show');
+    document.getElementById('galleryPromptBox').style.display='none';document.getElementById('galleryTypesBox').style.display='none';document.getElementById('contactPromptBox').style.display='none';document.getElementById('gallerySuccess').classList.remove('show');document.getElementById('contactSuccess').classList.remove('show');document.getElementById('galleryNextBtn').classList.remove('show');document.getElementById('contactNextBtn').classList.remove('show');document.getElementById('galleryInput').value='';document.getElementById('gallerySend').classList.remove('ready');document.getElementById('galleryPromptMsg').classList.remove('show');document.getElementById('galleryTypeInput').value='';document.getElementById('galleryTypeSend').classList.remove('ready');document.getElementById('galleryTypeMsg').classList.remove('show');document.querySelectorAll('.gtype-card').forEach(function(c){c.classList.remove('selected')});document.getElementById('contactInput').value='';document.getElementById('contactSend').classList.remove('ready');document.getElementById('contactMsg').classList.remove('show');document.getElementById('gallerySwitch').classList.remove('show');document.getElementById('galleryModeHint').classList.remove('show');document.getElementById('slideControls').classList.remove('show');stopSlideshow();document.getElementById('coverRow').className='cover-row';document.querySelectorAll('#coverRow .cover-item').forEach(function(it){it.classList.remove('slide-active');it.style.display='';});document.getElementById('gallerySearch').value='';document.getElementById('contactAddedBadge').classList.remove('show');
+    document.getElementById('colorsPromptBox').style.display='none';document.getElementById('customizeSuccess').classList.remove('show');document.getElementById('colorsSuccess').classList.remove('show');document.getElementById('comboRow').classList.remove('show');document.getElementById('customizeNextBtn').classList.remove('show');document.getElementById('colorsNextBtn').classList.remove('show');document.getElementById('colorsInput').value='';document.getElementById('colorsSend').classList.remove('ready');document.getElementById('colorsMsg').classList.remove('show');var _sb=document.getElementById('siteBox');_sb.classList.remove('editing','customized');_sb.style.removeProperty('--custom-bg');_sb.style.removeProperty('--custom-title');_sb.style.removeProperty('--custom-title-dark');_sb.style.removeProperty('--custom-font');document.querySelectorAll('[data-editable]').forEach(function(el){el.removeAttribute('contenteditable');if(el.dataset.original)el.innerHTML=el.dataset.original;});document.querySelectorAll('#comboRow button').forEach(function(b){b.classList.remove('active')});document.getElementById('sendForm').classList.remove('highlight');closeLightbox(false);
     document.getElementById('kimmyMain').style.display='';document.getElementById('typeSuccess').classList.remove('show');document.getElementById('confirmBox').classList.remove('show');document.getElementById('designBox').classList.remove('show');closePlayfulPreview(false);closeModernPreview(false);closeProfessionalPreview(false);closeCreativePreview(false);document.getElementById('designInput').value='';document.getElementById('designSend').classList.remove('ready');document.getElementById('designMsg').classList.remove('show');document.getElementById('designChosen').classList.remove('show');document.querySelectorAll('.design-card').forEach(function(c){c.classList.remove('selected')});document.getElementById('replyInput').value='';document.getElementById('replySend').classList.remove('ready');document.getElementById('replyMsg').classList.remove('show');
     document.getElementById('promptInput').value='';document.getElementById('promptSend').classList.remove('ready');
     document.getElementById('promptMsg').classList.remove('show');
     document.querySelectorAll('.kimmy-option').forEach(function(b){b.classList.remove('selected')});
-    document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"],#tracker li[data-step="confirm"],#tracker li[data-step="design"],#tracker li[data-step="designSend"],#tracker li[data-step="pagesPrompt"],#tracker li[data-step="pagesTabs"],#tracker li[data-step="contentPrompt"],#tracker li[data-step="contentDone"]').forEach(function(li){li.hidden=true});
+    document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"],#tracker li[data-step="confirm"],#tracker li[data-step="design"],#tracker li[data-step="designSend"],#tracker li[data-step="pagesPrompt"],#tracker li[data-step="pagesTabs"],#tracker li[data-step="contentPrompt"],#tracker li[data-step="contentDone"],#tracker li[data-step="galleryPrompt"],#tracker li[data-step="galleryTypes"],#tracker li[data-step="contactPrompt"],#tracker li[data-step="contactDone"],#tracker li[data-step="customizeText"],#tracker li[data-step="customizeColors"]').forEach(function(li){li.hidden=true});
     document.getElementById('stepChip').textContent='الخطوة ١';
     document.getElementById('stepTitle').removeAttribute('dir');document.getElementById('stepTitle').textContent='إنشاء حساب على Wegic';
     document.getElementById('stepSubtitle').textContent='Create an Account on Wegic';
@@ -2326,6 +2604,7 @@ body{padding-top:var(--ma-h,150px)}
     var msg=document.getElementById('galleryMsg');
     if(q!==''&&shown===0){msg.textContent='مفيش كتاب بالاسم ده في المعرض. جرّب كلمة تانية زي: فضل العلم أو أذكار.';msg.classList.add('show');}
     else{msg.classList.remove('show');}
+    if(galleryMode==='slideshow')showSlide(0);
   }
   document.getElementById('gallerySearch').addEventListener('input',galleryFilter);
   document.getElementById('gallerySearchBtn').addEventListener('click',galleryFilter);
@@ -2429,12 +2708,498 @@ body{padding-top:var(--ma-h,150px)}
     document.querySelector('#tracker li[data-step="contentDone"]').classList.add('done');
     document.querySelector('#tracker li[data-step="contentDone"] .n').textContent='✓';
     document.getElementById('copyPromptCard').classList.remove('show');
+    document.getElementById('galleryNextBtn').classList.add('show');
     document.getElementById('progressFill').style.width='96%';
     document.getElementById('progressPct').textContent='٪٩٦';
     document.getElementById('progressLabel').textContent='ظهر المحتوى في صفحة About Us ✓';
     document.querySelector('.phone-caption').innerHTML='دي صفحة <span class="term">About Us</span> في موقعك بعد إضافة المحتوى — اقرا المحتوى الجديد بنفسك.';
     showToast('🎉 ممتاز يا بطل! ظهر المحتوى في صفحة About Us.');
     document.getElementById('contentSuccess').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+
+
+  /* ---------- Stage 5: Adding an Image Gallery ---------- */
+  var galleryInput=document.getElementById('galleryInput');
+  var gallerySend=document.getElementById('gallerySend');
+  var galleryPromptMsg=document.getElementById('galleryPromptMsg');
+  var galleryTypeInput=document.getElementById('galleryTypeInput');
+  var galleryTypeSend=document.getElementById('galleryTypeSend');
+  var galleryTypeMsg=document.getElementById('galleryTypeMsg');
+  var GALLERY_PROMPT="I'm adding a photo section where I can display photos of club events and book covers we've read. I want to display the photos in a nice grid format that allows visitors to click on the image to view it larger.";
+  var GALLERY_TYPES={grid:{name:'Grid Gallery',desc:'Equal-sized images arranged in a grid',hint:'▦ Grid Gallery: صور متساوية الحجم مترتبة في شبكة. جرّب باقي الأنواع من الأزرار اللي فوق.'},
+    slideshow:{name:'Slideshow',desc:'Animated images appear one after the other',hint:'▶ Slideshow: الصور بتظهر واحدة ورا التانية لوحدها. استخدم الأسهم أو النقط عشان تتنقل بينها.'},
+    masonry:{name:'Masonry Gallery',desc:'Images of different sizes arranged in a grid',hint:'▤ Masonry Gallery: صور بأحجام مختلفة مترتبة في شبكة. لاحظ اختلاف أطوال الأغلفة.'},
+    lightbox:{name:'Lightbox Gallery',desc:'Opens in a large format on click',hint:'🔍 Lightbox Gallery: اضغط على أي غلاف عشان يفتح بحجم كبير.'}};
+  var galleryMode='grid';
+  var galleryApplied=false;
+  var chosenGalleryType='';
+  var slideIndex=0;
+  var slideTimer=null;
+  function visibleCovers(){
+    var out=[];
+    document.querySelectorAll('#coverRow .cover-item').forEach(function(it){if(it.style.display!=='none')out.push(it);});
+    return out;
+  }
+  function showSlide(i){
+    var items=visibleCovers();
+    document.querySelectorAll('#coverRow .cover-item').forEach(function(it){it.classList.remove('slide-active');});
+    var dots=document.getElementById('slideDots');
+    dots.innerHTML='';
+    if(!items.length)return;
+    slideIndex=((i%items.length)+items.length)%items.length;
+    items[slideIndex].classList.add('slide-active');
+    items.forEach(function(_,k){
+      var d=document.createElement('i');
+      if(k===slideIndex)d.className='on';
+      dots.appendChild(d);
+    });
+  }
+  function stopSlideshow(){if(slideTimer){clearInterval(slideTimer);slideTimer=null;}}
+  function startSlideshow(){
+    stopSlideshow();
+    showSlide(slideIndex);
+    slideTimer=setInterval(function(){showSlide(slideIndex+1);},2600);
+  }
+  function applyGalleryMode(mode,announce){
+    galleryMode=mode;
+    var row=document.getElementById('coverRow');
+    row.className='cover-row mode-'+mode;
+    document.querySelectorAll('#gallerySwitch button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-gmode')===mode);});
+    var hint=document.getElementById('galleryModeHint');
+    hint.textContent=GALLERY_TYPES[mode].hint;
+    hint.classList.add('show');
+    document.getElementById('slideControls').classList.toggle('show',mode==='slideshow');
+    if(mode==='slideshow'){slideIndex=0;startSlideshow();}
+    else{stopSlideshow();document.querySelectorAll('#coverRow .cover-item').forEach(function(it){it.classList.remove('slide-active');});}
+    if(announce)showToast('اتطبّق '+GALLERY_TYPES[mode].name+' على أغلفة الكتب. '+GALLERY_TYPES[mode].desc+'.');
+  }
+  function showGalleryStep(){
+    document.getElementById('siteBox').classList.remove('show');
+    document.getElementById('pagesFoot').style.display='none';
+    document.getElementById('galleryNextBtn').classList.remove('show');
+    document.getElementById('contentSuccess').classList.remove('show');
+    document.getElementById('gallerySuccess').classList.remove('show');
+    document.getElementById('galleryPromptBox').style.display='';
+    document.getElementById('galleryTypesBox').style.display='none';
+    document.querySelectorAll('#tracker li[data-step="galleryPrompt"],#tracker li[data-step="galleryTypes"]').forEach(function(li){li.hidden=false});
+    setTracker('galleryPrompt');
+    document.getElementById('stepChip').textContent='الخطوة ٦';
+    var title=document.getElementById('stepTitle');
+    title.setAttribute('dir','ltr');title.textContent='Fifth: Adding an Image Gallery';
+    document.getElementById('stepSubtitle').textContent='خامسًا: إضافة معرض صور';
+    document.getElementById('explainCard').innerHTML=
+      '<h3><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>خامسًا: إضافة معرض صور</h3>'+
+      '<p dir="ltr" style="text-align:left"><span class="term">In the writing space, type a command for the AI (Prompt).</span></p>'+
+      '<p style="margin-top:8px">في خانة الكتابة، اكتب أمرًا موجهًا للذكاء الاصطناعي (<span class="term">Prompt</span>) تضيف بيه قسم صور تعرض فيه صور فعاليات النادي وأغلفة الكتب اللي قريناها، وبعدين اختر نوع المعرض <span class="term">Gallery Type</span> من اختيارات الكتاب الأربعة.</p>'+
+      '<div class="task">مهمتك يا بطل: انسخ الأمر اللي تحت الشاشة والصقه في خانة كتابة الأوامر <span class="term">Prompt</span> واضغط سهم الإرسال، وبعدين اختر نوع المعرض وابعت اختيارك، وجرّب الأنواع الأربعة بنفسك.</div>';
+    document.getElementById('copyPromptText').textContent=GALLERY_PROMPT;
+    document.querySelector('#copyPromptCard h3').textContent='انسخ الأمر ده وحطه في خانة كتابة الأوامر';
+    document.getElementById('copyPromptCard').classList.add('show');
+    document.getElementById('importantNote').classList.remove('show');
+    document.getElementById('colorsNote').classList.remove('show');
+    document.getElementById('contentNote').classList.remove('show');
+    document.getElementById('fillDemo').textContent='اكتب لي أمر معرض الصور';
+    document.getElementById('progressFill').style.width='97%';
+    document.getElementById('progressPct').textContent='٪٩٧';
+    document.getElementById('progressLabel').textContent='الخطوة 6: إضافة معرض صور';
+    document.querySelector('.phone-caption').innerHTML='محاكاة واقعية لنافذة <span class="term">Kimmy</span> في موقع <span class="term">wegic.ai</span> — الصق الأمر واختر نوع المعرض.';
+    showToast('Fifth: Adding an Image Gallery — انسخ الأمر والصقه في خانة الأوامر واضغط سهم الإرسال.');
+    document.getElementById('galleryPromptBox').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  document.getElementById('galleryNextBtn').addEventListener('click',showGalleryStep);
+  galleryInput.addEventListener('input',function(){
+    galleryPromptMsg.classList.remove('show');
+    gallerySend.classList.toggle('ready',galleryInput.value.trim()!=='');
+  });
+  galleryInput.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();document.getElementById('galleryForm').requestSubmit();}
+  });
+  document.getElementById('galleryPlus').addEventListener('click',function(){
+    showToast('زرار + في الموقع الحقيقي بيضيف صور أو ملفات تساعد Kimmy. في خطوة النهاردة الصق أمر معرض الصور.');
+  });
+  document.getElementById('galleryMic').addEventListener('click',function(){
+    showToast('الميكروفون في الموقع الحقيقي بيخليك تقول الأمر بصوتك. في التدريب ده الصقه بإيدك.');
+    galleryInput.focus();
+  });
+  document.getElementById('galleryForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var v=galleryInput.value.trim().toLowerCase();
+    if(v===''){
+      galleryPromptMsg.textContent='انسخ الأمر اللي تحت الشاشة والصقه هنا الأول، وبعدين اضغط سهم الإرسال.';
+      galleryPromptMsg.classList.add('show');galleryInput.focus();return;
+    }
+    var missing=[];
+    if(v.indexOf('photo')===-1&&v.indexOf('gallery')===-1&&v.indexOf('image')===-1)missing.push('photo section / gallery');
+    if(v.indexOf('book cover')===-1&&v.indexOf('club event')===-1)missing.push('club events and book covers');
+    if(v.indexOf('grid')===-1&&v.indexOf('larger')===-1)missing.push('grid format / view it larger');
+    if(missing.length){
+      galleryPromptMsg.textContent='الأمر ناقص: '+missing.join(' و ')+'. انسخ الأمر الكامل اللي تحت الشاشة والصقه زي ما هو.';
+      galleryPromptMsg.classList.add('show');galleryInput.focus();return;
+    }
+    galleryPromptMsg.classList.remove('show');
+    document.getElementById('galleryPromptBox').style.display='none';
+    document.getElementById('galleryTypesBox').style.display='';
+    setTracker('galleryTypes');
+    document.getElementById('copyPromptCard').classList.remove('show');
+    document.getElementById('progressFill').style.width='98%';
+    document.getElementById('progressPct').textContent='٪٩٨';
+    document.getElementById('progressLabel').textContent='اختر نوع معرض الصور';
+    showToast('Available Gallery types — اختر نوع المعرض اللي يعجبك من الأربعة.');
+    document.getElementById('galleryTypesBox').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  function selectGalleryType(card,announce){
+    document.querySelectorAll('.gtype-card').forEach(function(c){c.classList.remove('selected')});
+    card.classList.add('selected');
+    chosenGalleryType=card.getAttribute('data-gtype');
+    galleryTypeInput.value='I choose the '+card.getAttribute('data-name')+': '+card.getAttribute('data-desc')+'.';
+    galleryTypeMsg.classList.remove('show');
+    galleryTypeSend.classList.add('ready');
+    if(announce)showToast('اخترت '+card.getAttribute('data-name')+'. دلوقتي اضغط سهم الإرسال عشان يطبق على أغلفة الكتب.');
+  }
+  document.querySelectorAll('.gtype-card').forEach(function(card){
+    card.addEventListener('click',function(){selectGalleryType(card,true);});
+  });
+  galleryTypeInput.addEventListener('input',function(){
+    galleryTypeMsg.classList.remove('show');
+    galleryTypeSend.classList.toggle('ready',galleryTypeInput.value.trim()!=='');
+  });
+  galleryTypeInput.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();document.getElementById('galleryTypeForm').requestSubmit();}
+  });
+  document.getElementById('galleryTypePlus').addEventListener('click',function(){
+    showToast('زرار + في الموقع الحقيقي بيضيف صور أو ملفات تساعد Kimmy. في خطوة النهاردة اختر نوع المعرض.');
+  });
+  document.getElementById('galleryTypeMic').addEventListener('click',function(){
+    showToast('الميكروفون في الموقع الحقيقي بيخليك تقول اختيارك بصوتك. في التدريب ده اضغط بطاقة نوع المعرض أو اكتبه.');
+    galleryTypeInput.focus();
+  });
+  document.getElementById('galleryTypeForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var v=galleryTypeInput.value.trim().toLowerCase();
+    var found='';
+    Object.keys(GALLERY_TYPES).forEach(function(k){
+      if(v.indexOf(GALLERY_TYPES[k].name.toLowerCase())!==-1||v.indexOf(k)!==-1)found=k;
+    });
+    if(!found){
+      galleryTypeMsg.textContent='اختر نوع معرض من الأربعة الأول: Grid Gallery أو Slideshow أو Masonry Gallery أو Lightbox Gallery، بالضغط على بطاقته أو كتابة اسمه.';
+      galleryTypeMsg.classList.add('show');galleryTypeInput.focus();return;
+    }
+    if(found!==chosenGalleryType){
+      document.querySelectorAll('.gtype-card').forEach(function(c){if(c.getAttribute('data-gtype')===found)selectGalleryType(c,false);});
+    }
+    galleryTypeMsg.classList.remove('show');
+    galleryApplied=true;
+    var theme=(chosenDesign||'Modern').toLowerCase();
+    var site=document.getElementById('siteBox');
+    site.className='site show theme-'+theme;
+    document.getElementById('galleryTypesBox').style.display='none';
+    document.getElementById('gallerySuccessType').textContent=GALLERY_TYPES[found].name;
+    document.getElementById('gallerySuccess').classList.add('show');
+    document.getElementById('gallerySwitch').classList.add('show');
+    document.getElementById('pagesFoot').style.display='';
+    document.getElementById('contactNextBtn').classList.add('show');
+    openSitePage('gallery');
+    applyGalleryMode(found,false);
+    setTracker('galleryTypes');
+    document.querySelector('#tracker li[data-step="galleryTypes"]').classList.remove('active');
+    document.querySelector('#tracker li[data-step="galleryTypes"]').classList.add('done');
+    document.querySelector('#tracker li[data-step="galleryTypes"] .n').textContent='✓';
+    document.getElementById('progressFill').style.width='98%';
+    document.getElementById('progressPct').textContent='٪٩٨';
+    document.getElementById('progressLabel').textContent='اتطبّق '+GALLERY_TYPES[found].name+' على المعرض ✓';
+    document.querySelector('.phone-caption').innerHTML='ده معرض الصور في موقعك — جرّب <span class="term">Grid</span> و<span class="term">Slideshow</span> و<span class="term">Masonry</span> و<span class="term">Lightbox</span> بنفسك.';
+    showToast('🎉 ممتاز يا بطل! اتطبّق '+GALLERY_TYPES[found].name+' على أغلفة الكتب.');
+    document.getElementById('gallerySuccess').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  document.querySelectorAll('#gallerySwitch button').forEach(function(btn){
+    btn.addEventListener('click',function(){applyGalleryMode(btn.getAttribute('data-gmode'),true);});
+  });
+  document.getElementById('slidePrev').addEventListener('click',function(){showSlide(slideIndex-1);startSlideshow();});
+  document.getElementById('slideNext').addEventListener('click',function(){showSlide(slideIndex+1);startSlideshow();});
+  var lightbox=document.getElementById('lightbox');
+  function openLightbox(item){
+    var art=document.getElementById('lightboxArt');
+    art.innerHTML='';
+    var src=item.querySelector('img,.css-cover');
+    if(src)art.appendChild(src.cloneNode(true));
+    document.getElementById('lightboxTitle').textContent=item.querySelector('.t').textContent;
+    document.getElementById('lightboxAuthor').textContent=item.querySelector('.a').textContent;
+    lightbox.hidden=false;
+    lightbox.classList.add('show');
+    lightbox.scrollTop=0;
+    document.body.classList.add('lightbox-open');
+    document.getElementById('lightboxClose').focus();
+  }
+  function closeLightbox(returnFocus){
+    if(!lightbox)return;
+    lightbox.classList.remove('show');
+    lightbox.hidden=true;
+    document.body.classList.remove('lightbox-open');
+  }
+  document.getElementById('lightboxClose').addEventListener('click',function(){closeLightbox(true);});
+  lightbox.addEventListener('click',function(ev){if(ev.target===lightbox)closeLightbox(true);});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&lightbox.classList.contains('show'))closeLightbox(true);});
+  document.querySelectorAll('#coverRow .cover-item').forEach(function(item){
+    item.addEventListener('click',function(){
+      if(galleryMode==='lightbox'&&galleryApplied){openLightbox(item);}
+      else if(galleryApplied){showToast('عشان تكبّر الغلاف عند الضغط، اختر Lightbox Gallery من الأزرار اللي فوق المعرض.');}
+    });
+  });
+
+  /* ---------- Stage 6: Adding Contact Form and Contact Information ---------- */
+  var contactInput=document.getElementById('contactInput');
+  var contactSend=document.getElementById('contactSend');
+  var contactMsg=document.getElementById('contactMsg');
+  var CONTACT_PROMPT="Add a contact form on a separate page called 'Contact Us' so that those interested in joining the club can submit their applications. Also include contact information such as the club's email address and meeting times.";
+  function showContactStep(){
+    stopSlideshow();
+    document.getElementById('siteBox').classList.remove('show');
+    document.getElementById('pagesFoot').style.display='none';
+    document.getElementById('contactNextBtn').classList.remove('show');
+    document.getElementById('gallerySuccess').classList.remove('show');
+    document.getElementById('contactSuccess').classList.remove('show');
+    document.getElementById('contactPromptBox').style.display='';
+    document.querySelectorAll('#tracker li[data-step="contactPrompt"],#tracker li[data-step="contactDone"]').forEach(function(li){li.hidden=false});
+    setTracker('contactPrompt');
+    document.getElementById('stepChip').textContent='الخطوة ٧';
+    var title=document.getElementById('stepTitle');
+    title.setAttribute('dir','ltr');title.textContent='Sixth: Adding Contact Form and Contact Information';
+    document.getElementById('stepSubtitle').textContent='سادسًا: إضافة نموذج التواصل ومعلومات التواصل';
+    document.getElementById('explainCard').innerHTML=
+      '<h3><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>سادسًا: إضافة نموذج التواصل ومعلومات التواصل</h3>'+
+      '<p dir="ltr" style="text-align:left"><span class="term">It is important that your website visitors can contact you. Let&rsquo;s add a way to contact you.</span></p>'+
+      '<p style="margin-top:8px">مهم إن زوار موقعك يقدروا يتواصلوا معاك، يلا نضيف طريقة للتواصل: نموذج تواصل <span class="term">Contact Form</span> في صفحة لوحدها اسمها <span class="term">Contact Us</span> عشان اللي عايز ينضم للنادي يقدم طلبه، مع معلومات التواصل زي إيميل النادي ومواعيد الاجتماعات <span class="term">Meeting Times</span>.</p>'+
+      '<div class="task">مهمتك يا بطل: انسخ الأمر اللي تحت الشاشة والصقه في خانة كتابة الأوامر <span class="term">Prompt</span> واضغط سهم الإرسال، وبعدين املا نموذج التواصل بنفسك واضغط <span class="term">Send</span>.</div>';
+    document.getElementById('copyPromptText').textContent=CONTACT_PROMPT;
+    document.querySelector('#copyPromptCard h3').textContent='انسخ الأمر ده وحطه في خانة كتابة الأوامر';
+    document.getElementById('copyPromptCard').classList.add('show');
+    document.getElementById('importantNote').classList.remove('show');
+    document.getElementById('colorsNote').classList.remove('show');
+    document.getElementById('contentNote').classList.remove('show');
+    document.getElementById('fillDemo').textContent='اكتب لي أمر نموذج التواصل';
+    document.getElementById('progressFill').style.width='99%';
+    document.getElementById('progressPct').textContent='٪٩٩';
+    document.getElementById('progressLabel').textContent='الخطوة 7: إضافة نموذج التواصل';
+    document.querySelector('.phone-caption').innerHTML='محاكاة واقعية لنافذة <span class="term">Kimmy</span> في موقع <span class="term">wegic.ai</span> — الصق الأمر وشوف نموذج التواصل بيظهر.';
+    showToast('Sixth: Adding Contact Form and Contact Information — انسخ الأمر والصقه في خانة الأوامر واضغط سهم الإرسال.');
+    document.getElementById('contactPromptBox').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  document.getElementById('contactNextBtn').addEventListener('click',showContactStep);
+  contactInput.addEventListener('input',function(){
+    contactMsg.classList.remove('show');
+    contactSend.classList.toggle('ready',contactInput.value.trim()!=='');
+  });
+  contactInput.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();document.getElementById('contactForm').requestSubmit();}
+  });
+  document.getElementById('contactPlus').addEventListener('click',function(){
+    showToast('زرار + في الموقع الحقيقي بيضيف صور أو ملفات تساعد Kimmy. في خطوة النهاردة الصق أمر نموذج التواصل.');
+  });
+  document.getElementById('contactMic').addEventListener('click',function(){
+    showToast('الميكروفون في الموقع الحقيقي بيخليك تقول الأمر بصوتك. في التدريب ده الصقه بإيدك.');
+    contactInput.focus();
+  });
+  document.getElementById('contactForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var v=contactInput.value.trim().toLowerCase();
+    if(v===''){
+      contactMsg.textContent='انسخ الأمر اللي تحت الشاشة والصقه هنا الأول، وبعدين اضغط سهم الإرسال.';
+      contactMsg.classList.add('show');contactInput.focus();return;
+    }
+    var missing=[];
+    if(v.indexOf('contact form')===-1)missing.push('contact form');
+    if(v.indexOf('contact us')===-1)missing.push('Contact Us');
+    if(v.indexOf('email')===-1)missing.push("club's email address");
+    if(v.indexOf('meeting')===-1)missing.push('meeting times');
+    if(missing.length){
+      contactMsg.textContent='الأمر ناقص: '+missing.join(' و ')+'. انسخ الأمر الكامل اللي تحت الشاشة والصقه زي ما هو.';
+      contactMsg.classList.add('show');contactInput.focus();return;
+    }
+    contactMsg.classList.remove('show');
+    var theme=(chosenDesign||'Modern').toLowerCase();
+    var site=document.getElementById('siteBox');
+    site.className='site show theme-'+theme;
+    document.getElementById('contactPromptBox').style.display='none';
+    document.getElementById('contactSuccess').classList.add('show');
+    document.getElementById('contactAddedBadge').classList.add('show');
+    document.getElementById('sendForm').classList.add('highlight');
+    document.getElementById('pagesFoot').style.display='';
+    openSitePage('contact');
+    setTracker('contactDone');
+    document.querySelector('#tracker li[data-step="contactDone"]').classList.remove('active');
+    document.querySelector('#tracker li[data-step="contactDone"]').classList.add('done');
+    document.querySelector('#tracker li[data-step="contactDone"] .n').textContent='✓';
+    document.getElementById('copyPromptCard').classList.remove('show');
+    document.getElementById('customizeNextBtn').classList.add('show');
+    document.getElementById('progressFill').style.width='99%';
+    document.getElementById('progressPct').textContent='٪٩٩';
+    document.getElementById('progressLabel').textContent='ظهر نموذج التواصل في Contact Us ✓';
+    document.querySelector('.phone-caption').innerHTML='دي صفحة <span class="term">Contact Us</span> في موقعك — املا نموذج التواصل واضغط <span class="term">Send</span> بنفسك.';
+    showToast('🎉 ممتاز يا بطل! ظهر نموذج التواصل مع إيميل النادي ومواعيد الاجتماعات.');
+    document.getElementById('contactSuccess').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+
+
+  /* ---------- Customize and Edit Your Website ---------- */
+  var colorsInput=document.getElementById('colorsInput');
+  var colorsSend=document.getElementById('colorsSend');
+  var colorsMsg=document.getElementById('colorsMsg');
+  var MODIFIED_TEXT='This text has been modified to be more engaging and suitable for middle school students.';
+  var COLORS_PROMPT='Change the title color to light green and the background color to beige.';
+  var COMBOS={
+    greenBeige:{title:'#90ee90',dark:'#2e7d32',bg:'#f5f5dc',font:'Georgia,"Times New Roman",serif',label:'Light Green + Beige'},
+    tealCream:{title:'#2dd4bf',dark:'#0a5e6e',bg:'#fff8e6',font:'"Cairo",sans-serif',label:'Teal + Cream'},
+    purpleLavender:{title:'#d8b4fe',dark:'#6d28d9',bg:'#f3e8ff',font:'"Trebuchet MS",sans-serif',label:'Purple + Lavender'},
+    navyGold:{title:'#f7c948',dark:'#0a1931',bg:'#fdf6e3',font:'"Palatino Linotype",Georgia,serif',label:'Navy + Gold'}
+  };
+  var textEdited=false;
+  function applyCombo(key,announce){
+    var c=COMBOS[key];if(!c)return;
+    var site=document.getElementById('siteBox');
+    site.classList.add('customized');
+    site.style.setProperty('--custom-title',c.title);
+    site.style.setProperty('--custom-title-dark',c.dark);
+    site.style.setProperty('--custom-bg',c.bg);
+    site.style.setProperty('--custom-font',c.font);
+    document.querySelectorAll('#comboRow button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-combo')===key);});
+    if(announce)showToast('اتطبّقت تركيبة '+c.label+' على موقعك: لون العنوان والخلفية والخط اتغيروا.');
+  }
+  function showCustomizeStep(){
+    stopSlideshow();
+    document.getElementById('customizeNextBtn').classList.remove('show');
+    document.getElementById('contactSuccess').classList.remove('show');
+    document.getElementById('customizeSuccess').classList.remove('show');
+    document.getElementById('colorsSuccess').classList.remove('show');
+    document.getElementById('colorsPromptBox').style.display='none';
+    var theme=(chosenDesign||'Modern').toLowerCase();
+    var site=document.getElementById('siteBox');
+    site.className='site show theme-'+theme+' editing';
+    document.getElementById('pagesFoot').style.display='';
+    openSitePage('home');
+    document.querySelectorAll('[data-editable]').forEach(function(el){
+      if(!el.dataset.original)el.dataset.original=el.innerHTML;
+      el.setAttribute('contenteditable','true');
+      el.setAttribute('spellcheck','false');
+    });
+    document.querySelectorAll('#tracker li[data-step="customizeText"],#tracker li[data-step="customizeColors"]').forEach(function(li){li.hidden=false});
+    setTracker('customizeText');
+    document.getElementById('stepChip').textContent='الخطوة ٨';
+    var title=document.getElementById('stepTitle');
+    title.setAttribute('dir','ltr');title.textContent='Customize and Edit Your Website';
+    document.getElementById('stepSubtitle').textContent='تخصيص وتعديل موقعك';
+    document.getElementById('explainCard').innerHTML=
+      '<h3><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>تخصيص وتعديل موقعك</h3>'+
+      '<p>بعد ما الذكاء الاصطناعي عمل الهيكل الأساسي لموقعك، دلوقتي وقت لمستك الشخصية.</p>'+
+      '<p style="margin-top:8px"><b>تعديل النص:</b> اضغط على أي نص في الموقع وعدّله بنفسك. النصوص اللي عليها إطار متقطع دي قابلة للتعديل، انسخ النص المعدّل اللي تحت الشاشة والصقه مكان أي نص.</p>'+
+      '<div class="task">مهمتك يا بطل: انسخ النص المعدّل، وبعدين اضغط على نص الترحيب في موقعك والصقه مكانه، وبعدين كمّل لتغيير الألوان والخطوط.</div>';
+    document.getElementById('copyPromptText').textContent=MODIFIED_TEXT;
+    document.querySelector('#copyPromptCard h3').textContent='انسخ النص المعدّل ده والصقه مكان أي نص في موقعك';
+    document.getElementById('copyPromptCard').classList.add('show');
+    document.getElementById('fillDemo').textContent='عدّل لي نص الترحيب';
+    document.getElementById('progressFill').style.width='99%';
+    document.getElementById('progressPct').textContent='٪٩٩';
+    document.getElementById('progressLabel').textContent='الخطوة 8: تخصيص وتعديل موقعك';
+    document.querySelector('.phone-caption').innerHTML='ده موقعك نفسه — اضغط على أي نص عليه إطار متقطع وعدّله بإيدك.';
+    showToast('Customize and Edit Your Website — اضغط على أي نص في موقعك وعدّله بنفسك.');
+    site.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  document.getElementById('customizeNextBtn').addEventListener('click',showCustomizeStep);
+  document.querySelectorAll('[data-editable]').forEach(function(el){
+    el.addEventListener('click',function(){
+      if(!document.getElementById('siteBox').classList.contains('editing'))return;
+      var sel=window.getSelection();var range=document.createRange();
+      range.selectNodeContents(el);sel.removeAllRanges();sel.addRange(range);
+    });
+    function checkEdited(){
+      if(!document.getElementById('siteBox').classList.contains('editing'))return;
+      if(el.dataset.original&&el.innerHTML!==el.dataset.original&&el.textContent.trim()!==''){
+        if(!textEdited){
+          textEdited=true;
+          document.getElementById('customizeSuccess').classList.add('show');
+          document.getElementById('colorsNextBtn').classList.add('show');
+          showToast('🎉 ممتاز يا بطل! عدّلت النص بنفسك، دي لمستك الشخصية.');
+        }
+      }
+    }
+    el.addEventListener('input',checkEdited);
+    el.addEventListener('blur',checkEdited);
+  });
+  function showColorsStep(){
+    document.getElementById('siteBox').classList.remove('show','editing');
+    document.querySelectorAll('[data-editable]').forEach(function(el){el.removeAttribute('contenteditable');});
+    document.getElementById('pagesFoot').style.display='none';
+    document.getElementById('colorsNextBtn').classList.remove('show');
+    document.getElementById('customizeSuccess').classList.remove('show');
+    document.getElementById('colorsPromptBox').style.display='';
+    setTracker('customizeColors');
+    document.getElementById('explainCard').innerHTML=
+      '<h3><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>تغيير الألوان والخطوط</h3>'+
+      '<p>جرّب تركيبات ألوان مختلفة على موقعك. في خانة الكتابة اكتب أمرًا للذكاء الاصطناعي (<span class="term">Prompt</span>) يغيّر لون العنوان للأخضر الفاتح <span class="term">light green</span> ولون الخلفية للبيج <span class="term">beige</span>.</p>'+
+      '<div class="task">مهمتك يا بطل: انسخ الأمر اللي تحت الشاشة والصقه في خانة كتابة الأوامر <span class="term">Prompt</span> واضغط سهم الإرسال، وشوف أثره على صفحة الويب فعليًا.</div>';
+    document.getElementById('copyPromptText').textContent=COLORS_PROMPT;
+    document.querySelector('#copyPromptCard h3').textContent='انسخ الأمر ده وحطه في خانة كتابة الأوامر';
+    document.getElementById('copyPromptCard').classList.add('show');
+    document.getElementById('fillDemo').textContent='اكتب لي أمر تغيير الألوان';
+    document.getElementById('progressLabel').textContent='غيّر الألوان والخطوط';
+    document.querySelector('.phone-caption').innerHTML='محاكاة واقعية لنافذة <span class="term">Kimmy</span> — الصق أمر الألوان وشوف أثره على موقعك.';
+    showToast('Change the title color to light green and the background color to beige.');
+    document.getElementById('colorsPromptBox').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  document.getElementById('colorsNextBtn').addEventListener('click',showColorsStep);
+  colorsInput.addEventListener('input',function(){
+    colorsMsg.classList.remove('show');
+    colorsSend.classList.toggle('ready',colorsInput.value.trim()!=='');
+  });
+  colorsInput.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();document.getElementById('colorsForm').requestSubmit();}
+  });
+  document.getElementById('colorsPlus').addEventListener('click',function(){
+    showToast('زرار + في الموقع الحقيقي بيضيف صور أو ملفات تساعد Kimmy. في خطوة النهاردة الصق أمر تغيير الألوان.');
+  });
+  document.getElementById('colorsMic').addEventListener('click',function(){
+    showToast('الميكروفون في الموقع الحقيقي بيخليك تقول الأمر بصوتك. في التدريب ده الصقه بإيدك.');
+    colorsInput.focus();
+  });
+  document.getElementById('colorsForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var v=colorsInput.value.trim().toLowerCase();
+    if(v===''){
+      colorsMsg.textContent='انسخ الأمر اللي تحت الشاشة والصقه هنا الأول، وبعدين اضغط سهم الإرسال.';
+      colorsMsg.classList.add('show');colorsInput.focus();return;
+    }
+    var missing=[];
+    if(v.indexOf('title')===-1)missing.push('title color');
+    if(v.indexOf('light green')===-1)missing.push('light green');
+    if(v.indexOf('background')===-1)missing.push('background color');
+    if(v.indexOf('beige')===-1)missing.push('beige');
+    if(missing.length){
+      colorsMsg.textContent='الأمر ناقص: '+missing.join(' و ')+'. انسخ الأمر الكامل اللي تحت الشاشة والصقه زي ما هو.';
+      colorsMsg.classList.add('show');colorsInput.focus();return;
+    }
+    colorsMsg.classList.remove('show');
+    var theme=(chosenDesign||'Modern').toLowerCase();
+    var site=document.getElementById('siteBox');
+    site.className='site show theme-'+theme;
+    document.getElementById('colorsPromptBox').style.display='none';
+    document.getElementById('colorsSuccess').classList.add('show');
+    document.getElementById('comboRow').classList.add('show');
+    document.getElementById('pagesFoot').style.display='';
+    openSitePage('home');
+    applyCombo('greenBeige',false);
+    setTracker('customizeColors');
+    document.querySelector('#tracker li[data-step="customizeColors"]').classList.remove('active');
+    document.querySelector('#tracker li[data-step="customizeColors"]').classList.add('done');
+    document.querySelector('#tracker li[data-step="customizeColors"] .n').textContent='✓';
+    document.getElementById('copyPromptCard').classList.remove('show');
+    document.getElementById('progressFill').style.width='100%';
+    document.getElementById('progressPct').textContent='٪١٠٠';
+    document.getElementById('progressLabel').textContent='خصّصت موقعك بألوانك وخطوطك ✓';
+    document.querySelector('.phone-caption').innerHTML='ده موقعك بعد التخصيص — العنوان أخضر فاتح والخلفية بيج، وجرّب تركيبات تانية من الأزرار.';
+    showToast('🎉 ممتاز يا بطل! لون العنوان بقى أخضر فاتح والخلفية بيج.');
+    document.getElementById('colorsSuccess').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  document.querySelectorAll('#comboRow button').forEach(function(btn){
+    btn.addEventListener('click',function(){applyCombo(btn.getAttribute('data-combo'),true);});
   });
 
   document.addEventListener('click',function(ev){if(ev.target&&ev.target.id==='designNextBtn'){showPagesStep(chosenDesign||'Modern');}});
