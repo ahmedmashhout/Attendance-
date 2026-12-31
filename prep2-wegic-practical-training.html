@@ -354,6 +354,47 @@ body{padding-top:var(--ma-h,150px)}
     .screen{min-height:600px}
     .badge{font-size:12.5px;padding:5px 11px}
   }
+
+  /* portrait phone layout fix (Ahmed screenshot: Wegic top bar was squeezed, English arrow dropped, Log in wrapped) */
+  .magic-top{flex-wrap:nowrap}
+  .magic-top>*{flex:0 0 auto;white-space:nowrap;line-height:1.2}
+  .magic-top .lang{display:inline-flex;align-items:center;gap:4px}
+  @media(max-width:520px){
+    main{padding-left:12px;padding-right:12px}
+    .phone{padding:8px;border-radius:38px}
+    .screen{border-radius:31px;min-height:0}
+    .browser-bar{padding:10px 12px;gap:9px}
+    .browser-bar .dots{font-size:17px}
+    .url-pill{font-size:15.5px;padding:8px 8px;min-width:0}
+    .share-ic{width:26px}
+    .browser-bottom{padding:10px 20px 14px}
+    .wegic{padding:44px 26px 28px}
+    .wegic h2{font-size:28px}
+    .wegic .sub{font-size:15px}
+    .google-btn{margin-top:30px;padding:14px 10px;font-size:15px;gap:8px}
+    .or-row{margin-left:0;margin-right:0}
+    .terms{margin-left:0;margin-right:0;font-size:13.5px}
+    .magic-top{gap:7px;padding:12px 11px;font-size:12.5px}
+    .magic-top .brand{font-size:14px}
+    .magic-top .lang{font-size:12.5px}
+    .magic-top .login-link{font-size:12.5px}
+    .build-btn{padding:9px 11px;font-size:12.5px;min-height:42px;border-radius:11px}
+    .magic-body{padding:42px 22px 28px}
+    .magic h3{font-size:32px}
+    .magic .ar-note{margin:20px 18px 26px}
+    .card{padding:16px 15px 14px}
+    .ma-prog{padding-left:10px!important;padding-right:10px!important}
+    .ma-prog-lbl{font-size:12px}
+  }
+  @media(max-width:360px){
+    main{padding-left:8px;padding-right:8px}
+    .wegic{padding-left:20px;padding-right:20px}
+    .magic-top{gap:5px;padding-left:9px;padding-right:9px;font-size:11.5px}
+    .magic-top .brand{font-size:13px}
+    .magic-top .lang,.magic-top .login-link{font-size:11.5px}
+    .build-btn{padding:8px 9px;font-size:11.5px}
+    .magic h3{font-size:29px}
+  }
   @media(prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
     html{scroll-behavior:auto}
@@ -514,7 +555,7 @@ body{padding-top:var(--ma-h,150px)}
 
 
             <div class="magic" id="magicBox">
-              <div class="magic-top"><span class="brand">Wegic</span><span>🌐 English ▾</span><span>Log in</span><button class="build-btn" id="buildBtn" type="button">Build Your Site</button></div>
+              <div class="magic-top"><span class="brand">Wegic</span><span class="lang">🌐 English ▾</span><span class="login-link">Log in</span><button class="build-btn" id="buildBtn" type="button">Build Your Site</button></div>
               <div class="magic-body">
                 <h3>Magic Your Site<br>Chat by Chat</h3>
                 <p class="magic-sub">Hey, I’m Kimmy. Chat with me, share your website vision, and we’ll build it in minutes.</p>
