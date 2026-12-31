@@ -1546,26 +1546,6 @@ body{padding-top:var(--ma-h,150px)}
                 </div>
 
                 
-                <div id="colorsPromptBox" style="display:none">
-                  <div class="pages-bubble">
-                    <p>Now change the <b>colors and fonts</b>. Try different color combinations. In the writing space, type a command for the AI (<b>Prompt</b>):</p>
-                    <p class="ar">دلوقتي غيّر الألوان والخطوط وجرّب تركيبات ألوان مختلفة. انسخ الأمر اللي تحت الشاشة والصقه في خانة كتابة الأوامر، وبعدين اضغط سهم الإرسال وشوف أثره على صفحة الويب.</p>
-                  </div>
-                  <form class="prompt-composer confirm-composer" id="colorsForm">
-                    <textarea id="colorsInput" rows="3" placeholder="Type a command for AI…" aria-label="اكتب أمر تغيير الألوان والخطوط"></textarea>
-                    <div class="prompt-tools">
-                      <button class="prompt-tool" id="colorsPlus" type="button" aria-label="إضافة">+</button>
-                      <button class="prompt-tool" id="colorsMic" type="button" aria-label="إدخال صوتي" style="margin-left:auto">
-                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
-                      </button>
-                      <button class="prompt-send" id="colorsSend" type="submit" aria-label="إرسال أمر تغيير الألوان">
-                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
-                      </button>
-                    </div>
-                  </form>
-                  <p class="prompt-msg" id="colorsMsg" role="status"></p>
-                  <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 64</span></div>
-                </div>
 
                 <div class="content-success" id="contentSuccess" role="status">🎉 ممتاز يا بطل! ظهر المحتوى اللي كتبته بالأمر <span class="term">Prompt</span> في صفحة <span class="term">About Us</span> تحت. اقراه بنفسك، ولو عايز تعدّله أو تحسّنه تقدر تعمل كده بعدين.</div>
 
@@ -1805,6 +1785,26 @@ body{padding-top:var(--ma-h,150px)}
                       </div>
                     </div>
                   </section>
+                </div>
+                                <div id="colorsPromptBox" style="display:none">
+                  <div class="pages-bubble">
+                    <p>Now change the <b>colors and fonts</b>. Try different color combinations. In the writing space, type a command for the AI (<b>Prompt</b>):</p>
+                    <p class="ar">دلوقتي غيّر الألوان والخطوط وجرّب تركيبات ألوان مختلفة. انسخ الأمر اللي تحت الشاشة والصقه في خانة كتابة الأوامر، وبعدين اضغط سهم الإرسال وشوف أثره على صفحة الويب.</p>
+                  </div>
+                  <form class="prompt-composer confirm-composer" id="colorsForm">
+                    <textarea id="colorsInput" rows="3" placeholder="Type a command for AI…" aria-label="اكتب أمر تغيير الألوان والخطوط"></textarea>
+                    <div class="prompt-tools">
+                      <button class="prompt-tool" id="colorsPlus" type="button" aria-label="إضافة">+</button>
+                      <button class="prompt-tool" id="colorsMic" type="button" aria-label="إدخال صوتي" style="margin-left:auto">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+                      </button>
+                      <button class="prompt-send" id="colorsSend" type="submit" aria-label="إرسال أمر تغيير الألوان">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                      </button>
+                    </div>
+                  </form>
+                  <p class="prompt-msg" id="colorsMsg" role="status"></p>
+                  <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 64</span></div>
                 </div>
                 <div class="kimmy-foot" id="pagesFoot" style="display:none"><span>Sign in to unlock more features.</span><span>Credits left: 84</span></div>
                 <button class="design-next-btn" id="contentNextBtn" type="button">التالي: Fourth: Adding Content to Each Page ←</button>
@@ -3324,7 +3324,7 @@ pend=null;last=sig();back.style.display=stack.length?'flex':'none';($('wegicScre
 /* ===== Ahmed improvements: prompt typing hint, tap pointer, library, English blog, realistic gallery ===== */
 .prompt-composer{position:relative}
 .prompt-composer.has-type-hint textarea::placeholder{color:transparent}
-.type-hint{position:absolute;top:16px;left:16px;z-index:3;pointer-events:none;display:flex;align-items:center;gap:1px;font-family:"SF Pro Text","Helvetica Neue",Arial,sans-serif;font-size:17px;font-weight:650;letter-spacing:.2px;background:linear-gradient(90deg,#0e7490,#14b8a6,#2ea3e8);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transition:opacity .35s ease}
+.type-hint{position:absolute;top:16px;left:16px;z-index:10;pointer-events:none;display:flex;align-items:center;gap:1px;font-family:"SF Pro Text","Helvetica Neue",Arial,sans-serif;font-size:17px;font-weight:650;letter-spacing:.2px;background:linear-gradient(90deg,#0e7490,#14b8a6,#2ea3e8);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transition:opacity .35s ease}
 .type-hint.on{opacity:1}
 .type-hint .caret{display:inline-block;width:2.5px;height:20px;margin-left:2px;border-radius:2px;background:#14b8a6;box-shadow:0 0 8px rgba(20,184,166,.75);animation:caretBlink .8s steps(1) infinite}
 @keyframes caretBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
@@ -3476,6 +3476,27 @@ pend=null;last=sig();back.style.display=stack.length?'flex':'none';($('wegicScre
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(done)}else{done()}
     });
   }
+})();
+</script>
+
+<style>
+.gmock .tiles i{overflow:hidden;padding:0}
+.gmock .tiles i::after{content:none!important}
+.gmock .tiles i img,.gmock .tiles i .css-cover{width:100%!important;height:100%!important;object-fit:cover;display:block;border-radius:7px;aspect-ratio:auto!important}
+.gmock .tiles i .css-cover{font-size:9px}
+.gmock-slide .big{overflow:hidden;padding:0}
+.gmock-slide .big img,.gmock-slide .big .css-cover{width:100%!important;height:100%!important;max-height:100%!important;object-fit:cover;display:block;aspect-ratio:auto!important}
+#colorsPromptBox{margin-top:14px}
+</style>
+<script>
+(function(){
+  var covers=document.querySelectorAll('#coverRow .cover-item');
+  function art(i){var c=covers[i%covers.length];var a=c.querySelector('img,.css-cover');return a?a.cloneNode(true):null;}
+  document.querySelectorAll('.gmock .tiles').forEach(function(tiles,ti){
+    tiles.querySelectorAll('i').forEach(function(tile,i){var a=art(ti+i);if(a){tile.textContent='';tile.appendChild(a);}});
+  });
+  var big=document.querySelector('.gmock-slide .big');
+  if(big){var a=art(0);if(a){big.textContent='';big.appendChild(a);}}
 })();
 </script>
 </body>
