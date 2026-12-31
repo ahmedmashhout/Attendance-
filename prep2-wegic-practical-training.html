@@ -691,6 +691,205 @@ body{padding-top:var(--ma-h,150px)}
     .about-hero h4{font-size:31px}
   }
 
+  /* ---------- Mobile portrait fix (Ahmed: design not fitting portrait phone) ---------- */
+  html,body{overflow-x:hidden;max-width:100%}
+  @supports (overflow:clip){html,body{overflow-x:clip}}
+  body{position:relative;width:100%}
+  img,svg,video{max-width:100%}
+  /* 16px fields stop iOS Safari auto-zoom on focus, which shifted the whole page sideways */
+  input,textarea,select{font-size:16px!important}
+  /* header: nothing clipped on the right, lines wrap instead of running off-screen */
+  #maHeader{left:0;right:0;width:100%;max-width:100vw}
+  #maHeader .ma-in{max-width:100%}
+  #maHeader .ma-row{grid-template-columns:42px minmax(0,1fr) minmax(0,84px)!important}
+  #maHeader .ma-grade{min-width:0;overflow:visible!important}
+  #maHeader .ma-grade .g1,#maHeader .ma-grade .g2{white-space:normal!important;overflow-wrap:break-word}
+  #maHeader .ma-prep{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)!important}
+  #maHeader .ma-prep-n{white-space:normal!important;overflow-wrap:break-word}
+  #maHeader .ma-levels{min-width:0}
+  #maHeader .ma-levels .l1,#maHeader .ma-levels .l2{white-space:normal!important;overflow-wrap:break-word}
+  #maHeader .ma-prog-in{max-width:100%}
+  #maHeader .ma-prog-lbl{flex:1 1 auto;min-width:0}
+  #maHeader .ma-track{flex:1 1 48px;min-width:40px}
+  #progressPct{flex:0 0 auto}
+  /* site tabs wrap inside the screen instead of running off it */
+  .site{margin-left:0;margin-right:0;max-width:100%}
+  .site-top{flex-wrap:wrap}
+  .site-name{min-width:0}
+  .site-tabs{flex-wrap:wrap;overflow-x:visible;padding-left:12px;padding-right:12px}
+  .site-tab{flex:1 1 auto;text-align:center;padding:8px 10px}
+  .site-hero,.about-art,.contact-wrap,.discover{margin-left:0;margin-right:0}
+  /* confirm/design/pages top rows fit narrow screens */
+  .confirm-top{min-width:0}
+  .confirm-project{min-width:0;white-space:normal;overflow-wrap:break-word}
+  .confirm-login{flex:0 1 auto;margin-left:auto}
+  .kimmy-foot{flex-wrap:wrap;white-space:normal}
+  .pages-bubble,.confirm-bubble,.design-bubble{margin-left:8px;margin-right:4px}
+  .c-item>div{min-width:0}
+  .c-item span,.copy-prompt-text,.important-note .note-en{overflow-wrap:anywhere}
+  @media(max-width:430px){
+    main{padding-left:10px;padding-right:10px}
+    .phone{padding:8px;border-radius:38px}
+    .screen{border-radius:31px}
+    .wegic{padding:34px 22px 26px}
+    .kimmy{padding-left:16px;padding-right:16px}
+    .confirm,.design,.pages-step{padding-left:12px;padding-right:12px}
+    .confirm-login{font-size:12.5px;padding:8px 10px}
+    .site-join{padding:8px 11px;font-size:12.5px}
+    .site-tab{font-size:12.5px;padding:8px 8px}
+    .site-page{padding-left:12px;padding-right:12px}
+    .discover{grid-template-columns:68px minmax(0,1fr);gap:9px;padding:12px 9px}
+  }
+  @media(max-width:360px){
+    #maHeader .ma-row{grid-template-columns:38px minmax(0,1fr) minmax(0,72px)!important;gap:6px!important}
+    #maHeader .ma-logo{width:38px!important;height:38px!important}
+    #maHeader .ma-title{font-size:12px!important}
+    #maHeader .ma-grade .g1{font-size:10.5px!important}
+    #maHeader .ma-grade .g2{font-size:10px!important}
+    #maHeader .ma-prog{padding-left:10px!important;padding-right:10px!important}
+    #maHeader .ma-prog-lbl{font-size:12px}
+    .confirm-project{font-size:15px}
+    .confirm-login{font-size:11.5px;padding:7px 9px}
+    .site-name{font-size:15px}
+  }
+
+  /* ---------- Tab designs matched to Ahmed's reference images ---------- */
+  .site-page{overflow:hidden}
+  /* About Us — dark panel, blue subtitle, gold stats (his image) */
+  .about-wrap{background:linear-gradient(160deg,#3a3a3c,#232324 70%);color:#f5f5f5;border-radius:20px;padding:16px 18px 20px;margin:0 -4px;position:relative;overflow:hidden}
+  .about-nav{display:flex;align-items:center;gap:10px;border:1px solid #555;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:700;color:#ddd;flex-wrap:wrap}
+  .about-nav .dot{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe27a,#f5b301);flex:0 0 16px}
+  .about-nav .sp{flex:1}
+  .about-nav .signup{background:#f7c948;color:#111;border-radius:5px;padding:5px 12px;font-weight:850}
+  .about-wrap h4{margin:26px 0 0;font-size:40px;font-weight:850;letter-spacing:-.8px;line-height:1.1}
+  .about-wrap .kicker{color:#2ea3e8;font-size:16px;font-weight:800;margin:10px 0 0}
+  .about-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);gap:16px;margin-top:14px;align-items:start;position:relative;z-index:1}
+  .about-cols p{margin:0;font-size:14.5px;line-height:1.75;color:#e8e8e8}
+  .about-photo{background:linear-gradient(150deg,#fdf6e3,#f3e2b3);border-radius:6px;padding:22px 10px;text-align:center;font-size:52px;line-height:1.3;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .about-photo .cap{display:block;font-size:12px;font-weight:800;color:#6b5a2a;margin-top:8px;font-family:"Cairo",sans-serif}
+  .coin{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a3,#f5b301 65%,#c98a00);opacity:.9;z-index:0}
+  .coin.c1{width:74px;height:74px;right:26px;bottom:118px}
+  .coin.c2{width:44px;height:44px;right:110px;bottom:96px}
+  .about-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:30px;position:relative;z-index:1}
+  .about-stats .st{text-align:center;padding:0 6px}
+  .about-stats .st+.st{border-left:1px solid #555}
+  .about-stats .st span{display:block;font-size:11.5px;font-weight:700;color:#ccc;line-height:1.4}
+  .about-stats .st b{display:block;font-size:27px;font-weight:850;color:#f7c948;margin-top:5px;letter-spacing:.5px}
+  /* Blog — Arabic blog layout (his image): article card + recent posts sidebar */
+  .blog-wrap{direction:rtl;background:#f4f6f8;border-radius:20px;padding:0 0 16px;margin:0 -4px;overflow:hidden;font-family:"Cairo",sans-serif;color:#222}
+  .blog-head{background:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #e6ebef}
+  .blog-logo{font-weight:900;color:#0b3b5e;font-size:16px}
+  .blog-logo small{display:block;font-size:10.5px;color:#7a8a96;font-weight:700}
+  .blog-social{margin-inline-start:auto;display:flex;gap:6px}
+  .blog-social i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-style:normal;font-weight:900}
+  .blog-nav{background:#fff;padding:9px 16px;display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:#44555f;border-bottom:1px solid #e6ebef}
+  .blog-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);gap:14px;padding:16px 14px 0;align-items:start}
+  .blog-article{background:#fff;border:1px solid #e6ebef;border-radius:10px;padding:16px;box-shadow:0 6px 18px rgba(20,40,60,.05)}
+  .blog-article .row{display:flex;gap:14px;align-items:flex-start}
+  .blog-article h6{margin:0;font-size:19px;font-weight:900;line-height:1.6;color:#1c2b36;flex:1;min-width:0}
+  .blog-thumb{flex:0 0 92px;height:92px;border-radius:8px;display:grid;place-items:center;font-size:42px;background:linear-gradient(140deg,#f59e0b 55%,#0b3b5e 55.2%);color:#fff}
+  .blog-thumb.t2{background:linear-gradient(140deg,#0e7490 55%,#f7c948 55.2%)}
+  .blog-article .meta{font-size:11.5px;color:#8a99a5;font-weight:700;margin-top:10px}
+  .blog-article p{margin:10px 0 0;font-size:14px;line-height:1.95;color:#4a5a66}
+  .blog-article .more{margin-top:14px;border:0;border-radius:6px;padding:10px 22px;background:#14202b;color:#fff;font:inherit;font-size:13.5px;font-weight:850;min-height:42px}
+  .blog-side{background:#fff;border:1px solid #e6ebef;border-radius:10px;padding:14px}
+  .blog-side h6{margin:0 0 6px;font-size:16px;font-weight:900;color:#1c2b36;border-bottom:2px solid #f0f3f5;padding-bottom:9px}
+  .blog-side .item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f0f3f5;align-items:center}
+  .blog-side .item:last-child{border-bottom:0}
+  .blog-side .th{flex:0 0 46px;height:46px;border-radius:7px;display:grid;place-items:center;font-size:22px;color:#fff;background:linear-gradient(140deg,#f59e0b,#0b3b5e)}
+  .blog-side .item b{display:block;font-size:13px;line-height:1.6;color:#24333f;min-width:0}
+  .blog-side .item span{font-size:11px;color:#8a99a5;font-weight:700}
+  /* Gallery — Discover (his image) refined */
+  .discover{background:linear-gradient(180deg,#f8f2e4,#f3ecdb);border-radius:24px;box-shadow:0 14px 32px rgba(80,60,20,.12)}
+  .disc-side{background:#fff;border-radius:18px;padding:14px 10px;align-self:start;box-shadow:0 8px 22px rgba(80,60,20,.08)}
+  .disc-side .brand{font-size:13px}
+  .disc-head{display:flex;align-items:center;gap:10px}
+  .disc-head h4{flex:1;min-width:0}
+  .disc-user{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:#4a463c;white-space:nowrap}
+  .disc-user .av{width:28px;height:28px;border-radius:50%;background:#123c33;color:#f3e9cf;display:grid;place-items:center;font-size:13px}
+  .disc-search{background:#fff;border:1px solid #e8dfca;border-radius:14px;padding:5px;align-items:center}
+  .disc-search .cats{font-size:11.5px;font-weight:800;color:#6b6350;padding:0 8px;white-space:nowrap;border-left:1px solid #eee3cb}
+  .disc-search input{border:0;background:transparent}
+  .disc-search button{border-radius:10px;padding:10px 14px}
+  .cover-item img,.css-cover{border-radius:6px}
+  .cat-item .box{border-radius:18px;box-shadow:0 8px 18px rgba(80,60,20,.08)}
+  /* Contact Us — dark scenic panel, orange accents (his image) */
+  .contact-wrap{background:linear-gradient(180deg,#5a4a42 0%,#3d3230 46%,#241d1c 100%);color:#f5efe9;border-radius:20px;padding:22px 18px 0;margin:0 -4px;overflow:hidden;position:relative}
+  .contact-wrap::before{content:"";position:absolute;left:0;right:0;bottom:118px;height:150px;background:linear-gradient(160deg,transparent 49%,rgba(20,14,12,.55) 50%),linear-gradient(200deg,transparent 49%,rgba(20,14,12,.7) 50%);pointer-events:none}
+  .contact-head{position:relative;z-index:1}
+  .contact-head h4{color:#f08c1e;font-size:34px}
+  .contact-head p{color:#e8ddd2;max-width:430px;margin-left:auto;margin-right:auto}
+  .contact-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;margin-top:22px;position:relative;z-index:1;align-items:start}
+  .contact-info{margin-top:6px}
+  .c-item .ic{background:#fff;color:#222;border:0}
+  .c-item b{color:#f08c1e!important;font-size:17px}
+  .c-item span{color:#f0e7dc}
+  .send-card{margin-top:0;border-radius:8px;padding:22px 20px}
+  .send-card h5{color:#f08c1e;font-size:24px}
+  .send-card label{color:#f08c1e}
+  .social-row button{border:0;color:#fff}
+  .social-row button[data-social="Facebook"]{background:#1877f2}
+  .social-row button[data-social="Twitter"]{background:#1da1f2}
+  .social-row button[data-social="Instagram"]{background:linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)}
+  .social-row button[data-social="YouTube"]{background:#ff0000}
+  .contact-foot{position:relative;z-index:1;margin:26px -18px 0;background:rgba(12,9,8,.72);padding:20px 18px 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:left}
+  .contact-foot h6{margin:0 0 9px;font-size:15px;font-weight:850;color:#fff}
+  .contact-foot h6 .o{color:#f08c1e}
+  .contact-foot p,.contact-foot li{font-size:12px;line-height:1.75;color:#cfc4b8}
+  .contact-foot ul{margin:0;padding:0;list-style:none}
+  .contact-foot .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .contact-foot .mini i{height:44px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:20px;background:linear-gradient(150deg,#7c4a21,#3d3230)}
+  @media(max-width:560px){
+    .about-cols,.blog-grid,.contact-cols{grid-template-columns:minmax(0,1fr)}
+    .about-wrap h4{font-size:34px}
+    .coin.c1{bottom:auto;top:150px;right:14px;width:52px;height:52px}
+    .coin.c2{display:none}
+    .about-stats .st b{font-size:21px}
+    .contact-foot{grid-template-columns:minmax(0,1fr)}
+    .disc-user .nm{display:none}
+  }
+
+  /* Image Gallery — strong portrait layout, no horizontal scrolling */
+  .discover{max-width:100%;overflow:hidden}
+  .disc-main{min-width:0;overflow:hidden}
+  .disc-search{max-width:100%}
+  .disc-search input{min-width:0;width:100%}
+  .disc-search button{flex:0 0 auto}
+  .cover-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;overflow:visible;padding:2px 0 4px}
+  .cover-item{flex:none;min-width:0}
+  .cover-item img,.css-cover{width:100%;height:auto;aspect-ratio:2/3}
+  .cover-item .t{min-height:34px;display:flex;align-items:flex-start;justify-content:center}
+  .cat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;overflow:visible;padding:2px 0 4px}
+  .cat-item{flex:none;min-width:0}
+  .cat-item .box{height:74px}
+  .disc-side button{min-width:0}
+  .disc-side button span:last-child{overflow-wrap:break-word}
+  @media(max-width:430px){
+    .discover{grid-template-columns:64px minmax(0,1fr);gap:9px;padding:12px 9px}
+    .disc-side{padding:12px 7px}
+    .disc-side .brand{font-size:11px}
+    .disc-side button{font-size:10.5px;padding:8px 3px;gap:4px}
+    .disc-side .dot{width:18px;height:18px;flex-basis:18px;font-size:10px}
+    .disc-search .cats{display:none}
+    .disc-search button{padding:10px 11px}
+    .cover-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+    .cat-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .cat-item .box{height:62px;font-size:28px}
+  }
+
+  @media(max-width:430px){
+    .disc-side button{flex-direction:column;justify-content:center;text-align:center;gap:3px;padding:8px 2px}
+    .disc-side .brand,.disc-side .menu-lbl{text-align:center}
+    .disc-sec h6{font-size:14.5px}
+    .disc-sec span{white-space:nowrap}
+  }
+
+  @media(max-width:560px){
+    .coin.c1{top:auto;bottom:96px;right:10px;width:40px;height:40px;opacity:.55}
+    .blog-thumb{flex-basis:74px;height:74px;font-size:34px}
+    .blog-article h6{font-size:17.5px}
+  }
+
 </style>
 </head>
 <body>
@@ -1117,16 +1316,20 @@ body{padding-top:var(--ma-h,150px)}
                   </section>
 
                   <section class="site-page" data-panel="about">
-                    <div class="about-hero">
-                      <p class="kicker">Safe, friendly and inspiring platform</p>
+                    <div class="about-wrap">
+                      <div class="about-nav"><span class="dot"></span><span>Our Pages ▾</span><span>Books ▾</span><span>Contact</span><span class="sp"></span><span>Login</span><span class="signup">Sign up</span></div>
                       <h4>About Us</h4>
-                      <p class="lead" style="margin-top:12px">School Read Club is a reading project by students, for students. We believe that a good book can change the way we think, so we meet every week to share book reviews, recommend reads, and join discussions that spark important conversations.</p>
-                    </div>
-                    <div class="about-art" aria-hidden="true">📚 📖 ✨<span class="cap">Our club library — books, ideas and friends</span></div>
-                    <div class="stat-row">
-                      <div class="stat"><b>200+</b><span>Number of Members</span></div>
-                      <div class="stat"><b>2024</b><span>Established Year</span></div>
-                      <div class="stat"><b>350</b><span>Number of Reviews</span></div>
+                      <p class="kicker">Safe, friendly and inspiring platform</p>
+                      <div class="about-cols">
+                        <p>School Read Club is a reading project by students, for students. We believe that a good book can change the way we think, so we meet every week to share book reviews, recommend reads, and join discussions that spark important conversations.</p>
+                        <div class="about-photo" aria-hidden="true">📚 📖<span class="cap">مكتبة النادي — كتب وأفكار وأصدقاء</span></div>
+                      </div>
+                      <span class="coin c1" aria-hidden="true"></span><span class="coin c2" aria-hidden="true"></span>
+                      <div class="about-stats">
+                        <div class="st"><span>Number of Reviews</span><b>350</b></div>
+                        <div class="st"><span>Established Year</span><b>2024</b></div>
+                        <div class="st"><span>Number of Members</span><b>200+</b></div>
+                      </div>
                     </div>
                   </section>
 
@@ -1142,27 +1345,35 @@ body{padding-top:var(--ma-h,150px)}
                   </section>
 
                   <section class="site-page" data-panel="blog">
-                    <h5 class="sec" style="margin-top:6px">Blog / Articles</h5>
-                    <p class="lead">A place to share your ideas — articles and reviews written by our members.</p>
-                    <article class="blog-post">
-                      <div class="meta">📅 15 August · ✍️ Club Members · 💬 12 comments</div>
-                      <h6>Why Reading Every Day Makes You Smarter</h6>
-                      <p>Reading for only 20 minutes a day improves your vocabulary, your focus, and your imagination. Here is how our club members built the habit step by step…</p>
-                      <button class="more" type="button">Read More</button>
-                    </article>
-                    <article class="blog-post">
-                      <div class="meta">📅 8 August · ✍️ Reading Team · 💬 8 comments</div>
-                      <h6>5 Books Every Middle School Student Should Read</h6>
-                      <p>From stories of knowledge to morning and evening supplications, these five books changed the way our members think about learning…</p>
-                      <button class="more" type="button">Read More</button>
-                    </article>
-                    <div class="recent-box">
-                      <h6>Recent Posts · المشاركات الأخيرة</h6>
-                      <ul>
-                        <li>How to Choose Your Next Book<span>2 days ago</span></li>
-                        <li>Our Visit to the School Library<span>1 week ago</span></li>
-                        <li>Reading Challenge Winners<span>2 weeks ago</span></li>
-                      </ul>
+                    <div class="blog-wrap">
+                      <div class="blog-head">
+                        <div class="blog-logo">نادي القراءة المدرسي<small>School Read Club — مدونة الأعضاء</small></div>
+                        <div class="blog-social"><i style="background:#1877f2">f</i><i style="background:#1da1f2">𝕏</i><i style="background:linear-gradient(45deg,#f59e0b,#ec4899)">◎</i><i style="background:#ff0000">▶</i></div>
+                      </div>
+                      <nav class="blog-nav"><span>الرئيسية</span><span>المشاركات الأخيرة</span><span>مراجعات الكتب</span><span>التصنيفات</span><span>اتصل بنا</span></nav>
+                      <div class="blog-grid">
+                        <div>
+                          <article class="blog-article">
+                            <div class="row"><h6>ليه القراءة كل يوم بتخليك أذكى؟</h6><div class="blog-thumb" aria-hidden="true">📖</div></div>
+                            <div class="meta">📅 15 أغسطس · ✍️ أعضاء النادي · 💬 12 تعليق</div>
+                            <p>القراءة 20 دقيقة بس كل يوم بتزوّد حصيلتك اللغوية وتركيزك وخيالك. دي خطوات أعضاء النادي لبناء عادة القراءة خطوة بخطوة…</p>
+                            <button class="more" type="button">أكمل القراءة</button>
+                          </article>
+                          <article class="blog-article" style="margin-top:14px">
+                            <div class="row"><h6>5 كتب لازم كل طالب إعدادي يقراها</h6><div class="blog-thumb t2" aria-hidden="true">📚</div></div>
+                            <div class="meta">📅 8 أغسطس · ✍️ فريق القراءة · 💬 8 تعليقات</div>
+                            <p>من فضل العلم وأذكار الصباح والمساء لكتب ابن القيم وابن تيمية، خمسة كتب غيّرت طريقة تفكير أعضاء النادي في طلب العلم…</p>
+                            <button class="more" type="button">أكمل القراءة</button>
+                          </article>
+                        </div>
+                        <aside class="blog-side">
+                          <h6>المشاركات الأخيرة</h6>
+                          <div class="item"><span class="th">📘</span><div><b>ازاي تختار كتابك اللي جاي؟</b><span>منذ يومين</span></div></div>
+                          <div class="item"><span class="th">🏫</span><div><b>زيارتنا لمكتبة المدرسة</b><span>منذ أسبوع</span></div></div>
+                          <div class="item"><span class="th">🏆</span><div><b>الفايزين في تحدي القراءة</b><span>منذ أسبوعين</span></div></div>
+                          <div class="item"><span class="th">⭐</span><div><b>مراجعة كتاب فضل العلم</b><span>منذ 3 أسابيع</span></div></div>
+                        </aside>
+                      </div>
                     </div>
                   </section>
 
@@ -1183,9 +1394,9 @@ body{padding-top:var(--ma-h,150px)}
                         <button type="button"><span class="dot">⎋</span>Log out</button>
                       </aside>
                       <div class="disc-main">
-                        <h4>Discover</h4>
-                        <div class="disc-search">
-                          <input id="gallerySearch" type="search" placeholder="Find the book you like…" aria-label="ابحث عن كتاب">
+                        <div class="disc-head"><h4>Discover</h4><span class="disc-user"><span class="av">📚</span><span class="nm">Club Reader ▾</span></span></div>
+                        <div class="disc-search"><span class="cats">All Categories ▾</span>
+                          <input id="gallerySearch" type="search" placeholder="Find a book…" aria-label="ابحث عن كتاب">
                           <button type="button" id="gallerySearchBtn">Search</button>
                         </div>
                         <div class="disc-sec"><h6>Book Recommendation</h6><span>View all ›</span></div>
@@ -1236,31 +1447,39 @@ body{padding-top:var(--ma-h,150px)}
                     <div class="contact-wrap">
                       <div class="contact-head">
                         <h4>Contact Us</h4>
-                        <p>Ways to contact you — send us a message and join School Read Club.</p>
+                        <p>Ways to contact you — send us a message and join School Read Club, a place for middle school readers to share books and ideas.</p>
                       </div>
-                      <div class="contact-info">
-                        <div class="c-item"><span class="ic">📍</span><div><b>Address</b><span>School Library, Reading Club Room<br>Main School Building</span></div></div>
-                        <div class="c-item"><span class="ic">📞</span><div><b>Phone</b><span>0102 155 2958</span></div></div>
-                        <div class="c-item"><span class="ic">✉️</span><div><b>Email</b><span>school.read.club@example.com</span></div></div>
+                      <div class="contact-cols">
+                        <div>
+                          <div class="contact-info">
+                            <div class="c-item"><span class="ic">📍</span><div><b>Address</b><span>School Library, Reading Club Room<br>Main School Building</span></div></div>
+                            <div class="c-item"><span class="ic">📞</span><div><b>Phone</b><span>0102 155 2958</span></div></div>
+                            <div class="c-item"><span class="ic">✉️</span><div><b>Email</b><span>school.read.club@example.com</span></div></div>
+                          </div>
+                          <div class="social-row" aria-label="روابط التواصل الاجتماعي">
+                            <button type="button" data-social="Facebook" aria-label="فيسبوك">f</button>
+                            <button type="button" data-social="Twitter" aria-label="تويتر">𝕏</button>
+                            <button type="button" data-social="Instagram" aria-label="إنستجرام">◎</button>
+                            <button type="button" data-social="YouTube" aria-label="يوتيوب">▶</button>
+                          </div>
+                        </div>
+                        <form class="send-card" id="sendForm">
+                          <h5>Send Message</h5>
+                          <label for="sendName">Full Name</label>
+                          <input id="sendName" type="text" autocomplete="off" placeholder="Your name">
+                          <label for="sendEmail">Email</label>
+                          <input id="sendEmail" type="email" autocomplete="off" placeholder="Your email">
+                          <label for="sendText">Type Your Message…</label>
+                          <textarea id="sendText" rows="2" placeholder="I want to join the reading club…"></textarea>
+                          <button class="send-btn" type="submit">Send</button>
+                          <p class="send-msg" id="sendMsg" role="status"></p>
+                        </form>
                       </div>
-                      <div class="social-row" aria-label="روابط التواصل الاجتماعي">
-                        <button type="button" data-social="Facebook" aria-label="فيسبوك">f</button>
-                        <button type="button" data-social="Twitter" aria-label="تويتر">𝕏</button>
-                        <button type="button" data-social="Instagram" aria-label="إنستجرام">◎</button>
-                        <button type="button" data-social="YouTube" aria-label="يوتيوب">▶</button>
+                      <div class="contact-foot">
+                        <div><h6><span class="o">School</span> Read Club</h6><p>A book club by students, for students. Read, review, and connect with friends who love books.</p></div>
+                        <div><h6>Contact Info</h6><ul><li>📞 0102 155 2958</li><li>📍 School Library, Main Building</li><li>🕐 Mon – Sat 8.00 – 18.00 · Sunday CLOSED</li></ul></div>
+                        <div><h6>Recent Books</h6><div class="mini"><i>📘</i><i>📗</i><i>📕</i><i>📙</i><i>📚</i><i>📖</i></div></div>
                       </div>
-                      <form class="send-card" id="sendForm">
-                        <h5>Send Message</h5>
-                        <label for="sendName">Full Name</label>
-                        <input id="sendName" type="text" autocomplete="off" placeholder="Your name">
-                        <label for="sendEmail">Email</label>
-                        <input id="sendEmail" type="email" autocomplete="off" placeholder="Your email">
-                        <label for="sendText">Type Your Message…</label>
-                        <textarea id="sendText" rows="2" placeholder="I want to join the reading club…"></textarea>
-                        <button class="send-btn" type="submit">Send</button>
-                        <p class="send-msg" id="sendMsg" role="status"></p>
-                      </form>
-                      <div class="site-foot">School Read Club · Read, Review, Connect<br>Mon – Sat 8.00 – 18.00 · Sunday CLOSED</div>
                     </div>
                   </section>
                 </div>
