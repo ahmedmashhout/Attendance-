@@ -445,6 +445,39 @@ body{padding-top:var(--ma-h,150px)}
     .kimmy-foot{font-size:11.5px}
   }
 
+
+  /* confirmation window (Ahmed's real Wegic screenshot) */
+  .confirm{display:none;direction:ltr;text-align:left;color:#111;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;padding:14px 18px 12px;min-height:100%}
+  .confirm.show{display:block;animation:rise .4s ease}
+  .confirm-top{display:flex;align-items:center;gap:9px;margin:0 0 26px}
+  .confirm-logo{width:42px;height:42px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:24px;font-style:italic;font-weight:800;font-family:Georgia,serif;flex:0 0 42px}
+  .confirm-project{font-size:19px;font-weight:650;letter-spacing:-.3px;white-space:nowrap}
+  .confirm-login{margin-left:auto;border:1px solid #eee9e3;background:#fff;color:#111;border-radius:999px;padding:10px 15px;font:inherit;font-size:15.5px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px rgba(60,50,40,.05)}
+  .confirm-bubble{background:#f1efec;border-radius:22px;border-bottom-left-radius:6px;padding:26px 24px 24px;margin:0 14px 0 26px;font-size:18.5px;line-height:1.5;letter-spacing:-.2px}
+  .confirm-bubble p{margin:0}
+  .confirm-bubble ul{margin:20px 0 22px;padding-left:24px}
+  .confirm-bubble li{margin:0 0 18px;padding-left:4px}
+  .confirm-bubble li:last-child{margin-bottom:0}
+  .confirm-bubble .q{font-weight:750}
+  .confirm-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:24px}
+  .confirm-action{border:1px solid #eee9e3;background:#fff;color:#333;border-radius:15px;padding:15px 18px;font:inherit;font-size:17px;font-weight:550;box-shadow:0 3px 10px rgba(60,50,40,.05);text-align:left}
+  .confirm-action:active{transform:scale(.98);background:#f7f5f2}
+  .confirm-composer{margin-top:16px}
+  .confirm .kimmy-foot{margin-top:11px}
+  @media(max-width:520px){
+    .confirm{padding:12px 14px 12px}
+    .confirm-project{font-size:17.5px}
+    .confirm-login{font-size:14px;padding:9px 12px}
+    .confirm-bubble{margin:0 6px 0 16px;padding:22px 19px 20px;font-size:17px}
+    .confirm-action{font-size:16px;padding:14px 16px}
+  }
+  @media(max-width:360px){
+    .confirm-project{font-size:16px}
+    .confirm-login{font-size:13px;padding:8px 10px}
+    .confirm-bubble{font-size:15.8px;margin-left:8px}
+    .confirm-action{font-size:15px}
+  }
+
   .copy-prompt-card{display:none;width:min(400px,100%);margin-top:14px;background:#fff;border:1.5px solid #bfe7e2;border-radius:18px;padding:16px;box-shadow:0 10px 24px rgba(6,56,74,.08);text-align:right}
   .copy-prompt-card.show{display:block;animation:rise .4s ease}
   .copy-prompt-card h3{margin:0 0 6px;font-size:17.5px;font-weight:900;color:#06384a}
@@ -555,6 +588,7 @@ body{padding-top:var(--ma-h,150px)}
           <li data-step="type" hidden><span class="n">7</span><span>حدّد نوع الموقع أو اختر من اختيارات <span class="term">Kimmy</span></span></li>
           <li data-step="prompt" hidden><span class="n">8</span><span>اكتب أمر <span class="term">Prompt</span> واضح ومحدد في خانة الكتابة</span></li>
           <li data-step="send" hidden><span class="n">9</span><span>اضغط سهم الإرسال عشان <span class="term">Kimmy</span> تبدأ</span></li>
+          <li data-step="confirm" hidden><span class="n">10</span><span>راجع ملخص المشروع واضغط <span class="term">Looks great, continue!</span> لو تمام</span></li>
         </ul>
         <button class="fill-demo" id="fillDemo" type="button">املأ لي بيانات تجريبية جاهزة</button>
         <p class="hint">أو اكتب البيانات بنفسك في الشاشة، وده الأفضل عشان تتدرب بإيدك.</p>
@@ -699,6 +733,43 @@ body{padding-top:var(--ma-h,150px)}
                 </form>
                 <p class="prompt-msg" id="promptMsg" role="status"></p>
                 <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 100</span></div>
+              </div>
+
+
+              <div class="confirm" id="confirmBox">
+                <div class="confirm-top">
+                  <span class="confirm-logo">w</span>
+                  <span class="confirm-project">School Read Club</span>
+                  <button class="confirm-login" id="confirmLogin" type="button">Log in / Sign up</button>
+                </div>
+                <div class="confirm-bubble">
+                  <p>Here is what we have confirmed so far:</p>
+                  <ul>
+                    <li><b>Project:</b> School Read Club</li>
+                    <li><b>Audience:</b> 13-year-old middle school students</li>
+                    <li><b>Primary Goal:</b> Share book reviews, recommend reads, and join discussions</li>
+                    <li><b>Materials:</b> Start with placeholders</li>
+                  </ul>
+                  <p class="q">Does this look good, or would you like to make any changes?</p>
+                </div>
+                <div class="confirm-actions">
+                  <button class="confirm-action" id="confirmContinue" type="button">Looks great, continue!</button>
+                  <button class="confirm-action" id="confirmAdjust" type="button">I&rsquo;d like to make adjustments</button>
+                </div>
+                <form class="prompt-composer confirm-composer" id="replyForm">
+                  <textarea id="replyInput" rows="2" placeholder="Reply or describe what you&rsquo;d like to change" aria-label="اكتب التعديل اللي عايزه"></textarea>
+                  <div class="prompt-tools">
+                    <button class="prompt-tool" id="replyPlus" type="button" aria-label="إضافة">+</button>
+                    <button class="prompt-tool" id="replyMic" type="button" aria-label="إدخال صوتي" style="margin-left:auto">
+                      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>
+                    </button>
+                    <button class="prompt-send" id="replySend" type="submit" aria-label="إرسال الرد">
+                      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                    </button>
+                  </div>
+                </form>
+                <p class="prompt-msg" id="replyMsg" role="status"></p>
+                <div class="kimmy-foot"><span>Sign in to unlock more features.</span><span>Credits left: 96</span></div>
               </div>
 
               <div class="type-success" id="typeSuccess">
@@ -936,11 +1007,11 @@ body{padding-top:var(--ma-h,150px)}
     document.getElementById('magicBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('magic-mode');
     document.getElementById('buildingBox').classList.remove('show');
     document.getElementById('kimmyBox').classList.remove('show');document.getElementById('wegicScreen').classList.remove('type-mode');document.getElementById('copyPromptCard').classList.remove('show');document.getElementById('importantNote').classList.remove('show');
-    document.getElementById('kimmyMain').style.display='';document.getElementById('typeSuccess').classList.remove('show');
+    document.getElementById('kimmyMain').style.display='';document.getElementById('typeSuccess').classList.remove('show');document.getElementById('confirmBox').classList.remove('show');document.getElementById('replyInput').value='';document.getElementById('replySend').classList.remove('ready');document.getElementById('replyMsg').classList.remove('show');
     document.getElementById('promptInput').value='';document.getElementById('promptSend').classList.remove('ready');
     document.getElementById('promptMsg').classList.remove('show');
     document.querySelectorAll('.kimmy-option').forEach(function(b){b.classList.remove('selected')});
-    document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"]').forEach(function(li){li.hidden=true});
+    document.querySelectorAll('#tracker li[data-step="type"],#tracker li[data-step="prompt"],#tracker li[data-step="send"],#tracker li[data-step="confirm"]').forEach(function(li){li.hidden=true});
     document.getElementById('stepChip').textContent='الخطوة ١';
     document.getElementById('stepTitle').removeAttribute('dir');document.getElementById('stepTitle').textContent='إنشاء حساب على Wegic';
     document.getElementById('stepSubtitle').textContent='Create an Account on Wegic';
@@ -1015,6 +1086,9 @@ body{padding-top:var(--ma-h,150px)}
     document.querySelectorAll('.kimmy-option').forEach(function(b){b.classList.remove('selected')});
     refreshPrompt();
   });
+  promptInput.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();document.getElementById('promptForm').requestSubmit();}
+  });
   promptInput.addEventListener('focus',function(){setTracker(promptInput.value.trim()&&promptIsSpecific()?'send':'prompt');});
   document.querySelectorAll('.kimmy-option').forEach(function(btn){
     btn.addEventListener('click',function(){
@@ -1059,14 +1133,15 @@ body{padding-top:var(--ma-h,150px)}
     promptMsg.classList.remove('show');
     document.getElementById('promptResult').textContent=promptInput.value.trim();
     document.getElementById('kimmyMain').style.display='none';
-    document.getElementById('typeSuccess').classList.add('show');
-    setTracker('send');
-    document.querySelectorAll('#tracker li').forEach(function(li){if(!li.hidden){li.classList.remove('active');li.classList.add('done');li.querySelector('.n').textContent='✓';}});
-    document.getElementById('progressFill').style.width='48%';
-    document.getElementById('progressPct').textContent='٪٤٨';
-    document.getElementById('progressLabel').textContent='أكملت تحديد نوع الموقع وكتابة Prompt ✓';
-    showToast('Great! Kimmy understood your website type — ممتاز يا بطل.');
-    document.getElementById('typeSuccess').scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('confirmBox').classList.add('show');
+    document.querySelector('#tracker li[data-step="confirm"]').hidden=false;
+    setTracker('confirm');
+    document.getElementById('progressFill').style.width='54%';
+    document.getElementById('progressPct').textContent='٪٥٤';
+    document.getElementById('progressLabel').textContent='راجع ملخص المشروع مع Kimmy';
+    document.querySelector('.phone-caption').innerHTML='محاكاة واقعية لنافذة تأكيد <span class="term">Kimmy</span> في موقع <span class="term">wegic.ai</span> — راجع الملخص واختار.';
+    showToast('Here is what we have confirmed so far — راجع ملخص المشروع واضغط Looks great, continue! لو تمام.');
+    document.getElementById('confirmBox').scrollIntoView({behavior:'smooth',block:'center'});
   });
   document.getElementById('editPromptBtn').addEventListener('click',function(){
     document.getElementById('typeSuccess').classList.remove('show');
@@ -1074,6 +1149,58 @@ body{padding-top:var(--ma-h,150px)}
     setTracker('prompt');refreshPrompt();promptInput.focus();
   });
 
+
+
+  var replyInput=document.getElementById('replyInput');
+  var replySend=document.getElementById('replySend');
+  var replyMsg=document.getElementById('replyMsg');
+  replyInput.addEventListener('input',function(){
+    replyMsg.classList.remove('show');
+    replySend.classList.toggle('ready',replyInput.value.trim()!=='');
+  });
+  replyInput.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();document.getElementById('replyForm').requestSubmit();}
+  });
+  document.getElementById('confirmLogin').addEventListener('click',function(){
+    showToast('إنت مسجل حسابك التجريبي أصلًا يا بطل. راجع ملخص المشروع وكمل من الزرارين اللي تحت.');
+  });
+  document.getElementById('confirmContinue').addEventListener('click',function(){
+    document.getElementById('confirmBox').classList.remove('show');
+    document.getElementById('typeSuccess').classList.add('show');
+    document.querySelectorAll('#tracker li').forEach(function(li){if(!li.hidden){li.classList.remove('active');li.classList.add('done');li.querySelector('.n').textContent='✓';}});
+    document.getElementById('progressFill').style.width='60%';
+    document.getElementById('progressPct').textContent='٪٦٠';
+    document.getElementById('progressLabel').textContent='أكملت تأكيد ملخص المشروع ✓';
+    showToast('Looks great, continue! — ممتاز يا بطل، أكدت ملخص المشروع.');
+    document.getElementById('typeSuccess').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  document.getElementById('confirmAdjust').addEventListener('click',function(){
+    showToast('اكتب التعديل اللي عايزه في خانة الرد تحت، وبعدين اضغط سهم الإرسال.');
+    replyInput.focus();
+    replyInput.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  document.getElementById('replyPlus').addEventListener('click',function(){
+    showToast('زرار + في الموقع الحقيقي بيضيف صور أو ملفات تساعد Kimmy في التعديل.');
+  });
+  document.getElementById('replyMic').addEventListener('click',function(){
+    showToast('الميكروفون في الموقع الحقيقي بيخليك تقول التعديل بصوتك. في التدريب ده اكتبه بإيدك.');
+    replyInput.focus();
+  });
+  document.getElementById('replyForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    if(replyInput.value.trim()===''){
+      replyMsg.textContent='اكتب التعديل اللي عايزه الأول، أو اضغط Looks great, continue! لو الملخص تمام.';
+      replyMsg.classList.add('show');replyInput.focus();return;
+    }
+    replyMsg.classList.remove('show');
+    document.getElementById('confirmBox').classList.remove('show');
+    document.getElementById('kimmyMain').style.display='';
+    setTracker('prompt');refreshPrompt();
+    showToast('تمام، رجعنا لخانة الأوامر. عدّل الأمر على حسب التعديل اللي كتبته: '+replyInput.value.trim());
+    replyInput.value='';replySend.classList.remove('ready');
+    promptInput.focus();
+    document.getElementById('kimmyMain').scrollIntoView({behavior:'smooth',block:'center'});
+  });
 
   document.getElementById('copyPromptBtn').addEventListener('click',function(){
     var btn=this;var text=document.getElementById('copyPromptText').textContent.trim();
