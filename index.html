@@ -6098,7 +6098,6 @@ function dueInfoOf(st){
   var ci = cycleInfo(st), price = priceOf(st), len = ci.len || 8;
   var cycles = Math.floor(ci.done/len);
   var amount = Math.round(ci.done * (len>0 ? price/len : 0));
-  if(ci.remainder && cycles===0) amount = price;
   return {ci:ci, price:price, cycles:cycles, amount:amount, due:!!ci.due};
 }
 function dueAmountOf(st){ var d=dueInfoOf(st); return d.due?d.amount:0; }
@@ -6326,7 +6325,7 @@ function editPaySheet(pid){
     var dt=document.getElementById('epDate').value||p.date||TODAY;
     var att=ci0.att, dW=Math.max(0,base), outP=Math.max(0,dW-att.length), cov=Math.max(0,n-outP), start=Math.max(0,att.length-dW);
     var first=cov?att[start]:null, last=cov?att[Math.min(att.length-1,start+cov-1)]:null;
-    var np=Object.assign({},p,{amount:amt,date:dt,sessions:n,len:len,dueRemainder:(dW>=len&&n<len)?Math.max(0,dW-n):0,from:first?first.date:'',to:last?last.date:''});
+    var np=Object.assign({},p,{amount:amt,date:dt,sessions:n,len:len,dueRemainder:(dW>=len&&dW-n>0)?Math.max(0,dW-n):0,from:first?first.date:'',to:last?last.date:''});
     var payments=S.payments.map(function(x){return x.id===pid?np:x;});
     try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{payments:payments})));}
     catch(e){toast('مش قادر أحفظ التعديل. جرّب تاني بعد ما تفضّي مساحة.');return false;}
@@ -6346,7 +6345,8 @@ function paySheet(sid){
   /* ممكن يدفع الدورة كلها قبل ما تقفل بحصتين — الدفعة بتتحفظ والدورة الحالية بتكمل لحد آخرها */
   var early=ci.done<ci.len && ci.done>=ci.len-2;
   var maxN=early?Math.max(ci.done,ci.len):ci.done;
-  var defN=early?ci.len:ci.done;
+  /* الدفعة الافتراضية دورة شهر واحدة بسعرها المسجل، والباقي يظهر بعدها: مستحق 250 يدفع 200 ثم 50 */
+  var defN=Math.min(ci.len,maxN);
   var dueLine=ci.due?'<div style="margin-top:4px;color:#fcd34d;font-weight:700">المستحق: '+(di.amount>0?money(di.amount)+' جنيه'+(ci.done>ci.len?' ('+sessMonths(ci.done,ci.len)+')':''):'دورة بدون سعر محدد')+'</div>':'';
   var body='<div style="font-size:12.5px;color:var(--mut);margin-bottom:10px;line-height:1.8">'
     + esc(st.name)+' · '+esc(gName(st.groupId))+'<br>'+cycleText(ci)+dueLine+'</div>'
@@ -6355,7 +6355,7 @@ function paySheet(sid){
     + '<div class="field"><label for="paySessions">عدد الحصص اللي بتقفلها الدفعة</label><input id="paySessions" type="number" inputmode="numeric" min="1" step="1" max="'+maxN+'" value="'+defN+'">'
     + '<div class="hint">أقصى عدد: '+sessMonths(maxN,ci.len)+(early?' — تقدر تدفع الدورة كاملة قبل ما تقفل بحصتين':'')+'</div></div>'
     + '<div class="field"><label for="payAmt">المبلغ المحصل</label><input id="payAmt" type="number" inputmode="decimal" min="0" step="any" value="'+(pr>0?Math.round(defN*pr/ci.len):'')+'" placeholder="اكتب المبلغ اللي قبضته">'
-    + '<div class="hint">سعر الدورة الواحدة: '+money(pr)+' جنيه</div></div>'
+    + '<div class="hint">سعر الدورة الواحدة: '+money(pr)+' جنيه — الدفعة الافتراضية دورة شهر واحدة، والباقي يظهر بعدها</div></div>'
     + '<div class="field"><label for="payDate">تاريخ الدفع</label><input id="payDate" type="date" value="'+TODAY+'"></div>'
     + '<div id="payPreview" class="hint" aria-live="polite"></div>';
   openSheet({title:'تسجيل دفع',body:body,okText:'تسجيل الدفع',onOk:function(){
@@ -6369,7 +6369,7 @@ function paySheet(sid){
     var start=Math.max(0,live.att.length-live.done), first=coveredApp?live.att[start]:null;
     var last=coveredApp?live.att[Math.min(live.att.length-1,start+coveredApp-1)]:null;
     var p={id:uid('p'),studentId:sid,groupId:st.groupId,amount:amt,date:dt,sessions:n,len:live.len,
-      dueRemainder:(live.due&&n<live.len)?live.done-n:0,from:first?first.date:'',to:last?last.date:''};
+      dueRemainder:(live.due&&live.done-n>0)?live.done-n:0,from:first?first.date:'',to:last?last.date:''};
     var payments=(S.payments||[]).concat(p);
     try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{payments:payments})));}
     catch(e){toast('مش قادر أحفظ الدفعة. جرّب تاني بعد ما تفضّي مساحة.');return false;}
@@ -6382,7 +6382,7 @@ function paySheet(sid){
     var n=Number(qty.value), valid=Number.isSafeInteger(n)&&n>0&&n<=maxN, left=ci.done-n;
     var txt=valid?('دفعة '+sessMonths(n,ci.len)+' · '):('اكتب عدد حصص من 1 إلى '+ar(maxN));
     if(valid){
-      if(left>0) txt+='بعد الدفع: باقي '+sessMonths(left,ci.len)+((left>=ci.len||(ci.due&&n<ci.len))?' مستحقة':' في الدورة');
+      if(left>0) txt+='بعد الدفع: باقي '+sessMonths(left,ci.len)+((left>=ci.len||ci.due)?' مستحقة':' في الدورة');
       else if(left===0) txt+='بعد الدفع: الدورة دي مقفولة';
       else txt+='بعد الدفع: دفع مقدم '+sessMonths(-left,ci.len)+' — الدورة الحالية بتكمل لحد آخرها والعدّاد يصفر بعدها';
     }
@@ -8605,7 +8605,7 @@ function autoPubDiag(){
   var withResp = linked.filter(function(c){ return (c.rows || []).length; });
   var last = settings().autoPubLast;
   var bits = [];
-  bits.push('نسخة الإدارة: 30/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح + نشر حضور ودفع ولي الأمر تلقائيًا + مستحق الاشتراك بالحضور والغياب برّه الدورة + ملاحظة أكمل شهر ومستحق الدفع + عدّ الحصص الفاضلة لاستحقاق الدفع + تصليح مستحق الحضور وترتيب الأرقام وتنبيه ولي الأمر + نسخة احتياطية شاملة مشفرة على درايف + امتحانا المراجعة النهائية المجمعة خامسة وسادسة في الإدارة والمحتوى وإعلانهما + عدّاد ضغطات المذكرات والامتحانات + روابط عدّاد قصيرة وملزمة سادسة في ملزمات + مذكرة رابعة 10 امتحانات في ملزمات + إعلانات ملزمات الامتحانات للطباعة والحل على الورق وملزمة خامسة في ملزمات + تأكيد إضافة الطلبة الضيوف + شرح تانية إعدادي التفاعلي إنشاء موقع بالذكاء الاصطناعي في الدروس + تدريب Wegic العملي تانية إعدادي في الدروس + إعلان سادسة ملزمة وامتحان مجمع زي خامسة + المستحق بحسب الحصص الزيادة شهر وحصة 225)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
+  bits.push('نسخة الإدارة: 30/12 (فورم مستقل لكل امتحان + صفوف رابعة بتتكمل لوحدها + الرقم بينشر لصاحبه في أي مجموعة + فحص الأرقام المكررة + امتحان سادسة أنظمة التشغيل + درس سادسة الخامس في المحتوى + دروس المحتوى مترتبة + إعلانات الامتحانات في المحتوى + امتحان خامسة مشكلات الاتصال بالإنترنت وإعلانه + مذكرتا خامسة وسادسة في امتحانات عامة + توليد أكواد أولياء الأمور + أكواد أولياء الأمور حسب المجموعات + شاشة آخر الردود + إصلاح وصول الردود + تجميع تنبيه البوابة + إخفاء تنبيه الفورمات المؤرشفة + اختيار اليوم الواحد بس لأي يوم + تثبيت دورة جودى وريماس 4 وباقي اليومين 8 + امتحان عملي أولى وتانية إعدادي Word وPDF في اختبارات عامة + امتحانا العملي خاصين ومخفيين عن الطلاب + مذكرتا مراجعة العملي في ملزمات + مذكرتا مراجعة العملي على رابط المنصة + زر إعلان ترويجي 📣 في المحتوى + ملخص المراجعة النهائية رابعة في ملزمات + امتحانات مراجعة رابعة المفتوحة في اختبارات عامة + إعلان ملخص رابعة برابط الامتحان المفتوح + نشر حضور ودفع ولي الأمر تلقائيًا + مستحق الاشتراك بالحضور والغياب برّه الدورة + ملاحظة أكمل شهر ومستحق الدفع + عدّ الحصص الفاضلة لاستحقاق الدفع + تصليح مستحق الحضور وترتيب الأرقام وتنبيه ولي الأمر + نسخة احتياطية شاملة مشفرة على درايف + امتحانا المراجعة النهائية المجمعة خامسة وسادسة في الإدارة والمحتوى وإعلانهما + عدّاد ضغطات المذكرات والامتحانات + روابط عدّاد قصيرة وملزمة سادسة في ملزمات + مذكرة رابعة 10 امتحانات في ملزمات + إعلانات ملزمات الامتحانات للطباعة والحل على الورق وملزمة خامسة في ملزمات + تأكيد إضافة الطلبة الضيوف + شرح تانية إعدادي التفاعلي إنشاء موقع بالذكاء الاصطناعي في الدروس + تدريب Wegic العملي تانية إعدادي في الدروس + إعلان سادسة ملزمة وامتحان مجمع زي خامسة + المستحق بحسب الحصص الزيادة شهر وحصة 225 + مبلغ الدفع الافتراضي دورة الشهر ثم الباقي)' + ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? ' · شغال من اختصار الشاشة الرئيسية' : ''));
   bits.push('صفوف الامتحانات: ' + ar(rows.length) + ' · مربوطة بفورم: ' + ar(linked.length) + ' · فيها ردود منزّلة: ' + ar(withResp.length));
   bits.push('مفتاح قراءة الردود: ' + (gateReadKey() ? 'محفوظ ✓' : 'مش محفوظ ✗ — النشر واقف لحد ما يتحفظ'));
   bits.push('رابط ومفتاح النشر: ' + ((rvApiUrl() && rvApiToken()) ? 'متظبطين ✓' : 'مش متظبطين ✗ — النشر واقف'));
