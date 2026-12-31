@@ -2830,6 +2830,40 @@ function ctMigratePrep2WegicPractical(){
   if(changed && !ctStore(data)) return;
   ctMigMark(MIG);
 }
+
+/* ---------- تدريب Wegic: الدخول بالاسم والرقم + تثبيت في دروس تانية إعدادي ---------- */
+function ctMigratePrep2WegicGate(){
+  var MIG='prep2-t1-wegic-gate-name-number';
+  if(ctMigDone(MIG)) return;
+  var U='https://ahmedmashhout.github.io/Attendance-/prep2-wegic-practical-training.html';
+  var AD='🚀تحدّي إنشاء موقعك بالذكاء الاصطناعي للصف الثاني الإعدادي!\n\n'
+    + '‏ICT Prep 2 | Creating your website with the help of AI\n'
+    + 'جرّب بإيدك: أنشئ حساب على Wegic وابنِ موقعك خطوة بخطوة زي الكتاب؟ \n'
+    + '💻📱\n\n'
+    + '✅ تدريب عملي + محاكاة واقعية لشاشات موقع Wegic الحقيقي\n'
+    + '✅ سجّل الإيميل والباسورد التجريبي، وبعدين Start Now ثم Build Your Site\n\n'
+    + '1️⃣ ادخل من هنا:\n'
+    + U+'\n'
+    + '2️⃣ اكتب اسمك ورقم الطالب صح قبل ما تبدأ، ولو مش عارف رقمك اطلبه من المستر.\n'
+    + '3️⃣ خلصت؟ ابعت سكرين شوت بعد ما تضغط Build Your Site 📸\n\n'
+    + '💡 افهم، طبّق، ابتكر\n'
+    + '‏ᴍʀ ᴀʜᴍᴇᴅ ᴍᴀꜱʜʜᴏᴜᴛ ɪᴄᴛ & ᴘʀᴏɢʀᴀᴍᴍɪɴɴɢ\n'
+    + 'ابتدائي/إعدادي/ثانوى/عام ولغات';
+  var data=contentData(), changed=false, now=Date.now();
+  var item=null;
+  data.items.forEach(function(x){ if(String(x.url||'').trim().toLowerCase()===U) item=x; });
+  if(!item){
+    data.items.push({id:uid('ct'),grade:'تانية إعدادي',term:'1',lesson:'الدرس الرابع',type:'video',
+      title:'تدريب عملي Wegic — Creating your website with the help of AI',url:U,text:'',promo:AD,students:true,at:now});
+    changed=true;
+  }else{
+    if(item.grade!=='تانية إعدادي'||String(item.term)!=='1'||item.lesson!=='الدرس الرابع'||item.students!==true||item.promo!==AD){
+      item.grade='تانية إعدادي'; item.term='1'; item.lesson='الدرس الرابع'; item.students=true; item.promo=AD; changed=true;
+    }
+  }
+  if(changed && !ctStore(data)) return;
+  ctMigMark(MIG);
+}
 contentInit();
 ctMigrate();
 ctMigrateLessons();
@@ -2849,6 +2883,7 @@ ctMigrateFinalExams();
 ctMigrateGrade6PromoLikeGrade5();
 ctMigratePrep2AiWebsite();
 ctMigratePrep2WegicPractical();
+ctMigratePrep2WegicGate();
 document.addEventListener("input", function(e){
   if(e.target && e.target.id==="ctq"){
     CTQ=e.target.value;
