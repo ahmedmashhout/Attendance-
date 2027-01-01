@@ -1125,7 +1125,7 @@ var CT_SEED=[
   {id:'ct-seed-03',grade:'خامسة ابتدائي',term:'1',lesson:'الدرس 5',type:'exam',title:'الملفات الرقمية',url:'https://ahmedmashhout.github.io/grade5-tests/grade5-lesson5.html'},
   {id:'ct-seed-04',grade:'خامسة ابتدائي',term:'1',lesson:'الدرس 6',type:'exam',title:'مشاركة المعلومات و Excel',url:'https://ahmedmashhout.github.io/grade5-tests/'},
   {id:'ct-seed-05',grade:'سادسة ابتدائي',term:'1',lesson:'الوحدة 2 · الدرس 2',type:'exam',title:'حماية بياناتي الرقمية',url:'https://ahmedmashhout.github.io/grade6-tests/grade6-unit2-lesson2.html'},
-  {id:'ct-seed-06',grade:'سادسة ابتدائي',term:'1',lesson:'',type:'exam',title:'أنا مصمم ويب (HTML)',url:'https://ahmedmashhout.github.io/grade6-tests/'},
+  {id:'ct-seed-06',grade:'سادسة ابتدائي',term:'1',lesson:'',type:'exam',title:'أنا مصمم ويب (HTML)',url:'https://ahmedmashhout.github.io/grade6-tests/grade6-web-designer.html'},
   {id:'ct-seed-g6-l5',grade:'سادسة ابتدائي',term:'1',lesson:'الوحدة 1 · الدرس 5',type:'exam',title:'كيف تعمل أنظمة التشغيل',url:'https://ahmedmashhout.github.io/grade6-tests/grade6-unit1-lesson5.html'},
   {id:'ct-seed-07',grade:'أولى إعدادي',term:'1',lesson:'الدرس 9',type:'exam',title:'Microsoft Access: النماذج والاستعلامات',url:'https://ahmedmashhout.github.io/prep1-tests/prep1-access-exam.html'},
   {id:'ct-seed-08',grade:'أولى إعدادي',term:'1',lesson:'',type:'exam',title:'تصميم قواعد البيانات (Access)',url:'https://ahmedmashhout.github.io/prep1-tests/'},
@@ -2929,7 +2929,27 @@ function ensureGuidanceExamRow(){
 }
 
 contentInit();
+function ctMigrateGrade6WebDesigner(){
+  var MIG='g6-web-designer-link-v1';
+  if(ctMigDone(MIG)) return;
+  var U='https://ahmedmashhout.github.io/grade6-tests/grade6-web-designer.html', OLD='https://ahmedmashhout.github.io/grade6-tests/';
+  var data=contentData(), changed=false, found=false;
+  data.items.forEach(function(x){
+    if(x.id==='ct-seed-06' || (x.grade==='سادسة ابتدائي' && String(x.title||'').indexOf('مصمم ويب')>=0)){
+      found=true;
+      if(x.url!==U){ x.url=U; changed=true; }
+      if(x.students!==true){ x.students=true; changed=true; }
+    }
+  });
+  if(!found){
+    data.items.push({id:'ct-seed-06',grade:'سادسة ابتدائي',term:'1',lesson:'الوحدة الأولى · الدرس السادس',type:'exam',title:'أنا مصمم ويب (HTML)',url:U,text:'',students:true,at:Date.now()});
+    changed=true;
+  }
+  if(changed && !ctStore(data)) return;
+  ctMigMark(MIG);
+}
 ctMigrate();
+ctMigrateGrade6WebDesigner();
 ctMigrateLessons();
 ctMigrateRecent();
 ctMigrateAnnouncements();
