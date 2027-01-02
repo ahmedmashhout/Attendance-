@@ -4237,8 +4237,9 @@ function ttPayOf(st){
   if(ci.due) return {cls:'red',label:di.amount>0?'مستحق '+money(di.amount):'مستحق الدفع',amount:di.amount,ci:ci};
   if(ci.credit>0) return {cls:'green',label:'مدفوع مقدم '+ar(ci.credit),amount:0,ci:ci};
   if(ci.done<=0) return {cls:'green',label:'مدفوع',amount:0,ci:ci};
-  var owed=pr>0?Math.round(pr*(ci.len-ci.done)/ci.len):0;
-  return {cls:'amber',label:'متبقي '+money(owed),amount:owed,ci:ci};
+  /* المستحق = مبلغ الحصص اللي حضرها فعلًا: حضر حصتين = 50 (200÷8=25) */
+  var owed=di.amount;
+  return {cls:'amber',label:'مستحق '+money(owed),amount:owed,ci:ci};
 }
 function ttGroupSession(gid){
   var len=cycleLen(gid), d=sub.date||TODAY;
@@ -6388,7 +6389,7 @@ function viewPayments(){
     var pc = Math.min(100, Math.round(ci.shown/ci.len*100));
     var moneyTxt = ci.due
       ? (di.amount>0 ? '<span style="color:#fcd34d;font-weight:700">مستحق '+money(di.amount)+' ج</span>' : '<span style="color:#fcd34d;font-weight:700">مستحق الدفع</span>')
-      : '<span>'+money(pr)+' جنيه للدورة</span>';
+      : '<span style="color:#fcd34d;font-weight:700">مستحق '+money(di.amount)+' ج</span>';
     var creditTxt = ci.credit>0 ? '<span class="dot"></span><span style="color:#34d399;font-weight:700">دفع مقدم '+sessWord(ci.credit)+'</span>' : '';
     var pill = ci.due ? '<span class="btn primary sm" style="pointer-events:none">تسجيل دفع</span>'
       : (ci.credit>0 ? '<span class="pill paid">متقدم '+ar(ci.credit)+'</span>' : '<span class="pill paid">باقي '+ar(ci.len-ci.done)+'</span>');
