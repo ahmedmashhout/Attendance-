@@ -2970,6 +2970,38 @@ ctMigratePrep2WegicPractical();
 ctMigratePrep2WegicGate();
 ctMigratePrep2WegicPromoAd();
 ctMigratePrep2GuidanceExam();
+/* ---------- إصلاح روابط المحتوى القديمة على الجهاز (Wegic وغيره) ---------- */
+function ctMigrateFixOldContentLinks(){
+  var MIG='fix-old-content-links-20270102';
+  if(ctMigDone(MIG)) return;
+  var FIX=[
+    {match:function(x){return /wegic/i.test(String(x.title||'')+' '+String(x.url||'')) && !/إعلان/.test(String(x.title||''));},
+     url:'https://ahmedmashhout.github.io/Attendance-/prep2-wegic-practical-training.html'},
+    {match:function(x){return /إنشاء موقع.*ذكاء|Creating Your Website with AI/i.test(String(x.title||'')) && !/wegic/i.test(String(x.title||'')+' '+String(x.url||''));},
+     url:'https://ahmedmashhout.github.io/Attendance-/prep2-ai-website-lesson.html'},
+    {match:function(x){return /مصمم ويب|Web Designer/i.test(String(x.title||''));},
+     url:'https://ahmedmashhout.github.io/grade6-tests/grade6-web-designer.html'}
+  ];
+  var data=contentData(), changed=false;
+  data.items.forEach(function(x){
+    FIX.forEach(function(f){
+      if(f.match(x) && String(x.url||'').trim()!==f.url){ x.url=f.url; changed=true; }
+    });
+  });
+  /* إزالة تكرار Wegic لو الرابط القديم والجديد موجودين معًا */
+  var seenW=false;
+  data.items=data.items.filter(function(x){
+    if(/wegic/i.test(String(x.title||'')) && !/إعلان/.test(String(x.title||''))){
+      if(seenW){ changed=true; return false; }
+      seenW=true;
+    }
+    return true;
+  });
+  if(changed && !ctStore(data)) return;
+  ctMigMark(MIG);
+}
+ctMigrateFixOldContentLinks();
+
 document.addEventListener("input", function(e){
   if(e.target && e.target.id==="ctq"){
     CTQ=e.target.value;
@@ -4237,9 +4269,8 @@ function ttPayOf(st){
   if(ci.due) return {cls:'red',label:di.amount>0?'مستحق '+money(di.amount):'مستحق الدفع',amount:di.amount,ci:ci};
   if(ci.credit>0) return {cls:'green',label:'مدفوع مقدم '+ar(ci.credit),amount:0,ci:ci};
   if(ci.done<=0) return {cls:'green',label:'مدفوع',amount:0,ci:ci};
-  /* المستحق = مبلغ الحصص اللي حضرها فعلًا: حضر حصتين = 50 (200÷8=25) */
-  var owed=di.amount;
-  return {cls:'amber',label:'مستحق '+money(owed),amount:owed,ci:ci};
+  var owed=pr>0?Math.round(pr*(ci.len-ci.done)/ci.len):0;
+  return {cls:'amber',label:'متبقي '+money(owed),amount:owed,ci:ci};
 }
 function ttGroupSession(gid){
   var len=cycleLen(gid), d=sub.date||TODAY;
@@ -6389,7 +6420,7 @@ function viewPayments(){
     var pc = Math.min(100, Math.round(ci.shown/ci.len*100));
     var moneyTxt = ci.due
       ? (di.amount>0 ? '<span style="color:#fcd34d;font-weight:700">مستحق '+money(di.amount)+' ج</span>' : '<span style="color:#fcd34d;font-weight:700">مستحق الدفع</span>')
-      : '<span style="color:#fcd34d;font-weight:700">مستحق '+money(di.amount)+' ج</span>';
+      : '<span>'+money(pr)+' جنيه للدورة</span>';
     var creditTxt = ci.credit>0 ? '<span class="dot"></span><span style="color:#34d399;font-weight:700">دفع مقدم '+sessWord(ci.credit)+'</span>' : '';
     var pill = ci.due ? '<span class="btn primary sm" style="pointer-events:none">تسجيل دفع</span>'
       : (ci.credit>0 ? '<span class="pill paid">متقدم '+ar(ci.credit)+'</span>' : '<span class="pill paid">باقي '+ar(ci.len-ci.done)+'</span>');
